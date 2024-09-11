@@ -1,8 +1,3 @@
-<script setup>
-// import HelloWorld from './components/HelloWorld.vue'
-import HomePage from './views/HomePage.vue'
-</script>
-
 <template>
   <!-- <div>
     <a href="https://vitejs.dev" target="_blank">
@@ -12,7 +7,7 @@ import HomePage from './views/HomePage.vue'
       <img src="./assets/vue.svg" class="logo vue" alt="Vue logo" />
     </a>
   </div> -->
-  <HomePage />
+  <router-view />
 </template>
 
 <style scoped>

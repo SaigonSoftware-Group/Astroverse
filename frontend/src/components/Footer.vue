@@ -1,5 +1,5 @@
 <template>
-  <footer class="bg-gray-250 text-gray-200 py-8 mt-20">
+  <footer class="bg-gray-250 text-gray-200 py-2 mt-2">
     <div class="container mx-auto px-4 text-center">
       <div class="flex flex-wrap justify-center mb-4">
         <a href="#home" class="text-gray-400 hover:text-gray-100 mx-4">Home</a>
