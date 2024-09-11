@@ -20,6 +20,7 @@ export default {
                 // new URL("../assets/images/slide/demo2.jfif", import.meta.url).href,
                 // new URL("../assets/images/slide/demo3.jfif", import.meta.url).href,
             ],
+            
 
             books: [
                 {
@@ -123,6 +124,11 @@ export default {
             this.currentIndex = (this.currentIndex - 1 + this.images.length) % this.images.length;
         },
     },
+    mounted() {
+        setInterval(() => {
+            this.nextSlide();
+        }, 5000);
+    }
 };
 </script>
 
