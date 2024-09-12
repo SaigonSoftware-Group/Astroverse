@@ -1,19 +1,27 @@
 <script>
 // import { ref } from "vue";
 import Navbar from "../components/Navbar.vue";
-import LoginNavbar from "../components/login/LoginNavbar.vue";
+import LoginNavbar from "../components/authentication/LoginNavbar.vue";
 import Footer from "../components/Footer.vue";
-import LoginForm from "../components/login/LoginForm.vue";
-
+import LoginO2uthForm from "../components/authentication/LoginO2uthForm.vue";
+import LoginNormalForm from "../components/authentication/LoginNormalForm.vue";
+import ForgotPasswordForm from "../components/authentication/ForgotPasswordForm.vue";
+import RegisterForm from "../components/authentication/RegisterForm.vue";
+import EmailRegisterForm from "../components/authentication/EmailRegisterForm.vue";
 export default {
     components: {
         Navbar,
         Footer,
         LoginNavbar,
-        LoginForm
+        LoginO2uthForm,
+        LoginNormalForm,
+        ForgotPasswordForm,
+        RegisterForm,
+        EmailRegisterForm,
     },
     data() {
         return {
+            currentForm: 'oauth',
             images: [
                 "https://r4.wallpaperflare.com/wallpaper/1000/269/216/naruto-shippuuden-masashi-kishimoto-uzumaki-naruto-haruno-sakura-wallpaper-66cff36f670b3d59d36c1341853565ad.jpg",
                 "https://r4.wallpaperflare.com/wallpaper/337/871/597/naruto-shippuuden-anime-uzumaki-naruto-uchiha-sasuke-wallpaper-db96bc1db3214f591524cb392d6c0c70.jpg",
@@ -35,14 +43,16 @@ export default {
         prevSlide() {
             this.currentIndex = (this.currentIndex - 1 + this.images.length) % this.images.length;
         },
+        
 
     },
     mounted() {
         setInterval(() => {
             this.nextSlide();
         }, 5000);
+        this.currentForm = 'oauth';
     }
-    
+
 };
 </script>
 <template>
@@ -51,7 +61,7 @@ export default {
         <LoginNavbar />
 
         <!-- Main Content, centered between Navbar and Footer -->
-        <div class="flex-grow flex items-center justify-center w-11/12 mx-auto ">
+        <div class="flex-grow flex items-center justify-center w-11/12 mx-auto">
             <!-- Left Side Slideshow (3/5 of the 80%) -->
             <!-- Carousel -->
             <div class="w-4/6 mx-auto">
@@ -91,15 +101,22 @@ export default {
                 </div>
             </div>
 
-            <!-- Right Side Login Form (2/5 of the 80%) -->
-            <LoginForm/>
-
+            <!-- Right Side Forms -->
+            <div>
+                <!-- Listen for 'switch-form' event and switch current form accordingly -->
+                <LoginO2uthForm v-if="currentForm === 'oauth'" @switch-form="currentForm = $event" />
+                <LoginNormalForm v-else-if="currentForm === 'normal'" @switch-form="currentForm = $event" />
+                <ForgotPasswordForm v-else-if="currentForm === 'forgotPassword'" @switch-form="currentForm = $event" />
+                <RegisterForm v-else-if="currentForm === 'register'" @switch-form="currentForm = $event" />
+                <EmailRegisterForm v-else-if="currentForm === 'emailRegister'" @switch-form="currentForm = $event" />
+            </div>
         </div>
 
         <!-- Footer -->
         <Footer />
     </div>
 </template>
+
 
 
 <style scoped>
