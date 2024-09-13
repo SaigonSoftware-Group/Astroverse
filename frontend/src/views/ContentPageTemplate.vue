@@ -1,7 +1,6 @@
 <template>
     <div class="homepage min-h-screen flex flex-col relative">
         <Navbar />
-        Nani
         <main>
             <RouterView />
         </main>

@@ -1,10 +1,10 @@
 <template>
     <div class="profile-page bg-white min-h-screen">
         <!-- Header with Background and Profile Info -->
-        <div class="bg-teal-600 h-64 flex items-center justify-center">
+        <div class="bg-teal-600 h-96 flex items-center justify-center">
             <div class="text-center">
                 <div
-                    class="bg-white w-24 h-24 mx-auto rounded-full flex items-center justify-center text-3xl font-bold text-teal-600">
+                    class="bg-white w-24 h-24 mx-auto rounded-full flex items-center justify-center text-3xl font-bold text-teal-600 mt-10">
                     I <!-- Replace with user initials or image -->
                 </div>
                 <h1 class="text-white font-bold text-xl mt-4">Lộc Lê</h1>
