@@ -1,8 +1,8 @@
 <script>
 // import { ref } from "vue";
-import Navbar from "../components/Navbar.vue";
-import Header from "../components/Header.vue";
-import Footer from "../components/Footer.vue";
+import Navbar from "../../components/Navbar.vue";
+import Header from "../../components/Header.vue";
+import Footer from "../../components/Footer.vue";
 
 export default {
     components: {
@@ -20,7 +20,7 @@ export default {
                 // new URL("../assets/images/slide/demo2.jfif", import.meta.url).href,
                 // new URL("../assets/images/slide/demo3.jfif", import.meta.url).href,
             ],
-            
+
 
             books: [
                 {
@@ -133,13 +133,12 @@ export default {
 </script>
 
 <template>
-    <div class="homepage min-h-screen flex flex-col relative">
-        <!-- Navbar -->
-        <Navbar />
+    <div>
         <!-- Header -->
         <Header />
         <!-- Card Body -->
-        <div class="relative -mt-24 left-0 right-0 mx-5 transform bg-white bg-opacity-99 px-10 py-5 rounded-lg shadow-lg z-20 text-center">
+        <div
+            class="relative -mt-24 left-0 right-0 mx-5 transform bg-white bg-opacity-99 px-10 py-5 rounded-lg shadow-lg z-20 text-center">
             <!-- Carousel -->
             <div class="w-full max-w-6xl mx-auto py-1">
                 <!-- Carousel text -->
@@ -151,7 +150,8 @@ export default {
                 <!-- Carousel container -->
                 <div id="carousel" class="relative w-full overflow-hidden rounded-lg shadow-lg">
                     <!-- Carousel items -->
-                    <div class="carousel-images flex transition-transform duration-700" :style="{ transform: `translateX(-${currentIndex * 100}%)` }">
+                    <div class="carousel-images flex transition-transform duration-700"
+                        :style="{ transform: `translateX(-${currentIndex * 100}%)` }">
                         <div v-for="(image, index) in images" :key="index" class="w-full flex-shrink-0">
                             <img :src="image" class="w-full object-cover h-64 md:h-80" alt="Carousel Image" />
                         </div>
@@ -159,25 +159,24 @@ export default {
 
                     <!-- Pagination dots -->
                     <div class="absolute bottom-2 left-1/2 transform -translate-x-1/2 flex space-x-2">
-                        <button
-                            v-for="(image, index) in images"
-                            :key="index"
-                            class="w-3 h-3 rounded-full bg-gray-300"
-                            :class="{ 'bg-gray-600': currentIndex === index }"
-                            @click="setCurrentIndex(index)"
-                        ></button>
+                        <button v-for="(image, index) in images" :key="index" class="w-3 h-3 rounded-full bg-gray-300"
+                            :class="{ 'bg-gray-600': currentIndex === index }" @click="setCurrentIndex(index)"></button>
                     </div>
 
                     <!-- Navigation controls -->
-                    <button class="absolute top-1/2 left-0 transform -translate-y-1/2 bg-gray-100 p-2 rounded-full" @click="prevSlide">
+                    <button class="absolute top-1/2 left-0 transform -translate-y-1/2 bg-gray-100 p-2 rounded-full"
+                        @click="prevSlide">
                         <span class="sr-only">Previous</span>
-                        <svg class="h-5 w-5 text-gray-800" fill="none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg class="h-5 w-5 text-gray-800" fill="none" xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
                         </svg>
                     </button>
-                    <button class="absolute top-1/2 right-0 transform -translate-y-1/2 bg-gray-100 p-2 rounded-full" @click="nextSlide">
+                    <button class="absolute top-1/2 right-0 transform -translate-y-1/2 bg-gray-100 p-2 rounded-full"
+                        @click="nextSlide">
                         <span class="sr-only">Next</span>
-                        <svg class="h-5 w-5 text-gray-800" fill="none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg class="h-5 w-5 text-gray-800" fill="none" xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                         </svg>
                     </button>
@@ -191,7 +190,8 @@ export default {
                         <!-- BookCard -->
                         <div v-for="(book, index) in books" :key="index" class="bg-white p-2 rounded-lg shadow-2xl">
                             <!-- Avatar truyện -->
-                            <img :src="book.avatar" alt="Book Avatar" class="w-full h-48 object-cover rounded-md mb-2" />
+                            <img :src="book.avatar" alt="Book Avatar"
+                                class="w-full h-48 object-cover rounded-md mb-2" />
 
                             <!-- Thông tin mô tả truyện -->
                             <div class="text-left text-black text-sm font-semibold mb-2">{{ book.title }}</div>
@@ -207,9 +207,6 @@ export default {
                 </div>
             </section>
         </div>
-
-        <!-- Footer -->
-        <Footer />
     </div>
 </template>
 <style scoped>
@@ -218,6 +215,7 @@ export default {
 }
 
 .carousel-images img {
-    max-height: 320px; /* Giới hạn chiều cao của ảnh trong carousel */
+    max-height: 320px;
+    /* Giới hạn chiều cao của ảnh trong carousel */
 }
 </style>

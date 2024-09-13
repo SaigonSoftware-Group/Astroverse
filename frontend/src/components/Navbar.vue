@@ -133,7 +133,7 @@ import { Disclosure, DisclosureButton, DisclosurePanel, Menu, MenuButton, MenuIt
 import { Bars3Icon, BellIcon, XMarkIcon } from "@heroicons/vue/24/outline";
 
 const navigation = [
-    { name: "TRANG CHỦ", href: "#", current: true },
+    { name: "TRANG CHỦ", href: "home", current: true, },
     { name: "THỂ LOẠI", href: "#", current: false },
     { name: "XẾP HẠNG", href: "#", current: false },
     { name: "LIÊN HỆ", href: "#", current: false },
