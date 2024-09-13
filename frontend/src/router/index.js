@@ -31,7 +31,7 @@ const routes = [
         component: ContentPageTemplate,
         // notice how only the child route has a name
         children: [
-            { path: "", name: "home", component: HomePage },
+            { path: "home", name: "home", component: HomePage },
             { path: "profile", name: "profile", component: () => import("../components/user/Profile.vue") },
         ],
     },
