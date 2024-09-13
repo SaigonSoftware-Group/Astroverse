@@ -40,7 +40,8 @@
                     <svg v-if="showPassword" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M12 4.5c-4.83 0-8.49 4-9.93 7.5C3.51 16 7.17 20 12 20s8.49-4 9.93-7.5C20.49 8.5 16.83 4.5 12 4.5zM12 16a4 4 0 110-8 4 4 0 010 8z" />
-                    </svg>
+                        </svg>
+                    
 
                     <!-- Hide Password Icon -->
                     <svg v-else xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
