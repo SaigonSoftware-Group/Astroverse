@@ -3,21 +3,13 @@
 import Navbar from "../components/Navbar.vue";
 import LoginNavbar from "../components/authentication/LoginNavbar.vue";
 import Footer from "../components/Footer.vue";
-import LoginO2uthForm from "../components/authentication/LoginO2uthForm.vue";
-import LoginNormalForm from "../components/authentication/LoginNormalForm.vue";
-import ForgotPasswordForm from "../components/authentication/ForgotPasswordForm.vue";
-import RegisterForm from "../components/authentication/RegisterForm.vue";
-import EmailRegisterForm from "../components/authentication/EmailRegisterForm.vue";
+import AuthMain from "../components/authentication/AuthMain.vue";
 export default {
     components: {
         Navbar,
         Footer,
         LoginNavbar,
-        LoginO2uthForm,
-        LoginNormalForm,
-        ForgotPasswordForm,
-        RegisterForm,
-        EmailRegisterForm,
+        AuthMain
     },
     data() {
         return {
@@ -102,14 +94,7 @@ export default {
             </div>
 
             <!-- Right Side Forms -->
-            <div>
-                <!-- Listen for 'switch-form' event and switch current form accordingly -->
-                <LoginO2uthForm v-if="currentForm === 'oauth'" @switch-form="currentForm = $event" />
-                <LoginNormalForm v-else-if="currentForm === 'normal'" @switch-form="currentForm = $event" />
-                <ForgotPasswordForm v-else-if="currentForm === 'forgotPassword'" @switch-form="currentForm = $event" />
-                <RegisterForm v-else-if="currentForm === 'register'" @switch-form="currentForm = $event" />
-                <EmailRegisterForm v-else-if="currentForm === 'emailRegister'" @switch-form="currentForm = $event" />
-            </div>
+            <AuthMain/>
         </div>
 
         <!-- Footer -->
