@@ -1,9 +1,9 @@
 <script>
 // import { ref } from "vue";
-import Navbar from "../components/Navbar.vue";
-import Header from "../components/Header.vue";
-import Footer from "../components/Footer.vue";
-import PagePagination from "../components/PagePagination.vue";
+import Navbar from "../../components/Navbar.vue";
+import Header from "../../components/Header.vue";
+import Footer from "../../components/Footer.vue";
+import PagePagination from "../../components/PagePagination.vue";
 
 export default {
     components: {
@@ -25,7 +25,7 @@ export default {
 
             books: [
                 {
-                    avatar: new URL("../assets/images/bookImages/avatar1.jfif", import.meta.url).href,
+                    avatar: new URL("../../assets/images/bookImages/avatar1.jfif", import.meta.url).href,
                     title: "Kẻ Sống Sót Vua Kiếm",
                     views: "292,168",
                     votes: "1,733",
@@ -41,7 +41,7 @@ export default {
                     description: "(Nano Machine) Tân binh mới trong làng truyện tranh Võ hiệp Hàn Quốc...",
                 },
                 {
-                    avatar: new URL("../assets/images/bookImages/avatar2.jfif", import.meta.url).href,
+                    avatar: new URL("../../assets/images/bookImages/avatar2.jfif", import.meta.url).href,
                     title: "Đường Tới Vương Vị",
                     views: "100,200",
                     votes: "900",
@@ -58,7 +58,7 @@ export default {
                 },
 
                 {
-                    avatar: new URL("../assets/images/bookImages/avatar3.jfif", import.meta.url).href,
+                    avatar: new URL("../../assets/images/bookImages/avatar3.jfif", import.meta.url).href,
                     title: "Thế Giới Ma Thuật",
                     views: "450,300",
                     votes: "2,250",
@@ -74,7 +74,7 @@ export default {
                     rating: "5",
                 },
                 {
-                    avatar: new URL("../assets/images/bookImages/avatar4.jfif", import.meta.url).href,
+                    avatar: new URL("../../assets/images/bookImages/avatar4.jfif", import.meta.url).href,
                     title: "Lửa Thiêng Trời Cao",
                     views: "315,999",
                     votes: "1,500",
@@ -90,7 +90,7 @@ export default {
                     rating: "5",
                 },
                 {
-                    avatar: new URL("../assets/images/bookImages/avatar5.jfif", import.meta.url).href,
+                    avatar: new URL("../../assets/images/bookImages/avatar5.jfif", import.meta.url).href,
                     title: "Thợ Săn Huyền Thoại",
                     views: "220,110",
                     votes: "1,030",
@@ -106,7 +106,7 @@ export default {
                     rating: "5",
                 },
                 {
-                    avatar: new URL("../assets/images/bookImages/avatar6.jfif", import.meta.url).href,
+                    avatar: new URL("../../assets/images/bookImages/avatar6.jfif", import.meta.url).href,
                     title: "Người Hùng Bóng Tối",
                     views: "180,450",
                     votes: "870",
@@ -311,8 +311,6 @@ export default {
             </div>
         </div>
 
-        <!-- Footer -->
-        <Footer />
     </div>
 </template>
 <style scoped>
