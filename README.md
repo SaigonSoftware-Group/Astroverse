@@ -1,4 +1,4 @@
-# ĐỒ ÁN CHUYÊN NGÀNH (CO4029) - LitVerse Website - Digital Comic Center
+# ĐỒ ÁN CHUYÊN NGÀNH (CO4029) - LitVerse Website - Digital Comic Platform
 
 Giảng viên hướng dẫn: Trương Tuấn Anh.  
 
