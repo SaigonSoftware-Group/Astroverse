@@ -1,12 +1,10 @@
 <template>
-    <div >
+    <div>
         <LoginO2uthForm v-if="currentForm === 'oauth'" @switch-form="handleSwitchForm" @close="$emit('close')" />
         <LoginNormalForm v-else-if="currentForm === 'normal'" @switch-form="handleSwitchForm" @close="$emit('close')" />
-        <ForgotPasswordForm v-else-if="currentForm === 'forgotPassword'" @switch-form="handleSwitchForm"
-            @close="$emit('close')" />
+        <ForgotPasswordForm v-else-if="currentForm === 'forgotPassword'" @switch-form="handleSwitchForm" @close="$emit('close')" />
         <RegisterForm v-else-if="currentForm === 'register'" @switch-form="handleSwitchForm" @close="$emit('close')" />
-        <EmailRegisterForm v-else-if="currentForm === 'emailRegister'" @switch-form="handleSwitchForm"
-            @close="$emit('close')" />
+        <EmailRegisterForm v-else-if="currentForm === 'emailRegister'" @switch-form="handleSwitchForm" @close="$emit('close')" />
     </div>
 </template>
 
@@ -36,8 +34,6 @@ export default {
         handleSwitchForm(form) {
             this.$emit('switch', form);
         },
-
-    },
-
+    }
 }
 </script>
