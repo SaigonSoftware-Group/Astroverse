@@ -8,7 +8,7 @@
         <!-- Login Modal -->
         <transition name="modal" appear>
             <div v-if="isModalOpen" @click="handleCloseModal" class="fixed z-50 inset-0 flex items-center justify-center bg-black bg-opacity-50">
-                <div ref="container" @click.stop class="bg-white p-6 rounded-lg shadow-lg transform">
+                <div ref="container" @click.stop class="bg-white rounded-lg shadow-lg transform">
                     <AuthMain @close="handle" @switch="handleSwitchForm" :currentForm="form" />
                 </div>
             </div>
