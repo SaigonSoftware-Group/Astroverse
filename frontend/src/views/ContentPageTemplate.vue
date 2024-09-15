@@ -6,13 +6,16 @@
         </main>
         <Footer />
         <!-- Login Modal -->
-        <div v-if="isModalOpen" @click="handleCloseModal" class="fixed z-50 inset-0 flex items-center justify-center bg-black bg-opacity-50">
-            <div ref="container" @click.stop>
-                <AuthMain @close="handle" @switch="handleSwitchForm" :currentForm="this.form" />
+        <transition name="modal" appear>
+            <div v-if="isModalOpen" @click="handleCloseModal" class="fixed z-50 inset-0 flex items-center justify-center bg-black bg-opacity-50">
+                <div ref="container" @click.stop class="bg-white p-6 rounded-lg shadow-lg transform">
+                    <AuthMain @close="handle" @switch="handleSwitchForm" :currentForm="form" />
+                </div>
             </div>
-        </div>
+        </transition>
     </div>
 </template>
+
 <script>
 import Navbar from "../components/Navbar.vue";
 import Footer from "../components/Footer.vue";
@@ -45,8 +48,14 @@ export default {
     },
 };
 </script>
-<style scope>
-.homepage {
-    background-color: #e7ebed;
+
+<style scoped>
+/* Tailwind-based faster animation for the modal */
+.modal-enter-active, .modal-leave-active {
+    @apply transition-opacity duration-150 ease-out transform;
+}
+
+.modal-enter-from, .modal-leave-to {
+    @apply opacity-0 scale-100;
 }
 </style>
