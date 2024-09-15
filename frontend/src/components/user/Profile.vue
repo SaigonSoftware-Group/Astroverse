@@ -44,7 +44,7 @@
 
                 <div>
                     <!-- Tabs for Profile Info -->
-                    <div class="mt-2">
+                    <div class="mt-2 justify-center">
                         <div class="text-center space-x-8 border-b-2">
                             <!-- Giới thiệu Tab -->
                             <button

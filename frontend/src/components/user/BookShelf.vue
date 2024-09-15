@@ -1,63 +1,127 @@
 <template>
-    <div class="p-6">
+    <div class="flex flex-col justify-center items-center w-full mt-4 mb-4">
         <!-- Bookshelf Container -->
-        <div class="bg-gray-50 p-6 rounded-lg shadow-lg">
-            <!-- Shelf 1: Your Loved Books -->
-            <!-- List các thẻ truyện -->
-            <section class="main-content py-10">
-                <div class="px-5 pb-2">
-                    <h2 class="text-2xl mb-2 text-left font-semibold">Tủ truyện của bạn</h2>
-                    <div class="flex items-center">
-                        <span class="text-red-600 font-bold">TẤT CẢ</span>
-                        <hr class="flex-grow border-t border-gray-600 ml-4" />
-                    </div>
-                </div>
-                <div class="container mx-auto px-4">
-                    <!-- Grid layout cho các thẻ truyện -->
-                    <div class="grid grid-cols-1 md:grid-cols-6 gap-8">
-                        <!-- BookCard -->
-                        <story-card v-for="book in lovedBooks" :key="book.id" :book="book" />
-                    </div>
-                </div>
+        <div class="w-3/4 p-4">
+            <!-- Bookshelf Header -->
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-bold">Danh Sách Đọc</h2>
+                <!-- Trigger button for modal -->
+                <button @click="showModal = true" class="bg-blue-500 text-white px-4 py-2 rounded-lg flex items-center hover:bg-blue-700">Danh Sách Đọc Mới +</button>
+            </div>
+            <!-- New Bookshelf Modal -->
+            <transition name="modal-fade">
+                <div v-if="showModal" ref="addNewBookshelf" @click="closeModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+                    <div @click.stop class="relative p-4 w-full max-w-md max-h-full">
+                        <!-- Modal content -->
+                        <div class="relative bg-white rounded-lg shadow">
+                            <!-- Modal header -->
+                            <div class="flex items-center justify-between p-4 md:p-5 border-b rounded-t">
+                                <h3 class="text-xl font-semibold text-gray-900">Tạo một danh sách đọc mới</h3>
+                                <button
+                                    @click="showModal = false"
+                                    type="button"
+                                    class="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 ms-auto inline-flex justify-center items-center"
+                                >
+                                    <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
+                                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M1 1l6 6m0 0l6 6M7 7l6-6M7 7l-6 6" />
+                                    </svg>
+                                </button>
+                            </div>
 
-                <PagePagination />
-            </section>
+                            <!-- Modal body -->
+                            <div class="p-4 md:p-5">
+                                <form class="space-y-4" action="#">
+                                    <div>
+                                        <label for="bookshelf-name" class="block mb-2 text-sm font-medium text-gray-900">Tên Danh Sách Đọc</label>
+                                        <input
+                                            type="text"
+                                            id="bookshelf-name"
+                                            class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+                                            placeholder="vd: Truyện yêu thích của tôi"
+                                            required
+                                        />
+                                    </div>
 
-            <!-- Shelf 2: Your Published Books -->
-            <section class="main-content py-10">
-                <div class="px-5 pb-2">
-                    <h2 class="text-2xl mb-2 text-left font-semibold">Truyện bạn sáng tác</h2>
-                    <div class="flex items-center">
-                        <span class="text-red-600 font-bold">TẤT CẢ</span>
-                        <hr class="flex-grow border-t border-gray-600 ml-4" />
+                                    <button
+                                        type="submit"
+                                        class="w-full text-white bg-blue-500 hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center"
+                                    >
+                                        Tạo Danh Sách
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
                     </div>
                 </div>
-                <div class="container mx-auto px-4">
-                    <!-- Grid layout cho các thẻ truyện -->
-                    <div class="grid grid-cols-1 md:grid-cols-6 gap-8">
-                        <!-- BookCard -->
-                        <story-card v-for="book in publishedBooks" :key="book.id" :book="book" />
+            </transition>
+
+            <!-- Loved Books Section (Draggable) -->
+            <div class="bg-white shadow rounded-lg mb-6" draggable="true" @dragstart="dragStart($event, 'lovedBooks')" @dragover.prevent @drop="drop($event)">
+                <!-- Toggle visibility by clicking the title -->
+                <h3 @click="toggleLovedBooks" class="text-lg font-bold p-4 cursor-pointer flex items-center justify-between">
+                    <!-- Icon before the title -->
+                    <div>
+                        <i class="fas fa-bars mr-4 ml-2"></i>
+                        Truyện yêu thích
+                    </div>
+                    <span :class="showLovedBooks ? 'rotate-180' : 'rotate-0'" class="transition-transform duration-300">
+                        {{ showLovedBooks ? "-" : "+" }}
+                    </span>
+                </h3>
+
+                <!-- Books are shown or hidden based on showLovedBooks -->
+                <div ref="lovedBooks" class="overflow-hidden" :style="lovedBooksStyles">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 p-4">
+                        <XStoryCard v-for="(book, index) in lovedBooks" :key="index" :book="book" />
                     </div>
                 </div>
+            </div>
 
-                <PagePagination />
-            </section>
+            <!-- Published Books Section (Draggable) -->
+            <div class="bg-white shadow rounded-lg mb-6" draggable="true" @dragstart="dragStart($event, 'publishedBooks')" @dragover.prevent @drop="drop($event)">
+                <!-- Toggle visibility by clicking the title -->
+                <h3 @click="togglePublishedBooks" class="text-lg font-bold p-4 cursor-pointer flex items-center justify-between">
+                    <!-- Icon before the title -->
+                    <div>
+                        <i class="fas fa-bars mr-4 ml-2"></i>
+                        Truyện sáng tác của tôi
+                    </div>
+                    <span :class="showPublishedBooks ? 'rotate-180' : 'rotate-0'" class="transition-transform duration-300">
+                        {{ showPublishedBooks ? "-" : "+" }}
+                    </span>
+                </h3>
+
+                <!-- Books are shown or hidden based on showPublishedBooks -->
+                <div ref="publishedBooks" class="overflow-hidden" :style="publishedBooksStyles">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 p-4">
+                        <XStoryCard v-for="(book, index) in publishedBooks" :key="index" :book="book" />
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </template>
 
 <script>
-import StoryCard from "../StoryCard.vue";
-import PagePagination from "../PagePagination.vue";
-
+import XStoryCard from "../storycard/XStoryCard.vue";
 export default {
     components: {
-        StoryCard,
-        PagePagination,
+        XStoryCard,
     },
     data() {
         return {
-            // Example data for loved and published books
+            showModal: false,
+            showLovedBooks: false,
+            showPublishedBooks: false,
+            draggedItem: null,
+            lovedBooksStyles: {
+                maxHeight: "0px",
+                transition: "max-height 0.5s ease",
+            },
+            publishedBooksStyles: {
+                maxHeight: "0px",
+                transition: "max-height 0.5s ease",
+            },
             lovedBooks: [
                 {
                     avatar: new URL("../../assets/images/bookImages/avatar1.jfif", import.meta.url).href,
@@ -258,9 +322,71 @@ export default {
             ],
         };
     },
+    methods: {
+        closeModal(event) {
+            // Check if the clicked element is the background (outer div)
+            if (event.target === this.$refs.addNewBookshelf) {
+                this.showModal = false;
+            }
+        },
+        toggleLovedBooks() {
+            this.showLovedBooks = !this.showLovedBooks;
+            const lovedBooksHeight = this.$refs.lovedBooks.scrollHeight + "px";
+            this.lovedBooksStyles.maxHeight = this.showLovedBooks ? lovedBooksHeight : "0px";
+        },
+        togglePublishedBooks() {
+            this.showPublishedBooks = !this.showPublishedBooks;
+            const publishedBooksHeight = this.$refs.publishedBooks.scrollHeight + "px";
+            this.publishedBooksStyles.maxHeight = this.showPublishedBooks ? publishedBooksHeight : "0px";
+        },
+        dragStart(event, section) {
+            this.draggedItem = section;
+            event.dataTransfer.effectAllowed = "move";
+        },
+        drop(event) {
+            event.preventDefault();
+
+            const draggedElement = this.$refs[this.draggedItem].parentNode;
+            const targetElement = event.target.closest('[draggable="true"]');
+
+            if (draggedElement !== targetElement) {
+                // Get the container (w-3/4)
+                const container = this.$el.querySelector(".w-3/4");
+
+                // Reorder the DOM elements
+                container.insertBefore(draggedElement, targetElement.nextSibling);
+            }
+
+            this.draggedItem = null;
+        },
+    },
 };
 </script>
 
 <style scoped>
-/* Tailwind handles most of the styling */
+.modal-fade-enter-active,
+.modal-fade-leave-active {
+    @apply transition-opacity duration-150 ease-out transform;
+}
+
+.modal-fade-enter-from,
+.modal-fade-leave-to {
+    @apply opacity-0 scale-100;
+}
+
+.cursor-pointer {
+    cursor: pointer;
+}
+
+.transition-transform {
+    transition: transform 0.3s;
+}
+
+.rotate-0 {
+    transform: rotate(0deg);
+}
+
+.rotate-180 {
+    transform: rotate(180deg);
+}
 </style>
