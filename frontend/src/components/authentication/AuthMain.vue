@@ -10,30 +10,30 @@
 
 <script>
 // import { ref } from "vue";
-import LoginO2uthForm from './LoginO2uthForm.vue'
-import LoginNormalForm from './LoginNormalForm.vue'
-import ForgotPasswordForm from './ForgotPasswordForm.vue'
-import RegisterForm from './RegisterForm.vue'
-import EmailRegisterForm from './EmailRegisterForm.vue'
+import LoginO2uthForm from "./LoginO2uthForm.vue";
+import LoginNormalForm from "./LoginNormalForm.vue";
+import ForgotPasswordForm from "./ForgotPasswordForm.vue";
+import RegisterForm from "./RegisterForm.vue";
+import EmailRegisterForm from "./EmailRegisterForm.vue";
 
 export default {
     props: {
         currentForm: {
             type: String,
-            default: 'oauth'
-        }
+            default: "oauth",
+        },
     },
     components: {
         LoginO2uthForm,
         LoginNormalForm,
         ForgotPasswordForm,
         RegisterForm,
-        EmailRegisterForm
+        EmailRegisterForm,
     },
     methods: {
         handleSwitchForm(form) {
-            this.$emit('switch', form);
+            this.$emit("switch", form);
         },
-    }
-}
+    },
+};
 </script>

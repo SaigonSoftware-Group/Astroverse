@@ -1,6 +1,6 @@
 <template>
     <Disclosure as="nav"
-        class="shadow-lg rounded-lg backdrop-blur-xl backdrop-brightness-150 bg-white/45 fixed top-0 left-0 right-0 z-30 mx-20 mt-5"
+        class="shadow-lg rounded-lg backdrop-blur-xl backdrop-brightness-100 bg-white/45 fixed top-0 left-0 right-0 z-30 mx-20 mt-5"
         v-slot="{ open }">
         <div class="mx-auto max-w-7xl px-2 sm:px-6 lg:px-8">
             <div class="relative flex h-16 items-center justify-between">
