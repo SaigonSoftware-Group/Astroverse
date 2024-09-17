@@ -42,6 +42,7 @@ export default {
                         time: "3 giờ trước",
                     },
                     rating: "5",
+                    tags: ["Trinh thám", "Phiêu lưu"],
                     description: "(Nano Machine) Tân binh mới trong làng truyện tranh Võ hiệp Hàn Quốc...",
                 },
                 {
@@ -59,6 +60,7 @@ export default {
                     },
                     description: "(Nano Machine) Tân binh mới trong làng truyện tranh Võ hiệp Hàn Quốc...",
                     rating: "5",
+                    tags: ["Manhwa", "Học đường"],
                 },
 
                 {
@@ -76,6 +78,7 @@ export default {
                     },
                     description: "(Nano Machine) Tân binh mới trong làng truyện tranh Võ hiệp Hàn Quốc...",
                     rating: "5",
+                    tags: ["Hành động", "Hài hước"],
                 },
                 {
                     avatar: new URL("../../assets/images/bookImages/avatar4.jfif", import.meta.url).href,
@@ -92,6 +95,7 @@ export default {
                     },
                     description: "(Nano Machine) Tân binh mới trong làng truyện tranh Võ hiệp Hàn Quốc...",
                     rating: "5",
+                    tags: ["Võ thuật", "Phiêu lưu"],
                 },
                 {
                     avatar: new URL("../../assets/images/bookImages/avatar5.jfif", import.meta.url).href,
@@ -108,6 +112,7 @@ export default {
                     },
                     description: "(Nano Machine) Tân binh mới trong làng truyện tranh Võ hiệp Hàn Quốc...",
                     rating: "5",
+                    tags: ["Drama", "Huyền bí"],
                 },
                 {
                     avatar: new URL("../../assets/images/bookImages/avatar6.jfif", import.meta.url).href,
@@ -124,13 +129,150 @@ export default {
                     },
                     description: "(Nano Machine) Tân binh mới trong làng truyện tranh Võ hiệp Hàn Quốc...",
                     rating: "5",
+                    tags: ["Tái sinh", "Vua chúa"],
+                },
+                {
+                    avatar: new URL("../../assets/images/bookImages/avatar7.jfif", import.meta.url).href,
+                    title: "Thợ Săn Tử Thần",
+                    views: "200,500",
+                    votes: "920",
+                    latestChapter: {
+                        number: "102",
+                        time: "10 phút trước",
+                    },
+                    secondLatestChapter: {
+                        number: "101",
+                        time: "1 giờ trước",
+                    },
+                    description: "Câu chuyện về người thợ săn tiêu diệt những sinh vật bóng tối...",
+                    rating: "4.8",
+                    tags: ["Hành động", "Giả tưởng"],
+                },
+                {
+                    avatar: new URL("../../assets/images/bookImages/avatar8.jfif", import.meta.url).href,
+                    title: "Hoàng Tử Học Đường",
+                    views: "150,320",
+                    votes: "790",
+                    latestChapter: {
+                        number: "55",
+                        time: "20 phút trước",
+                    },
+                    secondLatestChapter: {
+                        number: "54",
+                        time: "2 giờ trước",
+                    },
+                    description: "Câu chuyện lãng mạn xoay quanh hoàng tử và cuộc sống học đường...",
+                    rating: "4.5",
+                    tags: ["Lãng mạn", "Học đường"],
+                },
+                {
+                    avatar: new URL("../../assets/images/bookImages/avatar9.jfif", import.meta.url).href,
+                    title: "Vị Thần Báo Thù",
+                    views: "300,750",
+                    votes: "1,120",
+                    latestChapter: {
+                        number: "88",
+                        time: "30 phút trước",
+                    },
+                    secondLatestChapter: {
+                        number: "87",
+                        time: "4 giờ trước",
+                    },
+                    description: "Truyện về một vị thần trở về báo thù sau khi bị phản bội...",
+                    rating: "5",
+                    tags: ["Huyền bí", "Báo thù"],
+                },
+                {
+                    avatar: new URL("../../assets/images/bookImages/avatar10.jfif", import.meta.url).href,
+                    title: "Cuộc Sống Tái Sinh",
+                    views: "275,300",
+                    votes: "950",
+                    latestChapter: {
+                        number: "43",
+                        time: "1 giờ trước",
+                    },
+                    secondLatestChapter: {
+                        number: "42",
+                        time: "6 giờ trước",
+                    },
+                    description: "Nhân vật chính tái sinh vào một thế giới khác với ký ức về kiếp trước...",
+                    rating: "4.7",
+                    tags: ["Tái sinh", "Phiêu lưu"],
+                },
+                {
+                    avatar: new URL("../../assets/images/bookImages/avatar11.jfif", import.meta.url).href,
+                    title: "Kẻ Thống Trị Bóng Đêm",
+                    views: "220,800",
+                    votes: "880",
+                    latestChapter: {
+                        number: "60",
+                        time: "50 phút trước",
+                    },
+                    secondLatestChapter: {
+                        number: "59",
+                        time: "3 giờ trước",
+                    },
+                    description: "Một chiến binh cổ đại thức tỉnh để thống trị thế giới bóng tối...",
+                    rating: "4.9",
+                    tags: ["Kỳ ảo", "Thống trị"],
+                },
+                {
+                    avatar: new URL("../../assets/images/bookImages/avatar12.jfif", import.meta.url).href,
+                    title: "Ký Ức Bất Tử",
+                    views: "198,600",
+                    votes: "870",
+                    latestChapter: {
+                        number: "74",
+                        time: "1 giờ trước",
+                    },
+                    secondLatestChapter: {
+                        number: "73",
+                        time: "5 giờ trước",
+                    },
+                    description: "Nhân vật chính không thể chết và bị ám ảnh bởi những ký ức cũ...",
+                    rating: "4.6",
+                    tags: ["Siêu nhiên", "Ký ức"],
                 },
             ],
 
             currentIndex: 0,
+
+            curPageOfRecLst: 1, // Recent List
+            rowsPerPageOfRecLst: 1,
+
+            curPageOfRecomLst: 1, // Recommended List
+            rowsPerPageOfRecomLst: 1,
         };
     },
+
+    computed: {
+        totalPagesOfRecLst() {
+            return Math.ceil(this.books.length / (this.rowsPerPageOfRecLst * 6)); // Recent list pagination
+        },
+        totalPagesOfRecomLst() {
+            return Math.ceil(this.books.length / (this.rowsPerPageOfRecomLst * 2)); // Recommended list pagination
+        },
+        paginatedRecList() {
+            const start = (this.curPageOfRecLst - 1) * this.rowsPerPageOfRecLst * 6;
+            const end = start + this.rowsPerPageOfRecLst * 6;
+            return this.books.slice(start, end); // Recent List items for current page
+        },
+        paginatedRecomList() {
+            const start = (this.curPageOfRecomLst - 1) * this.rowsPerPageOfRecomLst * 2;
+            const end = start + this.rowsPerPageOfRecomLst * 2;
+            return this.books.slice(start, end); // Recommended List items for current page
+        },
+    },
+
     methods: {
+        paginatedBooks(num, currentPage) {
+            // console.log(num);
+            const start = (currentPage - 1) * num; // Correct calculation
+            const end = start + num;
+            // console.log({ start, end, books: this.books });
+            return this.books.slice(start, end);
+        },
+
         setCurrentIndex(index) {
             this.currentIndex = index;
         },
@@ -139,6 +281,33 @@ export default {
         },
         prevSlide() {
             this.currentIndex = (this.currentIndex - 1 + this.images.length) % this.images.length;
+        },
+
+        nextPage(listType) {
+            if (listType === "recList") {
+                // Handle Recent List Pagination
+                if (this.curPageOfRecLst < this.totalPagesOfRecLst) {
+                    this.curPageOfRecLst++;
+                }
+            } else if (listType === "recomList") {
+                // Handle Recommended List Pagination
+                if (this.curPageOfRecomLst < this.totalPagesOfRecomLst) {
+                    this.curPageOfRecomLst++;
+                }
+            }
+        },
+        previousPage(listType) {
+            if (listType === "recList") {
+                // Handle Recent List Pagination
+                if (this.curPageOfRecLst > 1) {
+                    this.curPageOfRecLst--;
+                }
+            } else if (listType === "recomList") {
+                // Handle Recommended List Pagination
+                if (this.curPageOfRecomLst > 1) {
+                    this.curPageOfRecomLst--;
+                }
+            }
         },
     },
     mounted() {
@@ -153,7 +322,8 @@ export default {
     <div>
         <!-- Header -->
         <Header />
-        <!-- Card Body -->
+
+        <!-- Content Page -->
         <div class="relative -mt-24 left-0 right-0 mx-5 transform bg-white bg-opacity-99 px-10 py-5 rounded-lg shadow-lg z-20 text-center">
             <!-- Carousel -->
             <div class="w-full max-w-6xl mx-auto py-1">
@@ -199,7 +369,7 @@ export default {
                 </div>
             </div>
 
-            <!-- List các thẻ truyện -->
+            <!-- Recent Update Story Card -->
             <section class="main-content py-10">
                 <div class="px-5 pb-2">
                     <h2 class="text-2xl mb-2 text-left font-semibold">Cập Nhật Gần Đây</h2>
@@ -208,20 +378,22 @@ export default {
                         <hr class="flex-grow border-t border-gray-600 ml-4" />
                     </div>
                 </div>
-                <div class="container mx-auto px-4">
+                <!-- Card -->
+                <div class="container mx-auto px-2">
                     <!-- Grid layout cho các thẻ truyện -->
-                    <div class="grid grid-cols-1 md:grid-cols-6 gap-8">
+                    <div class="grid grid-cols-1 md:grid-cols-6 gap-4">
                         <!-- BookCard -->
-                        <YStoryCard v-for="book in books" :key="book.id" :book="book" />
+                        <router-link v-for="book in paginatedBooks(Number(6), this.curPageOfRecLst)" :key="book.id" :to="{ name: 'ReviewPage', params: { id: book.id } }" class="block">
+                            <YStoryCard :book="book" />
+                        </router-link>
                     </div>
                 </div>
 
-                <PagePagination />
+                <PagePagination :currentPage="this.curPageOfRecLst" :totalPages="this.totalPagesOfRecLst" @previousPage="previousPage('recList')" @nextPage="nextPage('recList')" />
             </section>
 
-            <!--  -->
+            <!-- Recommend Story Card -->
             <div class="">
-                <!-- Header -->
                 <div class="px-5 pb-2">
                     <h2 class="text-2xl mb-2 text-left font-semibold">Truyện Đề Xuất</h2>
                     <div class="flex items-center">
@@ -232,9 +404,9 @@ export default {
 
                 <!-- List of Stories -->
                 <div class="grid grid-cols-2 gap-4 px-4">
-                    <XStoryCard v-for="book in books" :key="book.id" :book="book" />
+                    <XStoryCard v-for="book in paginatedBooks(Number(2), this.curPageOfRecomLst)" :key="book.id" :book="book" />
                 </div>
-                <PagePagination />
+                <PagePagination :currentPage="this.curPageOfRecomLst" :totalPages="this.totalPagesOfRecomLst" @previousPage="previousPage('recomList')" @nextPage="nextPage('recomList')" />
             </div>
         </div>
     </div>

@@ -20,6 +20,7 @@ const routes = [
         path: "/review",
         name: "ReviewPage",
         component: ReviewPage,
+        props: true,
     },
     {
         path: "/reading",

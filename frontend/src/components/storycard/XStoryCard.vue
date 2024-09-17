@@ -1,51 +1,63 @@
 <template>
     <div class="border-1 rounded-lg flex shadow-xl">
-    <!-- Image -->
-    <img :src="book.avatar" alt="Book image" class="w-24 h-32 mr-4 rounded-l-lg" />
+        <!-- Image -->
+        <img :src="book.avatar" alt="Book image" class="w-36 h-auto mr-4 rounded-l-lg" />
 
-    <!-- Info -->
-    <div class="flex-grow p-2">
-        <div class="flex">
-            <h3 class="text-left font-semibold text-lg">{{ book.title }}</h3>
-            <span class="ml-auto text-sm text-gray-400 flex items-center">
-                <!-- Icon mắt và lượt xem -->
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor"
-                    class="w-5 h-5 m-1 pt-0.5">
-                    <path d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z" />
-                    <path fill-rule="evenodd"
-                        d="M1.38 8.28a.87.87 0 0 1 0-.566 7.003 7.003 0 0 1 13.238.006.87.87 0 0 1 0 .566A7.003 7.003 0 0 1 1.379 8.28ZM11 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"
-                        clip-rule="evenodd" />
-                </svg>
-                <span class="mr-4">{{ book.views.toLocaleString() }}</span>
+        <!-- Info -->
+        <div class="flex-grow p-2">
+            <div class="flex">
+                <h3 class="text-left font-semibold text-lg">{{ book.title }}</h3>
+                <span class="ml-auto text-sm text-gray-400 flex items-center">
+                    <!-- Icon mắt và lượt xem -->
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" class="w-5 h-5 m-1 pt-0.5">
+                        <path d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z" />
+                        <path
+                            fill-rule="evenodd"
+                            d="M1.38 8.28a.87.87 0 0 1 0-.566 7.003 7.003 0 0 1 13.238.006.87.87 0 0 1 0 .566A7.003 7.003 0 0 1 1.379 8.28ZM11 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"
+                            clip-rule="evenodd"
+                        />
+                    </svg>
+                    <span class="mr-4">{{ book.views.toLocaleString() }}</span>
 
-                <!-- Icon trái tim và bình chọn -->
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor"
-                    class="size-5 m-1">
+                    <!-- Icon trái tim và bình chọn -->
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" class="size-5 m-1">
+                        <path
+                            d="M2 6.342a3.375 3.375 0 0 1 6-2.088 3.375 3.375 0 0 1 5.997 2.26c-.063 2.134-1.618 3.76-2.955 4.784a14.437 14.437 0 0 1-2.676 1.61c-.02.01-.038.017-.05.022l-.014.006-.004.002h-.002a.75.75 0 0 1-.592.001h-.002l-.004-.003-.015-.006a5.528 5.528 0 0 1-.232-.107 14.395 14.395 0 0 1-2.535-1.557C3.564 10.22 1.999 8.558 1.999 6.38L2 6.342Z"
+                        />
+                    </svg>
+                    <span>{{ book.votes.toLocaleString() }}</span>
+                </span>
+            </div>
+
+            <div class="flex items-center mb-2">
+                <span class="text-sm">{{ book.latestChapter.number }} Chương</span>
+
+                <!-- Star -->
+                <span class="text-sm ml-4 mr-1 my-0.5">{{ book.rating }}</span>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-4 text-yellow-500 my-1 mr-auto">
                     <path
-                        d="M2 6.342a3.375 3.375 0 0 1 6-2.088 3.375 3.375 0 0 1 5.997 2.26c-.063 2.134-1.618 3.76-2.955 4.784a14.437 14.437 0 0 1-2.676 1.61c-.02.01-.038.017-.05.022l-.014.006-.004.002h-.002a.75.75 0 0 1-.592.001h-.002l-.004-.003-.015-.006a5.528 5.528 0 0 1-.232-.107 14.395 14.395 0 0 1-2.535-1.557C3.564 10.22 1.999 8.558 1.999 6.38L2 6.342Z" />
+                        fill-rule="evenodd"
+                        d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.006 5.404.434c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.434 2.082-5.005Z"
+                        clip-rule="evenodd"
+                    />
                 </svg>
-                <span>{{ book.votes.toLocaleString() }}</span>
-            </span>
-        </div>
-        <div class="flex items-center mb-2">
-            <span class="text-sm">{{ book.latestChapter.number }} Chương</span>
-            <span class="text-sm ml-4 mr-1 my-0.5">{{ book.rating }}</span>
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
-                class="size-4 text-yellow-500 my-1 mr-auto">
-                <path fill-rule="evenodd"
-                    d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.006 5.404.434c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.434 2.082-5.005Z"
-                    clip-rule="evenodd" />
-            </svg>
-        </div>
+            </div>
 
-        <div class="text-sm text-gray-400 mb-2 space-x-2">
-            <span v-for="tag in book.tags" :key="tag" class="px-2 py-1 bg-gray-700 rounded-full">{{
-                tag }}</span>
+            <!-- Tags -->
+            <div class="text-sm mb-2 flex">
+                <span v-for="tag in book.tags" :key="tag" class="px-2 py-1 bg-gray-200 rounded-full mr-1">
+                    <i class="fas fa-tag pr-1"></i>
+                    <span>{{ tag }}</span>
+                </span>
+            </div>
+
+            <!-- Desscription -->
+            <p class="text-left text-sm text-gray-400">{{ book.description }}</p>
+
+            <!-- ReadBook Button -->
+            <a href="#" class="text-blue-600 mt-2 inline-block">ĐỌC TRUYỆN</a>
         </div>
-        <p class="text-left text-sm text-gray-400">{{ book.description }}</p>
-        <a href="#" class="text-blue-600 mt-2 inline-block">ĐỌC TRUYỆN</a>
     </div>
-</div>
 </template>
 <script>
 export default {

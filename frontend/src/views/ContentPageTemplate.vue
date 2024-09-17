@@ -17,9 +17,9 @@
 </template>
 
 <script>
-import Navbar from "../components/Navbar.vue";
-import Footer from "../components/Footer.vue";
-import AuthMain from "../components/authentication/AuthMain.vue";
+import Navbar from '../components/Navbar.vue';
+import Footer from '../components/Footer.vue';
+import AuthMain from '../components/authentication/AuthMain.vue';
 export default {
     components: {
         Navbar,
