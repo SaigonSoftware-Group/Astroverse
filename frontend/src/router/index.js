@@ -1,6 +1,6 @@
 import { createRouter, createWebHistory } from "vue-router";
 
-import HomePage from "../views/home/HomePage.vue";
+import HomePage from "../views/contents/HomePage.vue";
 import LoginPage from "../views/LoginPage.vue";
 import ReadingPage from "../views/ReadingPage.vue";
 import ReviewPage from "../views/ReviewPage.vue";
