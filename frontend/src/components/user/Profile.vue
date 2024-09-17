@@ -1,83 +1,104 @@
 <template>
-    <div class="profile-page bg-white min-h-screen">
-        <!-- Header with Background and Profile Info -->
-        <div class="bg-teal-600 h-96 flex items-center justify-center">
-            <div class="text-center">
-                <div
-                    class="bg-white w-24 h-24 mx-auto rounded-full flex items-center justify-center text-3xl font-bold text-teal-600 mt-10">
-                    I <!-- Replace with user initials or image -->
-                </div>
-                <h1 class="text-white font-bold text-xl mt-4">Lộc Lê</h1>
-                <p class="text-white">@lc1869</p>
-                <div class="flex justify-center mt-2 space-x-4">
-                    <div>
-                        <span class="text-white font-bold">0</span>
-                        <p class="text-sm text-gray-100">Tác phẩm</p>
-                    </div>
-                    <div>
-                        <span class="text-white font-bold">1</span>
-                        <p class="text-sm text-gray-100">Danh sách đọc</p>
-                    </div>
-                    <div>
-                        <span class="text-white font-bold">0</span>
-                        <p class="text-sm text-gray-100">Người theo dõi</p>
-                    </div>
-                </div>
-            </div>
-        </div>
+    <div class="flex-grow flex items-center justify-center w-full mx-auto">
+        <div class="w-full profile-page bg-white min-h-screen">
+            <div>
+                <!-- Header with Background and Profile Info -->
+                <div class="bg-white flex justify-center py-8 border-b border-gray-300 mt-24">
+                    <div class="flex w-3/5 items-center gap-8">
+                        <!-- Profile Image -->
+                        <div class="w-1/4 ml-8 flex justify-center">
+                            <img class="rounded-full border-2 border-gray-300 w-40 h-40" src="../../assets/images/logo.jpg" alt="Profile" />
+                        </div>
 
-        <!-- Tabs for Profile Info -->
-        <div class="mt-8">
-            <div class="text-center space-x-8 border-b-2">
-                <button class="px-4 py-2 border-b-4 border-orange-600 text-orange-600 font-bold focus:outline-none">
-                    Giới thiệu
-                </button>
-                <button class="px-4 py-2 text-gray-500 hover:text-black focus:outline-none">
-                    Hội Thoại
-                </button>
-                <button class="px-4 py-2 text-gray-500 hover:text-black focus:outline-none">
-                    Đang theo dõi
-                </button>
-            </div>
-        </div>
+                        <!-- Profile Info -->
+                        <div class="w-3/4 flex flex-col justify-center gap-4">
+                            <!-- Username, Verification, and Action Buttons -->
+                            <div class="flex items-center space-x-4 gap-10">
+                                <div class="">
+                                    <h1 class="text-2xl">lộc lê</h1>
+                                </div>
 
-        <!-- Profile Description and Add Description Section -->
-        <div class="flex justify-center mt-8">
-            <div class="w-3/5 grid grid-cols-1 md:grid-cols-2 gap-8">
-                <!-- Left Panel for Adding Description -->
-                <div class="bg-gray-100 p-4 rounded-lg shadow-md text-center">
-                    <p class="text-gray-600 mb-4">Giúp mọi người biết đến bạn</p>
-                    <button class="bg-orange-600 text-white px-4 py-2 rounded-full hover:bg-orange-700">
-                        Thêm Mô Tả
-                    </button>
-                    <p class="text-gray-500 mt-4">Đã tham gia tháng 2 4, 2020</p>
-                    <div class="mt-4 flex justify-center space-x-4">
-                        <!-- Social Icons -->
-                        <a href="#" class="text-blue-600"><i class="fab fa-facebook"></i></a>
-                        <a href="#" class="text-blue-400"><i class="fab fa-twitter"></i></a>
-                        <a href="#" class="text-pink-600"><i class="fab fa-tumblr"></i></a>
-                        <a href="#" class="text-red-500"><i class="fas fa-envelope"></i></a>
-                    </div>
-                </div>
-
-                <!-- Right Panel for Works -->
-                <div class="bg-white p-4 rounded-lg shadow-md">
-                    <h2 class="text-lg font-bold text-gray-700">Truyện của lộc lê</h2>
-                    <div class="mt-4">
-                        <!-- Work Card -->
-                        <div class="bg-gray-100 p-4 rounded-lg shadow-md flex items-center justify-between">
-                            <div>
-                                <p class="text-gray-700">Truyện Chưa Có Tiêu Đề</p>
-                                <span class="text-gray-500 text-sm">Bản thảo (chỉ hiển thị với bạn)</span>
+                                <div class="flex item-center ml-auto space-x-4">
+                                    <button class="bg-gray-200 px-4 py-1 rounded text-sm">Theo dõi</button>
+                                    <button class="bg-gray-200 px-4 py-1 rounded text-sm">Nhắn tin</button>
+                                    <button class="bg-gray-200 px-4 py-1 rounded text-sm">...</button>
+                                </div>
                             </div>
-                            <button class="text-gray-400 hover:text-black">
-                                <i class="fas fa-cog"></i>
+
+                            <!-- Stats Section -->
+                            <div class="flex space-x-8">
+                                <p><span class="font-bold">0</span> Tác phẩm</p>
+                                <p><span class="font-bold">1</span> Danh sách đọc</p>
+                                <p><span class="font-bold">0</span> Người theo dõi</p>
+                            </div>
+                            <div class="gap-2">
+                                <!-- Username (handle) -->
+                                <p class="text-m">Loc Phuoc</p>
+                                <p class="text-sm text-gray-500">@lc1869</p>
+
+                                <p class="text-m mt-2">My name is Le Nguyen Phuoc Loc</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <!-- Tabs for Profile Info -->
+                    <div class="mt-2 justify-center">
+                        <div class="text-center space-x-8 border-b-2">
+                            <!-- Giới thiệu Tab -->
+                            <button
+                                class="px-4 py-2 focus:outline-none"
+                                :class="activeTab === 'introduce' ? 'font-bold border-b-4 border-blue-500 text-blue-500' : 'text-gray-500 hover:text-black'"
+                                @click="setActiveTab('introduce')"
+                            >
+                                Giới thiệu
+                            </button>
+
+                            <!-- Tủ Truyện Tab -->
+                            <button
+                                class="px-4 py-2 focus:outline-none"
+                                :class="activeTab === 'bookshelf' ? 'font-bold border-b-4 border-blue-500 text-blue-500' : 'text-gray-500 hover:text-black'"
+                                @click="setActiveTab('bookshelf')"
+                            >
+                                Tủ Truyện
+                            </button>
+
+                            <!-- Vật phẩm Tab -->
+                            <button
+                                class="px-4 py-2 focus:outline-none"
+                                :class="activeTab === 'artifact' ? 'font-bold border-b-4 border-blue-500 text-blue-500' : 'text-gray-500 hover:text-black'"
+                                @click="setActiveTab('artifact')"
+                            >
+                                Vật phẩm
+                            </button>
+
+                            <!-- Quản lí tài khoản Tab -->
+                            <button
+                                class="px-4 py-2 focus:outline-none"
+                                :class="activeTab === 'account' ? 'font-bold border-b-4 border-blue-500 text-blue-500' : 'text-gray-500 hover:text-black'"
+                                @click="setActiveTab('account')"
+                            >
+                                Quản lí tài khoản
+                            </button>
+
+                            <!-- Cài đặt Tab -->
+                            <button
+                                class="px-4 py-2 focus:outline-none"
+                                :class="activeTab === 'setting' ? 'font-bold border-b-4 border-blue-500 text-blue-500' : 'text-gray-500 hover:text-black'"
+                                @click="setActiveTab('setting')"
+                            >
+                                Cài đặt
                             </button>
                         </div>
                     </div>
-                    <button class="bg-orange-600 text-white px-4 py-2 rounded-full hover:bg-orange-700 mt-4">
-                        Tạo Danh sách Đọc
-                    </button>
+
+                    <!-- Tab content -->
+                    <Intro v-if="activeTab === 'introduce'" />
+                    <BookShelf v-if="activeTab === 'bookshelf'" />
+                    <Artifact v-if="activeTab === 'artifact'" />
+                    <Account v-if="activeTab === 'account'" />
+                    <Setting v-if="activeTab === 'setting'" />
                 </div>
             </div>
         </div>
@@ -85,18 +106,48 @@
 </template>
 
 <script>
+import Intro from "./Intro.vue";
+import BookShelf from "./BookShelf.vue";
+import Artifact from "./Artifact.vue";
+import Account from "./Account.vue";
+import Setting from "./Setting.vue";
+
 export default {
+    components: {
+        Intro,
+        BookShelf,
+        Artifact,
+        Account,
+        Setting,
+    },
     data() {
         return {
-            // Add any dynamic data here, such as profile information, works, etc.
+            activeTab: "introduce", // Default active tab
         };
     },
     methods: {
-        // Any methods related to editing or updating the profile can go here
-    }
+        setActiveTab(tab) {
+            this.activeTab = tab;
+            localStorage.setItem("activeTab", tab); // Save the active tab to localStorage
+        },
+    },
+    mounted() {
+        // On mount, check if there's a saved tab in localStorage
+        const savedTab = localStorage.getItem("activeTab");
+        if (savedTab) {
+            this.activeTab = savedTab; // Restore the active tab from localStorage
+        }
+    },
 };
 </script>
 
 <style scoped>
+.profile-navbar {
+    background-color: #ffffff;
+}
+.profile-page {
+    background-color: #f5f6fa;
+}
+
 /* Custom styles can go here */
 </style>
