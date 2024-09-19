@@ -103,10 +103,12 @@
 </template>
 
 <script>
+import PagePagination from '../PagePagination.vue';
 import XStoryCard from "../storycard/XStoryCard.vue";
 export default {
     components: {
         XStoryCard,
+        PagePagination,
     },
     data() {
         return {
