@@ -27,7 +27,7 @@
             </div>
 
             <!-- Left Panel with User Data (shown if user has data) -->
-            <div v-else>
+            <div v-else class="h-3/4">
                 <!-- This is the tab switching div with icons -->
                 <div class="flex justify-center">
                     <!-- Basic Info Tab -->
