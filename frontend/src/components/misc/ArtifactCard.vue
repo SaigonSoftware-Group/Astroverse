@@ -1,9 +1,9 @@
 <template>
-    <div class="relative flex flex-col items-center bg-zinc-300 shadow-md rounded-3xl w-full sm:w-1/4 lg:w-1/5 group">
+    <div class="relative  flex flex-col items-center bg-zinc-300 shadow-md rounded-3xl w-full sm:w-1/4 lg:w-1/5 group">
         <!-- Main Card Clickable for Details -->
-        <div class="relative bg-slate-800 text-white rounded-3xl overflow-hidden shadow-md group cursor-pointer">
+        <div class="relative min-h-[300px] bg-slate-800 text-white rounded-3xl overflow-hidden shadow-md group cursor-pointer">
             <!-- Artifact Image -->
-            <img :src="artifact.image" alt="Artifact Image" class="w-full h-40 object-cover transition-transform duration-300 group-hover:scale-105" />
+            <img :src="artifact.image" alt="Artifact Image" class="w-full h-60 object-cover transition-transform duration-300 group-hover:scale-105" />
             <!-- Artifact Name and Price -->
             <div class="p-3">
                 <p class="text-center text-slate-300 font-medium truncate">
