@@ -29,6 +29,7 @@ export default {
 
             books: [
                 {
+                    id: 1,
                     avatar: new URL("../../assets/images/bookImages/avatar1.jfif", import.meta.url).href,
                     title: "Kẻ Sống Sót Vua Kiếm",
                     views: "292,168",
@@ -43,9 +44,11 @@ export default {
                     },
                     rating: "5",
                     tags: ["Trinh thám", "Phiêu lưu"],
-                    description: "Nano Machine là một trong những webtoon đang làm mưa làm gió trong làng truyện tranh Hàn Quốc, đặc biệt là đối với fan của thể loại võ hiệp. Với cốt truyện độc đáo, pha trộn giữa công nghệ hiện đại và võ thuật cổ truyền, Nano Machine nhanh chóng thu hút lượng độc giả lớn ngay từ những chương đầu tiên.",
+                    description:
+                        "Nano Machine là một trong những webtoon đang làm mưa làm gió trong làng truyện tranh Hàn Quốc, đặc biệt là đối với fan của thể loại võ hiệp. Với cốt truyện độc đáo, pha trộn giữa công nghệ hiện đại và võ thuật cổ truyền, Nano Machine nhanh chóng thu hút lượng độc giả lớn ngay từ những chương đầu tiên.",
                 },
                 {
+                    id: 2,
                     avatar: new URL("../../assets/images/bookImages/avatar2.jfif", import.meta.url).href,
                     title: "Đường Tới Vương Vị",
                     views: "100,200",
@@ -64,6 +67,7 @@ export default {
                 },
 
                 {
+                    id: 3,
                     avatar: new URL("../../assets/images/bookImages/avatar3.jfif", import.meta.url).href,
                     title: "Thế Giới Ma Thuật",
                     views: "450,300",
@@ -81,6 +85,7 @@ export default {
                     tags: ["Hành động", "Hài hước"],
                 },
                 {
+                    id: 4,
                     avatar: new URL("../../assets/images/bookImages/avatar4.jfif", import.meta.url).href,
                     title: "Lửa Thiêng Trời Cao",
                     views: "315,999",
@@ -98,6 +103,7 @@ export default {
                     tags: ["Võ thuật", "Phiêu lưu"],
                 },
                 {
+                    id: 5,
                     avatar: new URL("../../assets/images/bookImages/avatar5.jfif", import.meta.url).href,
                     title: "Thợ Săn Huyền Thoại",
                     views: "220,110",
@@ -115,6 +121,7 @@ export default {
                     tags: ["Drama", "Huyền bí"],
                 },
                 {
+                    id: 6,
                     avatar: new URL("../../assets/images/bookImages/avatar6.jfif", import.meta.url).href,
                     title: "Người Hùng Bóng Tối",
                     views: "180,450",
@@ -132,6 +139,7 @@ export default {
                     tags: ["Tái sinh", "Vua chúa"],
                 },
                 {
+                    id: 7,
                     avatar: new URL("../../assets/images/bookImages/avatar7.jfif", import.meta.url).href,
                     title: "Thợ Săn Tử Thần",
                     views: "200,500",
@@ -149,6 +157,7 @@ export default {
                     tags: ["Hành động", "Giả tưởng"],
                 },
                 {
+                    id: 8,
                     avatar: new URL("../../assets/images/bookImages/avatar8.jfif", import.meta.url).href,
                     title: "Hoàng Tử Học Đường",
                     views: "150,320",
@@ -166,6 +175,7 @@ export default {
                     tags: ["Lãng mạn", "Học đường"],
                 },
                 {
+                    id: 9,
                     avatar: new URL("../../assets/images/bookImages/avatar9.jfif", import.meta.url).href,
                     title: "Vị Thần Báo Thù",
                     views: "300,750",
@@ -183,6 +193,7 @@ export default {
                     tags: ["Huyền bí", "Báo thù"],
                 },
                 {
+                    id: 10,
                     avatar: new URL("../../assets/images/bookImages/avatar10.jfif", import.meta.url).href,
                     title: "Cuộc Sống Tái Sinh",
                     views: "275,300",
@@ -200,6 +211,7 @@ export default {
                     tags: ["Tái sinh", "Phiêu lưu"],
                 },
                 {
+                    id: 11,
                     avatar: new URL("../../assets/images/bookImages/avatar11.jfif", import.meta.url).href,
                     title: "Kẻ Thống Trị Bóng Đêm",
                     views: "220,800",
@@ -217,6 +229,7 @@ export default {
                     tags: ["Kỳ ảo", "Thống trị"],
                 },
                 {
+                    id: 12,
                     avatar: new URL("../../assets/images/bookImages/avatar12.jfif", import.meta.url).href,
                     title: "Ký Ức Bất Tử",
                     views: "198,600",
@@ -403,8 +416,8 @@ export default {
                 </div>
 
                 <!-- List of Stories -->
-                <div class="grid grid-cols-2 gap-4 px-4">
-                    <XStoryCard v-for="book in paginatedBooks(Number(2), this.curPageOfRecomLst)" :key="book.id" :book="book" />
+                <div class="transition-transform grid grid-cols-2 gap-4 px-4">
+                    <XStoryCard v-for="book in paginatedBooks(Number(4), this.curPageOfRecomLst)" :key="book.id" :book="book" />
                 </div>
                 <PagePagination :currentPage="this.curPageOfRecomLst" :totalPages="this.totalPagesOfRecomLst" @previousPage="previousPage('recomList')" @nextPage="nextPage('recomList')" />
             </div>
