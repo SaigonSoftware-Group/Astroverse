@@ -55,7 +55,7 @@
             <p class="text-left text-sm text-gray-400 h-16 overflow-hidden">{{ book.description }}</p>
 
             <!-- ReadBook Button -->
-            <a href="#" class="text-blue-600 mt-2 inline-block">ĐỌC TRUYỆN</a>
+            <a href="review/:id" class="text-blue-600 mt-2 inline-block">ĐỌC TRUYỆN</a>
         </div>
     </div>
 </template>

@@ -1,5 +1,5 @@
 <template>
-    <Disclosure as="nav" class="shadow-lg rounded-lg backdrop-blur-xl backdrop-brightness-100 bg-white/45 fixed top-0 left-0 right-0 z-30 mx-20 mt-5" v-slot="{ open }">
+    <Disclosure as="nav" class="shadow-lg rounded-lg backdrop-blur-xl backdrop-brightness-150 bg-white/45 fixed top-0 left-0 right-0 z-30 mx-20 mt-5" v-slot="{ open }">
         <div class="mx-auto max-w-7xl px-2 sm:px-6 lg:px-8">
             <div class="relative flex h-16 items-center justify-between">
                 <div class="absolute inset-y-0 left-0 flex items-center sm:hidden">
@@ -66,13 +66,51 @@
                 </div>
 
                 <div class="flex items-center space-x-4">
-                    <button
-                        type="button"
-                        class="relative rounded-full bg-gray-100 p-1 text-gray-700 hover:text-black focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-gray-800"
-                    >
-                        <span class="sr-only">View notifications</span>
-                        <BellIcon class="h-6 w-6" aria-hidden="true" />
-                    </button>
+                    <Menu as="div" class="relative">
+                        <div>
+                            <!-- Notification Button with Badge -->
+                            <MenuButton
+                                class="relative rounded-full bg-gray-100 p-1 text-gray-700 hover:text-black focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-gray-800"
+                            >
+                                <span class="sr-only">View notifications</span>
+                                <BellIcon class="h-6 w-6" aria-hidden="true" />
+                                <!-- Notification Badge -->
+                                <span class="absolute top-0 right-0 inline-block w-2.5 h-2.5 bg-red-500 rounded-full ring-2 ring-white"></span>
+                            </MenuButton>
+                        </div>
+
+                        <!-- Transition for Notification Menu -->
+                        <transition
+                            enter-active-class="transition ease-out duration-100"
+                            enter-from-class="transform opacity-0 scale-95"
+                            enter-to-class="transform opacity-100 scale-100"
+                            leave-active-class="transition ease-in duration-75"
+                            leave-from-class="transform opacity-100 scale-100"
+                            leave-to-class="transform opacity-0 scale-95"
+                        >
+                            <!-- Notification Dropdown -->
+                            <MenuItems class="absolute right-0 z-10 mt-2 w-80 origin-top-right rounded-md bg-white py-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
+                                <!-- Sample Notification Item -->
+                                <MenuItem v-slot="{ active }">
+                                    <a href="#" :class="[active ? 'bg-gray-100' : '', 'flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:text-gray-900 transition']">
+                                        <i class="fa-solid fa-paper-plane"></i>
+                                        <!-- Icon -->
+                                        Thông báo số 1
+                                        <button class="ml-auto text-xs text-blue-500 hover:underline">Đánh dấu đã đọc</button>
+                                    </a>
+                                </MenuItem>
+
+                                <!-- Empty State Example -->
+                                <MenuItem v-slot="{ active }">
+                                    <p :class="[active ? 'bg-gray-100' : '', 'flex items-center gap-2 px-4 py-2 text-sm text-gray-500']">
+                                        <i class="fa-solid fa-bell-slash text-gray-400"></i>
+                                        <!-- No Notifications Icon -->
+                                        Không có thông báo mới
+                                    </p>
+                                </MenuItem>
+                            </MenuItems>
+                        </transition>
+                    </Menu>
 
                     <!-- User -->
                     <div v-if="isLoggedIn">
@@ -93,14 +131,31 @@
                                 leave-to-class="transform opacity-0 scale-95"
                             >
                                 <MenuItems class="absolute right-0 z-10 mt-2 w-48 origin-top-right rounded-md bg-white py-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
+                                    <!-- Profile Menu Item -->
                                     <MenuItem v-slot="{ active }">
-                                        <a href="/profile" :class="[active ? 'bg-gray-100' : '', 'block px-4 py-2 text-sm text-gray-700']">Your Profile</a>
+                                        <a href="/profile" :class="[active ? 'bg-gray-100' : '', 'flex items-center gap-2 block px-4 py-2 text-sm text-gray-700 hover:text-gray-900 transition']">
+                                            <i class="fa-solid fa-user text-gray-500"></i>
+                                            <!-- User Icon -->
+                                            Tài khoản của bạn
+                                        </a>
                                     </MenuItem>
+
+                                    <!-- Settings Menu Item -->
                                     <MenuItem v-slot="{ active }">
-                                        <a href="#" :class="[active ? 'bg-gray-100' : '', 'block px-4 py-2 text-sm text-gray-700']">Settings</a>
+                                        <a href="#" :class="[active ? 'bg-gray-100' : '', 'flex items-center gap-2 block px-4 py-2 text-sm text-gray-700 hover:text-gray-900 transition']">
+                                            <i class="fa-solid fa-cog text-gray-500"></i>
+                                            <!-- Settings Icon -->
+                                            Cài đặt
+                                        </a>
                                     </MenuItem>
+
+                                    <!-- Logout Menu Item -->
                                     <MenuItem v-slot="{ active }">
-                                        <a href="#" :class="[active ? 'bg-gray-100' : '', 'block px-4 py-2 text-sm text-gray-700']">Sign out</a>
+                                        <a href="#" :class="[active ? 'bg-gray-100' : '', 'flex items-center gap-2 block px-4 py-2 text-sm text-gray-700 hover:text-gray-900 transition']">
+                                            <i class="fa-solid fa-sign-out-alt text-gray-500"></i>
+                                            <!-- Logout Icon -->
+                                            Đăng xuất
+                                        </a>
                                     </MenuItem>
                                 </MenuItems>
                             </transition>
