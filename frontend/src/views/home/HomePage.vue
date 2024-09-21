@@ -43,7 +43,7 @@ export default {
                     },
                     rating: "5",
                     tags: ["Trinh thám", "Phiêu lưu"],
-                    description: "(Nano Machine) Tân binh mới trong làng truyện tranh Võ hiệp Hàn Quốc...",
+                    description: "Nano Machine là một trong những webtoon đang làm mưa làm gió trong làng truyện tranh Hàn Quốc, đặc biệt là đối với fan của thể loại võ hiệp. Với cốt truyện độc đáo, pha trộn giữa công nghệ hiện đại và võ thuật cổ truyền, Nano Machine nhanh chóng thu hút lượng độc giả lớn ngay từ những chương đầu tiên.",
                 },
                 {
                     avatar: new URL("../../assets/images/bookImages/avatar2.jfif", import.meta.url).href,
@@ -319,7 +319,7 @@ export default {
 </script>
 
 <template>
-    <div>
+    <div class="bg-slate-100">
         <!-- Header -->
         <Header />
 
@@ -412,10 +412,6 @@ export default {
     </div>
 </template>
 <style scoped>
-.homepage {
-    background-color: #e7ebed;
-}
-
 .carousel-images img {
     max-height: 320px;
     /* Giới hạn chiều cao của ảnh trong carousel */
