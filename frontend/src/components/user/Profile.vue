@@ -92,13 +92,13 @@
                             </button>
                         </div>
                     </div>
-
-                    <!-- Tab content -->
-                    <Intro v-if="activeTab === 'introduce'" />
-                    <BookShelf v-if="activeTab === 'bookshelf'" />
-                    <Artifact v-if="activeTab === 'artifact'" />
-                    <Account v-if="activeTab === 'account'" />
-                    <Setting v-if="activeTab === 'setting'" />
+                    <div class="min-h-[360px]">
+                        <Intro v-if="activeTab === 'introduce'" />
+                        <BookShelf v-else-if="activeTab === 'bookshelf'" />
+                        <Artifact v-else-if="activeTab === 'artifact'" />
+                        <Account v-else-if="activeTab === 'account'" />
+                        <Setting v-else-if="activeTab === 'setting'" />
+                    </div>
                 </div>
             </div>
         </div>
@@ -148,6 +148,14 @@ export default {
 .profile-page {
     background-color: #f5f6fa;
 }
+.fade-enter-active,
+.fade-leave-active {
+    transition: opacity 0.5s ease;
+}
 
+.fade-enter-from,
+.fade-leave-to {
+    opacity: 0;
+}
 /* Custom styles can go here */
 </style>
