@@ -52,7 +52,7 @@
             </div>
 
             <!-- Desscription -->
-            <p class="text-left text-sm text-gray-400">{{ book.description }}</p>
+            <p class="text-left text-sm text-gray-400 h-16 overflow-hidden">{{ book.description }}</p>
 
             <!-- ReadBook Button -->
             <a href="#" class="text-blue-600 mt-2 inline-block">ĐỌC TRUYỆN</a>
