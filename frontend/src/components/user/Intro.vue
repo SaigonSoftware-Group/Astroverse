@@ -27,14 +27,18 @@
             </div>
 
             <!-- Left Panel with User Data (shown if user has data) -->
-            <div v-else>
+            <div v-else class="h-3/4">
                 <!-- This is the tab switching div with icons -->
                 <div class="flex justify-center">
                     <!-- Basic Info Tab -->
                     <div
                         @click="switchTab('info')"
-                        :class="{ 'text-blue-500': activeTab === 'info', 'bg-white': activeTab === 'info', 'text-gray-500': activeTab !== 'info' }"
-                        class="cursor-pointer flex flex-col items-center rounded-t-full p-2 transition-color duration-300 justify-center w-1/2"
+                        :class="{
+                            'text-blue-500': activeTab === 'info',
+                            'bg-white': activeTab === 'info',
+                            'text-gray-500': activeTab !== 'info',
+                        }"
+                        class="cursor-pointer flex flex-col items-center rounded-t-full p-2 transition-color duration-300 justify-center w-1/3"
                     >
                         <i class="fas fa-user text-2xl"></i>
                     </div>
@@ -42,14 +46,30 @@
                     <!-- Achievements Tab -->
                     <div
                         @click="switchTab('achievement')"
-                        :class="{ 'text-blue-500': activeTab === 'achievement', 'bg-white': activeTab === 'achievement', 'text-gray-500': activeTab !== 'achievement' }"
-                        class="cursor-pointer flex flex-col items-center rounded-t-full p-2 transition-color duration-300 justify-center w-1/2"
+                        :class="{
+                            'text-blue-500': activeTab === 'achievement',
+                            'bg-white': activeTab === 'achievement',
+                            'text-gray-500': activeTab !== 'achievement',
+                        }"
+                        class="cursor-pointer flex flex-col items-center rounded-t-full p-2 transition-color duration-300 justify-center w-1/3"
                     >
                         <i class="fas fa-trophy text-2xl"></i>
                     </div>
+
+                    <!-- Experiences Tab -->
+                    <div
+                        @click="switchTab('experience')"
+                        :class="{
+                            'text-blue-500': activeTab === 'experience',
+                            'bg-white': activeTab === 'experience',
+                            'text-gray-500': activeTab !== 'experience',
+                        }"
+                        class="cursor-pointer flex flex-col items-center rounded-t-full p-2 transition-color duration-300 justify-center w-1/3"
+                    >
+                        <i class="fas fa-chart-line text-2xl"></i>
+                    </div>
                 </div>
 
-                <!-- This is the content of each tab with animation -->
                 <transition name="fade" mode="out-in">
                     <!-- Info Tab Content -->
                     <div class="bg-white h-1/2 rounded-r-3xl rounded-b-3xl p-6 flex flex-col shadow-2xl" v-if="activeTab === 'info'" key="info">
@@ -94,9 +114,11 @@
                             </div>
                             <div class="ml-auto pt-3">
                                 <!-- Copy icon with text -->
-                                <button @click="copyLink" class="ml-auto flex items-center rounded-full bg-blue-100 px-4 p-2 text-gray-500 hover:bg-blue-500 hover:text-slate-100 transition-colors duration-300">
+                                <button
+                                    @click="copyLink"
+                                    class="ml-auto flex items-center rounded-full bg-blue-100 px-4 p-2 text-gray-500 hover:bg-blue-500 hover:text-slate-100 transition-colors duration-300"
+                                >
                                     <i class="fas fa-clipboard mr-2"></i>
-                                    <!-- Clipboard icon -->
                                     Copy Link
                                 </button>
                             </div>
@@ -131,6 +153,29 @@
                                 </div>
                             </div>
                         </div>
+                    </div>
+
+                    <!-- Experiences Tab Content -->
+                    <div class="bg-white rounded-l-3xl rounded-b-3xl p-6 flex flex-col shadow-2xl" v-else-if="activeTab === 'experience'" key="experience">
+                        <!-- Experience Progress Bar -->
+                        <h2 class="text-lg font-semibold mb-2">Experience Progress</h2>
+                        <div class="flex items-center space-x-2 mb-4">
+                            <!-- Level Start -->
+                            <span class="text-sm font-bold text-gray-700">Level 1</span>
+
+                            <!-- Experience Bar -->
+                            <div class="relative flex-1 h-6 bg-gray-200 rounded-full overflow-hidden">
+                                <div class="absolute left-0 top-0 h-full bg-blue-500 rounded-full" :style="{ width: experiencePercent + '%' }"></div>
+                                <!-- Experience Score Text -->
+                                <span class="absolute inset-0 flex justify-center items-center text-white font-bold"> {{ experienceScore }} XP </span>
+                            </div>
+
+                            <!-- Level End -->
+                            <span class="text-sm font-bold text-gray-700">Level 2</span>
+                        </div>
+
+                        <!-- Additional Information -->
+                        <p class="text-gray-600">You are {{ experiencePercent }}% of the way to the next level!</p>
                     </div>
                 </transition>
             </div>
@@ -175,7 +220,7 @@ export default {
     data() {
         return {
             activeTab: "info", // Default to "info" tab
-
+            experiencePercent: 10, // Experience score
             userData: null, // If null, left panel is shown; if userData exists, right panel is shown.
             showModal: false,
             publishedBooks: [
