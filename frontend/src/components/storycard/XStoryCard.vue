@@ -1,5 +1,5 @@
 <template>
-    <div class="border-1 rounded-lg flex shadow-xl">
+    <div class="border-1 rounded-lg flex shadow-xl mb-7">
         <!-- Image -->
         <img :src="book.avatar" alt="Book image" class="w-36 h-auto mr-4 rounded-l-lg" />
 

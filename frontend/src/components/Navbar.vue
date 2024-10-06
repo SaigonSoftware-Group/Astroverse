@@ -22,15 +22,47 @@
                     </div>
                     <div class="hidden sm:block sm:ml-6">
                         <div class="flex space-x-4">
+                            <Menu as="div" class="relative">
+                                <!-- Sử dụng MenuButton trực tiếp cho nút "THỂ LOẠI" -->
+                                <MenuButton class="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-700 rounded-md hover:bg-blue-500 hover:text-white"> THỂ LOẠI </MenuButton>
+
+                                <!-- Menu Items hiển thị khi nhấn vào MenuButton -->
+                                <transition
+                                    enter-active-class="transition ease-out duration-100"
+                                    enter-from-class="transform opacity-0 scale-95"
+                                    enter-to-class="transform opacity-100 scale-100"
+                                    
+                                    leave-active-class="transition ease-in duration-75"
+                                    leave-from-class="transform opacity-100 scale-100"
+                                    leave-to-class="transform opacity-0 scale-95"
+                                >
+                                    <MenuItems
+                                        class="grid grid-cols-4 absolute left-0 z-20 mt-4 width-custom origin-top-left rounded-md bg-white py-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none"
+                                    >
+                                        <!-- Hiển thị các mục từ categories -->
+                                        <MenuItem v-for="(item, index) in categories" :key="index" v-slot="{ active }">
+                                            <a :href="item.href" :class="[active ? 'bg-gray-100' : '', 'flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:text-gray-900 transition']">
+                                                {{ item.name }}
+                                            </a>
+                                        </MenuItem>
+                                    </MenuItems>
+                                </transition>
+                            </Menu>
+
+                            <!-- Các mục khác của navbar -->
                             <a
                                 v-for="item in navigation"
                                 :key="item.name"
                                 :href="item.href"
-                                :class="[item.current ? 'bg-gray-900 text-white' : 'text-gray-700 hover:bg-blue-6f00 hover:text-white', 'rounded-md px-3 py-2 text-sm font-medium']"
+                                :class="[item.current ? 'bg-gray-900 text-white' : 'text-gray-700 hover:bg-blue-500 hover:text-white', 'rounded-md px-3 py-2 text-sm font-medium']"
                                 :aria-current="item.current ? 'page' : undefined"
+                                @click.prevent="toggleMenu(item.name)"
                             >
                                 {{ item.name }}
                             </a>
+
+                            <!-- MenuDropDown -->
+                            <MenuDropDown v-if="showMenu === 'THỂ LOẠI'" :menuItems="categories" @close="showMenu = null" />
                         </div>
                     </div>
                 </div>
@@ -65,6 +97,7 @@
                     </form>
                 </div>
 
+                <!-- Notification and User Menu -->
                 <div class="flex items-center space-x-4">
                     <Menu as="div" class="relative">
                         <div>
@@ -142,7 +175,7 @@
 
                                     <!-- Settings Menu Item -->
                                     <MenuItem v-slot="{ active }">
-                                        <a href="#" :class="[active ? 'bg-gray-100' : '', 'flex items-center gap-2 block px-4 py-2 text-sm text-gray-700 hover:text-gray-900 transition']">
+                                        <a href="#" :class="[active ? 'bg-gray-100' : '', 'flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:text-gray-900 transition']">
                                             <i class="fa-solid fa-cog text-gray-500"></i>
                                             <!-- Settings Icon -->
                                             Cài đặt
@@ -151,7 +184,7 @@
 
                                     <!-- Logout Menu Item -->
                                     <MenuItem v-slot="{ active }">
-                                        <a href="#" :class="[active ? 'bg-gray-100' : '', 'flex items-center gap-2 block px-4 py-2 text-sm text-gray-700 hover:text-gray-900 transition']">
+                                        <a href="#" :class="[active ? 'bg-gray-100' : '', 'flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:text-gray-900 transition']">
                                             <i class="fa-solid fa-sign-out-alt text-gray-500"></i>
                                             <!-- Logout Icon -->
                                             Đăng xuất
@@ -201,17 +234,100 @@
     </Disclosure>
 </template>
 
-<script setup>
-import { ref } from "vue";
-import { useRouter } from "vue-router";
-import { defineEmits } from "vue";
+<script>
+import MenuDropDown from "./MenuDropDown.vue";
 import { Disclosure, DisclosureButton, DisclosurePanel, Menu, MenuButton, MenuItem, MenuItems } from "@headlessui/vue";
 import { Bars3Icon, BellIcon, XMarkIcon } from "@heroicons/vue/24/outline";
 
-const navigation = [
-    { name: "THỂ LOẠI", href: "#", current: false },
-    { name: "XẾP HẠNG", href: "#", current: false },
-];
-const emit = defineEmits(["open"]);
-const isLoggedIn = ref(true);
+export default {
+    components: {
+        MenuDropDown,
+        Disclosure,
+        DisclosureButton,
+        DisclosurePanel,
+        Menu,
+        MenuButton,
+        MenuItem,
+        MenuItems,
+        Bars3Icon,
+        BellIcon,
+        XMarkIcon,
+    },
+    data() {
+        return {
+            isLoggedIn: false,
+            showMenu: null,
+            navigation: [
+                { name: "XẾP HẠNG", href: "#", current: false },
+                { name: "PHÂN LOẠI", href: "#", current: false },
+                { name: "LỊCH SỬ", href: "#", current: false },
+            ],
+            categories: [
+                { name: "Tất cả", href: "#" },
+                { name: "Action", href: "#" },
+                { name: "Adventure", href: "#" },
+                { name: "Anime", href: "#" },
+                { name: "Chuyển Sinh", href: "#" },
+                { name: "Comedy", href: "#" },
+                { name: "Comic", href: "#" },
+                { name: "Cooking", href: "#" },
+                { name: "Cổ Đại", href: "#" },
+                { name: "Doujinshi", href: "#" },
+                { name: "Drama", href: "#" },
+                { name: "Đam Mỹ", href: "#" },
+                { name: "Fantasy", href: "#" },
+                { name: "Gender Bender", href: "#" },
+                { name: "Harem", href: "#" },
+                { name: "Historical", href: "#" },
+                { name: "Horror", href: "#" },
+                { name: "Josei", href: "#" },
+                { name: "Live action", href: "#" },
+                { name: "Manga", href: "#" },
+                { name: "Manhua", href: "#" },
+                { name: "Manhwa", href: "#" },
+                { name: "Martial Arts", href: "#" },
+                { name: "Mature", href: "#" },
+                { name: "Mecha", href: "#" },
+                { name: "Mystery", href: "#" },
+                { name: "Ngôn Tình", href: "#" },
+                { name: "Psychological", href: "#" },
+                { name: "Romance", href: "#" },
+                { name: "School Life", href: "#" },
+                { name: "Sci-fi", href: "#" },
+                { name: "Seinen", href: "#" },
+                { name: "Shoujo", href: "#" },
+                { name: "Shoujo Ai", href: "#" },
+                { name: "Shounen", href: "#" },
+                { name: "Shounen Ai", href: "#" },
+                { name: "Slice of Life", href: "#" },
+                { name: "Soft Yaoi", href: "#" },
+                { name: "Soft Yuri", href: "#" },
+                { name: "Sports", href: "#" },
+                { name: "Supernatural", href: "#" },
+                { name: "Thiếu Nhi", href: "#" },
+                { name: "Tragedy", href: "#" },
+                { name: "Trinh Thám", href: "#" },
+                { name: "Truyện scan", href: "#" },
+                { name: "Truyện Màu", href: "#" },
+                { name: "Webtoon", href: "#" },
+                { name: "Xuyên Không", href: "#" },
+                // Add more types as needed
+            ],
+        };
+    },
+    methods: {
+        toggleMenu(name) {
+            console.log("Toggling:", name);
+            this.showMenu = this.showMenu === name ? null : name;
+            console.log(this.showMenu);
+        },
+    },
+};
 </script>
+
+<style scoped>
+/* Add any specific styles here */
+.width-custom {
+    width: 650px;
+}
+</style>
