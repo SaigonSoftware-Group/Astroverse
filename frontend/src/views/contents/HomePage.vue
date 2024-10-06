@@ -276,26 +276,32 @@ export default {
     computed: {
         // Recent List Pagination
         totalPagesOfRecLst() {
-            return Math.ceil(this.books.length / (this.rowsPerPageOfRecLst * this.numberOfItemsInRecLst)); // Recent list pagination
+            return this.calculateTotalPages(this.rowsPerPageOfRecLst, this.numberOfItemsInRecLst);
         },
         paginatedRecList() {
-            const start = (this.curPageOfRecLst - 1) * this.rowsPerPageOfRecLst * this.numberOfItemsInRecLst;
-            const end = start + this.rowsPerPageOfRecLst * this.numberOfItemsInRecLst;
-            return this.books.slice(start, end); // Recent List items for current page
+            return this.paginateList(this.curPageOfRecLst, this.rowsPerPageOfRecLst, this.numberOfItemsInRecLst);
         },
 
         // Recommended List Pagination
         totalPagesOfRecomLst() {
-            return Math.ceil(this.books.length / (this.rowsPerPageOfRecomLst * this.numberOfItemsInRecomLst)); // Recommended list pagination
+            return this.calculateTotalPages(this.rowsPerPageOfRecomLst, this.numberOfItemsInRecomLst);
         },
         paginatedRecomList() {
-            const start = (this.curPageOfRecomLst - 1) * this.rowsPerPageOfRecomLst * this.numberOfItemsInRecomLst;
-            const end = start + this.rowsPerPageOfRecomLst * this.numberOfItemsInRecomLst;
-            return this.books.slice(start, end); // Recommended List items for current page
+            return this.paginateList(this.curPageOfRecomLst, this.rowsPerPageOfRecomLst, this.numberOfItemsInRecomLst);
         },
     },
 
     methods: {
+        calculateTotalPages(rowsPerPage, numberOfItems) {
+            return Math.ceil(this.books.length / (rowsPerPage * numberOfItems));
+        },
+
+        paginatedList(currentPage, rowsPerPage, numberOfItems) {
+            const start = (currentPage - 1) * rowsPerPage * numberOfItems;
+            const end = start + rowsPerPage * numberOfItems;
+            return this.books.slice(start, end);
+        },
+
         paginatedBooks(num, currentPage) {
             // console.log(num);
             const start = (currentPage - 1) * num; // Correct calculation
@@ -414,7 +420,12 @@ export default {
                     <!-- Grid layout cho các thẻ truyện -->
                     <div class="grid grid-cols-1 md:grid-cols-6 gap-4">
                         <!-- BookCard -->
-                        <router-link v-for="book in paginatedBooks(this.numberOfItemsInRecLst, this.curPageOfRecLst)" :key="book.id" :to="{ name: 'ReviewPage', params: { id: book.id } }" class="block">
+                        <router-link
+                            v-for="book in paginatedBooks(this.numberOfItemsInRecLst, this.curPageOfRecLst)"
+                            :key="book.id"
+                            :to="{ name: 'ReviewPage', params: { id: book.id } }"
+                            class="block"
+                        >
                             <YStoryCard :book="book" />
                         </router-link>
                     </div>
