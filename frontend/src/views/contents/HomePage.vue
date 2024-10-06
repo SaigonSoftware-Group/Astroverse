@@ -248,31 +248,49 @@ export default {
                 },
             ],
 
+            ratingBooks: [
+                { title: "Mạt Thế: Sinh Hoá Nguy Cơ", author: "Hàn Nhược Tuyết", views: 28841 },
+                { title: "Thượng Thương Chi Hạ: Tuyển Cổ Đệ Nhất Tiên", author: "", views: 19759 },
+                { title: "Thịnh Thế Diên Ninh", author: "", views: 18948 },
+                { title: "Ma Chủng", author: "", views: 17304 },
+                { title: "Ngôi Sao Hi Vọng", author: "", views: 13940 },
+                { title: "Nghịch Trần", author: "", views: 12827 },
+                { title: "Mỹ Thực Gia Tại Tu Tiên Giới", author: "", views: 12792 },
+                { title: "Ma Thần Thiên Quân", author: "", views: 12646 },
+                { title: "Ghế Số 12: Ta Tu Luyện Thành Một Cái Cây...", author: "", views: 10805 },
+                { title: "Trở Lại 2009 Ta Làm Lại Cuộc Đời", author: "", views: 10639 },
+            ],
+
             currentIndex: 0,
 
             curPageOfRecLst: 1, // Recent List
             rowsPerPageOfRecLst: 1,
+            numberOfItemsInRecLst: 6,
 
             curPageOfRecomLst: 1, // Recommended List
             rowsPerPageOfRecomLst: 1,
+            numberOfItemsInRecomLst: 4,
         };
     },
 
     computed: {
+        // Recent List Pagination
         totalPagesOfRecLst() {
-            return Math.ceil(this.books.length / (this.rowsPerPageOfRecLst * 6)); // Recent list pagination
-        },
-        totalPagesOfRecomLst() {
-            return Math.ceil(this.books.length / (this.rowsPerPageOfRecomLst * 2)); // Recommended list pagination
+            return Math.ceil(this.books.length / (this.rowsPerPageOfRecLst * this.numberOfItemsInRecLst)); // Recent list pagination
         },
         paginatedRecList() {
-            const start = (this.curPageOfRecLst - 1) * this.rowsPerPageOfRecLst * 6;
-            const end = start + this.rowsPerPageOfRecLst * 6;
+            const start = (this.curPageOfRecLst - 1) * this.rowsPerPageOfRecLst * this.numberOfItemsInRecLst;
+            const end = start + this.rowsPerPageOfRecLst * this.numberOfItemsInRecLst;
             return this.books.slice(start, end); // Recent List items for current page
         },
+
+        // Recommended List Pagination
+        totalPagesOfRecomLst() {
+            return Math.ceil(this.books.length / (this.rowsPerPageOfRecomLst * this.numberOfItemsInRecomLst)); // Recommended list pagination
+        },
         paginatedRecomList() {
-            const start = (this.curPageOfRecomLst - 1) * this.rowsPerPageOfRecomLst * 2;
-            const end = start + this.rowsPerPageOfRecomLst * 2;
+            const start = (this.curPageOfRecomLst - 1) * this.rowsPerPageOfRecomLst * this.numberOfItemsInRecomLst;
+            const end = start + this.rowsPerPageOfRecomLst * this.numberOfItemsInRecomLst;
             return this.books.slice(start, end); // Recommended List items for current page
         },
     },
@@ -396,7 +414,7 @@ export default {
                     <!-- Grid layout cho các thẻ truyện -->
                     <div class="grid grid-cols-1 md:grid-cols-6 gap-4">
                         <!-- BookCard -->
-                        <router-link v-for="book in paginatedBooks(Number(6), this.curPageOfRecLst)" :key="book.id" :to="{ name: 'ReviewPage', params: { id: book.id } }" class="block">
+                        <router-link v-for="book in paginatedBooks(this.numberOfItemsInRecLst, this.curPageOfRecLst)" :key="book.id" :to="{ name: 'ReviewPage', params: { id: book.id } }" class="block">
                             <YStoryCard :book="book" />
                         </router-link>
                     </div>
@@ -417,9 +435,57 @@ export default {
 
                 <!-- List of Stories -->
                 <div class="transition-transform grid grid-cols-2 gap-4 px-4">
-                    <XStoryCard v-for="book in paginatedBooks(Number(4), this.curPageOfRecomLst)" :key="book.id" :book="book" />
+                    <XStoryCard v-for="book in paginatedBooks(this.numberOfItemsInRecomLst, this.curPageOfRecomLst)" :key="book.id" :book="book" />
                 </div>
                 <PagePagination :currentPage="this.curPageOfRecomLst" :totalPages="this.totalPagesOfRecomLst" @previousPage="previousPage('recomList')" @nextPage="nextPage('recomList')" />
+            </div>
+
+            <!-- Top lượt đọc -->
+            <h2 class="text-2xl ml-4 text-left font-semibold">Xếp Hạng</h2>
+            <div class="grid grid-cols-2 gap-8 p-4 mx-auto">
+                <!-- Left column -->
+                <div>
+                    <div class="px-0 pb-2">
+                        <div class="flex items-center">
+                            <span class="text-red-700 font-bold">TOP LƯỢT ĐỌC</span>
+                            <hr class="flex-grow border-t border-gray-600 ml-4" />
+                            <a href="/rating">
+                                <i class="fas fa-angle-double-right text-red-700 ml-2"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <ul>
+                        <li v-for="(book, index) in ratingBooks.slice(0, 9)" :key="index" class="flex items-center py-2 border-b border-gray-200">
+                            <div class="pl-2 text-lg font-bold text-orange-500">{{ index + 1 }}</div>
+                            <div>
+                                <h3 class="ml-4 font-semibold text-gray-600">{{ book.title }}</h3>
+                            </div>
+                            <div class="text-gray-600 ml-auto">{{ book.views }}</div>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Right column -->
+                <div>
+                    <div class="px-0 pb-2">
+                        <div class="flex items-center">
+                            <span class="text-red-700 font-bold">TOP XYZ</span>
+                            <hr class="flex-grow border-t border-gray-600 ml-4" />
+                            <i class="fas fa-angle-double-right text-red-700 ml-2"></i>
+                        </div>
+                    </div>
+
+                    <ul>
+                        <li v-for="(book, index) in ratingBooks.slice(0, 9)" :key="index" class="flex items-center py-2 border-b border-gray-200">
+                            <div class="pl-2 text-lg font-bold text-orange-500">{{ index + 1 }}</div>
+                            <div>
+                                <h3 class="ml-4 font-semibold text-gray-600">{{ book.title }}</h3>
+                            </div>
+                            <div class="text-gray-600 ml-auto">{{ book.views }}</div>
+                        </li>
+                    </ul>
+                </div>
             </div>
         </div>
     </div>

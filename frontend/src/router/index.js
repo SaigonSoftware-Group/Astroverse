@@ -5,6 +5,7 @@ import LoginPage from "../views/LoginPage.vue";
 import ReadingPage from "../views/contents/ReadingPage.vue";
 import ReviewPage from "../views/contents/ReviewPage.vue";
 import ContentPageTemplate from "../views/ContentPageTemplate.vue";
+import RatingPage from "../views/contents/RatingPage.vue";
 
 const routes = [
     {
@@ -24,6 +25,7 @@ const routes = [
             { path: "home", name: "home", component: HomePage },
             { path: "profile", name: "profile", component: () => import("../components/user/Profile.vue") },
             { path: "review/:id", name: "ReviewPage", component: ReviewPage, props: true },
+            { path: "rating", name: "RatingPage", component: RatingPage, props: true },
         ],
     },
 ];
