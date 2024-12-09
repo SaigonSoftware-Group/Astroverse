@@ -249,16 +249,16 @@ export default {
             ],
 
             ratingBooks: [
-                { title: "Mạt Thế: Sinh Hoá Nguy Cơ", author: "Hàn Nhược Tuyết", views: 28841 },
-                { title: "Thượng Thương Chi Hạ: Tuyển Cổ Đệ Nhất Tiên", author: "", views: 19759 },
-                { title: "Thịnh Thế Diên Ninh", author: "", views: 18948 },
-                { title: "Ma Chủng", author: "", views: 17304 },
-                { title: "Ngôi Sao Hi Vọng", author: "", views: 13940 },
-                { title: "Nghịch Trần", author: "", views: 12827 },
-                { title: "Mỹ Thực Gia Tại Tu Tiên Giới", author: "", views: 12792 },
-                { title: "Ma Thần Thiên Quân", author: "", views: 12646 },
-                { title: "Ghế Số 12: Ta Tu Luyện Thành Một Cái Cây...", author: "", views: 10805 },
-                { title: "Trở Lại 2009 Ta Làm Lại Cuộc Đời", author: "", views: 10639 },
+                { id: 1, title: "Mạt Thế: Sinh Hoá Nguy Cơ", author: "Hàn Nhược Tuyết", views: 28841 },
+                { id: 2, title: "Thượng Thương Chi Hạ: Tuyển Cổ Đệ Nhất Tiên", author: "", views: 19759 },
+                { id: 3, title: "Thịnh Thế Diên Ninh", author: "", views: 18948 },
+                { id: 4, title: "Ma Chủng", author: "", views: 17304 },
+                { id: 5, title: "Ngôi Sao Hi Vọng", author: "", views: 13940 },
+                { id: 6, title: "Nghịch Trần", author: "", views: 12827 },
+                { id: 7, title: "Mỹ Thực Gia Tại Tu Tiên Giới", author: "", views: 12792 },
+                { id: 8, title: "Ma Thần Thiên Quân", author: "", views: 12646 },
+                { id: 9, title: "Ghế Số 12: Ta Tu Luyện Thành Một Cái Cây...", author: "", views: 10805 },
+                { id: 10, title: "Trở Lại 2009 Ta Làm Lại Cuộc Đời", author: "", views: 10639 },
             ],
 
             currentIndex: 0,
@@ -423,7 +423,7 @@ export default {
                         <router-link
                             v-for="book in paginatedBooks(this.numberOfItemsInRecLst, this.curPageOfRecLst)"
                             :key="book.id"
-                            :to="{ name: 'ReviewPage', params: { id: book.id } }"
+                            :to="{ name: 'ReviewPage', params: { bookID: book.id } }"
                             class="block"
                         >
                             <YStoryCard :book="book" />
@@ -445,7 +445,7 @@ export default {
                 </div>
 
                 <!-- List of Stories -->
-                <div class="transition-transform grid grid-cols-2 gap-4 px-4">
+                <div class="grid grid-cols-2 gap-6 px-4">
                     <XStoryCard v-for="book in paginatedBooks(this.numberOfItemsInRecomLst, this.curPageOfRecomLst)" :key="book.id" :book="book" />
                 </div>
                 <PagePagination :currentPage="this.curPageOfRecomLst" :totalPages="this.totalPagesOfRecomLst" @previousPage="previousPage('recomList')" @nextPage="nextPage('recomList')" />
@@ -469,9 +469,14 @@ export default {
                     <ul>
                         <li v-for="(book, index) in ratingBooks.slice(0, 9)" :key="index" class="flex items-center py-2 border-b border-gray-200">
                             <div class="pl-2 text-lg font-bold text-orange-500">{{ index + 1 }}</div>
-                            <div>
-                                <h3 class="ml-4 font-semibold text-gray-600">{{ book.title }}</h3>
-                            </div>
+
+                            <!-- Sử dụng router-link để điều hướng khi click vào book.title -->
+                            <router-link :to="{ name: 'ReviewPage', params: { bookID: book.id } }">
+                                <div class="cursor-pointer">
+                                    <h3 class="ml-4 font-semibold text-gray-600">{{ book.title }}</h3>
+                                </div>
+                            </router-link>
+
                             <div class="text-gray-600 ml-auto">{{ book.views }}</div>
                         </li>
                     </ul>
@@ -481,7 +486,7 @@ export default {
                 <div>
                     <div class="px-0 pb-2">
                         <div class="flex items-center">
-                            <span class="text-red-700 font-bold">TOP XYZ</span>
+                            <span class="text-red-700 font-bold">TOP LƯỢT YÊU THÍCH</span>
                             <hr class="flex-grow border-t border-gray-600 ml-4" />
                             <i class="fas fa-angle-double-right text-red-700 ml-2"></i>
                         </div>
@@ -490,9 +495,12 @@ export default {
                     <ul>
                         <li v-for="(book, index) in ratingBooks.slice(0, 9)" :key="index" class="flex items-center py-2 border-b border-gray-200">
                             <div class="pl-2 text-lg font-bold text-orange-500">{{ index + 1 }}</div>
-                            <div>
-                                <h3 class="ml-4 font-semibold text-gray-600">{{ book.title }}</h3>
-                            </div>
+                            <router-link :to="{ name: 'ReviewPage', params: { bookID: book.id } }">
+                                <div class="cursor-pointer">
+                                    <h3 class="ml-4 font-semibold text-gray-600">{{ book.title }}</h3>
+                                </div>
+                            </router-link>
+
                             <div class="text-gray-600 ml-auto">{{ book.views }}</div>
                         </li>
                     </ul>
