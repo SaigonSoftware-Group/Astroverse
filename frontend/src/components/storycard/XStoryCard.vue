@@ -1,5 +1,5 @@
 <template>
-    <div class="border-1 rounded-lg flex shadow-xl mb-7">
+    <div class="border-2 rounded-lg flex shadow-xl mb-1 transform transition-transform duration-300 hover:scale-105 hover:shadow-lg">
         <!-- Image -->
         <img :src="book.avatar" alt="Book image" class="w-36 h-auto mr-4 rounded-l-lg" />
 
@@ -55,7 +55,7 @@
             <p class="text-left text-sm text-gray-400 h-16 overflow-hidden">{{ book.description }}</p>
 
             <!-- ReadBook Button -->
-            <a href="review/:id" class="text-blue-600 mt-2 inline-block">ĐỌC TRUYỆN</a>
+            <a :href="'review/' + book.id" class="text-blue-600 mt-2 inline-block">ĐỌC TRUYỆN</a>
         </div>
     </div>
 </template>

@@ -255,7 +255,7 @@ export default {
     },
     data() {
         return {
-            isLoggedIn: false,
+            isLoggedIn: true,
             showMenu: null,
             navigation: [
                 { name: "XẾP HẠNG", href: "#", current: false },
