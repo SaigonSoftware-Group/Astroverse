@@ -61,47 +61,47 @@ export default {
             stories: [
                 {
                     title: "Thần Sấm Trở Lại",
-                    image: "https://cdn.builder.io/api/v1/image/assets/05477b1cdeec425aa2978d291c0d13fd/ae8944e78a44581c688071cdd0825f7066bfae602baca028ddbd9e4aeb822fd0?apiKey=05477b1cdeec425aa2978d291c0d13fd&",
+                    image: new URL("../../assets/images/ranking/top1.png", import.meta.url).href,
                     longTitle: false,
                 },
                 {
                     title: "Nơi Cuối Con Đường",
-                    image: "https://cdn.builder.io/api/v1/image/assets/05477b1cdeec425aa2978d291c0d13fd/8fc6ddc97ba0499c5ae564e545b7a4fbdf606c515aadd362e27cc15bfaf700bc?apiKey=05477b1cdeec425aa2978d291c0d13fd&",
+                    image: new URL("../../assets/images/ranking/top2.png", import.meta.url).href,
                     longTitle: false,
                 },
                 {
                     title: "Cuộc Đời Kỳ Diệu của Cậu Bé Bé Bỏng",
-                    image: "https://cdn.builder.io/api/v1/image/assets/05477b1cdeec425aa2978d291c0d13fd/fc44ced4b963deef5a558e2aaaa0854b14d8b543865c276d8630630e3efbd9ca?apiKey=05477b1cdeec425aa2978d291c0d13fd&",
+                    image: new URL("../../assets/images/ranking/top3s.png", import.meta.url).href,
                     longTitle: true,
                 },
                 {
                     title: "Hồi Sinh",
-                    image: "https://cdn.builder.io/api/v1/image/assets/05477b1cdeec425aa2978d291c0d13fd/0d210be9f7097446bc348c8ec55bd6e6ed1479c60911e02f9a05a36a7ae53f61?apiKey=05477b1cdeec425aa2978d291c0d13fd&",
+                    image: new URL("../../assets/images/ranking/top4.png", import.meta.url).href,
                     longTitle: false,
                 },
                 {
                     title: "Bí Mật Thành Cổ",
-                    image: "https://cdn.builder.io/api/v1/image/assets/05477b1cdeec425aa2978d291c0d13fd/3bacde928e992fa3529e29826513e4e650253ea1b9ca41d0d206e46365ae6c45?apiKey=05477b1cdeec425aa2978d291c0d13fd&",
+                    image: new URL("../../assets/images/ranking/top5.png", import.meta.url).href,
                     longTitle: false,
                 },
                 {
                     title: "Người Bạn Khác Giới",
-                    image: "https://cdn.builder.io/api/v1/image/assets/05477b1cdeec425aa2978d291c0d13fd/ea7d562fb603347ac85a31b51facfaa3631bc01291ac7484efbc12e4a1dc9609?apiKey=05477b1cdeec425aa2978d291c0d13fd&",
+                    image: new URL("../../assets/images/ranking/top6.png", import.meta.url).href,
                     longTitle: false,
                 },
                 {
                     title: "Ký Ức Về Mùa Hè Năm Ấy",
-                    image: "https://cdn.builder.io/api/v1/image/assets/05477b1cdeec425aa2978d291c0d13fd/058d1211db18eb38740996324539d8d7de7114005210382e2cec02101255c273?apiKey=05477b1cdeec425aa2978d291c0d13fd&",
+                    image: new URL("../../assets/images/ranking/top7.png", import.meta.url).href,
                     longTitle: false,
                 },
                 {
                     title: "Thành Phố Dưới Biển Sâu",
-                    image: "https://cdn.builder.io/api/v1/image/assets/05477b1cdeec425aa2978d291c0d13fd/46211256be4c478559531ca166228722db0c9e67977912dd47b116f219ed03d5?apiKey=05477b1cdeec425aa2978d291c0d13fd&",
+                    image: new URL("../../assets/images/ranking/top8.png", import.meta.url).href,
                     longTitle: false,
                 },
                 {
                     title: "Hành Trình Của Người Hùng Nhỏ B",
-                    image: "https://cdn.builder.io/api/v1/image/assets/05477b1cdeec425aa2978d291c0d13fd/888a52577d02f487b3be57a9192271b630153585d66a230b98eb2651190e7612?apiKey=05477b1cdeec425aa2978d291c0d13fd&",
+                    image: new URL("../../assets/images/ranking/top9.png", import.meta.url).href,
                     longTitle: true,
                 },
             ],
@@ -112,12 +112,30 @@ export default {
         bookID() {
             return this.$route.params.bookID; // Truyền tham số 'book' từ route.params
         },
+
+        filteredChapters() {
+            // Áp dụng bộ lọc
+            if (this.selectedFilter === "newest") {
+                return [...this.chapters].sort((a, b) => new Date(b.date) - new Date(a.date));
+            } else if (this.selectedFilter === "oldest") {
+                return [...this.chapters].sort((a, b) => new Date(a.date) - new Date(b.date));
+            } else if (this.selectedFilter === "most-viewed") {
+                return [...this.chapters].sort((a, b) => b.views - a.views);
+            }
+            return this.chapters; // Hiển thị tất cả
+        },
+    },
+
+    methods: {
+        applyFilter() {
+            console.log(`Đã chọn bộ lọc: ${this.selectedFilter}`);
+        },
     },
 };
 </script>
 
 <template>
-    <div class="background-img text-gray-800 px-20 py-10 min-h-screen">
+    <div class="background-img text-gray-800 px-20 py-10 min-h-screen border-b-4 ">
         <!-- Header Section -->
         <div class="mt-16 flex h-full items-start p-8 bg-white rounded-lg shadow-lg">
             <!-- Book Cover -->
@@ -227,7 +245,25 @@ export default {
         <!-- Chapter List -->
         <div class="flex flex-row gap-4">
             <div class="w-4/6 mt-5 px-8 py-4 bg-white rounded-xl border-2 border-slate-600">
-                <h2 class="text-2xl font-bold text-blue-600 mb-4">DANH SÁCH CÁC CHƯƠNG</h2>
+                <div class="flex items-center justify-center">
+                    <h2 class="w-1/2 text-2xl font-bold text-blue-600 mb-4">DANH SÁCH CÁC CHƯƠNG</h2>
+
+                    <!-- Bộ lọc -->
+                    <div class="w-1/2 flex items-center justify-between mb-4">
+                        <label for="filter" class="ml-auto mr-2 text-lg font-medium text-gray-700">Lọc theo:</label>
+                        <select
+                            id="filter"
+                            class="block w-2/5 px-3 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                            v-model="selectedFilter"
+                            @change="applyFilter"
+                        >
+                            <option value="all">Tất cả</option>
+                            <option value="newest">Mới nhất</option>
+                            <option value="oldest">Cũ nhất</option>
+                            <option value="most-viewed">Xem nhiều nhất</option>
+                        </select>
+                    </div>
+                </div>
 
                 <hr class="border-t-2 border-gray-300 my-4" />
 
@@ -258,14 +294,14 @@ export default {
 
                 <div v-for="(story, index) in stories" :key="index" class="flex gap-3 py-2 border-b" :class="{ 'mt-6': index === 0 }">
                     <img :src="story.image" :alt="story.title" loading="lazy" class="object-contain shrink-0 aspect-[1.09] w-[47px]" />
-                    <div class="self-start mt-2 text-xl overflow-hidden overflow-ellipsis whitespace-nowrap" :class="{ 'flex-auto': story.longTitle, 'basis-auto': !story.longTitle }">
+                    <div class="self-start mt-2 text-lg overflow-hidden overflow-ellipsis whitespace-nowrap" :class="{ 'flex-auto': story.longTitle, 'basis-auto': !story.longTitle }">
                         {{ story.title }}
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Comment -->
+        <!-- Comment section -->
         <div class="mt-6 p-8 justify-center items-center bg-white rounded-lg border-2 border-black">
             <!-- Centered Div -->
             <h2 class="text-2xl font-bold text-blue-600 mb-6">Bình luận</h2>
@@ -289,21 +325,12 @@ export default {
                         </p>
                         <div class="flex items-center space-x-4 mt-4">
                             <button class="flex items-center text-gray-600 hover:text-blue-500">
-                                <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                    <path
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
-                                        stroke-width="2"
-                                        d="M14 9l-3 3m0 0l-3-3m3 3V4m0 16l3-3m-3 3l-3-3m0 0H4m16-7a9 9 0 11-18 0 9 9 0 0118 0z"
-                                    ></path>
-                                </svg>
-                                {{ comment.likes }} Thích
+                                <i class="w-5 h-5 mr-1 mt-1 fa-regular fa-thumbs-up"></i>
+                                {{ comment.likes }}
                             </button>
                             <button class="flex items-center text-gray-600 hover:text-blue-500">
-                                <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M12 5l7 7-7 7"></path>
-                                </svg>
-                                {{ comment.replies }} Trả lời
+                                <i class="w-5 h-5 mr-1 mt-1 fa-regular fa-comment"></i>
+                                {{ comment.replies }}
                             </button>
                         </div>
                     </div>
@@ -324,7 +351,7 @@ export default {
 }
 
 .background-img {
-    background-image: url("../../assets/images/home-background.png");
+    background-image: url("../../assets/images/bg-1.png");
     background-size: cover;
     background-position: center;
 }
