@@ -279,87 +279,84 @@ export default {
                     replies: 3,
                 },
             ],
+            images: [
+                "https://r4.wallpaperflare.com/wallpaper/1000/269/216/naruto-shippuuden-masashi-kishimoto-uzumaki-naruto-haruno-sakura-wallpaper-66cff36f670b3d59d36c1341853565ad.jpg",
+                "https://r4.wallpaperflare.com/wallpaper/337/871/597/naruto-shippuuden-anime-uzumaki-naruto-uchiha-sasuke-wallpaper-db96bc1db3214f591524cb392d6c0c70.jpg",
+                "https://r4.wallpaperflare.com/wallpaper/590/506/446/dragon-ball-son-goku-ultra-instict-multiple-display-wallpaper-e1b47abae09e9572a0f2c344deae50bd.jpg",
+                // new URL("../assets/images/slide/demo1.jfif", import.meta.url).href,
+                // new URL("../assets/images/slide/demo2.jfif", import.meta.url).href,
+                // new URL("../assets/images/slide/demo3.jfif", import.meta.url).href,
+            ],
+
+            currentIndex: 0,
         };
+    },
+
+    methods: {
+        setCurrentIndex(index) {
+            this.currentIndex = index;
+        },
+        nextSlide() {
+            this.currentIndex = (this.currentIndex + 1) % this.images.length;
+        },
+        prevSlide() {
+            this.currentIndex = (this.currentIndex - 1 + this.images.length) % this.images.length;
+        },
     },
 };
 </script>
 
 <template>
-    <div class="bg-slate-100 text-gray-800 p-8 min-h-screen">
+    <div class="background-img text-gray-800 p-8 min-h-screen">
+        <!-- Carousel -->
+        <div class="w-full max-w-7xl mx-auto py-1 mt-20">
+            <!-- Carousel container -->
+            <div id="carousel" class="relative w-full overflow-hidden rounded-lg shadow-lg">
+                <!-- Carousel items -->
+                <div class="carousel-images flex transition-transform duration-700" :style="{ transform: `translateX(-${currentIndex * 100}%)` }">
+                    <div v-for="(image, index) in images" :key="index" class="w-full flex-shrink-0">
+                        <img :src="image" class="w-full object-cover h-64 md:h-80" alt="Carousel Image" />
+                    </div>
+                </div>
+
+                <!-- Pagination dots -->
+                <div class="absolute bottom-2 left-1/2 transform -translate-x-1/2 flex space-x-2">
+                    <button
+                        v-for="(image, index) in images"
+                        :key="index"
+                        class="w-3 h-3 rounded-full bg-gray-300"
+                        :class="{ 'bg-gray-600': currentIndex === index }"
+                        @click="setCurrentIndex(index)"
+                    ></button>
+                </div>
+
+                <!-- Navigation controls -->
+                <button class="absolute top-1/2 left-0 transform -translate-y-1/2 bg-gray-100 p-2 rounded-full" @click="prevSlide">
+                    <span class="sr-only">Previous</span>
+                    <svg class="h-5 w-5 text-gray-800" fill="none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                    </svg>
+                </button>
+                <button class="absolute top-1/2 right-0 transform -translate-y-1/2 bg-gray-100 p-2 rounded-full" @click="nextSlide">
+                    <span class="sr-only">Next</span>
+                    <svg class="h-5 w-5 text-gray-800" fill="none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
         <!-- Header Section -->
-        <div class="mt-20 mx-12 flex flex-row gap-2">
+        <div class="mt-10 mx-12 flex flex-row gap-2">
             <div class="w-9/12 h-full items-start p-8 bg-white rounded-lg shadow-lg">
-                <XStoryCard v-for="book in books" :key="book.id" :book="book" class="shadow-none border-b-2 pb-7 " />
-            </div>
-
-            <div class="w-3/12 h-96 bg-white rounded-lg shadow-lg">
-                
-            </div>
-        </div>
-
-        <!-- Chapter List -->
-        <div class="flex flex-row gap-2">
-            <div class="w-4/6 mt-5 p-8 bg-white rounded-lg shadow-lg">
-                <h2 class="text-2xl font-bold text-blue-600 mb-6">Danh Sách</h2>
-                <div class="grid grid-cols-4 gap-4">
-                    <div v-for="chapter in chapters" :key="chapter.id" class="bg-gray-100 p-4 rounded-lg shadow hover:bg-blue-50 transition-colors cursor-pointer">
-                        <span class="text-blue-500 font-semibold text-lg">{{ chapter.number }}</span>
-                        <span class="block text-gray-500 text-sm mt-1">{{ chapter.time }}</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="w-2/6 mt-5 p-8 bg-white rounded-lg shadow-lg">
-                <h2 class="text-2xl font-bold text-blue-600 mb-6">Truyện bạn có thể thích</h2>
-            </div>
-        </div>
-
-        <!-- Parent Container -->
-        <div id="app" class="flex justify-center items-center min-h-screen bg-gray-100">
-            <!-- Centered Div -->
-            <div class="w-4/6 mt-5 p-8 bg-white rounded-lg shadow-lg">
-                <h2 class="text-2xl font-bold text-blue-600 mb-6">Bình luận</h2>
-
-                <div class="mb-6 flex items-center border border-gray-300 rounded-lg bg-gray-50 focus-within:ring-2 focus-within:ring-blue-500">
-                    <input type="text" placeholder="Hãy bình luận ý kiến của bạn..." class="flex-1 p-4 text-gray-900 bg-transparent border-none focus:outline-none" />
-                    <button class="w-16 p-3 m-4 text-white bg-blue-500 rounded-lg hover:bg-blue-600 focus:outline-none">Gửi</button>
+                <div class="">
+                    <h2 class="text-2xl font-bold mb-4">BẢNG XẾP HẠNG ĐỀ CỬ</h2>
                 </div>
 
-                <div class="space-y-6">
-                    <!-- Comment Section using v-for -->
-                    <div v-for="(comment, index) in comments" :key="index" class="flex items-start space-x-4 p-4 bg-gray-50 rounded-lg border border-gray-200">
-                        <img :src="comment.avatar" alt="User Avatar" class="w-12 h-12 rounded-full" />
-                        <div class="flex-1">
-                            <div class="flex items-center justify-between">
-                                <span class="font-semibold text-gray-800">{{ comment.username }}</span>
-                                <span class="text-gray-500 text-sm">{{ comment.timestamp }}</span>
-                            </div>
-                            <p class="text-gray-700 mt-2">
-                                {{ comment.text }}
-                            </p>
-                            <div class="flex items-center space-x-4 mt-4">
-                                <button class="flex items-center text-gray-600 hover:text-blue-500">
-                                    <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                        <path
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                            stroke-width="2"
-                                            d="M14 9l-3 3m0 0l-3-3m3 3V4m0 16l3-3m-3 3l-3-3m0 0H4m16-7a9 9 0 11-18 0 9 9 0 0118 0z"
-                                        ></path>
-                                    </svg>
-                                    {{ comment.likes }} Thích
-                                </button>
-                                <button class="flex items-center text-gray-600 hover:text-blue-500">
-                                    <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M12 5l7 7-7 7"></path>
-                                    </svg>
-                                    {{ comment.replies }} Trả lời
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <XStoryCard v-for="book in books" :key="book.id" :book="book" class="shadow-none border-b-2 pb-7" />
             </div>
+
+            <div class="w-3/12 h-96 bg-white rounded-lg shadow-lg"></div>
         </div>
     </div>
 </template>
@@ -372,5 +369,11 @@ export default {
 
 .color-custom:hover {
     background-color: rgb(238, 162, 54);
+}
+
+.background-img {
+    background-image: url("../../assets/images/bg-1.png");
+    background-size: cover;
+    background-position: center;
 }
 </style>

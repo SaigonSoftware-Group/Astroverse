@@ -31,7 +31,6 @@
                                     enter-active-class="transition ease-out duration-100"
                                     enter-from-class="transform opacity-0 scale-95"
                                     enter-to-class="transform opacity-100 scale-100"
-                                    
                                     leave-active-class="transition ease-in duration-75"
                                     leave-from-class="transform opacity-100 scale-100"
                                     leave-to-class="transform opacity-0 scale-95"
@@ -42,6 +41,31 @@
                                         <!-- Hiển thị các mục từ categories -->
                                         <MenuItem v-for="(item, index) in categories" :key="index" v-slot="{ active }">
                                             <a :href="item.href" :class="[active ? 'bg-gray-100' : '', 'flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:text-gray-900 transition']">
+                                                {{ item.name }}
+                                            </a>
+                                        </MenuItem>
+                                    </MenuItems>
+                                </transition>
+                            </Menu>
+
+                            <Menu as="div" class="relative">
+                                <!-- Sử dụng MenuButton trực tiếp cho nút "XẾP HẠNG" -->
+                                <MenuButton class="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-700 rounded-md hover:bg-blue-500 hover:text-white"> XẾP HẠNG </MenuButton>
+
+                                <!-- Menu Items hiển thị khi nhấn vào MenuButton -->
+                                <transition
+                                    enter-active-class="transition ease-out duration-100"
+                                    enter-from-class="transform opacity-0 scale-95"
+                                    enter-to-class="transform opacity-100 scale-100"
+                                    leave-active-class="transition ease-in duration-75"
+                                    leave-from-class="transform opacity-100 scale-100"
+                                    leave-to-class="transform opacity-0 scale-95"
+                                >
+                                    <MenuItems class="absolute left-0 z-20 mt-4 w-52 origin-top-left rounded-md bg-white py-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
+                                        <!-- Hiển thị các mục từ categories -->
+                                        <MenuItem v-for="(item, index) in ranking" :key="index" v-slot="{ active }">
+                                            <a :href="item.href" :class="[active ? 'bg-gray-100' : '', 'flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:text-gray-900 transition']">
+                                                <i :class="item.icon"></i>
                                                 {{ item.name }}
                                             </a>
                                         </MenuItem>
@@ -122,25 +146,35 @@
                             leave-to-class="transform opacity-0 scale-95"
                         >
                             <!-- Notification Dropdown -->
-                            <MenuItems class="absolute right-0 z-10 mt-2 w-80 origin-top-right rounded-md bg-white py-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
+                            <MenuItems class="absolute right-0 z-10 mt-2 w-max origin-top-right rounded-md bg-white py-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
                                 <!-- Sample Notification Item -->
-                                <MenuItem v-slot="{ active }">
-                                    <a href="#" :class="[active ? 'bg-gray-100' : '', 'flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:text-gray-900 transition']">
-                                        <i class="fa-solid fa-paper-plane"></i>
-                                        <!-- Icon -->
-                                        Thông báo số 1
-                                        <button class="ml-auto text-xs text-blue-500 hover:underline">Đánh dấu đã đọc</button>
+                                <div class="mx-4 my-3 flex items-center">
+                                    <h1 class="font-bold text-2xl">Thông báo</h1>
+                                    <button class="ml-auto text-xs text-blue-500 hover:underline self-end mt-2">Đánh dấu đã đọc tất cả</button>
+                                </div>
+
+                                <hr class="mx-4 my-2 border-gray-300" />
+
+                                <MenuItem v-for="(item, index) in notifications" :key="index" v-slot="{ active }">
+                                    <a href="#" :class="[active ? 'bg-gray-100' : '', 'flex flex-col gap-1 px-4 py-2 text-sm text-gray-700 hover:text-gray-900 transition']">
+                                        <div class="flex gap-2 items-center">
+                                            <i v-if="!item.read" class="fa-solid fa-paper-plane" style="font-size: 20px"> </i>
+                                            <i v-else class="fa-solid fa-check text-green-500" style="font-size: 20px"> </i>
+                                            <!-- Title and Content -->
+                                            <div>
+                                                <span class="font-bold">{{ item.title }}</span>
+                                                <p class="text-gray-500 text-sm mt-1">{{ item.content }}</p>
+                                            </div>
+                                        </div>
+                                        <!-- Button for Mark as Read -->
+                                        <button v-if="!item.read" class="text-xs text-blue-500 hover:underline self-end mt-2">Đánh dấu đã đọc</button>
                                     </a>
                                 </MenuItem>
 
-                                <!-- Empty State Example -->
-                                <MenuItem v-slot="{ active }">
-                                    <p :class="[active ? 'bg-gray-100' : '', 'flex items-center gap-2 px-4 py-2 text-sm text-gray-500']">
-                                        <i class="fa-solid fa-bell-slash text-gray-400"></i>
-                                        <!-- No Notifications Icon -->
-                                        Không có thông báo mới
-                                    </p>
-                                </MenuItem>
+                                <!-- "Xem tất cả" Button -->
+                                <div class="flex justify-center items-center my-2 mx-5">
+                                    <button class="w-full rounded-lg text-center text-sm font-semibold text-blue-500 hover:underline p-2 border bg-slate-200">Xem tất cả thông báo</button>
+                                </div>
                             </MenuItems>
                         </transition>
                     </Menu>
@@ -163,31 +197,29 @@
                                 leave-from-class="transform opacity-100 scale-100"
                                 leave-to-class="transform opacity-0 scale-95"
                             >
-                                <MenuItems class="absolute right-0 z-10 mt-2 w-48 origin-top-right rounded-md bg-white py-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
+                                <MenuItems class="absolute right-0 z-10 mt-2 w-56 origin-top-right rounded-md bg-white py-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
+                                    <!-- Profile Section -->
+                                    <div class="flex items-center gap-1 mb-2 p-3">
+                                        <i class="fa-solid fa-crown fa-2x m-3 text-yellow-500"></i>
+                                        <div>
+                                            <h2 class="font-bold text-lg">DUY NGUYỄN</h2>
+                                            <div class="flex items-center gap-1 font-semibold text-yellow-600">Premium</div>
+                                            <p class="text-sm text-gray-500">Level: 120</p>
+                                        </div>
+                                    </div>
+
+                                    <hr class="border-gray-200" />
+
                                     <!-- Profile Menu Item -->
-                                    <MenuItem v-slot="{ active }">
-                                        <a href="/profile" :class="[active ? 'bg-gray-100' : '', 'flex items-center gap-2 block px-4 py-2 text-sm text-gray-700 hover:text-gray-900 transition']">
-                                            <i class="fa-solid fa-user text-gray-500"></i>
+                                    <MenuItem v-for="(item, index) in profileMenus" v-slot="{ active }">
+                                        <a
+                                            
+                                            @click="item.action === 'logout' ? logout() : navigateTo('/profile')"
+                                            :class="[active ? 'bg-gray-100' : '', 'flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:text-gray-900 transition cursor-pointer']"
+                                        >
+                                            <i :class="item.icon"></i>
                                             <!-- User Icon -->
-                                            Tài khoản của bạn
-                                        </a>
-                                    </MenuItem>
-
-                                    <!-- Settings Menu Item -->
-                                    <MenuItem v-slot="{ active }">
-                                        <a href="#" :class="[active ? 'bg-gray-100' : '', 'flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:text-gray-900 transition']">
-                                            <i class="fa-solid fa-cog text-gray-500"></i>
-                                            <!-- Settings Icon -->
-                                            Cài đặt
-                                        </a>
-                                    </MenuItem>
-
-                                    <!-- Logout Menu Item -->
-                                    <MenuItem v-slot="{ active }">
-                                        <a href="#" :class="[active ? 'bg-gray-100' : '', 'flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:text-gray-900 transition']">
-                                            <i class="fa-solid fa-sign-out-alt text-gray-500"></i>
-                                            <!-- Logout Icon -->
-                                            Đăng xuất
+                                            {{ item.menu }}
                                         </a>
                                     </MenuItem>
                                 </MenuItems>
@@ -258,9 +290,14 @@ export default {
             isLoggedIn: true,
             showMenu: null,
             navigation: [
-                { name: "XẾP HẠNG", href: "#", current: false },
-                { name: "PHÂN LOẠI", href: "#", current: false },
+                { name: "THEO DÕI", href: "#", current: false },
                 { name: "LỊCH SỬ", href: "#", current: false },
+            ],
+            ranking: [
+                { name: "Top đề cử", href: "#", icon: "fa-solid fa-thumbs-up mt-1" },
+                { name: "Top lượt đọc", href: "#", icon: "fa-solid fa-eye mt-1" },
+                { name: "Top lượt yêu thích", href: "#", icon: "fa-solid fa-heart mt-1" },
+                { name: "Top lượt theo dõi", href: "#", icon: "fa-solid fa-users mt-1" },
             ],
             categories: [
                 { name: "Tất cả", href: "#" },
@@ -313,6 +350,38 @@ export default {
                 { name: "Xuyên Không", href: "#" },
                 // Add more types as needed
             ],
+
+            notifications: [
+                {
+                    title: "Thông Báo: Cập Nhật Quyền Lợi Thành Viên VIP",
+                    content: "Quý độc giả thân yêu, giờ đây bạn có thể đọc truyện mà không cần phải bỏ qua các...",
+                    read: false,
+                },
+                {
+                    title: "Thông Báo: Truyện 'Chàng Trai Mới Lớn' Sắp Có Phần 2",
+                    content: "Đúng như lời hứa, phần 2 của 'Chàng Trai Mới Lớn' sẽ chính thức ra mắt vào ngày...",
+                    read: false,
+                },
+                {
+                    title: "Tạm Dừng Cập Nhật Truyện 'Ma Quái Đại Não'",
+                    content: "Chúng tôi xin thông báo, vì lý do nhân vật chính đang trong kỳ nghỉ dài để tinh...",
+                    read: true,
+                },
+                {
+                    title: "Thông Báo: Tính Năng Mới 'Dự Đoán Kết Thúc Truyện'",
+                    content: "Bạn có bao giờ tự hỏi kết thúc của truyện sẽ như thế nào? Hãy thử tính năng...",
+                    read: true,
+                },
+            ],
+
+            profileMenus: [
+                { menu: "Thông tin tài khoản", icon: "fa-solid fa-user", action: "naviageTo"},
+                { menu: "Tủ truyện của tôi", icon: "fa-solid fa-book" ,action: "naviageTo"},
+                { menu: "Lịch sử giao dịch", icon: "fa-solid fa-receipt", action: "naviageTo" },
+                { menu: "Đăng truyện", icon: "fa-solid fa-upload", action: "naviageTo" },
+                { menu: "Hỗ trợ", icon: "fa-solid fa-headset", action: "naviageTo" },
+                { menu: "Đăng xuất", icon: "fa-solid fa-sign-out-alt", action: "logout" },
+            ],
         };
     },
     methods: {
@@ -320,6 +389,15 @@ export default {
             console.log("Toggling:", name);
             this.showMenu = this.showMenu === name ? null : name;
             console.log(this.showMenu);
+        },
+
+        logout() {
+            this.isLoggedIn = false;
+            console.log("User has logged out.");
+        },
+
+        navigateTo(path) {
+            window.location.href = path; // Điều hướng đến URL
         },
     },
 };
