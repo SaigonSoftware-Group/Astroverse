@@ -383,7 +383,8 @@ export default {
                     <!-- Grid layout cho các thẻ truyện -->
                     <div class="grid grid-cols-1 md:grid-cols-6 gap-4">
                         <!-- BookCard -->
-                        <router-link v-for="book in paginatedBooks(Number(6), this.curPageOfRecLst)" :key="book.id" :to="{ name: 'ReviewPage', params: { id: book.id } }" class="block">
+                        <!-- <router-link v-for="book in paginatedBooks(Number(6), this.curPageOfRecLst)" :key="book.id" :to="{ name: 'ReviewPage', params: { id: book.id } }" class="block"> -->
+                        <router-link v-for="book in paginatedBooks(Number(6), this.curPageOfRecLst)" :key="book.id" class="block">
                             <YStoryCard :book="book" />
                         </router-link>
                     </div>
