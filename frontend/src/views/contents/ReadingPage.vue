@@ -110,6 +110,16 @@ export default {
 
 export default { data() { return { quill: null, }; }, };
 
-<style scoped>
+<!-- <style scoped>
 /* Additional styles for customization */
 </style>
+<script setup>
+</script>
+
+<template>
+    <h2>Reading Page</h2>
+</template>
+
+<style scoped>
+
+</style> -->

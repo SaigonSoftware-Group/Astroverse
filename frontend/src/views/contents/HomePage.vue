@@ -29,6 +29,7 @@ export default {
 
             books: [
                 {
+                    id: 1,
                     avatar: new URL("../../assets/images/bookImages/avatar1.jfif", import.meta.url).href,
                     title: "Kẻ Sống Sót Vua Kiếm",
                     views: "292,168",
@@ -43,9 +44,11 @@ export default {
                     },
                     rating: "5",
                     tags: ["Trinh thám", "Phiêu lưu"],
-                    description: "(Nano Machine) Tân binh mới trong làng truyện tranh Võ hiệp Hàn Quốc...",
+                    description:
+                        "Nano Machine là một trong những webtoon đang làm mưa làm gió trong làng truyện tranh Hàn Quốc, đặc biệt là đối với fan của thể loại võ hiệp. Với cốt truyện độc đáo, pha trộn giữa công nghệ hiện đại và võ thuật cổ truyền, Nano Machine nhanh chóng thu hút lượng độc giả lớn ngay từ những chương đầu tiên.",
                 },
                 {
+                    id: 2,
                     avatar: new URL("../../assets/images/bookImages/avatar2.jfif", import.meta.url).href,
                     title: "Đường Tới Vương Vị",
                     views: "100,200",
@@ -64,6 +67,7 @@ export default {
                 },
 
                 {
+                    id: 3,
                     avatar: new URL("../../assets/images/bookImages/avatar3.jfif", import.meta.url).href,
                     title: "Thế Giới Ma Thuật",
                     views: "450,300",
@@ -81,6 +85,7 @@ export default {
                     tags: ["Hành động", "Hài hước"],
                 },
                 {
+                    id: 4,
                     avatar: new URL("../../assets/images/bookImages/avatar4.jfif", import.meta.url).href,
                     title: "Lửa Thiêng Trời Cao",
                     views: "315,999",
@@ -98,6 +103,7 @@ export default {
                     tags: ["Võ thuật", "Phiêu lưu"],
                 },
                 {
+                    id: 5,
                     avatar: new URL("../../assets/images/bookImages/avatar5.jfif", import.meta.url).href,
                     title: "Thợ Săn Huyền Thoại",
                     views: "220,110",
@@ -115,6 +121,7 @@ export default {
                     tags: ["Drama", "Huyền bí"],
                 },
                 {
+                    id: 6,
                     avatar: new URL("../../assets/images/bookImages/avatar6.jfif", import.meta.url).href,
                     title: "Người Hùng Bóng Tối",
                     views: "180,450",
@@ -132,6 +139,7 @@ export default {
                     tags: ["Tái sinh", "Vua chúa"],
                 },
                 {
+                    id: 7,
                     avatar: new URL("../../assets/images/bookImages/avatar7.jfif", import.meta.url).href,
                     title: "Thợ Săn Tử Thần",
                     views: "200,500",
@@ -149,6 +157,7 @@ export default {
                     tags: ["Hành động", "Giả tưởng"],
                 },
                 {
+                    id: 8,
                     avatar: new URL("../../assets/images/bookImages/avatar8.jfif", import.meta.url).href,
                     title: "Hoàng Tử Học Đường",
                     views: "150,320",
@@ -166,6 +175,7 @@ export default {
                     tags: ["Lãng mạn", "Học đường"],
                 },
                 {
+                    id: 9,
                     avatar: new URL("../../assets/images/bookImages/avatar9.jfif", import.meta.url).href,
                     title: "Vị Thần Báo Thù",
                     views: "300,750",
@@ -183,6 +193,7 @@ export default {
                     tags: ["Huyền bí", "Báo thù"],
                 },
                 {
+                    id: 10,
                     avatar: new URL("../../assets/images/bookImages/avatar10.jfif", import.meta.url).href,
                     title: "Cuộc Sống Tái Sinh",
                     views: "275,300",
@@ -200,6 +211,7 @@ export default {
                     tags: ["Tái sinh", "Phiêu lưu"],
                 },
                 {
+                    id: 11,
                     avatar: new URL("../../assets/images/bookImages/avatar11.jfif", import.meta.url).href,
                     title: "Kẻ Thống Trị Bóng Đêm",
                     views: "220,800",
@@ -217,6 +229,7 @@ export default {
                     tags: ["Kỳ ảo", "Thống trị"],
                 },
                 {
+                    id: 12,
                     avatar: new URL("../../assets/images/bookImages/avatar12.jfif", import.meta.url).href,
                     title: "Ký Ức Bất Tử",
                     views: "198,600",
@@ -235,36 +248,60 @@ export default {
                 },
             ],
 
+            ratingBooks: [
+                { id: 1, title: "Mạt Thế: Sinh Hoá Nguy Cơ", author: "Hàn Nhược Tuyết", views: 28841 },
+                { id: 2, title: "Thượng Thương Chi Hạ: Tuyển Cổ Đệ Nhất Tiên", author: "", views: 19759 },
+                { id: 3, title: "Thịnh Thế Diên Ninh", author: "", views: 18948 },
+                { id: 4, title: "Ma Chủng", author: "", views: 17304 },
+                { id: 5, title: "Ngôi Sao Hi Vọng", author: "", views: 13940 },
+                { id: 6, title: "Nghịch Trần", author: "", views: 12827 },
+                { id: 7, title: "Mỹ Thực Gia Tại Tu Tiên Giới", author: "", views: 12792 },
+                { id: 8, title: "Ma Thần Thiên Quân", author: "", views: 12646 },
+                { id: 9, title: "Ghế Số 12: Ta Tu Luyện Thành Một Cái Cây...", author: "", views: 10805 },
+                { id: 10, title: "Trở Lại 2009 Ta Làm Lại Cuộc Đời", author: "", views: 10639 },
+            ],
+
             currentIndex: 0,
 
             curPageOfRecLst: 1, // Recent List
             rowsPerPageOfRecLst: 1,
+            numberOfItemsInRecLst: 6,
 
             curPageOfRecomLst: 1, // Recommended List
             rowsPerPageOfRecomLst: 1,
+            numberOfItemsInRecomLst: 4,
         };
     },
 
     computed: {
+        // Recent List Pagination
         totalPagesOfRecLst() {
-            return Math.ceil(this.books.length / (this.rowsPerPageOfRecLst * 6)); // Recent list pagination
-        },
-        totalPagesOfRecomLst() {
-            return Math.ceil(this.books.length / (this.rowsPerPageOfRecomLst * 2)); // Recommended list pagination
+            return this.calculateTotalPages(this.rowsPerPageOfRecLst, this.numberOfItemsInRecLst);
         },
         paginatedRecList() {
-            const start = (this.curPageOfRecLst - 1) * this.rowsPerPageOfRecLst * 6;
-            const end = start + this.rowsPerPageOfRecLst * 6;
-            return this.books.slice(start, end); // Recent List items for current page
+            return this.paginateList(this.curPageOfRecLst, this.rowsPerPageOfRecLst, this.numberOfItemsInRecLst);
+        },
+
+        // Recommended List Pagination
+        totalPagesOfRecomLst() {
+            return this.calculateTotalPages(this.rowsPerPageOfRecomLst, this.numberOfItemsInRecomLst);
         },
         paginatedRecomList() {
-            const start = (this.curPageOfRecomLst - 1) * this.rowsPerPageOfRecomLst * 2;
-            const end = start + this.rowsPerPageOfRecomLst * 2;
-            return this.books.slice(start, end); // Recommended List items for current page
+            return this.paginateList(this.curPageOfRecomLst, this.rowsPerPageOfRecomLst, this.numberOfItemsInRecomLst);
         },
     },
 
     methods: {
+        calculateTotalPages(rowsPerPage, numberOfItems) {
+            return Math.ceil(this.books.length / (rowsPerPage * numberOfItems));
+        },
+
+        paginatedList(currentPage, rowsPerPage, numberOfItems) {
+            const start = (currentPage - 1) * rowsPerPage * numberOfItems;
+            const end = start + rowsPerPage * numberOfItems;
+            return this.books.slice(start, end);
+        },
+
         paginatedBooks(num, currentPage) {
             // console.log(num);
             const start = (currentPage - 1) * num; // Correct calculation
@@ -319,7 +356,7 @@ export default {
 </script>
 
 <template>
-    <div>
+    <div class="bg-slate-100">
         <!-- Header -->
         <Header />
 
@@ -383,8 +420,12 @@ export default {
                     <!-- Grid layout cho các thẻ truyện -->
                     <div class="grid grid-cols-1 md:grid-cols-6 gap-4">
                         <!-- BookCard -->
-                        <!-- <router-link v-for="book in paginatedBooks(Number(6), this.curPageOfRecLst)" :key="book.id" :to="{ name: 'ReviewPage', params: { id: book.id } }" class="block"> -->
-                        <router-link v-for="book in paginatedBooks(Number(6), this.curPageOfRecLst)" :key="book.id" class="block">
+                        <router-link
+                            v-for="book in paginatedBooks(this.numberOfItemsInRecLst, this.curPageOfRecLst)"
+                            :key="book.id"
+                            :to="{ name: 'ReviewPage', params: { bookID: book.id } }"
+                            class="block"
+                        >
                             <YStoryCard :book="book" />
                         </router-link>
                     </div>
@@ -404,19 +445,71 @@ export default {
                 </div>
 
                 <!-- List of Stories -->
-                <div class="grid grid-cols-2 gap-4 px-4">
-                    <XStoryCard v-for="book in paginatedBooks(Number(2), this.curPageOfRecomLst)" :key="book.id" :book="book" />
+                <div class="grid grid-cols-2 gap-6 px-4">
+                    <XStoryCard v-for="book in paginatedBooks(this.numberOfItemsInRecomLst, this.curPageOfRecomLst)" :key="book.id" :book="book" />
                 </div>
                 <PagePagination :currentPage="this.curPageOfRecomLst" :totalPages="this.totalPagesOfRecomLst" @previousPage="previousPage('recomList')" @nextPage="nextPage('recomList')" />
+            </div>
+
+            <!-- Top lượt đọc -->
+            <h2 class="text-2xl ml-4 text-left font-semibold">Xếp Hạng</h2>
+            <div class="grid grid-cols-2 gap-8 p-4 mx-auto">
+                <!-- Left column -->
+                <div>
+                    <div class="px-0 pb-2">
+                        <div class="flex items-center">
+                            <span class="text-red-700 font-bold">TOP LƯỢT ĐỌC</span>
+                            <hr class="flex-grow border-t border-gray-600 ml-4" />
+                            <a href="/rating">
+                                <i class="fas fa-angle-double-right text-red-700 ml-2"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <ul>
+                        <li v-for="(book, index) in ratingBooks.slice(0, 9)" :key="index" class="flex items-center py-2 border-b border-gray-200">
+                            <div class="pl-2 text-lg font-bold text-orange-500">{{ index + 1 }}</div>
+
+                            <!-- Sử dụng router-link để điều hướng khi click vào book.title -->
+                            <router-link :to="{ name: 'ReviewPage', params: { bookID: book.id } }">
+                                <div class="cursor-pointer">
+                                    <h3 class="ml-4 font-semibold text-gray-600">{{ book.title }}</h3>
+                                </div>
+                            </router-link>
+
+                            <div class="text-gray-600 ml-auto">{{ book.views }}</div>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Right column -->
+                <div>
+                    <div class="px-0 pb-2">
+                        <div class="flex items-center">
+                            <span class="text-red-700 font-bold">TOP LƯỢT YÊU THÍCH</span>
+                            <hr class="flex-grow border-t border-gray-600 ml-4" />
+                            <i class="fas fa-angle-double-right text-red-700 ml-2"></i>
+                        </div>
+                    </div>
+
+                    <ul>
+                        <li v-for="(book, index) in ratingBooks.slice(0, 9)" :key="index" class="flex items-center py-2 border-b border-gray-200">
+                            <div class="pl-2 text-lg font-bold text-orange-500">{{ index + 1 }}</div>
+                            <router-link :to="{ name: 'ReviewPage', params: { bookID: book.id } }">
+                                <div class="cursor-pointer">
+                                    <h3 class="ml-4 font-semibold text-gray-600">{{ book.title }}</h3>
+                                </div>
+                            </router-link>
+
+                            <div class="text-gray-600 ml-auto">{{ book.views }}</div>
+                        </li>
+                    </ul>
+                </div>
             </div>
         </div>
     </div>
 </template>
 <style scoped>
-.homepage {
-    background-color: #e7ebed;
-}
-
 .carousel-images img {
     max-height: 320px;
     /* Giới hạn chiều cao của ảnh trong carousel */
