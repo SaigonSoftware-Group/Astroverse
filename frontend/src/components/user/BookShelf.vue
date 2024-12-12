@@ -126,6 +126,7 @@ export default {
             },
             lovedBooks: [
                 {
+                    id: 1,
                     avatar: new URL("../../assets/images/bookImages/avatar1.jfif", import.meta.url).href,
                     title: "Kẻ Sống Sót Vua Kiếm",
                     views: "292,168",
@@ -142,6 +143,7 @@ export default {
                     description: "(Nano Machine) Tân binh mới trong làng truyện tranh Võ hiệp Hàn Quốc...",
                 },
                 {
+                    id: 2,
                     avatar: new URL("../../assets/images/bookImages/avatar2.jfif", import.meta.url).href,
                     title: "Đường Tới Vương Vị",
                     views: "100,200",
@@ -159,6 +161,7 @@ export default {
                 },
 
                 {
+                    id: 3,
                     avatar: new URL("../../assets/images/bookImages/avatar3.jfif", import.meta.url).href,
                     title: "Thế Giới Ma Thuật",
                     views: "450,300",
@@ -175,6 +178,7 @@ export default {
                     rating: "5",
                 },
                 {
+                    id: 4,
                     avatar: new URL("../../assets/images/bookImages/avatar4.jfif", import.meta.url).href,
                     title: "Lửa Thiêng Trời Cao",
                     views: "315,999",
@@ -191,6 +195,7 @@ export default {
                     rating: "5",
                 },
                 {
+                    id: 5,
                     avatar: new URL("../../assets/images/bookImages/avatar5.jfif", import.meta.url).href,
                     title: "Thợ Săn Huyền Thoại",
                     views: "220,110",
@@ -207,6 +212,7 @@ export default {
                     rating: "5",
                 },
                 {
+                    id: 6,
                     avatar: new URL("../../assets/images/bookImages/avatar6.jfif", import.meta.url).href,
                     title: "Người Hùng Bóng Tối",
                     views: "180,450",
@@ -225,6 +231,7 @@ export default {
             ],
             publishedBooks: [
                 {
+                    id: 1,
                     avatar: new URL("../../assets/images/bookImages/avatar1.jfif", import.meta.url).href,
                     title: "Kẻ Sống Sót Vua Kiếm",
                     views: "292,168",
@@ -241,6 +248,7 @@ export default {
                     description: "(Nano Machine) Tân binh mới trong làng truyện tranh Võ hiệp Hàn Quốc...",
                 },
                 {
+                    id: 2,
                     avatar: new URL("../../assets/images/bookImages/avatar2.jfif", import.meta.url).href,
                     title: "Đường Tới Vương Vị",
                     views: "100,200",
@@ -258,6 +266,7 @@ export default {
                 },
 
                 {
+                    id: 3,
                     avatar: new URL("../../assets/images/bookImages/avatar3.jfif", import.meta.url).href,
                     title: "Thế Giới Ma Thuật",
                     views: "450,300",
@@ -274,6 +283,7 @@ export default {
                     rating: "5",
                 },
                 {
+                    id: 3,
                     avatar: new URL("../../assets/images/bookImages/avatar4.jfif", import.meta.url).href,
                     title: "Lửa Thiêng Trời Cao",
                     views: "315,999",
@@ -290,6 +300,7 @@ export default {
                     rating: "5",
                 },
                 {
+                    id: 4,
                     avatar: new URL("../../assets/images/bookImages/avatar5.jfif", import.meta.url).href,
                     title: "Thợ Săn Huyền Thoại",
                     views: "220,110",
@@ -306,6 +317,7 @@ export default {
                     rating: "5",
                 },
                 {
+                    id: 5,
                     avatar: new URL("../../assets/images/bookImages/avatar6.jfif", import.meta.url).href,
                     title: "Người Hùng Bóng Tối",
                     views: "180,450",

@@ -1,3 +1,156 @@
+<script>
+import AddDescriptionModal from "../modal/AddDescriptionModal.vue";
+import XStoryCard from "../storycard/XStoryCard.vue";
+export default {
+    components: {
+        AddDescriptionModal,
+        XStoryCard,
+    },
+    data() {
+        return {
+            activeTab: "info", // Default to "info" tab
+            experiencePercent: 10, // Experience score
+            userData: null, // If null, left panel is shown; if userData exists, right panel is shown.
+            showModal: false,
+            publishedBooks: [
+                {
+                    id: 1,
+                    avatar: new URL("../../assets/images/bookImages/avatar1.jfif", import.meta.url).href,
+                    title: "Kẻ Sống Sót Vua Kiếm",
+                    views: "292,168",
+                    votes: "1,733",
+                    latestChapter: {
+                        number: "122",
+                        time: "39 phút trước",
+                    },
+                    secondLatestChapter: {
+                        number: "121",
+                        time: "3 giờ trước",
+                    },
+                    rating: "5",
+                    description: "(Nano Machine) Tân binh mới trong làng truyện tranh Võ hiệp Hàn Quốc...",
+                },
+                {
+                    id: 2,
+                    avatar: new URL("../../assets/images/bookImages/avatar2.jfif", import.meta.url).href,
+                    title: "Đường Tới Vương Vị",
+                    views: "100,200",
+                    votes: "900",
+                    latestChapter: {
+                        number: "80",
+                        time: "1 giờ trước",
+                    },
+                    secondLatestChapter: {
+                        number: "79",
+                        time: "5 giờ trước",
+                    },
+                    description: "(Nano Machine) Tân binh mới trong làng truyện tranh Võ hiệp Hàn Quốc...",
+                    rating: "5",
+                },
+
+                {
+                    id: 3,
+                    avatar: new URL("../../assets/images/bookImages/avatar3.jfif", import.meta.url).href,
+                    title: "Thế Giới Ma Thuật",
+                    views: "450,300",
+                    votes: "2,250",
+                    latestChapter: {
+                        number: "150",
+                        time: "30 phút trước",
+                    },
+                    secondLatestChapter: {
+                        number: "149",
+                        time: "2 giờ trước",
+                    },
+                    description: "(Nano Machine) Tân binh mới trong làng truyện tranh Võ hiệp Hàn Quốc...",
+                    rating: "5",
+                },
+                {
+                    id: 4,
+                    avatar: new URL("../../assets/images/bookImages/avatar4.jfif", import.meta.url).href,
+                    title: "Lửa Thiêng Trời Cao",
+                    views: "315,999",
+                    votes: "1,500",
+                    latestChapter: {
+                        number: "200",
+                        time: "10 phút trước",
+                    },
+                    secondLatestChapter: {
+                        number: "199",
+                        time: "1 giờ trước",
+                    },
+                    description: "(Nano Machine) Tân binh mới trong làng truyện tranh Võ hiệp Hàn Quốc...",
+                    rating: "5",
+                },
+                {
+                    id: 5,
+                    avatar: new URL("../../assets/images/bookImages/avatar5.jfif", import.meta.url).href,
+                    title: "Thợ Săn Huyền Thoại",
+                    views: "220,110",
+                    votes: "1,030",
+                    latestChapter: {
+                        number: "98",
+                        time: "50 phút trước",
+                    },
+                    secondLatestChapter: {
+                        number: "97",
+                        time: "4 giờ trước",
+                    },
+                    description: "(Nano Machine) Tân binh mới trong làng truyện tranh Võ hiệp Hàn Quốc...",
+                    rating: "5",
+                },
+                {
+                    id: 6,
+                    avatar: new URL("../../assets/images/bookImages/avatar6.jfif", import.meta.url).href,
+                    title: "Người Hùng Bóng Tối",
+                    views: "180,450",
+                    votes: "870",
+                    latestChapter: {
+                        number: "75",
+                        time: "15 phút trước",
+                    },
+                    secondLatestChapter: {
+                        number: "74",
+                        time: "3 giờ trước",
+                    },
+                    description: "(Nano Machine) Tân binh mới trong làng truyện tranh Võ hiệp Hàn Quốc...",
+                    rating: "5",
+                },
+            ],
+        };
+    },
+    methods: {
+        closeModal() {
+            this.showModal = false;
+        },
+        switchTab(tab) {
+            this.activeTab = tab;
+            console.log(this.userData);
+        },
+        copyLink() {
+            // Copy the current page URL to the clipboard
+            navigator.clipboard.writeText(window.location.href);
+        },
+    },
+    created() {
+        // Simulating data fetching or initialization
+        this.userData = {
+            name: "Lộc Lê",
+            location: "Hồ Chí Minh, Việt Nam",
+            joinDate: "Tháng 2 4, 2020",
+            bio: "Mình là một người viết truyện, thích viết về tình yêu và cuộc sống.",
+            social: {
+                facebook: "https://facebook.com/locle",
+                twitter: "https://twitter.com/locle",
+                tumblr: "https://tumblr.com/locle",
+                email: "mailto:locle@example.com",
+            },
+            achievements: ["Winner of National Writing Contest 2021", "Published 3 Novels", "100,000 Readers on Writing Platform"],
+        };
+    },
+};
+</script>
+
 <template>
     <!-- Profile Description and Add Description Section -->
     <div class="flex justify-center mt-8 mb-8">
@@ -208,153 +361,6 @@
         </transition>
     </div>
 </template>
-
-<script>
-import AddDescriptionModal from "../modal/AddDescriptionModal.vue";
-import XStoryCard from "../storycard/XStoryCard.vue";
-export default {
-    components: {
-        AddDescriptionModal,
-        XStoryCard,
-    },
-    data() {
-        return {
-            activeTab: "info", // Default to "info" tab
-            experiencePercent: 10, // Experience score
-            userData: null, // If null, left panel is shown; if userData exists, right panel is shown.
-            showModal: false,
-            publishedBooks: [
-                {
-                    avatar: new URL("../../assets/images/bookImages/avatar1.jfif", import.meta.url).href,
-                    title: "Kẻ Sống Sót Vua Kiếm",
-                    views: "292,168",
-                    votes: "1,733",
-                    latestChapter: {
-                        number: "122",
-                        time: "39 phút trước",
-                    },
-                    secondLatestChapter: {
-                        number: "121",
-                        time: "3 giờ trước",
-                    },
-                    rating: "5",
-                    description: "(Nano Machine) Tân binh mới trong làng truyện tranh Võ hiệp Hàn Quốc...",
-                },
-                {
-                    avatar: new URL("../../assets/images/bookImages/avatar2.jfif", import.meta.url).href,
-                    title: "Đường Tới Vương Vị",
-                    views: "100,200",
-                    votes: "900",
-                    latestChapter: {
-                        number: "80",
-                        time: "1 giờ trước",
-                    },
-                    secondLatestChapter: {
-                        number: "79",
-                        time: "5 giờ trước",
-                    },
-                    description: "(Nano Machine) Tân binh mới trong làng truyện tranh Võ hiệp Hàn Quốc...",
-                    rating: "5",
-                },
-
-                {
-                    avatar: new URL("../../assets/images/bookImages/avatar3.jfif", import.meta.url).href,
-                    title: "Thế Giới Ma Thuật",
-                    views: "450,300",
-                    votes: "2,250",
-                    latestChapter: {
-                        number: "150",
-                        time: "30 phút trước",
-                    },
-                    secondLatestChapter: {
-                        number: "149",
-                        time: "2 giờ trước",
-                    },
-                    description: "(Nano Machine) Tân binh mới trong làng truyện tranh Võ hiệp Hàn Quốc...",
-                    rating: "5",
-                },
-                {
-                    avatar: new URL("../../assets/images/bookImages/avatar4.jfif", import.meta.url).href,
-                    title: "Lửa Thiêng Trời Cao",
-                    views: "315,999",
-                    votes: "1,500",
-                    latestChapter: {
-                        number: "200",
-                        time: "10 phút trước",
-                    },
-                    secondLatestChapter: {
-                        number: "199",
-                        time: "1 giờ trước",
-                    },
-                    description: "(Nano Machine) Tân binh mới trong làng truyện tranh Võ hiệp Hàn Quốc...",
-                    rating: "5",
-                },
-                {
-                    avatar: new URL("../../assets/images/bookImages/avatar5.jfif", import.meta.url).href,
-                    title: "Thợ Săn Huyền Thoại",
-                    views: "220,110",
-                    votes: "1,030",
-                    latestChapter: {
-                        number: "98",
-                        time: "50 phút trước",
-                    },
-                    secondLatestChapter: {
-                        number: "97",
-                        time: "4 giờ trước",
-                    },
-                    description: "(Nano Machine) Tân binh mới trong làng truyện tranh Võ hiệp Hàn Quốc...",
-                    rating: "5",
-                },
-                {
-                    avatar: new URL("../../assets/images/bookImages/avatar6.jfif", import.meta.url).href,
-                    title: "Người Hùng Bóng Tối",
-                    views: "180,450",
-                    votes: "870",
-                    latestChapter: {
-                        number: "75",
-                        time: "15 phút trước",
-                    },
-                    secondLatestChapter: {
-                        number: "74",
-                        time: "3 giờ trước",
-                    },
-                    description: "(Nano Machine) Tân binh mới trong làng truyện tranh Võ hiệp Hàn Quốc...",
-                    rating: "5",
-                },
-            ],
-        };
-    },
-    methods: {
-        closeModal() {
-            this.showModal = false;
-        },
-        switchTab(tab) {
-            this.activeTab = tab;
-            console.log(this.userData);
-        },
-        copyLink() {
-            // Copy the current page URL to the clipboard
-            navigator.clipboard.writeText(window.location.href);
-        },
-    },
-    created() {
-        // Simulating data fetching or initialization
-        this.userData = {
-            name: "Lộc Lê",
-            location: "Hồ Chí Minh, Việt Nam",
-            joinDate: "Tháng 2 4, 2020",
-            bio: "Mình là một người viết truyện, thích viết về tình yêu và cuộc sống.",
-            social: {
-                facebook: "https://facebook.com/locle",
-                twitter: "https://twitter.com/locle",
-                tumblr: "https://tumblr.com/locle",
-                email: "mailto:locle@example.com",
-            },
-            achievements: ["Winner of National Writing Contest 2021", "Published 3 Novels", "100,000 Readers on Writing Platform"],
-        };
-    },
-};
-</script>
 
 <style scoped>
 /* Tailwind-based faster animation for the modal */

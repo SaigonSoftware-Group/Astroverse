@@ -1,3 +1,39 @@
+<script>
+import Intro from "./Intro.vue";
+import BookShelf from "./BookShelf.vue";
+import Artifact from "./Artifact.vue";
+import Account from "./Account.vue";
+import Setting from "./Setting.vue";
+
+export default {
+    components: {
+        Intro,
+        BookShelf,
+        Artifact,
+        Account,
+        Setting,
+    },
+    data() {
+        return {
+            activeTab: "introduce", // Default active tab
+        };
+    },
+    methods: {
+        setActiveTab(tab) {
+            this.activeTab = tab;
+            localStorage.setItem("activeTab", tab); // Save the active tab to localStorage
+        },
+    },
+    mounted() {
+        // On mount, check if there's a saved tab in localStorage
+        const savedTab = localStorage.getItem("activeTab");
+        if (savedTab) {
+            this.activeTab = savedTab; // Restore the active tab from localStorage
+        }
+    },
+};
+</script>
+
 <template>
     <div class="flex-grow flex items-center justify-center w-full mx-auto">
         <div class="w-full profile-page bg-white min-h-screen">
@@ -104,43 +140,6 @@
         </div>
     </div>
 </template>
-
-<script>
-import Intro from "./Intro.vue";
-import BookShelf from "./BookShelf.vue";
-import Artifact from "./Artifact.vue";
-import Account from "./Account.vue";
-import Setting from "./Setting.vue";
-
-export default {
-    components: {
-        Intro,
-        BookShelf,
-        Artifact,
-        Account,
-        Setting,
-    },
-    data() {
-        return {
-            activeTab: "introduce", // Default active tab
-        };
-    },
-    methods: {
-        setActiveTab(tab) {
-            this.activeTab = tab;
-            localStorage.setItem("activeTab", tab); // Save the active tab to localStorage
-        },
-    },
-    mounted() {
-        // On mount, check if there's a saved tab in localStorage
-        const savedTab = localStorage.getItem("activeTab");
-        if (savedTab) {
-            this.activeTab = savedTab; // Restore the active tab from localStorage
-        }
-    },
-};
-</script>
-
 <style scoped>
 .profile-navbar {
     background-color: #ffffff;

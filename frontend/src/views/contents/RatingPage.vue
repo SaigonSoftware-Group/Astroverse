@@ -1,9 +1,12 @@
 <script>
 import XStoryCard from "../../components/storycard/XStoryCard.vue";
-
+import RatingCard from "../../components/storycard/RatingCard.vue";
+import PagePagination from "../../components/PagePagination.vue";
 export default {
     components: {
         XStoryCard,
+        RatingCard,
+        PagePagination,
     },
 
     data() {
@@ -289,7 +292,46 @@ export default {
             ],
 
             currentIndex: 0,
+
+            selectedTop: "top-de-cu", // Default filter
         };
+    },
+
+    computed: {
+        // filteredBooks() {
+        //     return this.books.filter((book) => book.type === this.currentTop);
+        // },
+
+        selectedTopName() {
+            switch (this.selectedTop) {
+                case "top-de-cu":
+                    return "ĐỀ CỬ";
+                case "top-luot-doc":
+                    return "LƯỢT ĐỌC";
+                case "top-luot-yeu-thich":
+                    return "YÊU THÍCH";
+                case "top-theo-doi":
+                    return "THEO DÕI";
+                default:
+                    return "ĐỀ CỬ";
+            }
+        },
+
+        routeBasedTitle() {
+            // Dựa trên URL để xác định tiêu đề phù hợp
+            const path = this.$route.path;
+
+            if (path.includes("/rating/luot-doc")) {
+                return "LƯỢT ĐỌC";
+            } else if (path.includes("/rating/yeu-thich")) {
+                return "YÊU THÍCH";
+            } else if (path.includes("/rating/de-cu")) {
+                return "ĐỀ CỬ";
+            } else if (path.includes("/rating/theo-doi")) {
+                return "THEO DÕI";
+            }
+            return ""; // Mặc định nếu không khớp với route nào
+        },
     },
 
     methods: {
@@ -301,6 +343,10 @@ export default {
         },
         prevSlide() {
             this.currentIndex = (this.currentIndex - 1 + this.images.length) % this.images.length;
+        },
+
+        filterBooks(top) {
+            this.selectedTop = top;
         },
     },
 };
@@ -347,16 +393,80 @@ export default {
         </div>
 
         <!-- Header Section -->
-        <div class="mt-10 mx-12 flex flex-row gap-2">
-            <div class="w-9/12 h-full items-start p-8 bg-white rounded-lg shadow-lg">
+        <div class="mt-10 mx-12 flex flex-row gap-4">
+            <!-- Ranking Section -->
+            <div class="w-9/12 h-full items-start px-8 py-4 bg-white rounded-lg border-2 border-black">
                 <div class="">
-                    <h2 class="text-2xl font-bold mb-4">BẢNG XẾP HẠNG ĐỀ CỬ</h2>
+                    <h2 class="text-2xl font-bold mb-4 red-custom">BẢNG XẾP HẠNG {{ routeBasedTitle  }}</h2>
                 </div>
 
-                <XStoryCard v-for="book in books" :key="book.id" :book="book" class="shadow-none border-b-2 pb-7" />
+                <!-- <RatingCard v-for="(book, index) in filteredBooks" :key="book.id" :book="book" :rank="index + 1" /> -->
+                <router-view :books="books" />
+
+                <PagePagination :currentPage="1" :totalPages="10" @previousPage="previousPage('recList')" @nextPage="nextPage('recList')" />
             </div>
 
-            <div class="w-3/12 h-96 bg-white rounded-lg shadow-lg"></div>
+            <!-- Top Selection -->
+            <div class="w-3/12 h-min bg-white rounded-lg p-4 border border-gray-700">
+                <!-- Top đề cử -->
+                <router-link to="/rating/de-cu" class="flex items-center mb-4 cursor-pointer" :class="{ 'red-custom': $route.path === '/rating/de-cu' }" @click.native="filterBooks('top-de-cu')">
+                    <!-- <div class="w-6 h-6 mr-3" :class="{ 'red-custom': $route.path === '/rating/de-cu', 'text-gray-500': $route.path !== '/rating/de-cu' }">
+                        <i class="fas fa-thumbs-up"></i>
+                    </div> -->
+
+                    <img src="../../assets/images/ranking/recommend.png" alt="" class="w-8 h-8 mr-2" />
+
+                    <span class="font-medium">Top đề cử</span>
+                </router-link>
+                <hr class="border-gray-300" />
+
+                <!-- Top lượt đọc -->
+                <router-link
+                    to="/rating/luot-doc"
+                    class="flex items-center my-4 cursor-pointer"
+                    :class="{ 'red-custom': $route.path === '/rating/luot-doc' }"
+                    @click.native="filterBooks('top-luot-doc')"
+                >
+                    <!-- <div class="w-6 h-6 mr-3" :class="{ 'red-custom': $route.path === '/rating/luot-doc', 'text-gray-500': $route.path !== '/rating/luot-doc' }">
+                        <i class="fas fa-eye"></i>
+                    </div> -->
+                    <img src="../../assets/images/ranking/top-view.png" alt="" class="w-8 h-8 mr-2" />
+
+                    <span class="font-medium">Top lượt đọc</span>
+                </router-link>
+                <hr class="border-gray-300" />
+
+                <!-- Top lượt yêu thích -->
+                <router-link
+                    to="/rating/yeu-thich"
+                    class="flex items-center my-4 cursor-pointer"
+                    :class="{ 'red-custom': $route.path === '/rating/yeu-thich' }"
+                    @click.native="filterBooks('top-yeu-thich')"
+                >
+                    <!-- <div class="w-6 h-6 mr-3" :class="{ 'red-custom': $route.path === '/rating/yeu-thich', 'text-gray-500': $route.path !== '/rating/yeu-thich' }">
+                        <i class="fas fa-heart"></i>
+                    </div> -->
+                    <img src="../../assets/images/ranking/top-like.png" alt="" class="w-8 h-8 mr-2" />
+
+                    <span class="font-medium">Top lượt yêu thích</span>
+                </router-link>
+                <hr class="border-gray-300" />
+
+                <!-- Top theo dõi -->
+                <router-link
+                    to="/rating/theo-doi"
+                    class="flex items-center mt-4 cursor-pointer"
+                    :class="{ 'red-custom': $route.path === '/rating/theo-doi' }"
+                    @click.native="filterBooks('top-theo-doi')"
+                >
+                    <!-- <div class="w-6 h-6 mr-3" :class="{ 'red-custom': $route.path === '/rating/theo-doi', 'text-gray-500': $route.path !== '/rating/theo-doi' }">
+                        <i class="fas fa-users"></i>
+                    </div> -->
+                    <img src="../../assets/images/ranking/top-follow.png" alt="" class="w-8 h-8 mr-2" />
+
+                    <span class="font-medium">Top theo dõi</span>
+                </router-link>
+            </div>
         </div>
     </div>
 </template>
@@ -369,6 +479,10 @@ export default {
 
 .color-custom:hover {
     background-color: rgb(238, 162, 54);
+}
+
+.red-custom {
+    color: #c66264;
 }
 
 .background-img {
