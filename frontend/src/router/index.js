@@ -4,6 +4,7 @@ import HomePage from "../views/contents/HomePage.vue";
 import LoginPage from "../views/LoginPage.vue";
 import ReadingPage from "../views/contents/ReadingPage.vue";
 import ReviewPage from "../views/contents/ReviewPage.vue";
+import HistoryPage from "../views/contents/HistoryPage.vue";
 import ContentPageTemplate from "../views/ContentPageTemplate.vue";
 import RatingPage from "../views/contents/RatingPage.vue";
 
@@ -22,13 +23,44 @@ const routes = [
         component: ContentPageTemplate,
         children: [
             { path: "home", name: "home", component: HomePage },
-            { path: "reading", name: "reading", component: () => import("../views/contents/ReadingPage.vue") },
             { path: "profile", name: "profile", component: () => import("../components/user/UserProfile.vue") },
+            { path: "history", name: "history", component: HistoryPage },
+            { path: "reading/chapter/:chapterID", name: "chapter", component: ReadingPage },
             { path: "review/:bookID", name: "ReviewPage", component: ReviewPage, props: true },
-            { path: "rating", name: "RatingPage", component: RatingPage, props: true },
+            {
+                path: "rating",
+                component: RatingPage, // RatingPage đóng vai trò là template
+                children: [
+                    {
+                        path: "luot-doc",
+                        name: "RatingLuotDoc",
+                        component: () => import("../components/rating/RatingLuotDoc.vue"),
+                        props: { type: "top-luot-doc" },
+                    },
+                    {
+                        path: "yeu-thich",
+                        name: "RatingYeuThich",
+                        component: () => import("../components/rating/RatingYeuThich.vue"),
+                        props: { type: "top-yeu-thich" },
+                    },
+                    {
+                        path: "de-cu",
+                        name: "RatingDeCu",
+                        component: () => import("../components/rating/RatingDeCu.vue"),
+                        props: { type: "top-de-cu" },
+                    },
+                    {
+                        path: "theo-doi",
+                        name: "RatingTheoDoi",
+                        component: () => import("../components/rating/RatingTheoDoi.vue"),
+                        props: { type: "top-theo-doi" },
+                    },
+                ],
+            },
         ],
     },
 ];
+
 
 const router = createRouter({
     history: createWebHistory(),
@@ -45,7 +77,7 @@ const router = createRouter({
         }
 
         // Cuộn lên đầu trang mượt mà khi không có hash
-        return { top: 0, left: 0, behavior: "smooth" };
+        return { top: 0, left: 0 };
     },
 });
 

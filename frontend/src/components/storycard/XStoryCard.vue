@@ -1,3 +1,20 @@
+<script>
+export default {
+    props: {
+        book: {
+            type: Object,
+            required: true,
+        },
+    },
+
+    methods: {
+        storeBook(book) {
+            this.$store.commit("setCurrentBook", book); // Lưu object book vào Vuex
+        },
+    },
+};
+</script>
+
 <template>
     <div class="border-2 rounded-lg flex shadow-xl mb-1 transform transition-transform duration-300 hover:scale-105 hover:shadow-lg">
         <!-- Image -->
@@ -55,17 +72,7 @@
             <p class="text-left text-sm text-gray-400 h-16 overflow-hidden">{{ book.description }}</p>
 
             <!-- ReadBook Button -->
-            <a :href="'review/' + book.id" class="text-blue-600 mt-2 inline-block">ĐỌC TRUYỆN</a>
+            <router-link :to="{ name: 'ReviewPage', params: { bookID: book.id } }" @click.native="storeBook(book)" class="text-blue-600 mt-2 inline-block"> ĐỌC TRUYỆN </router-link>
         </div>
     </div>
 </template>
-<script>
-export default {
-    props: {
-        book: {
-            type: Object,
-            required: true,
-        },
-    },
-};
-</script>

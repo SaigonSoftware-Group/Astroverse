@@ -44,8 +44,7 @@ export default {
                     },
                     rating: "5",
                     tags: ["Trinh thám", "Phiêu lưu"],
-                    description:
-                        "Nano Machine là một trong những webtoon đang làm mưa làm gió trong làng truyện tranh Hàn Quốc, đặc biệt là đối với fan của thể loại võ hiệp. Với cốt truyện độc đáo, pha trộn giữa công nghệ hiện đại và võ thuật cổ truyền, Nano Machine nhanh chóng thu hút lượng độc giả lớn ngay từ những chương đầu tiên.",
+                    description: "Hành trình sinh tồn của một chiến binh kiên cường trong thế giới kiếm hiệp, nơi những âm mưu và hiểm họa luôn rình rập.",
                 },
                 {
                     id: 2,
@@ -61,11 +60,10 @@ export default {
                         number: "79",
                         time: "5 giờ trước",
                     },
-                    description: "(Nano Machine) Tân binh mới trong làng truyện tranh Võ hiệp Hàn Quốc...",
                     rating: "5",
                     tags: ["Manhwa", "Học đường"],
+                    description: "Câu chuyện về một người trẻ tuổi đầy tham vọng chinh phục ngai vàng trong thế giới chính trị phức tạp.",
                 },
-
                 {
                     id: 3,
                     avatar: new URL("../../assets/images/bookImages/avatar3.jfif", import.meta.url).href,
@@ -80,9 +78,9 @@ export default {
                         number: "149",
                         time: "2 giờ trước",
                     },
-                    description: "(Nano Machine) Tân binh mới trong làng truyện tranh Võ hiệp Hàn Quốc...",
                     rating: "5",
                     tags: ["Hành động", "Hài hước"],
+                    description: "Một hành trình đầy kỳ thú trong thế giới ma thuật, nơi nhân vật chính khám phá sức mạnh phi thường của mình.",
                 },
                 {
                     id: 4,
@@ -98,9 +96,9 @@ export default {
                         number: "199",
                         time: "1 giờ trước",
                     },
-                    description: "(Nano Machine) Tân binh mới trong làng truyện tranh Võ hiệp Hàn Quốc...",
                     rating: "5",
                     tags: ["Võ thuật", "Phiêu lưu"],
+                    description: "Ngọn lửa thiêng sẽ dẫn dắt nhân vật chính vượt qua mọi thử thách và khám phá những bí mật cổ xưa.",
                 },
                 {
                     id: 5,
@@ -116,9 +114,9 @@ export default {
                         number: "97",
                         time: "4 giờ trước",
                     },
-                    description: "(Nano Machine) Tân binh mới trong làng truyện tranh Võ hiệp Hàn Quốc...",
                     rating: "5",
                     tags: ["Drama", "Huyền bí"],
+                    description: "Câu chuyện về một thợ săn tài ba đi tìm kiếm những sinh vật huyền thoại trong truyền thuyết.",
                 },
                 {
                     id: 6,
@@ -134,9 +132,9 @@ export default {
                         number: "74",
                         time: "3 giờ trước",
                     },
-                    description: "(Nano Machine) Tân binh mới trong làng truyện tranh Võ hiệp Hàn Quốc...",
                     rating: "5",
                     tags: ["Tái sinh", "Vua chúa"],
+                    description: "Một người hùng bí ẩn đứng lên từ bóng tối để bảo vệ thế giới khỏi những thế lực ác quỷ.",
                 },
                 {
                     id: 7,
@@ -152,9 +150,9 @@ export default {
                         number: "101",
                         time: "1 giờ trước",
                     },
-                    description: "Câu chuyện về người thợ săn tiêu diệt những sinh vật bóng tối...",
                     rating: "4.8",
                     tags: ["Hành động", "Giả tưởng"],
+                    description: "Hành trình của một thợ săn đối đầu với những sinh vật tử thần trong thế giới bóng tối.",
                 },
                 {
                     id: 8,
@@ -170,9 +168,9 @@ export default {
                         number: "54",
                         time: "2 giờ trước",
                     },
-                    description: "Câu chuyện lãng mạn xoay quanh hoàng tử và cuộc sống học đường...",
                     rating: "4.5",
                     tags: ["Lãng mạn", "Học đường"],
+                    description: "Một câu chuyện lãng mạn, nơi hoàng tử học đường tìm kiếm ý nghĩa của tình yêu và cuộc sống.",
                 },
                 {
                     id: 9,
@@ -188,9 +186,9 @@ export default {
                         number: "87",
                         time: "4 giờ trước",
                     },
-                    description: "Truyện về một vị thần trở về báo thù sau khi bị phản bội...",
                     rating: "5",
                     tags: ["Huyền bí", "Báo thù"],
+                    description: "Câu chuyện về một vị thần trở lại để trả thù những kẻ đã phản bội mình.",
                 },
                 {
                     id: 10,
@@ -206,9 +204,9 @@ export default {
                         number: "42",
                         time: "6 giờ trước",
                     },
-                    description: "Nhân vật chính tái sinh vào một thế giới khác với ký ức về kiếp trước...",
                     rating: "4.7",
                     tags: ["Tái sinh", "Phiêu lưu"],
+                    description: "Một nhân vật tái sinh vào thế giới mới và phải tìm cách thích nghi với cuộc sống mới đầy nguy hiểm.",
                 },
                 {
                     id: 11,
@@ -224,9 +222,9 @@ export default {
                         number: "59",
                         time: "3 giờ trước",
                     },
-                    description: "Một chiến binh cổ đại thức tỉnh để thống trị thế giới bóng tối...",
                     rating: "4.9",
                     tags: ["Kỳ ảo", "Thống trị"],
+                    description: "Một chiến binh cổ đại thức tỉnh để thống trị thế giới bóng tối và bảo vệ bí mật của mình.",
                 },
                 {
                     id: 12,
@@ -242,9 +240,9 @@ export default {
                         number: "73",
                         time: "5 giờ trước",
                     },
-                    description: "Nhân vật chính không thể chết và bị ám ảnh bởi những ký ức cũ...",
                     rating: "4.6",
                     tags: ["Siêu nhiên", "Ký ức"],
+                    description: "Nhân vật chính bị ám ảnh bởi những ký ức bất tử và không thể thoát khỏi vòng xoáy của số phận.",
                 },
             ],
 
@@ -292,6 +290,10 @@ export default {
     },
 
     methods: {
+        storeBook(book) {
+            this.$store.commit("setCurrentBook", book); // Lưu object book vào Vuex
+        },
+
         calculateTotalPages(rowsPerPage, numberOfItems) {
             return Math.ceil(this.books.length / (rowsPerPage * numberOfItems));
         },
@@ -361,7 +363,7 @@ export default {
         <Header />
 
         <!-- Content Page -->
-        <div class="relative -mt-24 left-0 right-0 mx-5 transform bg-white bg-opacity-99 px-10 py-5 rounded-lg shadow-lg z-20 text-center">
+        <div class="relative -mt-24 left-0 right-0 mx-16 transform bg-white bg-opacity-99 px-10 py-5 rounded-lg shadow-lg z-20 text-center">
             <!-- Carousel -->
             <div class="w-full max-w-6xl mx-auto py-1">
                 <!-- Carousel text -->
@@ -424,6 +426,7 @@ export default {
                             v-for="book in paginatedBooks(this.numberOfItemsInRecLst, this.curPageOfRecLst)"
                             :key="book.id"
                             :to="{ name: 'ReviewPage', params: { bookID: book.id } }"
+                            @click.native="storeBook(book)"
                             class="block"
                         >
                             <YStoryCard :book="book" />
@@ -460,7 +463,7 @@ export default {
                         <div class="flex items-center">
                             <span class="text-red-700 font-bold">TOP LƯỢT ĐỌC</span>
                             <hr class="flex-grow border-t border-gray-600 ml-4" />
-                            <a href="/rating">
+                            <a href="/rating/luot-doc">
                                 <i class="fas fa-angle-double-right text-red-700 ml-2"></i>
                             </a>
                         </div>
@@ -471,7 +474,7 @@ export default {
                             <div class="pl-2 text-lg font-bold text-orange-500">{{ index + 1 }}</div>
 
                             <!-- Sử dụng router-link để điều hướng khi click vào book.title -->
-                            <router-link :to="{ name: 'ReviewPage', params: { bookID: book.id } }">
+                            <router-link :to="{ name: 'ReviewPage', params: { bookID: book.id } }" @click.native="storeBook(book)">
                                 <div class="cursor-pointer">
                                     <h3 class="ml-4 font-semibold text-gray-600">{{ book.title }}</h3>
                                 </div>
@@ -488,14 +491,16 @@ export default {
                         <div class="flex items-center">
                             <span class="text-red-700 font-bold">TOP LƯỢT YÊU THÍCH</span>
                             <hr class="flex-grow border-t border-gray-600 ml-4" />
-                            <i class="fas fa-angle-double-right text-red-700 ml-2"></i>
+                            <a href="/rating/yeu-thich">
+                                <i class="fas fa-angle-double-right text-red-700 ml-2"></i>
+                            </a>
                         </div>
                     </div>
 
                     <ul>
                         <li v-for="(book, index) in ratingBooks.slice(0, 9)" :key="index" class="flex items-center py-2 border-b border-gray-200">
                             <div class="pl-2 text-lg font-bold text-orange-500">{{ index + 1 }}</div>
-                            <router-link :to="{ name: 'ReviewPage', params: { bookID: book.id } }">
+                            <router-link :to="{ name: 'ReviewPage', params: { bookID: book.id } }" @click.native="storeBook(book)">
                                 <div class="cursor-pointer">
                                     <h3 class="ml-4 font-semibold text-gray-600">{{ book.title }}</h3>
                                 </div>

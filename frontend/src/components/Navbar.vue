@@ -36,7 +36,7 @@
                                     leave-to-class="transform opacity-0 scale-95"
                                 >
                                     <MenuItems
-                                        class="grid grid-cols-4 absolute left-0 z-20 mt-4 width-custom origin-top-left rounded-md bg-white py-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none"
+                                        class="grid grid-cols-4 absolute left-0 z-20 mt-2 width-custom origin-top-left rounded-md bg-white py-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none"
                                     >
                                         <!-- Hiển thị các mục từ categories -->
                                         <MenuItem v-for="(item, index) in categories" :key="index" v-slot="{ active }">
@@ -49,10 +49,10 @@
                             </Menu>
 
                             <Menu as="div" class="relative">
-                                <!-- Sử dụng MenuButton trực tiếp cho nút "XẾP HẠNG" -->
+                                <!-- Nút "XẾP HẠNG" -->
                                 <MenuButton class="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-700 rounded-md hover:bg-blue-500 hover:text-white"> XẾP HẠNG </MenuButton>
 
-                                <!-- Menu Items hiển thị khi nhấn vào MenuButton -->
+                                <!-- Menu Items -->
                                 <transition
                                     enter-active-class="transition ease-out duration-100"
                                     enter-from-class="transform opacity-0 scale-95"
@@ -61,13 +61,16 @@
                                     leave-from-class="transform opacity-100 scale-100"
                                     leave-to-class="transform opacity-0 scale-95"
                                 >
-                                    <MenuItems class="absolute left-0 z-20 mt-4 w-52 origin-top-left rounded-md bg-white py-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
-                                        <!-- Hiển thị các mục từ categories -->
+                                    <MenuItems class="absolute left-0 z-20 mt-2 w-52 origin-top-left rounded-md bg-white py-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
+                                        <!-- Hiển thị các mục từ ranking -->
                                         <MenuItem v-for="(item, index) in ranking" :key="index" v-slot="{ active }">
-                                            <a :href="item.href" :class="[active ? 'bg-gray-100' : '', 'flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:text-gray-900 transition']">
+                                            <router-link
+                                                :to="item.href"
+                                                :class="[active ? 'bg-gray-100' : '', 'flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:text-gray-900 transition']"
+                                            >
                                                 <i :class="item.icon"></i>
                                                 {{ item.name }}
-                                            </a>
+                                            </router-link>
                                         </MenuItem>
                                     </MenuItems>
                                 </transition>
@@ -80,7 +83,7 @@
                                 :href="item.href"
                                 :class="[item.current ? 'bg-gray-900 text-white' : 'text-gray-700 hover:bg-blue-500 hover:text-white', 'rounded-md px-3 py-2 text-sm font-medium']"
                                 :aria-current="item.current ? 'page' : undefined"
-                                @click.prevent="toggleMenu(item.name)"
+                                @click.native="navigateTo(item.href)"
                             >
                                 {{ item.name }}
                             </a>
@@ -213,7 +216,6 @@
                                     <!-- Profile Menu Item -->
                                     <MenuItem v-for="(item, index) in profileMenus" v-slot="{ active }">
                                         <a
-                                            
                                             @click="item.action === 'logout' ? logout() : navigateTo('/profile')"
                                             :class="[active ? 'bg-gray-100' : '', 'flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:text-gray-900 transition cursor-pointer']"
                                         >
@@ -291,13 +293,14 @@ export default {
             showMenu: null,
             navigation: [
                 { name: "THEO DÕI", href: "#", current: false },
-                { name: "LỊCH SỬ", href: "#", current: false },
+                { name: "LỊCH SỬ", href: "/history", current: false },
             ],
+
             ranking: [
-                { name: "Top đề cử", href: "#", icon: "fa-solid fa-thumbs-up mt-1" },
-                { name: "Top lượt đọc", href: "#", icon: "fa-solid fa-eye mt-1" },
-                { name: "Top lượt yêu thích", href: "#", icon: "fa-solid fa-heart mt-1" },
-                { name: "Top lượt theo dõi", href: "#", icon: "fa-solid fa-users mt-1" },
+                { name: "Top đề cử", icon: "fa-solid fa-thumbs-up mt-1", href: "/rating/de-cu" },
+                { name: "Top lượt đọc", icon: "fa-solid fa-eye mt-1", href: "/rating/luot-doc" },
+                { name: "Top lượt yêu thích", icon: "fa-solid fa-heart mt-1", href: "/rating/yeu-thich" },
+                { name: "Top lượt theo dõi", icon: "fa-solid fa-users mt-1", href: "/rating/theo-doi" },
             ],
             categories: [
                 { name: "Tất cả", href: "#" },
@@ -375,8 +378,8 @@ export default {
             ],
 
             profileMenus: [
-                { menu: "Thông tin tài khoản", icon: "fa-solid fa-user", action: "naviageTo"},
-                { menu: "Tủ truyện của tôi", icon: "fa-solid fa-book" ,action: "naviageTo"},
+                { menu: "Thông tin tài khoản", icon: "fa-solid fa-user", action: "naviageTo" },
+                { menu: "Tủ truyện của tôi", icon: "fa-solid fa-book", action: "naviageTo" },
                 { menu: "Lịch sử giao dịch", icon: "fa-solid fa-receipt", action: "naviageTo" },
                 { menu: "Đăng truyện", icon: "fa-solid fa-upload", action: "naviageTo" },
                 { menu: "Hỗ trợ", icon: "fa-solid fa-headset", action: "naviageTo" },
