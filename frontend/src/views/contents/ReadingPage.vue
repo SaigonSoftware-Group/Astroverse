@@ -414,9 +414,6 @@ Khi những lời này vang lên, cả vũ trụ như đông cứng lại trong 
     background-color: #fff8f8;
 }
 
-<<<<<<< HEAD
-</style> -->
-=======
 .content {
     line-height: 1.8;
 }
@@ -433,4 +430,3 @@ Khi những lời này vang lên, cả vũ trụ như đông cứng lại trong 
     padding-top: 8px;
 }
 </style>
->>>>>>> 51281ec0102c8bea0e278ea455af15cc079d18af
