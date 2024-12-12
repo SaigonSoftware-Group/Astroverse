@@ -5,6 +5,7 @@ export default {
     components: {
         PagePagination,
     },
+
     data() {
         return {
             chapters: [
@@ -113,6 +114,10 @@ export default {
             return this.$route.params.bookID; // Truyền tham số 'book' từ route.params
         },
 
+        book() {
+            return this.$store.state.currentBook;
+        },
+
         filteredChapters() {
             // Áp dụng bộ lọc
             if (this.selectedFilter === "newest") {
@@ -130,33 +135,36 @@ export default {
         applyFilter() {
             console.log(`Đã chọn bộ lọc: ${this.selectedFilter}`);
         },
+
+        goToChapter(chapNumber) {
+            // Điều hướng đến trang đọc chương
+            const chapNumberOnly = chapNumber.replace(/\D/g, '');
+            this.$router.push(`/reading/chapter/${chapNumberOnly}`);
+        },
     },
 };
 </script>
 
 <template>
-    <div class="background-img text-gray-800 px-20 py-10 min-h-screen border-b-4 ">
+    <div class="background-img text-gray-800 px-20 py-10 min-h-screen border-b-4">
         <!-- Header Section -->
         <div class="mt-16 flex h-full items-start p-8 bg-white rounded-lg shadow-lg">
             <!-- Book Cover -->
             <div class="w-1/4">
-                <img src="../../assets/images/bookImages/avatar1.jfif" alt="Book Cover" class="w-full rounded-xl shadow-md transition-transform hover:scale-105" />
+                <img :src="book.avatar" alt="Book Cover" class="w-full rounded-xl shadow-md transition-transform hover:scale-105" />
             </div>
             <!-- Book Information -->
             <div class="ml-8 w-2/4">
-                <h1 class="text-3xl font-bold text-blue-600">Kẻ sống sót vua kiếm</h1>
+                <h1 class="text-3xl font-bold text-blue-600">{{ book.title }}</h1>
 
                 <!-- Tags -->
                 <div class="text-sm my-3 flex">
-                    <span v-for="tag in tags" :key="tag" class="px-2 py-1 bg-gray-200 rounded-full mr-1">
+                    <span v-for="tag in book.tags" :key="tag" class="px-2 py-1 bg-gray-200 rounded-full mr-1">
                         <i class="fas fa-tag pr-1"></i>
                         <span>{{ tag }}</span>
                     </span>
                 </div>
-                <p class="mt-6 text-gray-600 leading-relaxed">
-                    "Nano Machine là một trong những webtoon đang làm mưa làm gió trong làng truyện tranh Hàn Quốc, đặc biệt là đối với fan của thể loại võ hiệp. Với cốt truyện độc đáo, pha trộn giữa
-                    công nghệ hiện đại và võ thuật cổ truyền, Nano Machine nhanh chóng thu hút lượng độc giả lớn ngay từ những chương đầu tiên.",
-                </p>
+                <p class="mt-6 text-gray-600 leading-relaxed">{{ book.description }}</p>
                 <div class="mt-6">
                     <h2 class="text-lg font-semibold text-blue-600">Thông Tin</h2>
                     <p class="mt-2"><strong class="text-gray-800">Tên khác:</strong> Be The Actor</p>
@@ -268,17 +276,11 @@ export default {
                 <hr class="border-t-2 border-gray-300 my-4" />
 
                 <div class="grid grid-cols-2 gap-4">
-                    <div v-for="chapter in chapters" :key="chapter.id" class="bg-gray-100 p-4 rounded-lg shadow hover:bg-blue-50 transition-colors cursor-pointer">
+                    <div v-for="chapter in chapters" :key="chapter.id" @click="goToChapter(chapter.number)" class="bg-gray-100 p-4 rounded-lg shadow hover:bg-blue-50 transition-colors cursor-pointer">
                         <div class="flex flex-row">
                             <div class="w-max chap-text-color font-semibold text-lg whitespace-nowrap">{{ chapter.number }}</div>
                             <div class="text-black font-medium text-lg overflow-hidden overflow-ellipsis whitespace-nowrap">: {{ chapter.name }}</div>
                         </div>
-
-                        <!-- <span class="chap-text-color font-semibold text-lg">{{ chapter.number }}: </span>
-                        <span class="text-black font-medium text-lg overflow-hidden overflow-ellipsis">
-                            {{ chapter.name }}
-                        </span> -->
-
                         <p class="text-sm text-gray-500">{{ chapter.time }}</p>
                     </div>
                 </div>
