@@ -6,21 +6,21 @@
                 <button aria-label="Navigate up" class="flex flex-col items-center mr-6 transition-transform">
                     <hr v-if="status === 'profile'" class="border-2 border-blue-200 w-full" />
                     <div @click="switchStatus('profile')" class="flex hover:scale-110 gap-2 mt-2 items-center">
-                        <img loading="lazy" src="../../assets/images/icons/user.png" alt="User icon" class="object-contain w-7 aspect-square" />
+                        <img loading="lazy" src="../../assets/images/icons/user.png" alt="User icon" class="object-contain w-5 aspect-square" />
                         Cá nhân
                     </div>
                 </button>
                 <button aria-label="Navigate middle" class="flex flex-col items-center mr-6 transition-transform">
                     <hr v-if="status === 'stories'" class="border-2 border-blue-200 w-full" />
                     <div @click="switchStatus('stories')" class="flex hover:scale-110 gap-2 mt-2 items-center">
-                        <img loading="lazy" src="../../assets/images/icons/book.png" alt="Book icon" class="object-contain w-7 aspect-square" />
+                        <img loading="lazy" src="../../assets/images/icons/book.png" alt="Book icon" class="object-contain w-5 aspect-square" />
                         Truyện
                     </div>
                 </button>
                 <button aria-label="Navigate down" class="flex flex-col items-center transition-transform">
                     <hr v-if="status === 'pics'" class="border-2 border-blue-200 w-full" />
                     <div @click="switchStatus('pics')" class="flex hover:scale-110 gap-2 mt-2 items-center">
-                        <img loading="lazy" src="../../assets/images/icons/image-gallery.png" alt="Gallery icon" class="object-contain w-7 aspect-square" />
+                        <img loading="lazy" src="../../assets/images/icons/image-gallery.png" alt="Gallery icon" class="object-contain w-5 aspect-square" />
                         Ảnh
                     </div>
                 </button>
