@@ -7,7 +7,19 @@ module.exports = {
     ],
     // darkMode: false, // or 'media' or 'class'
     theme: {
-        extend: {},
+        extend: {
+            fontFamily:{
+                barlow: ['Barlow', 'sans-serif'],
+                jimNightshade: ['Jim Nightshade', 'cursive'],
+                macondo: ['Macondo Swash Caps', 'cursive'],
+                majorMono: ['Major Mono Display', 'monospace'],
+                newRocker: ['New Rocker', 'cursive'],
+                sail: ['Sail', 'cursive'],
+                sankofa: ['Sankofa Display', 'cursive'],
+                uncial: ['Uncial Antiqua', 'cursive'],
+                vampiro: ['Vampiro One', 'cursive'],
+            }
+        },
     },
     variants: {
         extend: {},

@@ -43,7 +43,7 @@ export default {
                     <div class="flex w-3/5 items-center gap-8">
                         <!-- Profile Image -->
                         <div class="w-1/4 ml-8 flex justify-center">
-                            <img class="rounded-full border-2 border-gray-300 w-40 h-40" src="../../assets/images/logo.jpg" alt="Profile" />
+                            <img class="rounded-full border-2 border-gray-300 w-40 h-40" src="../../../assets/images/logo.jpg" alt="Profile" />
                         </div>
 
                         <!-- Profile Info -->
