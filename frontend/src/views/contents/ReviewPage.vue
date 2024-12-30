@@ -214,7 +214,7 @@ export default {
                         <div class="flex gap-2 w-full">
                             <button class="flex-1 flex items-center justify-center gap-2 px-1 py-2 bg-heart text-white rounded-md transition">
                                 <i class="fas fa-heart text-white"></i>
-                                <span>Theo Dõi</span>
+                                <span>Yêu Thích</span>
                             </button>
                             <button class="flex-1 flex items-center justify-center gap-2 px-1 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition">
                                 <i class="fas fa-bell text-white"></i>
