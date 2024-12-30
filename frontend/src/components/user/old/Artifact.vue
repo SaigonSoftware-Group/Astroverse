@@ -52,8 +52,8 @@
 </template>
 
 <script>
-import ArtifactCard from "../misc/ArtifactCard.vue";
-import ArtifactDetailCard from "../misc/ArtifactDetailCard.vue";
+import ArtifactCard from "../../misc/ArtifactCard.vue";
+import ArtifactDetailCard from "../../misc/ArtifactDetailCard.vue";
 
 export default {
     components: {
@@ -66,49 +66,49 @@ export default {
                 {
                     year: 2023,
                     name: "Artifact 1",
-                    image: new URL("../../assets/artifacts/img1.webp", import.meta.url).href,
+                    image: new URL("../../../assets//artifacts/img1.webp", import.meta.url).href,
                     price: "12,023.22",
                     desc: "An ancient artifact with historical value.",
                 },
                 {
                     year: 2022,
                     name: "Artifact 1",
-                    image: new URL("../../assets/artifacts/img2.webp", import.meta.url).href,
+                    image: new URL("../../../assets//artifacts/img2.webp", import.meta.url).href,
                     price: "12,023.22",
                     desc: "An ancient artifact with historical value.",
                 },
                 {
                     year: 2022,
                     name: "Artifact 1",
-                    image: new URL("../../assets/artifacts/img3.webp", import.meta.url).href,
+                    image: new URL("../../../assets//artifacts/img3.webp", import.meta.url).href,
                     price: "12,023.22",
                     desc: "An ancient artifact with historical value.",
                 },
                 {
                     year: 2021,
                     name: "Artifact 1",
-                    image: new URL("../../assets/artifacts/img4.webp", import.meta.url).href,
+                    image: new URL("../../../assets//artifacts/img4.webp", import.meta.url).href,
                     price: "12,023.22",
                     desc: "An ancient artifact with historical value.",
                 },
                 {
                     year: 2020,
                     name: "Artifact 1",
-                    image: new URL("../../assets/artifacts/img5.webp", import.meta.url).href,
+                    image: new URL("../../../assets//artifacts/img5.webp", import.meta.url).href,
                     price: "12,023.22",
                     desc: "An ancient artifact with historical value.",
                 },
                 {
                     year: 2018,
                     name: "Artifact 1",
-                    image: new URL("../../assets/artifacts/img6.webp", import.meta.url).href,
+                    image: new URL("../../../assets//artifacts/img6.webp", import.meta.url).href,
                     price: "12,023.22",
                     desc: "An ancient artifact with historical value.",
                 },
                 {
                     year: 2018,
                     name: "Artifact 1",
-                    image: new URL("../../assets/artifacts/img7.webp", import.meta.url).href,
+                    image: new URL("../../../assets//artifacts/img7.webp", import.meta.url).href,
                     price: "12,023.22",
                     desc: "An ancient artifact with historical value.",
                 },
