@@ -103,8 +103,8 @@
 </template>
 
 <script>
-import PagePagination from '../PagePagination.vue';
-import XStoryCard from "../storycard/XStoryCard.vue";
+import PagePagination from '../../PagePagination.vue';
+import XStoryCard from "../../storycard/XStoryCard.vue";
 export default {
     components: {
         XStoryCard,
@@ -127,7 +127,7 @@ export default {
             lovedBooks: [
                 {
                     id: 1,
-                    avatar: new URL("../../assets/images/bookImages/avatar1.jfif", import.meta.url).href,
+                    avatar: new URL("../../../assets//images/bookImages/avatar1.jfif", import.meta.url).href,
                     title: "Kẻ Sống Sót Vua Kiếm",
                     views: "292,168",
                     votes: "1,733",
@@ -144,7 +144,7 @@ export default {
                 },
                 {
                     id: 2,
-                    avatar: new URL("../../assets/images/bookImages/avatar2.jfif", import.meta.url).href,
+                    avatar: new URL("../../../assets//images/bookImages/avatar2.jfif", import.meta.url).href,
                     title: "Đường Tới Vương Vị",
                     views: "100,200",
                     votes: "900",
@@ -162,7 +162,7 @@ export default {
 
                 {
                     id: 3,
-                    avatar: new URL("../../assets/images/bookImages/avatar3.jfif", import.meta.url).href,
+                    avatar: new URL("../../../assets//images/bookImages/avatar3.jfif", import.meta.url).href,
                     title: "Thế Giới Ma Thuật",
                     views: "450,300",
                     votes: "2,250",
@@ -179,7 +179,7 @@ export default {
                 },
                 {
                     id: 4,
-                    avatar: new URL("../../assets/images/bookImages/avatar4.jfif", import.meta.url).href,
+                    avatar: new URL("../../../assets//images/bookImages/avatar4.jfif", import.meta.url).href,
                     title: "Lửa Thiêng Trời Cao",
                     views: "315,999",
                     votes: "1,500",
@@ -196,7 +196,7 @@ export default {
                 },
                 {
                     id: 5,
-                    avatar: new URL("../../assets/images/bookImages/avatar5.jfif", import.meta.url).href,
+                    avatar: new URL("../../../assets//images/bookImages/avatar5.jfif", import.meta.url).href,
                     title: "Thợ Săn Huyền Thoại",
                     views: "220,110",
                     votes: "1,030",
@@ -213,7 +213,7 @@ export default {
                 },
                 {
                     id: 6,
-                    avatar: new URL("../../assets/images/bookImages/avatar6.jfif", import.meta.url).href,
+                    avatar: new URL("../../../assets//images/bookImages/avatar6.jfif", import.meta.url).href,
                     title: "Người Hùng Bóng Tối",
                     views: "180,450",
                     votes: "870",
@@ -232,7 +232,7 @@ export default {
             publishedBooks: [
                 {
                     id: 1,
-                    avatar: new URL("../../assets/images/bookImages/avatar1.jfif", import.meta.url).href,
+                    avatar: new URL("../../../assets//images/bookImages/avatar1.jfif", import.meta.url).href,
                     title: "Kẻ Sống Sót Vua Kiếm",
                     views: "292,168",
                     votes: "1,733",
@@ -249,7 +249,7 @@ export default {
                 },
                 {
                     id: 2,
-                    avatar: new URL("../../assets/images/bookImages/avatar2.jfif", import.meta.url).href,
+                    avatar: new URL("../../../assets//images/bookImages/avatar2.jfif", import.meta.url).href,
                     title: "Đường Tới Vương Vị",
                     views: "100,200",
                     votes: "900",
@@ -267,7 +267,7 @@ export default {
 
                 {
                     id: 3,
-                    avatar: new URL("../../assets/images/bookImages/avatar3.jfif", import.meta.url).href,
+                    avatar: new URL("../../../assets//images/bookImages/avatar3.jfif", import.meta.url).href,
                     title: "Thế Giới Ma Thuật",
                     views: "450,300",
                     votes: "2,250",
@@ -284,7 +284,7 @@ export default {
                 },
                 {
                     id: 3,
-                    avatar: new URL("../../assets/images/bookImages/avatar4.jfif", import.meta.url).href,
+                    avatar: new URL("../../../assets//images/bookImages/avatar4.jfif", import.meta.url).href,
                     title: "Lửa Thiêng Trời Cao",
                     views: "315,999",
                     votes: "1,500",
@@ -301,7 +301,7 @@ export default {
                 },
                 {
                     id: 4,
-                    avatar: new URL("../../assets/images/bookImages/avatar5.jfif", import.meta.url).href,
+                    avatar: new URL("../../../assets//images/bookImages/avatar5.jfif", import.meta.url).href,
                     title: "Thợ Săn Huyền Thoại",
                     views: "220,110",
                     votes: "1,030",
@@ -318,7 +318,7 @@ export default {
                 },
                 {
                     id: 5,
-                    avatar: new URL("../../assets/images/bookImages/avatar6.jfif", import.meta.url).href,
+                    avatar: new URL("../../../assets//images/bookImages/avatar6.jfif", import.meta.url).href,
                     title: "Người Hùng Bóng Tối",
                     views: "180,450",
                     votes: "870",

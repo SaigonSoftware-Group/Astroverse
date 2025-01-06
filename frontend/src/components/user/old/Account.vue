@@ -45,9 +45,9 @@
 </template>
 
 <script>
-import StarMTab from "../misc/StarMTab.vue"; // Import the Star Management Tab component
-import StatisticMTab from "../misc/StatisticMTab.vue";
-import PublishedNovelMTab from "../misc/PublishedMTab.vue";
+import StarMTab from "../../misc/StarMTab.vue"; // Import the Star Management Tab component
+import StatisticMTab from "../../misc/StatisticMTab.vue";
+import PublishedNovelMTab from "../../misc/PublishedMTab.vue";
 export default {
     components: {
         StatisticMTab,

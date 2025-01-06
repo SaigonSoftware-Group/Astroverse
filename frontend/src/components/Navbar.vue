@@ -205,7 +205,7 @@
                                     <div class="flex items-center gap-1 mb-2 p-3">
                                         <i class="fa-solid fa-crown fa-2x m-3 text-yellow-500"></i>
                                         <div>
-                                            <h2 class="font-bold text-lg">DUY NGUYỄN</h2>
+                                            <h2 @click="navigateTo('/profile')" class="font-bold text-lg">DUY NGUYỄN</h2>
                                             <div class="flex items-center gap-1 font-semibold text-yellow-600">Premium</div>
                                             <p class="text-sm text-gray-500">Level: 120</p>
                                         </div>
@@ -216,7 +216,7 @@
                                     <!-- Profile Menu Item -->
                                     <MenuItem v-for="(item, index) in profileMenus" v-slot="{ active }">
                                         <a
-                                            @click="item.action === 'logout' ? logout() : navigateTo('/profile')"
+                                            @click="item.action === 'logout' ? logout() : navigateTo(`${item.action}`)"
                                             :class="[active ? 'bg-gray-100' : '', 'flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:text-gray-900 transition cursor-pointer']"
                                         >
                                             <i :class="item.icon"></i>
@@ -378,11 +378,12 @@ export default {
             ],
 
             profileMenus: [
-                { menu: "Thông tin tài khoản", icon: "fa-solid fa-user", action: "naviageTo" },
-                { menu: "Tủ truyện của tôi", icon: "fa-solid fa-book", action: "naviageTo" },
-                { menu: "Lịch sử giao dịch", icon: "fa-solid fa-receipt", action: "naviageTo" },
-                { menu: "Đăng truyện", icon: "fa-solid fa-upload", action: "naviageTo" },
-                { menu: "Hỗ trợ", icon: "fa-solid fa-headset", action: "naviageTo" },
+                { menu: "Thông tin tài khoản", icon: "fa-solid fa-user", action: "account" },
+                { menu: "Thông tin tác giả", icon: "fa-solid fa-feather-pointed", action: "accountold" },
+                { menu: "Tủ truyện của tôi", icon: "fa-solid fa-book", action: "account" },
+                { menu: "Lịch sử giao dịch", icon: "fa-solid fa-receipt", action: "account" },
+                { menu: "Đăng truyện", icon: "fa-solid fa-upload", action: "account" },
+                { menu: "Hỗ trợ", icon: "fa-solid fa-headset", action: "account" },
                 { menu: "Đăng xuất", icon: "fa-solid fa-sign-out-alt", action: "logout" },
             ],
         };

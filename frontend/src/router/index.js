@@ -22,8 +22,11 @@ const routes = [
         path: "/",
         component: ContentPageTemplate,
         children: [
+            { path: "writing", name: "writing", component: () => import("../../src/views/contents/WritingPage.vue") },
+            { path: "accountold", name: "accountold", component: () => import("../components/user/old/Profile.vue") },
+            { path: "account", name: "account", component: () => import("../components/user/AccountPage.vue") },
             { path: "home", name: "home", component: HomePage },
-            { path: "profile", name: "profile", component: () => import("../components/user/Profile.vue") },
+            { path: "profile", name: "profile", component: () => import("../components/user/UserProfile.vue") },
             { path: "history", name: "history", component: HistoryPage },
             { path: "reading/chapter/:chapterID", name: "chapter", component: ReadingPage },
             { path: "review/:bookID", name: "ReviewPage", component: ReviewPage, props: true },
