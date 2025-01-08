@@ -382,7 +382,7 @@ export default {
                 { menu: "Thông tin tác giả", icon: "fa-solid fa-feather-pointed", action: "accountold" },
                 { menu: "Tủ truyện của tôi", icon: "fa-solid fa-book", action: "account" },
                 { menu: "Lịch sử giao dịch", icon: "fa-solid fa-receipt", action: "account" },
-                { menu: "Đăng truyện", icon: "fa-solid fa-upload", action: "account" },
+                { menu: "Đăng truyện", icon: "fa-solid fa-upload", action: "writing" },
                 { menu: "Hỗ trợ", icon: "fa-solid fa-headset", action: "account" },
                 { menu: "Đăng xuất", icon: "fa-solid fa-sign-out-alt", action: "logout" },
             ],
