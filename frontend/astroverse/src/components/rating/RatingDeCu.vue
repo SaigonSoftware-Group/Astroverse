@@ -7,7 +7,7 @@
 </template>
 
 <script>
-import RatingCard from '../../components/storycard/RatingCard.vue';
+import RatingCard from '../storycard/RatingCard.vue';
 
 export default {
     components: { RatingCard },
