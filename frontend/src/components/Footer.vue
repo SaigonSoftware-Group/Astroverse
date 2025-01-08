@@ -1,19 +1,57 @@
 <template>
-  <footer class="bg-gray-250 text-gray-200 py-2 mt-2">
-    <div class="container mx-auto px-4 text-center">
-      <div class="flex flex-wrap justify-center mb-4">
-        <a href="#home" class="text-gray-400 hover:text-gray-100 mx-4">Home</a>
-        <a href="#about" class="text-gray-400 hover:text-gray-100 mx-4">About</a>
-        <a href="#services" class="text-gray-400 hover:text-gray-100 mx-4">Services</a>
-        <a href="#contact" class="text-gray-400 hover:text-gray-100 mx-4">Contact</a>
-      </div>
-      <p class="text-gray-500">© {{ new Date().getFullYear() }} Saigon Software. All rights reserved.</p>
-    </div>
-  </footer>
+    <footer class="bg-gray-250 text-gray-200 py-6 mt-2 h-56 flex items-end">
+        <div class="container mx-auto px-4 text-center">
+            <div class="flex justify-center space-x-4 mb-4">
+                <img class="h-8" alt="my_logo" src="../assets/images/hcmut.png" />
+                <h3 class="font-bold text-gray-800 flex items-center">AstroVerse</h3>
+            </div>
+
+            <!-- Links -->
+            <div class="flex flex-wrap justify-center mb-4">
+                <a href="#home" class="text-gray-700 hover:text-gray-400 mx-4">Điều khoản dịch vụ</a>
+                <a href="#about" class="text-gray-700 hover:text-gray-400 mx-4">Chính sách bảo mật</a>
+                <a href="#services" class="text-gray-700 hover:text-gray-400 mx-4">Về bản quyền</a>
+                <a href="#contact" class="text-gray-700 hover:text-gray-400 mx-4">Hướng dẫn sử dụng</a>
+                <button @click="handle" class="text-gray-700 hover:text-gray-400 mx-4">Liên hệ</button>
+            </div>
+
+            <!-- Social Media Icons -->
+            <div class="flex justify-center space-x-4 mb-4">
+                <a href="https://www.facebook.com/duynguyen38/" target="_blank" class="text-gray-700 hover:text-gray-400">
+                    <i class="fab fa-facebook-f"></i>
+                </a>
+                <a href="https://twitter.com" target="_blank" class="text-gray-700 hover:text-gray-400">
+                    <i class="fab fa-twitter"></i>
+                </a>
+                <a href="https://dribbble.com" target="_blank" class="text-gray-700 hover:text-gray-400">
+                    <i class="fab fa-dribbble"></i>
+                </a>
+                <a href="https://github.com/orgs/SaigonSoftware-01/repositories" target="_blank" class="text-gray-700 hover:text-gray-400">
+                    <i class="fab fa-github"></i>
+                </a>
+                <a href="https://youtube.com" target="_blank" class="text-gray-700 hover:text-gray-400">
+                    <i class="fab fa-youtube"></i>
+                </a>
+            </div>
+
+            <!-- Copyright -->
+            <p class="text-gray-500">© {{ new Date().getFullYear() }} Saigon Software. All rights reserved.</p>
+        </div>
+    </footer>
 </template>
+
+<script>
+export default {
+    methods: {
+        handle() {
+            this.$emit("open");
+        },
+    },
+};
+</script>
 
 <style scoped>
 .footer {
-  background-color: e7ebed;
+    background-color: e7ebed;
 }
 </style>
