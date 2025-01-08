@@ -1,4 +1,4 @@
-# Capstone Project (CO4029) - **AstroVerse Website** - *Online Reading Novel Platform*
+# Capstone Project - **AstroVerse Website** - *Online Reading Novel Platform*
 
 Instructor: **Truong Tuan Anh**
 
@@ -58,9 +58,14 @@ GitHub workflow is a method for managing source code and software development pr
 #### `develop` Branch
 - **Description**: The main branch for feature development. All new changes, features, and improvements are done on the `develop` branch before being tested and released.
 - **Process**:
-  1. Clone or checkout the `develop` branch.
-  2. Develop the feature or fix bugs on this branch.
-  3. When finished, push changes to `develop` and create a pull request for review.
+  1. Clone this branch for development.
+
+#### `feat/<feature_position>/<feature_ticket>` Branch
+- **Description**: A branch dedicated to developing new features. Each feature is developed on a separate branch from `develop`.
+- **Process**:
+  1. Create a `feat/<feature_position>/<feature_ticket>` branch from `develop`. For example: `feat/be/VERSE-1`
+  2. Develop the feature on this branch.
+  3. When complete, push changes and create a pull request to merge into `develop`.
 
 #### `release` Branch
 - **Description**: The branch used to prepare for a release. Release branches are usually created from `develop` when a software version is ready to be released.
@@ -69,13 +74,6 @@ GitHub workflow is a method for managing source code and software development pr
   2. Perform final bug fixes, update documentation, or make other last-minute changes.
   3. After testing and ready for release, merge into `main` and tag the release version.
   4. After release, merge the `release` branch back into `develop`.
-
-#### `feat/<feature_position>/<feature_ticket>` Branch
-- **Description**: A branch dedicated to developing new features. Each feature is developed on a separate branch from `develop`.
-- **Process**:
-  1. Create a `feat/<feature_position>/<feature_ticket>` branch from `develop`. For example: `feat/be/VERSE-1`
-  2. Develop the feature on this branch.
-  3. When complete, push changes and create a pull request to merge into `develop`.
 
 ### Workflow Process
 
