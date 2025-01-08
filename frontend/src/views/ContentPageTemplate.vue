@@ -17,9 +17,9 @@
 </template>
 
 <script>
-import Navbar from '../components/Navbar.vue';
-import Footer from '../components/Footer.vue';
-import AuthMain from '../components/authentication/AuthMain.vue';
+import Navbar from "../components/Navbar.vue";
+import Footer from "../components/Footer.vue";
+import AuthMain from "../components/authentication/AuthMain.vue";
 export default {
     components: {
         Navbar,
@@ -51,11 +51,13 @@ export default {
 
 <style scoped>
 /* Tailwind-based faster animation for the modal */
-.modal-enter-active, .modal-leave-active {
+.modal-enter-active,
+.modal-leave-active {
     @apply transition-opacity duration-150 ease-out transform;
 }
 
-.modal-enter-from, .modal-leave-to {
+.modal-enter-from,
+.modal-leave-to {
     @apply opacity-0 scale-100;
 }
 </style>
