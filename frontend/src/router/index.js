@@ -1,10 +1,12 @@
 import { createRouter, createWebHistory } from "vue-router";
 
-import HomePage from "../views/home/HomePage.vue";
+import HomePage from "../views/contents/HomePage.vue";
 import LoginPage from "../views/LoginPage.vue";
-import ReadingPage from "../views/ReadingPage.vue";
-import ReviewPage from "../views/ReviewPage.vue";
+import ReadingPage from "../views/contents/ReadingPage.vue";
+import ReviewPage from "../views/contents/ReviewPage.vue";
+import HistoryPage from "../views/contents/HistoryPage.vue";
 import ContentPageTemplate from "../views/ContentPageTemplate.vue";
+import RatingPage from "../views/contents/RatingPage.vue";
 
 const routes = [
     {
@@ -17,30 +19,69 @@ const routes = [
         component: LoginPage,
     },
     {
-        path: "/review",
-        name: "ReviewPage",
-        component: ReviewPage,
-        props: true,
-    },
-    {
-        path: "/reading",
-        name: "ReadingPage",
-        component: ReadingPage,
-    },
-    {
         path: "/",
         component: ContentPageTemplate,
-        // notice how only the child route has a name
         children: [
+            { path: "writing", name: "writing", component: () => import("../../src/views/contents/WritingPage.vue") },
+            { path: "accountold", name: "accountold", component: () => import("../components/user/old/Profile.vue") },
+            { path: "account", name: "account", component: () => import("../components/user/AccountPage.vue") },
             { path: "home", name: "home", component: HomePage },
-            { path: "profile", name: "profile", component: () => import("../components/user/Profile.vue") },
+            { path: "profile", name: "profile", component: () => import("../components/user/UserProfile.vue") },
+            { path: "history", name: "history", component: HistoryPage },
+            { path: "reading/chapter/:chapterID", name: "chapter", component: ReadingPage },
+            { path: "review/:bookID", name: "ReviewPage", component: ReviewPage, props: true },
+            {
+                path: "rating",
+                component: RatingPage, // RatingPage đóng vai trò là template
+                children: [
+                    {
+                        path: "luot-doc",
+                        name: "RatingLuotDoc",
+                        component: () => import("../components/rating/RatingLuotDoc.vue"),
+                        props: { type: "top-luot-doc" },
+                    },
+                    {
+                        path: "yeu-thich",
+                        name: "RatingYeuThich",
+                        component: () => import("../components/rating/RatingYeuThich.vue"),
+                        props: { type: "top-yeu-thich" },
+                    },
+                    {
+                        path: "de-cu",
+                        name: "RatingDeCu",
+                        component: () => import("../components/rating/RatingDeCu.vue"),
+                        props: { type: "top-de-cu" },
+                    },
+                    {
+                        path: "theo-doi",
+                        name: "RatingTheoDoi",
+                        component: () => import("../components/rating/RatingTheoDoi.vue"),
+                        props: { type: "top-theo-doi" },
+                    },
+                ],
+            },
         ],
     },
 ];
 
+
 const router = createRouter({
-    history: createWebHistory(import.meta.env.BASE_URL),
-    routes: routes,
+    history: createWebHistory(),
+    routes,
+    scrollBehavior(to, from, savedPosition) {
+        // Kiểm tra xem có savedPosition không (nghĩa là người dùng quay lại trang trước)
+        if (savedPosition) {
+            return savedPosition; // Quay lại vị trí cuộn trước đó
+        }
+
+        // Nếu không có savedPosition (trường hợp lần đầu tiên vào trang hoặc điều hướng mới)
+        if (to.hash) {
+            return { selector: to.hash };
+        }
+
+        // Cuộn lên đầu trang mượt mà khi không có hash
+        return { top: 0, left: 0 };
+    },
 });
 
 export default router;
