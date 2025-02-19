@@ -1,0 +1,51 @@
+version: '3.7'
+
+networks:
+  astro-network:
+    driver: bridge
+  
+services:
+  db:
+    build:
+      context: ./
+      dockerfile: ./docker/${PROJECT_NAME}_database/${DOCKERFILE}
+    image: astro-db
+    container_name: astro-db
+    restart: always
+    networks:
+      - astro-network
+    # ports:
+    #   - "5432:5432"
+    env_file:
+      - ./docker/${PROJECT_NAME}_database/.env
+    volumes:
+      - ./docker/${PROJECT_NAME}_database/data:/data/db
+      - ./docker/${PROJECT_NAME}_database/init/initdb.js:/docker-entrypoint-initdb.d/initdb.js
+  px:
+    build:
+      context: ./
+      dockerfile: ./docker/${PROJECT_NAME}_proxy/${DOCKERFILE}
+    image: astro-px
+    container_name: astro-px
+    restart: always
+    networks:
+      - astro-network
+    # ports:
+    #   - "80:80"
+    volumes:
+      - ./docker/${PROJECT_NAME}_proxy/local/:/etc/nginx/conf.d/
+      - ./docker/${PROJECT_NAME}_proxy/config/nginx.conf:/etc/nginx/nginx.conf
+  fe:
+    build:
+      context: ./
+      dockerfile:  ./docker/${PROJECT_NAME}_frontend/${DOCKERFILE}
+    image: astro-fe
+    container_name: astro-fe
+    restart: always
+    networks:
+      - astro-network
+
+
+
+
+
