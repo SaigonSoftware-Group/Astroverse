@@ -1,21 +1,21 @@
-version: '3.7'
+version: "3.7"
 
 networks:
   astro-network:
     driver: bridge
-  
+
 services:
   db:
     build:
       context: ./
       dockerfile: ./docker/${PROJECT_NAME}_database/${DOCKERFILE}
-    image: astro-db
-    container_name: astro-db
+    image: ${PROJECT_NAME}-db
+    container_name: ${PROJECT_NAME}-db
     restart: always
     networks:
       - astro-network
     # ports:
-    #   - "5432:5432"
+    #   - "27017:27017"
     env_file:
       - ./docker/${PROJECT_NAME}_database/.env
     volumes:
@@ -25,8 +25,8 @@ services:
     build:
       context: ./
       dockerfile: ./docker/${PROJECT_NAME}_proxy/${DOCKERFILE}
-    image: astro-px
-    container_name: astro-px
+    image: ${PROJECT_NAME}-px
+    container_name: ${PROJECT_NAME}-px
     restart: always
     networks:
       - astro-network
@@ -38,14 +38,54 @@ services:
   fe:
     build:
       context: ./
-      dockerfile:  ./docker/${PROJECT_NAME}_frontend/${DOCKERFILE}
-    image: astro-fe
-    container_name: astro-fe
+      dockerfile: ./docker/${PROJECT_NAME}_frontend/${DOCKERFILE}
+    image: ${PROJECT_NAME}-fe
+    container_name: ${PROJECT_NAME}-fe
     restart: always
     networks:
       - astro-network
-
-
-
-
-
+  gw:
+    build:
+      context: ./
+      dockerfile: ./docker/${PROJECT_NAME}_backend/api_gateway/${DOCKERFILE}
+    image: ${PROJECT_NAME}-gw
+    container_name: ${PROJECT_NAME}-gw
+    restart: always
+    networks:
+      - astro-network
+  cs:
+    build:
+      context: ./
+      dockerfile: ./docker/${PROJECT_NAME}_backend/config_server/${DOCKERFILE}
+    image: ${PROJECT_NAME}-config-server
+    container_name: ${PROJECT_NAME}-config-server
+    restart: always
+    networks:
+      - astro-network
+  sr:
+    build:
+      context: ./
+      dockerfile: ./docker/${PROJECT_NAME}_backend/service_registry/${DOCKERFILE}
+    image: ${PROJECT_NAME}-service-registry
+    container_name: ${PROJECT_NAME}-service-registry
+    restart: always
+    networks:
+      - astro-network
+  csv:
+    build:
+      context: ./
+      dockerfile: ./docker/${PROJECT_NAME}_backend/company_service/${DOCKERFILE}
+    image: ${PROJECT_NAME}-company-service
+    container_name: ${PROJECT_NAME}-company-service
+    restart: always
+    networks:
+      - astro-network
+  esv:
+    build:
+      context: ./
+      dockerfile: ./docker/${PROJECT_NAME}_backend/employee_service/${DOCKERFILE}
+    image: ${PROJECT_NAME}-employee-service
+    container_name: ${PROJECT_NAME}-employee-service
+    restart: always
+    networks:
+      - astro-network
