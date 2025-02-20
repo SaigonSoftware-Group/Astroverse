@@ -1,5 +1,5 @@
 # Stage 1: Build stage
-FROM arm64v8/node:20-slim AS builder
+FROM node:20-slim AS builder
 
 ARG SRC_DIR ENVIRONMENT COMPONENT PROJECT_NAME
 
@@ -19,7 +19,7 @@ COPY ${SRC_DIR} .
 # RUN yarn build
 
 # Stage 2: Production stage
-FROM arm64v8/node:20-slim AS production
+FROM node:20-slim AS production
 
 ARG PROJECT_NAME COMPONENT
 

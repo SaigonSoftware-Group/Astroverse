@@ -4,7 +4,7 @@ ENVI=$1
 if [ "$ENVI" == "dev" ]; then
   BRANCH="develop"
 fi
-cd /data/DotGen
+cd /data/astro
 git checkout $BRANCH
 git fetch origin $BRANCH
 LOCAL_COMMIT_HASH=$(git rev-parse HEAD)
