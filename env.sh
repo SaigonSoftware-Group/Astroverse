@@ -1,11 +1,47 @@
 #!/bin/zsh
 
+# Project configuration
 PROJECT_NAME="astro"
-
 Dockerfile_arm="Dockerfile_arm"
 Dockerfile_amd="Dockerfile_i386"
 
+# Environment configuration
+ENV_LOCAL="local"
+ENV_DEV="dev"
+ENV_STG="stg"
+ENV_PRD="prod"
+
+# Default environment
+ENVIRONMENT=${ENV_DEV}
+
+# Parse command line arguments
+while getopts "e:" opt; do
+    case ${opt} in
+        e )
+            case $OPTARG in
+                local|dev|stg|prod)
+                    ENVIRONMENT=$OPTARG
+                    ;;
+                *)
+                    echo "Invalid environment. Use: local, dev, stg, or prod"
+                    exit 1
+                    ;;
+            esac
+            ;;
+        \? )
+            echo "Invalid option: -$OPTARG" 1>&2
+            exit 1
+            ;;
+        : )
+            echo "Invalid option: $OPTARG requires an argument" 1>&2
+            exit 1
+            ;;
+    esac
+done
+
+# Export project name
 export PROJECT_NAME=$PROJECT_NAME
+export ENVIRONMENT=$ENVIRONMENT
 
 # Check OS type
 OS_TYPE=$(uname)
@@ -13,6 +49,7 @@ OS_TYPE=$(uname)
 # Check architecture type
 ARCHITECTURE=$(uname -m)
 
+# OS and Architecture detection
 if [[ "$OS_TYPE" == "Darwin" ]]; then
     echo "Operating System: macOS"
     if [[ "$ARCHITECTURE" == "arm64" ]]; then
@@ -38,9 +75,19 @@ elif [[ "$OS_TYPE" == "CYGWIN"* || "$OS_TYPE" == "MINGW"* ]]; then
         export DOCKERFILE=$Dockerfile_amd
     else
         echo "Architecture: Unknown"
-        # Optional: you could add an exit or error handling here
+        exit 1
     fi
 else
     echo "Unknown Operating System"
-    # Optional: you could add an exit or error handling here
+    exit 1
 fi
+
+# Display current configuration
+echo "----------------------------------------"
+echo "Current Configuration:"
+echo "Project: $PROJECT_NAME"
+echo "OS: $OS_TYPE"
+echo "Architecture: $ARCHITECTURE"
+echo "Environment: $ENVIRONMENT"
+echo "Dockerfile: $DOCKERFILE"
+echo "----------------------------------------"
