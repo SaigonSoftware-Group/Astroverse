@@ -1,19 +1,19 @@
 <template>
-    <Disclosure as="nav" :class="{ '-translate-y-full': !isVisible, 'translate-y-0 mt-5': isVisible }" class="fixed mx-20 top-0 left-0 right-0 sm:max-md:mx-5 z-30 shadow-lg rounded-lg backdrop-blur-xl backdrop-brightness-150 bg-white/45" v-slot="{ open }">
+    <Disclosure as="nav" :class="{ '-translate-y-full': !isVisible, 'translate-y-0 mt-5': isVisible }" class="fixed mx-20 top-0 left-0 right-0 z-30 shadow-lg rounded-lg backdrop-blur-xl backdrop-brightness-150 bg-white/45" v-slot="{ open }">
         <div class="mx-auto max-w-7xl px-4">
-            <div class="flex h-16 items-center justify-between sm:max-md:gap-1">
+            <div class="flex h-16 items-center justify-between sm:max-lg:gap-1">
                 <!--  -->
                 <div class="flex sm:max-md:w-3/4 items-center justify-start">
-                    <div class="flex-shrink-0 sm:max-md:mx-4">
+                    <div class="flex sm:max-md:mx-4 md:mx-3">
                         <a href="/home">
                             <img class="h-8 w-auto" src="../assets/images/hcmut.png" alt="Your Company" />
                         </a>
                     </div>
                     <div class="hidden sm:block">
-                        <div class="flex xl:space-x-4 lg:space-x-2">
+                        <div class="flex">
                             <Menu as="div" class="relative">
                                 <!-- Sử dụng MenuButton trực tiếp cho nút "THỂ LOẠI" -->
-                                <MenuButton class="inline-flex items-center px-3 py-2 text-sm md:text-[12px] font-medium text-gray-700 rounded-md hover:bg-blue-500 hover:text-white">
+                                <MenuButton class="inline-flex items-center xl:px-6 px-3 py-2 text-sm font-medium text-gray-700 rounded-md hover:bg-blue-500 hover:text-white">
                                     THỂ LOẠI
                                 </MenuButton>
 
@@ -41,7 +41,7 @@
 
                             <Menu as="div" class="relative">
                                 <!-- Nút "XẾP HẠNG" -->
-                                <MenuButton class="inline-flex items-center px-3 py-2 text-sm md:text-[12px] md:xs font-medium text-gray-700 rounded-md hover:bg-blue-500 hover:text-white">
+                                <MenuButton class="inline-flex items-center xl:px-6 px-3 py-2 text-sm font-medium text-gray-700 rounded-md hover:bg-blue-500 hover:text-white">
                                     XẾP HẠNG
                                 </MenuButton>
 
@@ -74,7 +74,7 @@
                                 v-for="item in navigation"
                                 :key="item.name"
                                 :href="item.href"
-                                :class="[item.current ? 'bg-gray-900 text-white' : 'text-gray-700 hover:bg-blue-500 hover:text-white', 'rounded-md px-3 py-2 text-sm md:text-[12px] font-medium ']"
+                                :class="[item.current ? 'bg-gray-900 text-white' : 'text-gray-700 hover:bg-blue-500 hover:text-white', 'rounded-md md:pr-2 xl:px-6 px-3 hidden-folow-history py-2 text-sm font-medium ']"
                                 :aria-current="item.current ? 'page' : undefined"
                                 @click.native="navigateTo(item.href)"
                             >
@@ -88,10 +88,10 @@
                 </div>
 
                 <!-- Search Box -->
-                <div class="flex-grow xl:max-w-md lg:max-w-xs md:max-w-[240px] mx-4 sm:max-md:max-w-[190px]">
-                    <form class="flex items-center max-w-sm mx-auto sm:max-md:justify-end">
+                <div class="flex-grow mx-4 ml-auto xl:max-w-md lg:max-w-xs sm:max-md:max-w-[190px]">
+                    <form class="flex items-center max-w-sm mx-auto justify-end">
                         <label for="simple-search" class="sr-only">Search</label>
-                        <div class="relative w-full sm:max-md:hidden">
+                        <div class="relative flex-row w-full hidden-custom ">
                             <div class="absolute inset-y-0 start-0 flex items-center ps-3 pointer-events-none">
                                 <svg class="w-4 h-4 text-gray-500 dark:text-gray-400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20">
                                     <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 19-4-4m0-7A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z" />
@@ -100,7 +100,7 @@
                             <input
                                 type="text"
                                 id="simple-search"
-                                class="bg-gray-50 border sm:max-mdborder-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full ps-10 p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                                class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full ps-10 p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                                 placeholder="Tìm kiếm truyện..."
                                 required
                             />
@@ -142,7 +142,7 @@
                             leave-to-class="transform opacity-0 scale-95"
                         >
                             <!-- Notification Dropdown -->
-                            <MenuItems class="absolute right-0 z-10 mt-2 w-nofi-custom origin-top-right rounded-md bg-white py-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
+                            <MenuItems class="absolute right-0 z-10 mt-2 lg:w-max w-nofi-custom origin-top-right rounded-md bg-white py-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
                                 <!-- Sample Notification Item -->
                                 <div class="mx-4 my-3 flex items-center">
                                     <h1 class="font-bold text-2xl">Thông báo</h1>
@@ -430,5 +430,18 @@ export default {
     .w-nofi-custom {
         width: 400px;
     }
+}
+
+@media screen and (min-width: 640px) and (max-width: 970px) {
+    .hidden-custom {
+        display: none;
+    }
+}
+
+@media screen and (min-width: 640px) and (max-width: 764px){
+    .hidden-folow-history {
+        display: none;
+    }
+    
 }
 </style>
