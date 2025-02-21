@@ -1,5 +1,5 @@
 <template>
-  <header class="bg-cover bg-center min-h-screen flex items-center justify-center top-0 left-0 right-0"
+  <header class="relative bg-cover bg-center min-h-screen flex items-center justify-center top-0 left-0 right-0"
     style="background-image: url('https://r4.wallpaperflare.com/wallpaper/784/1005/239/son-goku-dragon-ball-dragon-ball-super-dragon-ball-super-movie-wallpaper-c82ca129e09c00fbefbe18ef43967fab.jpg')">
     <div class="text-center">
       <h1 class="text-white text-5xl font-bold mb-4">Chào mừng bạn đến với AstroVerse</h1>
