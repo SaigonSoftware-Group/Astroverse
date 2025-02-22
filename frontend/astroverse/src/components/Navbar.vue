@@ -1,5 +1,5 @@
 <template>
-    <Disclosure as="nav" :class="{ '-translate-y-full': !isVisible, 'translate-y-0 mt-5': isVisible }" class="fixed mx-20 top-0 left-0 right-0 z-30 shadow-lg rounded-lg backdrop-blur-xl backdrop-brightness-150 bg-white/45" v-slot="{ open }">
+    <Disclosure as="nav" :class="{ '-translate-y-full': !isVisible, 'translate-y-0 sm:mt-5': isVisible }" class="fixed w-full sm:mx-20 sm:top-0 sm:left-0 sm:right-0 z-30 shadow-lg sm:rounded-lg backdrop-blur-xl backdrop-brightness-150 bg-white/45" v-slot="{ open }">
         <div class="mx-auto max-w-7xl px-4">
             <div class="flex h-16 items-center justify-between sm:max-lg:gap-1">
                 <!--  -->
@@ -9,11 +9,11 @@
                             <img class="h-8 w-auto" src="../assets/images/hcmut.png" alt="Your Company" />
                         </a>
                     </div>
-                    <div class="hidden sm:block">
+                    <div class="sm:block">
                         <div class="flex">
                             <Menu as="div" class="relative">
                                 <!-- Sử dụng MenuButton trực tiếp cho nút "THỂ LOẠI" -->
-                                <MenuButton class="inline-flex items-center xl:px-6 px-3 py-2 text-sm font-medium text-gray-700 rounded-md hover:bg-blue-500 hover:text-white">
+                                <MenuButton class="max-sm:mx-4 inline-flex items-center xl:px-6 px-3 py-2 text-sm font-medium text-gray-700 rounded-md hover:bg-blue-500 hover:text-white">
                                     THỂ LOẠI
                                 </MenuButton>
 
@@ -39,7 +39,7 @@
                                 </transition>
                             </Menu>
 
-                            <Menu as="div" class="relative">
+                            <Menu as="div" class="relative max-sm:hidden">
                                 <!-- Nút "XẾP HẠNG" -->
                                 <MenuButton class="inline-flex items-center xl:px-6 px-3 py-2 text-sm font-medium text-gray-700 rounded-md hover:bg-blue-500 hover:text-white">
                                     XẾP HẠNG
@@ -88,7 +88,7 @@
                 </div>
 
                 <!-- Search Box -->
-                <div class="flex-grow mx-4 ml-auto xl:max-w-md lg:max-w-xs sm:max-md:max-w-[190px]">
+                <div class="flex-grow mx-4 sm:ml-auto xl:max-w-md lg:max-w-xs sm:max-md:max-w-[190px]">
                     <form class="flex items-center max-w-sm mx-auto justify-end">
                         <label for="simple-search" class="sr-only">Search</label>
                         <div class="relative flex-row w-full hidden-custom ">
@@ -432,13 +432,13 @@ export default {
     }
 }
 
-@media screen and (min-width: 640px) and (max-width: 970px) {
+@media screen and (max-width: 970px) {
     .hidden-custom {
         display: none;
     }
 }
 
-@media screen and (min-width: 640px) and (max-width: 764px){
+@media screen and (max-width: 764px){
     .hidden-folow-history {
         display: none;
     }

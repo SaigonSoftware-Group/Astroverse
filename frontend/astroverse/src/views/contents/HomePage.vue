@@ -363,11 +363,11 @@ export default {
         <Header />
 
         <!-- Content Page -->
-        <div class="relative -mt-24 left-0 right-0 mx-16 transform bg-white bg-opacity-99 px-10 py-5 rounded-lg shadow-lg z-20 text-center">
+        <div class="relative -mt-24 left-0 right-0 sm:mx-16 transform bg-white bg-opacity-99 px-2 sm:px-10 py-5 rounded-lg shadow-lg z-20 text-center">
             <!-- Carousel -->
-            <div class="w-full max-w-6xl mx-auto py-1">
+            <div class="w-full max-w-6xl sm:mx-auto py-1">
                 <!-- Carousel text -->
-                <div class="text-left mb-4">
+                <div class="text-left mb-4 max-sm:ml-2">
                     <h2 class="text-xl font-bold">Hi, DUY NGUYEN! 🐺</h2>
                     <p class="text-gray-500">Sẵn sàng bước vào thế giới truyện chưa?</p>
                 </div>
@@ -438,7 +438,7 @@ export default {
             </section>
 
             <!-- Recommend Story Card -->
-            <div class="">
+            <div class="max-sm:hidden">
                 <div class="px-5 pb-2">
                     <h2 class="text-2xl mb-2 text-left font-semibold">Truyện Đề Xuất</h2>
                     <div class="flex items-center">

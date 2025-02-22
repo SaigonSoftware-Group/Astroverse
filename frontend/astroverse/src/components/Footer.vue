@@ -1,7 +1,8 @@
 <template>
     <footer class="bg-slate-100 text-gray-200 py-6 h-56 flex items-end">
-        <div class="container mx-auto px-4 text-center">
-            <div class="flex justify-center space-x-4 mb-4">
+        <div class="container mx-auto px-4 text-center ">
+
+            <div class="flex justify-center space-x-4 mb-4 max-sm:mb-2">
                 <img class="h-8" alt="my_logo" src="../assets/images/hcmut.png" />
                 <h3 class="font-bold text-gray-800 flex items-center">AstroVerse</h3>
             </div>
