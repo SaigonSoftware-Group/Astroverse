@@ -1,9 +1,9 @@
 <template>
-    <Disclosure as="nav" :class="{ '-translate-y-full': !isVisible, 'translate-y-0 sm:mt-5': isVisible }" class="fixed w-full sm:mx-20 sm:top-0 sm:left-0 sm:right-0 z-30 shadow-lg sm:rounded-lg backdrop-blur-xl backdrop-brightness-150 bg-white/45" v-slot="{ open }">
+    <Disclosure as="nav" :class="{ '-translate-y-full': !isVisible, 'translate-y-0 sm:mt-5': isVisible }" class="fixed max-sm:w-full sm:mx-20 sm:top-0 sm:left-0 sm:right-0 z-30 shadow-lg sm:rounded-lg backdrop-blur-xl backdrop-brightness-150 bg-white/45" v-slot="{ open }">
         <div class="mx-auto max-w-7xl px-4">
             <div class="flex h-16 items-center justify-between sm:max-lg:gap-1">
                 <!--  -->
-                <div class="flex sm:max-md:w-3/4 items-center justify-start">
+                <div class="flex items-center justify-start">
                     <div class="flex sm:max-md:mx-4 md:mx-3">
                         <a href="/home">
                             <img class="h-8 w-auto" src="../assets/images/hcmut.png" alt="Your Company" />
@@ -118,7 +118,7 @@
                 </div>
 
                 <!-- Notification and User Menu -->
-                <div class="flex items-center space-x-4">
+                <div class="flex items-center space-x-2">
                     <Menu as="div" class="relative">
                         <div>
                             <!-- Notification Button with Badge -->
