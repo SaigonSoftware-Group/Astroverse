@@ -3,7 +3,7 @@ server:
 
 info:
   app:
-    name: Account Microservice
+    name: account-service
     java:
       version: 21
     type: Spring Boot
