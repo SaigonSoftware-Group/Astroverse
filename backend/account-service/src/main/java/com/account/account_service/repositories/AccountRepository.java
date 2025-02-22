@@ -1,0 +1,22 @@
+package com.account.account_service.repositories;
+
+import com.account.account_service.models.AccountEntity;
+
+import org.bson.types.ObjectId;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+
+@Repository
+public interface AccountRepository {
+    AccountEntity save(AccountEntity accountEntity);
+
+    List<AccountEntity> findAll();
+    List<AccountEntity> findManyByAliasContain(String keyword);
+
+    AccountEntity findOneById(ObjectId id);
+    AccountEntity findOneByUsername(String username);
+    AccountEntity findOneByEmail(String email);
+
+    long deleteAll();
+}

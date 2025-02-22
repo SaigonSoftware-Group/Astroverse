@@ -10,7 +10,7 @@ spring:
         - id: account-service
           uri: lb://account-service
           predicates:
-            - Path=/api/account/**,/api/companies
+            - Path=/api/v1/account/**
         - id: blockchain-service
           uri: lb://blockchain-service
           predicates:
@@ -53,7 +53,6 @@ eureka:
     fetch-registry: true
     service-url:
       defaultZone: http://service-registry:8761/eureka/
-      # defaultZone: http://localhost:8761/eureka/
   instance:
     hostname: gw
     preferIpAddress: true
