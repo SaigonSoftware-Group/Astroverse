@@ -1,0 +1,41 @@
+server:
+  port: 8088
+
+info:
+  app:
+    name: Recommendation Microservice
+    java:
+      version: 21
+    type: Spring Boot
+
+spring:
+  data:
+    mongodb:
+      uri: mongodb://root:12345@db:27017/
+      authentication-database: admin
+  threads:
+    virtual:
+      enabled: true
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: http://service-registry:8761/eureka/
+    eureka-server-read-timeout-seconds: 10
+    eureka-server-connect-timeout-seconds: 5
+  instance:
+    hostname: recommendation-service
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 30
+    lease-expiration-duration-in-seconds: 90
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  info:
+    env:
+      enabled: true

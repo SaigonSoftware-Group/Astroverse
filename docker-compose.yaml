@@ -14,10 +14,7 @@ services:
     restart: always
     networks:
       - astro-network
-    # ports:
-    #   - "27017:27017"
     healthcheck:
-      # test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
       test: echo 'db.runCommand("ping").ok' | mongosh "mongodb://root:12345@localhost:27017/admin" --quiet
       interval: 10s
       timeout: 10s
@@ -28,29 +25,6 @@ services:
     volumes:
       - ./docker/${ENVIRONMENT}/${PROJECT_NAME}_database/data:/data/db
       - ./docker/${ENVIRONMENT}/${PROJECT_NAME}_database/init/initdb.js:/docker-entrypoint-initdb.d/initdb.js
-  # px:
-  #   build:
-  #     context: ./
-  #     dockerfile: ./docker/${ENVIRONMENT}/${PROJECT_NAME}_proxy/${DOCKERFILE}
-  #   image: ${PROJECT_NAME}-px
-  #   container_name: px
-  #   restart: always
-  #   networks:
-  #     - astro-network
-  #   # ports:
-  #   #   - "80:80"
-  #   volumes:
-  #     - ./docker/${ENVIRONMENT}/${PROJECT_NAME}_proxy/local/:/etc/nginx/conf.d/
-  #     - ./docker/${ENVIRONMENT}/${PROJECT_NAME}_proxy/config/nginx.conf:/etc/nginx/nginx.conf
-  # fe:
-  #   build:
-  #     context: ./
-  #     dockerfile: ./docker/${ENVIRONMENT}/${PROJECT_NAME}_frontend/${DOCKERFILE}
-  #   image: ${PROJECT_NAME}-fe
-  #   container_name: fe
-  #   restart: always
-  #   networks:
-  #     - astro-network
   gw:
     build:
       context: ./
@@ -67,12 +41,36 @@ services:
     networks:
       - astro-network
     depends_on:
-      csv:
+      # asv:
+      #   condition: service_healthy
+      #   restart: true
+      bsv:
         condition: service_healthy
         restart: true
-      esv:
-        condition: service_healthy
-        restart: true
+      # ctsv:
+      #   condition: service_healthy
+      #   restart: true
+      # isv:
+      #   condition: service_healthy
+      #   restart: true
+      # # msv:
+      # #   condition: service_healthy
+      # #   restart: true
+      # # nsv:
+      # #   condition: service_healthy
+      # #   restart: true
+      # psv:
+      #   condition: service_healthy
+      #   restart: true
+      # rsv:
+      #   condition: service_healthy
+      #   restart: true
+      # # ssv:
+      # #   condition: service_healthy
+      # #   restart: true
+      # tsv:
+      #   condition: service_healthy
+      #   restart: true
   cs:
     build:
       context: ./
@@ -111,12 +109,12 @@ services:
       cs:
         condition: service_healthy
         restart: true
-  csv:
+  asv:
     build:
       context: ./
-      dockerfile: ./docker/${ENVIRONMENT}/${PROJECT_NAME}_backend/company_service/${DOCKERFILE}
-    image: ${PROJECT_NAME}-company-service
-    container_name: company-service
+      dockerfile: ./docker/${ENVIRONMENT}/${PROJECT_NAME}_backend/account_service/${DOCKERFILE}
+    image: ${PROJECT_NAME}-account-service
+    container_name: account-service
     restart: always
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8081/actuator/health"]
@@ -130,12 +128,12 @@ services:
       sr:
         condition: service_healthy
         restart: true
-  esv:
+  bsv:
     build:
       context: ./
-      dockerfile: ./docker/${ENVIRONMENT}/${PROJECT_NAME}_backend/employee_service/${DOCKERFILE}
-    image: ${PROJECT_NAME}-employee-service
-    container_name: employee-service
+      dockerfile: ./docker/${ENVIRONMENT}/${PROJECT_NAME}_backend/blockchain_service/${DOCKERFILE}
+    image: ${PROJECT_NAME}-blockchain-service
+    container_name: blockchain-service
     restart: always
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8082/actuator/health"]
@@ -149,3 +147,190 @@ services:
       sr:
         condition: service_healthy
         restart: true
+  ctsv:
+    build:
+      context: ./
+      dockerfile: ./docker/${ENVIRONMENT}/${PROJECT_NAME}_backend/content_service/${DOCKERFILE}
+    image: ${PROJECT_NAME}-content-service
+    container_name: content-service
+    restart: always
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8083/actuator/health"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+      start_period: 15s
+    networks:
+      - astro-network
+    depends_on:
+      sr:
+        condition: service_healthy
+        restart: true
+  isv:
+    build:
+      context: ./
+      dockerfile: ./docker/${ENVIRONMENT}/${PROJECT_NAME}_backend/interaction_service/${DOCKERFILE}
+    image: ${PROJECT_NAME}-interaction-service
+    container_name: interaction-service
+    restart: always
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8084/actuator/health"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+      start_period: 15s
+    networks:
+      - astro-network
+    depends_on:
+      sr:
+        condition: service_healthy
+        restart: true
+  msv:
+    build:
+      context: ./
+      dockerfile: ./docker/${ENVIRONMENT}/${PROJECT_NAME}_backend/message_service/${DOCKERFILE}
+    image: ${PROJECT_NAME}-message-service
+    container_name: message-service
+    restart: always
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8085/actuator/health"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+      start_period: 15s
+    networks:
+      - astro-network
+    depends_on:
+      sr:
+        condition: service_healthy
+        restart: true
+  nsv:
+    build:
+      context: ./
+      dockerfile: ./docker/${ENVIRONMENT}/${PROJECT_NAME}_backend/notification_service/${DOCKERFILE}
+    image: ${PROJECT_NAME}-notification-service
+    container_name: notification-service
+    restart: always
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8086/actuator/health"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+      start_period: 15s
+    networks:
+      - astro-network
+    depends_on:
+      sr:
+        condition: service_healthy
+        restart: true
+  psv:
+    build:
+      context: ./
+      dockerfile: ./docker/${ENVIRONMENT}/${PROJECT_NAME}_backend/payment_service/${DOCKERFILE}
+    image: ${PROJECT_NAME}-payment-service
+    container_name: payment-service
+    restart: always
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8087/actuator/health"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+      start_period: 15s
+    networks:
+      - astro-network
+    depends_on:
+      sr:
+        condition: service_healthy
+        restart: true
+  rsv:
+    build:
+      context: ./
+      dockerfile: ./docker/${ENVIRONMENT}/${PROJECT_NAME}_backend/recommendation_service/${DOCKERFILE}
+    image: ${PROJECT_NAME}-recommendation-service
+    container_name: recommendation-service
+    restart: always
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8098/actuator/health"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+      start_period: 15s
+    networks:
+      - astro-network
+    depends_on:
+      sr:
+        condition: service_healthy
+        restart: true
+  ssv:
+    build:
+      context: ./
+      dockerfile: ./docker/${ENVIRONMENT}/${PROJECT_NAME}_backend/search_service/${DOCKERFILE}
+    image: ${PROJECT_NAME}-search-service
+    container_name: search-service
+    restart: always
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8089/actuator/health"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+      start_period: 15s
+    networks:
+      - astro-network
+    depends_on:
+      sr:
+        condition: service_healthy
+        restart: true
+  tsv:
+    build:
+      context: ./
+      dockerfile: ./docker/${ENVIRONMENT}/${PROJECT_NAME}_backend/transaction_service/${DOCKERFILE}
+    image: ${PROJECT_NAME}-transaction-service
+    container_name: transaction-service
+    restart: always
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8090/actuator/health"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+      start_period: 15s
+    networks:
+      - astro-network
+    depends_on:
+      sr:
+        condition: service_healthy
+        restart: true
+  px:
+    build:
+      context: ./
+      dockerfile: ./docker/${ENVIRONMENT}/${PROJECT_NAME}_proxy/${DOCKERFILE}
+    image: ${PROJECT_NAME}-px
+    container_name: px
+    restart: always
+    networks:
+      - astro-network
+    ports:
+      - "101:80"
+    volumes:
+      - ./docker/${ENVIRONMENT}/${PROJECT_NAME}_proxy/local/:/etc/nginx/conf.d/
+      - ./docker/${ENVIRONMENT}/${PROJECT_NAME}_proxy/config/nginx.conf:/etc/nginx/nginx.conf
+    depends_on:
+      gw:
+        condition: service_healthy
+        restart: true 
+  fe:
+    build:
+      context: ./
+      dockerfile: ./docker/${ENVIRONMENT}/${PROJECT_NAME}_frontend/${DOCKERFILE}
+    image: ${PROJECT_NAME}-fe
+    container_name: fe
+    restart: always
+    networks:
+      - astro-network
+    depends_on:
+      px:
+        condition: service_healthy
+        restart: true
+    ports:
+      - "2003:5173"
+
+  
