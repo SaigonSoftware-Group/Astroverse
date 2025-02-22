@@ -1,0 +1,19 @@
+# # Step 1: Use an Ubuntu base image to install ping
+# FROM ubuntu:20.04 AS builder
+
+# # Install iputils-ping
+# RUN apt-get update && apt-get install -y iputils-ping
+
+# Pull base image.
+FROM arm64v8/mongo:8.0-rc-noble
+
+# COPY ./init/ /docker-entrypoint-initdb.d/
+
+# # Copy the ping binary from the Ubuntu image to the Nginx container
+# COPY --from=builder /usr/bin/ping /usr/bin/ping
+
+# # Define working directory.
+# WORKDIR /root
+
+# Expose ports.
+# EXPOSE 27017

@@ -1,0 +1,49 @@
+services:
+  astro_px:
+    image: ${PROJECT_NAME}-px:latest
+    container_name: ${PROJECT_NAME}-px
+    ports:
+      - "80:80"
+    depends_on:
+      - astro_be
+      - astro_fe
+    logging:
+      driver: awslogs
+      options:
+        awslogs-group: "${PROJECT_NAME}-application-loggroup-${ENVIRONMENT}"
+        awslogs-region: "ap-southeast-1"
+        awslogs-stream: "${PROJECT_NAME}-px"
+    networks:
+      - local_net
+    restart: unless-stopped  
+
+  astro_fe:
+    image: ${PROJECT_NAME}-fe:latest
+    container_name: ${PROJECT_NAME}-fe
+    logging:
+      driver: awslogs
+      options:
+        awslogs-group: "${PROJECT_NAME}-application-loggroup-${ENVIRONMENT}"
+        awslogs-region: "ap-southeast-1"
+        awslogs-stream: "${PROJECT_NAME}-fe"
+    networks:
+      - local_net
+    restart: unless-stopped
+
+  astro_be:
+    image: ${PROJECT_NAME}-be:latest
+    container_name: ${PROJECT_NAME}-be
+    env_file:
+      - .env
+    logging:
+      driver: awslogs
+      options:
+        awslogs-group: "${PROJECT_NAME}-application-loggroup-${ENVIRONMENT}"
+        awslogs-region: "ap-southeast-1"
+        awslogs-stream: "${PROJECT_NAME}-be"
+    networks:
+      - local_net
+    restart: unless-stopped
+
+networks:
+  local_net:
