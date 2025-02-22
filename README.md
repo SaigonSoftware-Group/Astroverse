@@ -11,12 +11,21 @@ Students:
 
 ## Table of Contents
 
-1. [General Info](#general-info)
-2. [Application Description](#application-description)
-3. [Orientation](#orientation)
-4. [GitHub Workflow](#github-workflow)
-5. [How to Attach a Label When Creating a Pull Request](#how-to-attach-a-label-when-creating-a-pull-request)
-6. [Conclusion](#conclusion)
+- [Capstone Project - **AstroVerse Website** - *Online Reading Novel Platform*](#capstone-project---astroverse-website---online-reading-novel-platform)
+  - [Table of Contents](#table-of-contents)
+  - [General Info](#general-info)
+  - [Application Description](#application-description)
+  - [Orientation](#orientation)
+  - [GitHub Workflow](#github-workflow)
+    - [Main Branches](#main-branches)
+      - [`develop` Branch](#develop-branch)
+      - [`feat/<feature_position>/<feature_ticket>` Branch](#featfeature_positionfeature_ticket-branch)
+      - [`release` Branch](#release-branch)
+    - [Workflow Process](#workflow-process)
+    - [Common Git Commands](#common-git-commands)
+  - [How to Attach a Label When Creating a Pull Request (**in develop**)](#how-to-attach-a-label-when-creating-a-pull-request-in-develop)
+  - [How to run project locally](#how-to-run-project-locally)
+  - [Conclusion](#conclusion)
 
 ---
 
@@ -161,6 +170,14 @@ To attach a label to a pull request in GitHub, follow these steps:
 4. The label will automatically be attached to the pull request, triggering the appropriate workflow.
 
 You can create custom labels to suit different stages of the development process (e.g., `bug`, `feature`, `review`).
+
+---
+
+## How to run project locally
+
+1. Setup environment for project
+   `chmod +x env.sh
+    source env.sh`
 
 ---
 
