@@ -1,0 +1,48 @@
+### Healthcheck
+GET http://localhost:8080/actuator/health
+
+### Create new role
+POST http://localhost:8080/api/v1/role/add
+Content-Type: application/json
+
+{
+    "name": "ADMIN",
+    "description": "Administrator role"
+}
+
+### Create duplicate role (should fail)
+POST http://localhost:8080/api/v1/role/add
+Content-Type: application/json
+
+{
+    "name": "ADMIN",
+    "description": "Administrator role"
+}
+
+### Update role
+PUT http://localhost:8080/api/v1/role/update
+Content-Type: application/json
+
+{
+    "id": "65d74c8b1234567890abcdef",
+    "name": "ADMIN",
+    "description": "Updated administrator role"
+}
+
+### Get all roles
+GET http://localhost:8080/api/v1/role/list
+
+### Get role by ID
+GET http://localhost:8080/api/v1/role?id=65d74c8b1234567890abcdef
+
+### Get role by name
+GET http://localhost:8080/api/v1/role?rolename=ADMIN
+
+### Search roles by keyword
+GET http://localhost:8080/api/v1/role?keyword=admin
+
+### Delete role by ID
+DELETE http://localhost:8080/api/v1/role/delete?id=65d74c8b1234567890abcdef
+
+### Delete all roles
+DELETE http://localhost:8080/api/v1/role/delete/all

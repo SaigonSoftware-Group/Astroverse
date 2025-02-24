@@ -1,4 +1,4 @@
-package com.account.account_service.services;
+package com.account.account_service.services.impl;
 
 import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import com.account.account_service.dtos.AccountDTO;
 import com.account.account_service.models.AccountEntity;
 import com.account.account_service.repositories.AccountRepository;
+import com.account.account_service.services.AccountService;
 
 import java.util.List;
 
@@ -18,9 +19,6 @@ public class AccountServiceImpl implements AccountService {
 
     @Override
     public AccountDTO save(AccountDTO accountDTO) {
-        if (accountRepository.findOneByUsername(accountDTO.username()) != null) return null;
-        if (accountRepository.findOneByEmail(accountDTO.email()) != null) return null;
-    
         return new AccountDTO(accountRepository.save(accountDTO.toAccountEntity()));
     }
 

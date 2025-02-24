@@ -1,0 +1,109 @@
+package com.account.account_service.dtos;
+
+import java.util.Date;
+import java.util.List;
+
+import org.bson.types.ObjectId;
+
+import com.account.account_service.models.AccountEntity;
+
+public record AccountDTO(
+        String accountId,
+        String currentReadingId, //optional
+        String currentWritingId, //optional
+
+        BasicInfoDTO basicInfo,
+        SettingDTO setting,
+        WalletDTO wallet,
+        FrameDTO frame,
+
+        String email,
+        String username,
+        String password,
+        String alias,
+
+        String title,
+
+        String mfaDevice,
+
+        String accessToken,
+        String refreshToken,
+
+        Date created,
+        Date updated,
+        Date birthDate,
+        Date lastLogin,
+
+        Long exp,
+
+        String status,
+        String level,
+
+        List<String> favList,
+        List<String> historyList,
+        List<String> publishedList,
+        List<String> draftList,
+        List<String> artifactList,
+        List<String> transactionList,
+        List<String> reportList,
+        List<String> voucherList,
+        List<String> followerList,
+        List<String> followingList,
+        List<String> postedList,
+        List<String> commentList,
+        List<String> likeList,
+        List<String> savedPostList,
+        List<String> sharedPostList,
+
+        List<String> titleList,
+        List<String> oldRefreshTokenList,
+        List<String> oldAccessTokenList,
+        List<String> oldPasswordList) {
+    public AccountDTO(AccountEntity accountEntity) {
+        this.accountId = accountEntity.getId().toHexString();
+        this.currentReadingId = accountEntity.getCurrentReading().toHexString();
+        this.currentWritingId = accountEntity.getCurrentWriting().toHexString();
+        this.basicInfo = new BasicInfoDTO(accountEntity.getBasicInfo());
+        this.setting = new SettingDTO(accountEntity.getSetting());
+        this.wallet = new WalletDTO(accountEntity.getWallet());
+        this.frame = new FrameDTO(accountEntity.getFrame());
+        this.email = accountEntity.getEmail();
+        this.username = accountEntity.getUsername();
+        this.password = accountEntity.getPassword();
+        this.alias = accountEntity.getAlias();
+        this.title = accountEntity.getTitle();
+        this.mfaDevice = accountEntity.getMfaDevice();
+        this.accessToken = accountEntity.getAccessToken();
+        this.refreshToken = accountEntity.getRefreshToken();
+        this.created = accountEntity.getCreated();
+        this.updated = accountEntity.getUpdated();
+        this.birthDate = accountEntity.getBirthDate();
+        this.lastLogin = accountEntity.getLastLogin();
+        this.exp = accountEntity.getExp();
+        this.status = accountEntity.getStatus().name();
+        this.level = accountEntity.getLevel().name();
+        this.favList = accountEntity.getFavList().stream().map(ObjectId::toHexString).toList();
+        this.historyList = accountEntity.getHistoryList().stream().map(ObjectId::toHexString).toList();
+        this.publishedList = accountEntity.getPublishedList().stream().map(ObjectId::toHexString).toList();
+        this.draftList = accountEntity.getDraftList().stream().map(ObjectId::toHexString).toList();
+        this.artifactList = accountEntity.getArtifactList().stream().map(ObjectId::toHexString).toList();
+        this.transactionList = accountEntity.getTransactionList().stream().map(ObjectId::toHexString).toList();
+        this.reportList = accountEntity.getReportList().stream().map(ObjectId::toHexString).toList();
+        this.voucherList = accountEntity.getVoucherList().stream().map(ObjectId::toHexString).toList();
+        this.followerList = accountEntity.getFollowerList().stream().map(ObjectId::toHexString).toList();
+        this.followingList = accountEntity.getFollowingList().stream().map(ObjectId::toHexString).toList();
+        this.postedList = accountEntity.getPostedList().stream().map(ObjectId::toHexString).toList();
+        this.commentList = accountEntity.getCommentList().stream().map(ObjectId
+    }
+
+    public AccountEntity toAccountEntity() {
+        return AccountEntity.builder()
+                .id(new ObjectId())
+                .username(username)
+                .password(password)
+                .alias(alias)
+                .email(email)
+                .build();
+    }
+
+}

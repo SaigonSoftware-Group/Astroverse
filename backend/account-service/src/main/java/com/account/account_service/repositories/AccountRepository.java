@@ -1,9 +1,9 @@
 package com.account.account_service.repositories;
 
-import com.account.account_service.models.AccountEntity;
-
 import org.bson.types.ObjectId;
 import org.springframework.stereotype.Repository;
+
+import com.account.account_service.models.AccountEntity;
 
 import java.util.List;
 
@@ -17,6 +17,8 @@ public interface AccountRepository {
     AccountEntity findOneById(ObjectId id);
     AccountEntity findOneByUsername(String username);
     AccountEntity findOneByEmail(String email);
+    AccountEntity updateOneById(ObjectId id, AccountEntity accountEntity);
 
+    long deleteOneById(ObjectId id);
     long deleteAll();
 }

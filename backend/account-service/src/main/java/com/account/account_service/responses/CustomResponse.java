@@ -10,31 +10,39 @@ import java.time.LocalDateTime;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class ApiResponse<T> {
+public class CustomResponse<T> {
     private int status;
     private String message;
-    private T data;
+    private T payload;
     private LocalDateTime timestamp;
 
-    public static <T> ApiResponse<T> success(String message, T data) {
-        return ApiResponse.<T>builder()
+    public static <T> CustomResponse<T> success(String message, T data) {
+        return CustomResponse.<T>builder()
                 .status(200)
                 .message(message)
-                .data(data)
+                .payload(data)
                 .timestamp(LocalDateTime.now())
                 .build();
     }
 
-    public static <T> ApiResponse<T> error(int status, String message) {
-        return ApiResponse.<T>builder()
+    public static <T> CustomResponse<T> validationError(int status, String message) {
+        return CustomResponse.<T>builder()
                 .status(status)
                 .message(message)
                 .timestamp(LocalDateTime.now())
                 .build();
     }
 
-    public static <T> ApiResponse<T> empty(String message) {
-        return ApiResponse.<T>builder()
+    public static <T> CustomResponse<T> internalError(String message) {
+        return CustomResponse.<T>builder()
+                .status(500)
+                .message(message)
+                .timestamp(LocalDateTime.now())
+                .build();
+    }
+
+    public static <T> CustomResponse<T> empty(String message) {
+        return CustomResponse.<T>builder()
                 .status(204)
                 .message(message)
                 .timestamp(LocalDateTime.now())
