@@ -1,0 +1,31 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: account-service
+  config:
+    import: optional:configserver:http://localhost:8888/
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/accountServiceDatabase?authSource=admin
+      authentication-database: admin
+      username: root
+      password: 12345
+
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    preferIpAddress: true
+    hostname: localhost
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  info:
+    env:
+      enabled: true

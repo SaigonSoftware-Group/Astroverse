@@ -1,6 +1,7 @@
-package com.account.account_service.repositories;
+package com.account.account_service.repositories.mongo;
 
 import com.account.account_service.models.AccountEntity;
+import com.account.account_service.repositories.AccountRepository;
 import com.account.account_service.utils.DateUtil;
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoCollection;
@@ -26,26 +27,35 @@ public class MongoDBAccountRepository implements AccountRepository {
 
     @PostConstruct
     void init() {
-        accountCollection = client.getDatabase("astroverse").getCollection("companies", AccountEntity.class);
+        accountCollection = client.getDatabase("accountServiceDatabase").getCollection("account", AccountEntity.class);
     }
 
 
     @Override
     public AccountEntity save(AccountEntity accountEntity) {
-        Date current = DateUtil.getCurrentGMT7Date();
+        try {
+            Date current = DateUtil.getCurrentGMT7Date();
 
-        accountEntity.setId(new ObjectId());
-        accountEntity.setCreated(current);
-        accountEntity.setUpdated(current);
-        accountEntity.setRoles(List.of("USER"));
+            accountEntity.setId(new ObjectId());
+            accountEntity.setCreated(current);
+            accountEntity.setUpdated(current);
 
-        accountCollection.insertOne(accountEntity);
+            accountCollection.insertOne(accountEntity);
+        } catch (Exception e) {
+            return null;
+        }
         return accountEntity;
     }
 
     @Override
     public List<AccountEntity> findAll() {
         return accountCollection.find()
+                                .into(new ArrayList<>());
+    }
+
+    @Override
+    public List<AccountEntity> findManyByAliasContain(String keyword) {
+        return accountCollection.find(regex("alias", ".*" + keyword + ".*", "i"))
                                 .into(new ArrayList<>());
     }
 
@@ -68,9 +78,8 @@ public class MongoDBAccountRepository implements AccountRepository {
     }
 
     @Override
-    public List<AccountEntity> findManyByAliasContain(String keyword) {
-        return accountCollection.find(regex("alias", ".*" + keyword + ".*", "i"))
-                                .into(new ArrayList<>());
+    public AccountEntity updateOneById(ObjectId id, AccountEntity accountEntity) {
+        return accountCollection.findOneAndReplace(eq("_id", id), accountEntity);
     }
 
     @Override
@@ -78,5 +87,9 @@ public class MongoDBAccountRepository implements AccountRepository {
         return accountCollection.deleteMany(new Document()).getDeletedCount();
     }
 
+    @Override
+    public long deleteOneById(ObjectId id) {
+        return accountCollection.deleteOne(eq("_id", id)).getDeletedCount();
+    }
 
 }

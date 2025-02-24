@@ -5,7 +5,7 @@ import com.account.account_service.dtos.AccountDTO;
 import java.util.List;
 
 public interface AccountService {
-    AccountDTO save(AccountDTO CompanyDTO);
+    AccountDTO save(AccountDTO accountDTO);
 
     List<AccountDTO> findAll();
     List<AccountDTO> findManyByAliasContain(String keyword);
