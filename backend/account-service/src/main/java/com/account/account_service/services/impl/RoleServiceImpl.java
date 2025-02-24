@@ -6,13 +6,14 @@ import org.bson.types.ObjectId;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-
+import org.springframework.stereotype.Service;
 import com.account.account_service.dtos.RoleDTO;
 import com.account.account_service.exceptions.DuplicateRoleException;
 import com.account.account_service.models.RoleEntity;
 import com.account.account_service.repositories.RoleRepository;
 import com.account.account_service.services.RoleService;
 
+@Service
 public class RoleServiceImpl implements RoleService {
 
     @Autowired
