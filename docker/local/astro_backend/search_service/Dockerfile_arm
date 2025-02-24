@@ -1,6 +1,0 @@
-FROM --platform=arm64 amazoncorretto:21-al2023-jdk
-
-WORKDIR /app
-COPY ./backend/search-service/target/search-service-1.0.0.jar ./
-
-ENTRYPOINT ["java", "-jar", "/app/search-service-1.0.0.jar"]

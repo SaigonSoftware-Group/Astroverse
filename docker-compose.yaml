@@ -4,6 +4,10 @@ networks:
   astro-network:
     driver: bridge
 
+volumes:
+  mongodb_data:
+    driver: local
+
 services:
   db:
     build:
@@ -23,7 +27,7 @@ services:
     env_file:
       - ./docker/${ENVIRONMENT}/${PROJECT_NAME}_database/.env
     volumes:
-      - ./docker/${ENVIRONMENT}/${PROJECT_NAME}_database/data:/data/db
+      - mongodb_data:/data/db
       - ./docker/${ENVIRONMENT}/${PROJECT_NAME}_database/init/initdb.js:/docker-entrypoint-initdb.d/initdb.js
   gw:
     build:

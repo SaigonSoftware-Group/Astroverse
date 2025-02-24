@@ -24,7 +24,7 @@ PUT http://localhost:8080/api/v1/role/update
 Content-Type: application/json
 
 {
-    "id": "65d74c8b1234567890abcdef",
+    "id": "67bc9762de07976fb82815b3",
     "name": "ADMIN",
     "description": "Updated administrator role"
 }
@@ -33,7 +33,7 @@ Content-Type: application/json
 GET http://localhost:8080/api/v1/role/list
 
 ### Get role by ID
-GET http://localhost:8080/api/v1/role?id=65d74c8b1234567890abcdef
+GET http://localhost:8080/api/v1/role?id=67bc9762de07976fb82815b3
 
 ### Get role by name
 GET http://localhost:8080/api/v1/role?rolename=ADMIN
@@ -42,7 +42,7 @@ GET http://localhost:8080/api/v1/role?rolename=ADMIN
 GET http://localhost:8080/api/v1/role?keyword=admin
 
 ### Delete role by ID
-DELETE http://localhost:8080/api/v1/role/delete?id=65d74c8b1234567890abcdef
+DELETE http://localhost:8080/api/v1/role/delete?id=67bc9762de07976fb82815b3
 
 ### Delete all roles
 DELETE http://localhost:8080/api/v1/role/delete/all

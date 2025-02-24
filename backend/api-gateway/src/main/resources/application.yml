@@ -10,39 +10,28 @@ spring:
         - id: account-service
           uri: lb://account-service
           predicates:
-            - Path=/api/v1/account/**
+            - Path=/api/v1/account/**, /api/v1/role/**
+
         - id: blockchain-service
           uri: lb://blockchain-service
           predicates:
             - Path=/api/blockchain/**
+
         - id: content-service
           uri: lb://content-service
           predicates:
             - Path=/api/content/**
+
         - id: interaction-service
           uri: lb://interaction-service
           predicates:
             - Path=/api/interaction/**
-        # - id: message-service
-        #   uri: lb://message-service
-        #   predicates:
-        #     - Path=/api/message/**  
-        # - id: notification-service
-        #   uri: lb://notification-service
-        #   predicates:
-        #     - Path=/api/notification/**
-        - id: payment-service
-          uri: lb://payment-service
-          predicates:
-            - Path=/api/payment/**
+
         - id: recommendation-service
           uri: lb://recommendation-service
           predicates:
             - Path=/api/recommendation/**
-        # - id: search-service
-        #   uri: lb://search-service
-        #   predicates:
-        #     - Path=/api/search/**
+
         - id: transaction-service
           uri: lb://transaction-service
           predicates:

@@ -3,7 +3,7 @@ server:
 
 info:
   app:
-    name: account-service
+    name: Account Microservice
     java:
       version: 21
     type: Spring Boot
@@ -11,7 +11,7 @@ info:
 spring:
   data:
     mongodb:
-      uri: mongodb://root:12345@db:27017/
+      uri: mongodb://root:12345@db:27017/accountServiceDatabase?authSource=admin
       authentication-database: admin
   threads:
     virtual:
