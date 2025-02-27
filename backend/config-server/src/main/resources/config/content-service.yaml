@@ -11,7 +11,7 @@ info:
 spring:
   data:
     mongodb:
-      uri: mongodb://root:12345@db:27017/
+      uri: mongodb://root:12345@db:27017/contentServiceDatabase?authSource=admin
       authentication-database: admin
   threads:
     virtual:
