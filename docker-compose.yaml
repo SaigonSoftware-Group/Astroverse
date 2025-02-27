@@ -47,33 +47,18 @@ services:
     ports:
       - "8080:8080"
     depends_on:
-      asv:
-        condition: service_healthy
-        restart: true
+      # asv:
+      #   condition: service_healthy
+      #   restart: true
       # bsv:
       #   condition: service_healthy
       #   restart: true
-      # ctsv:
-      #   condition: service_healthy
-      #   restart: true
-      # isv:
-      #   condition: service_healthy
-      #   restart: true
-      # # msv:
-      # #   condition: service_healthy
-      # #   restart: true
-      # # nsv:
-      # #   condition: service_healthy
-      # #   restart: true
-      # psv:
-      #   condition: service_healthy
-      #   restart: true
+      ctsv:
+        condition: service_healthy
+        restart: true
       # rsv:
       #   condition: service_healthy
       #   restart: true
-      # # ssv:
-      # #   condition: service_healthy
-      # #   restart: true
       # tsv:
       #   condition: service_healthy
       #   restart: true
@@ -125,7 +110,17 @@ services:
     container_name: account-service
     restart: always
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8081/actuator/health" , "&&", "curl", "-f", "http://service-registry:8761/eureka/apps/account-service"]
+      test:
+        [
+          "CMD",
+          "curl",
+          "-f",
+          "http://localhost:8081/actuator/health",
+          "&&",
+          "curl",
+          "-f",
+          "http://service-registry:8761/eureka/apps/account-service",
+        ]
       interval: 10s
       timeout: 10s
       retries: 5
@@ -163,83 +158,17 @@ services:
     container_name: content-service
     restart: always
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8083/actuator/health"]
-      interval: 10s
-      timeout: 10s
-      retries: 5
-      start_period: 15s
-    networks:
-      - astro-network
-    depends_on:
-      sr:
-        condition: service_healthy
-        restart: true
-  isv:
-    build:
-      context: ./
-      dockerfile: ./docker/${ENVIRONMENT}/${PROJECT_NAME}_backend/interaction_service/${DOCKERFILE}
-    image: ${PROJECT_NAME}-interaction-service
-    container_name: interaction-service
-    restart: always
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8084/actuator/health"]
-      interval: 10s
-      timeout: 10s
-      retries: 5
-      start_period: 15s
-    networks:
-      - astro-network
-    depends_on:
-      sr:
-        condition: service_healthy
-        restart: true
-  msv:
-    build:
-      context: ./
-      dockerfile: ./docker/${ENVIRONMENT}/${PROJECT_NAME}_backend/message_service/${DOCKERFILE}
-    image: ${PROJECT_NAME}-message-service
-    container_name: message-service
-    restart: always
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8085/actuator/health"]
-      interval: 10s
-      timeout: 10s
-      retries: 5
-      start_period: 15s
-    networks:
-      - astro-network
-    depends_on:
-      sr:
-        condition: service_healthy
-        restart: true
-  nsv:
-    build:
-      context: ./
-      dockerfile: ./docker/${ENVIRONMENT}/${PROJECT_NAME}_backend/notification_service/${DOCKERFILE}
-    image: ${PROJECT_NAME}-notification-service
-    container_name: notification-service
-    restart: always
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8086/actuator/health"]
-      interval: 10s
-      timeout: 10s
-      retries: 5
-      start_period: 15s
-    networks:
-      - astro-network
-    depends_on:
-      sr:
-        condition: service_healthy
-        restart: true
-  psv:
-    build:
-      context: ./
-      dockerfile: ./docker/${ENVIRONMENT}/${PROJECT_NAME}_backend/payment_service/${DOCKERFILE}
-    image: ${PROJECT_NAME}-payment-service
-    container_name: payment-service
-    restart: always
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8087/actuator/health"]
+      test:
+        [
+          "CMD",
+          "curl",
+          "-f",
+          "http://localhost:8083/actuator/health",
+          "&&",
+          "curl",
+          "-f",
+          "http://service-registry:8761/eureka/apps/content-service",
+        ]
       interval: 10s
       timeout: 10s
       retries: 5
@@ -259,25 +188,6 @@ services:
     restart: always
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8098/actuator/health"]
-      interval: 10s
-      timeout: 10s
-      retries: 5
-      start_period: 15s
-    networks:
-      - astro-network
-    depends_on:
-      sr:
-        condition: service_healthy
-        restart: true
-  ssv:
-    build:
-      context: ./
-      dockerfile: ./docker/${ENVIRONMENT}/${PROJECT_NAME}_backend/search_service/${DOCKERFILE}
-    image: ${PROJECT_NAME}-search-service
-    container_name: search-service
-    restart: always
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8089/actuator/health"]
       interval: 10s
       timeout: 10s
       retries: 5
@@ -324,7 +234,7 @@ services:
     depends_on:
       gw:
         condition: service_healthy
-        restart: true 
+        restart: true
   fe:
     build:
       context: ./
@@ -340,5 +250,3 @@ services:
         restart: true
     ports:
       - "2003:5173"
-
-  
