@@ -142,10 +142,10 @@
                             leave-to-class="transform opacity-0 scale-95"
                         >
                             <!-- Notification Dropdown -->
-                            <MenuItems class="absolute right-0 z-10 mt-2 lg:w-max w-nofi-custom origin-top-right rounded-md bg-white py-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
-                                <!-- Sample Notification Item x -->
+                            <MenuItems class="absolute right-0 z-10 mt-2 max-sm:w-64 lg:w-max w-nofi-custom origin-top-right rounded-md bg-white py-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
+                                <!-- Sample Notification Item -->
                                 <div class="mx-4 my-3 flex items-center">
-                                    <h1 class="font-bold text-2xl">Thông báo</h1>
+                                    <h1 class="font-bold max-sm:text-lg text-2xl">Thông báo</h1>
                                     <button class="ml-auto text-xs text-blue-500 hover:underline self-end mt-2">Đánh dấu đã đọc tất cả</button>
                                 </div>
 
