@@ -58,4 +58,9 @@ public class AccountServiceImpl implements AccountService {
         return accountRepository.deleteAll();
     }
 
+    @Override
+    public AccountDTO update(String id, AccountDTO accountDTO) {
+        return new AccountDTO(accountRepository.update(new ObjectId(id), accountDTO.toAccountEntity()));
+    }
+
 }

@@ -10,6 +10,7 @@ import java.util.List;
 @Repository
 public interface AccountRepository {
     AccountEntity save(AccountEntity accountEntity);
+    AccountEntity update(ObjectId id, AccountEntity accountEntity);
 
     List<AccountEntity> findAll();
     List<AccountEntity> findManyByAliasContain(String keyword);

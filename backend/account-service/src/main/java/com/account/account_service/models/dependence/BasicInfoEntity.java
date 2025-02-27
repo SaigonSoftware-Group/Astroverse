@@ -1,5 +1,7 @@
 package com.account.account_service.models.dependence;
 
+import com.account.account_service.dtos.BasicInfoDTO;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -25,4 +27,5 @@ public class BasicInfoEntity {
     private String twitterLink;
     private String instagramLink;
     private String threadLink;
+
 }

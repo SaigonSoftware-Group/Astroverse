@@ -1,6 +1,6 @@
 package com.account.account_service.repositories.mongo;
 
-import com.account.account_service.exceptions.DuplicateRoleException;
+import com.account.account_service.exceptions.DuplicateException;
 import com.account.account_service.exceptions.RoleException;
 import com.account.account_service.models.RoleEntity;
 import com.account.account_service.repositories.RoleRepository;
@@ -42,7 +42,7 @@ public class MongoDBRoleRepository implements RoleRepository {
         try {
             if (findOneByRoleName(roleEntity.getName()) != null) {
                 LOGGER.warn("Attempt to create duplicate role: {}", roleEntity.getName());
-                throw new DuplicateRoleException(roleEntity.getName());
+                throw new DuplicateException(roleEntity.getName());
             }
 
             Date current = DateUtil.getCurrentGMT7Date();

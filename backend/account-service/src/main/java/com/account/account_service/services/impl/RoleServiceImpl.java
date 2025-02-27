@@ -8,7 +8,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.account.account_service.dtos.RoleDTO;
-import com.account.account_service.exceptions.DuplicateRoleException;
+import com.account.account_service.exceptions.DuplicateException;
 import com.account.account_service.models.RoleEntity;
 import com.account.account_service.repositories.RoleRepository;
 import com.account.account_service.services.RoleService;
@@ -24,7 +24,7 @@ public class RoleServiceImpl implements RoleService {
     public RoleDTO save(RoleDTO roleDTO) {
         try {
             return new RoleDTO(roleRepository.save(roleDTO.toRoleEntity()));
-        } catch (DuplicateRoleException e) {
+        } catch (DuplicateException e) {
             LOGGER.warn("Duplicate role creation attempted: {}", roleDTO.name());
             return null;
         } catch (Exception e) {
@@ -34,10 +34,10 @@ public class RoleServiceImpl implements RoleService {
     }
 
     @Override
-    public RoleDTO updateOneById(String id, RoleDTO roleDTO) {
+    public RoleDTO update(String id, RoleDTO roleDTO) {
         try {
             return new RoleDTO(roleRepository.updateOneById(new ObjectId(id), roleDTO.toRoleEntity()));
-        } catch (DuplicateRoleException e) {
+        } catch (DuplicateException e) {
             LOGGER.warn("Duplicate role update attempted: {}", roleDTO.name());
             return null;
         } catch (IllegalArgumentException e) {
