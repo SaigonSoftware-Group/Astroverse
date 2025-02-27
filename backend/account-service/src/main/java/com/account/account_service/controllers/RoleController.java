@@ -27,15 +27,11 @@ public class RoleController {
     @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<CustomResponse<Object>> postRole(@RequestBody RoleDTO roleDTO) {
         LOGGER.info("POST /add {}", roleDTO.name());
-        if (roleDTO.name() == null
-                || roleDTO.name().isEmpty()
-                || roleDTO.description() == null
-                || roleDTO.description().isEmpty()) {
-            return ResponseEntity.ok(CustomResponse.validationError(400, "Role name is required."));
-        }
+        if (!roleDTO.isValid())
+            return ResponseEntity.ok(CustomResponse.validationError("Role name or description is required."));
 
         RoleDTO role = roleService.save(roleDTO);
-        return role != null ? ResponseEntity.ok(CustomResponse.success("Role created.", roleDTO))
+        return role != null ? ResponseEntity.ok(CustomResponse.success("Role created.", role))
                 : ResponseEntity.ok(CustomResponse.internalError("Role not created."));
     }
 
@@ -47,9 +43,9 @@ public class RoleController {
                 || roleDTO.description() == null
                 || roleDTO.description().isEmpty()) {
             return ResponseEntity
-                    .ok(CustomResponse.validationError(400, "Role name, and description are required."));
+                    .ok(CustomResponse.validationError("Role name, and description are required."));
         }
-        RoleDTO role = roleService.updateOneById(roleDTO.id(), roleDTO);
+        RoleDTO role = roleService.update(roleDTO.id(), roleDTO);
         return role != null ? ResponseEntity.ok(CustomResponse.success("Account updated.", roleDTO))
                 : ResponseEntity.ok(CustomResponse.internalError("Account not updated."));
     }

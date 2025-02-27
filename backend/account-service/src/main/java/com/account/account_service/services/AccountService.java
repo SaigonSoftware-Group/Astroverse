@@ -6,6 +6,7 @@ import java.util.List;
 
 public interface AccountService {
     AccountDTO save(AccountDTO accountDTO);
+    AccountDTO update(String id, AccountDTO accountDTO);
 
     List<AccountDTO> findAll();
     List<AccountDTO> findManyByAliasContain(String keyword);

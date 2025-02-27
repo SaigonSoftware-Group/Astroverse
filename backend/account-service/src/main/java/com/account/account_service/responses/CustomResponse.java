@@ -25,9 +25,9 @@ public class CustomResponse<T> {
                 .build();
     }
 
-    public static <T> CustomResponse<T> validationError(int status, String message) {
+    public static <T> CustomResponse<T> validationError(String message) {
         return CustomResponse.<T>builder()
-                .status(status)
+                .status(201)
                 .message(message)
                 .timestamp(LocalDateTime.now())
                 .build();

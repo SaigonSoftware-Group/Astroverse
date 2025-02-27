@@ -13,7 +13,8 @@ public record RoleDTO(
         Date created,
         Date updated) {
     public RoleDTO(RoleEntity roleEntity) {
-        this(roleEntity.getId().toString(), roleEntity.getName(), roleEntity.getDescription(), roleEntity.getCreated(), roleEntity.getUpdated());
+        this(roleEntity.getId().toString(), roleEntity.getName(), roleEntity.getDescription(), roleEntity.getCreated(),
+                roleEntity.getUpdated());
     }
 
     public RoleEntity toRoleEntity() {
@@ -24,5 +25,9 @@ public record RoleDTO(
                 .created(this.created)
                 .updated(this.updated)
                 .build();
+    }
+
+    public boolean isValid() {
+        return this.name != null && this.name.isEmpty() && this.description != null && this.description.isEmpty();
     }
 }
