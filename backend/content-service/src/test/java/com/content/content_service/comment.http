@@ -1,0 +1,65 @@
+### Create a new comment
+POST http://localhost:8080/api/v1/comment
+Content-Type: application/json
+
+{
+  "content": "This is a great chapter! I really enjoyed the character development.",
+  "authorId": ":id",
+  "targetId": ":id",
+  "targetType": "CHAPTER"
+}
+
+### Create a reply to another comment
+POST http://localhost:8080/api/v1/comment
+Content-Type: application/json
+
+{
+  "content": "I agree with your comment!",
+  "authorId": ":id",
+  "targetId": ":id",
+  "targetType": "CHAPTER",
+  "parentCommentId": ":id"
+}
+
+### Get comment by ID
+GET http://localhost:8080/api/v1/comment/:id
+
+### Get comments for a specific target (e.g., a chapter)
+GET http://localhost:8080/api/v1/comment/target/:id/type/CHAPTER?page=0&size=20&sort=created&direction=desc
+
+### Get replies for a specific comment
+GET http://localhost:8080/api/v1/comment/:id/replies?page=0&size=10
+
+### Update a comment
+PUT http://localhost:8080/api/v1/comment/:id
+Content-Type: application/json
+
+{
+  "content": "I've edited my original comment to provide more feedback."
+}
+
+### Delete a comment
+DELETE http://localhost:8080/api/v1/comment/:id
+
+### Like a comment
+PATCH http://localhost:8080/api/v1/comment/:id/like
+
+### Unlike a comment
+PATCH http://localhost:8080/api/v1/comment/:id/unlike
+
+### Flag a comment as inappropriate
+PATCH http://localhost:8080/api/v1/comment/:id/flag
+Content-Type: application/json
+
+{
+  "reason": "This comment contains offensive language"
+}
+
+### Get all comments with a specific status
+GET http://localhost:8080/api/v1/comment/status/FLAGGED?page=0&size=20
+
+### Search comments by content
+GET http://localhost:8080/api/v1/comment/search?query=character&page=0&size=20
+
+### Get popular comments for a specific target
+GET http://localhost:8080/api/v1/comment/popular?targetId=:id&targetType=CHAPTER&limit=5

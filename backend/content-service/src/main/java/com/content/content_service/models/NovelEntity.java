@@ -25,18 +25,24 @@ public class NovelEntity {
   private List<ObjectId> genreList;
   private List<ObjectId> tagList;
   //Content Detail
-  private int totalLikes;
   private String description;
   private String source;
   private int wordCount;
   private int chapterCount;
   // private List<ObjectId> chapterList;
-
   private int ratingAverage;
   private int totalRating;
+  private int totalLikes;
   private int totalViews;
   private int totalComments;
   private int totalUpvotes;
+  
+  // For tracking views
+  private int viewsToday;
+  private int viewsThisWeek; 
+  private int viewsThisMonth;
+  private int viewsThisYear;
+  private Date lastViewCountReset;
 
   //Metadata
   private Date publicationDate;
