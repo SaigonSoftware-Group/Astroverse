@@ -1,0 +1,52 @@
+package com.content.content_service.models;
+
+import org.bson.types.ObjectId;
+import org.springframework.data.mongodb.core.mapping.Document;
+import java.util.Date;
+import java.util.List;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@Document(collection = "novel")
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class NovelEntity {
+  private ObjectId id;
+
+  //Core Identity
+  private String title;
+  private String altTitle;
+  private ObjectId authorId;
+  private List<ObjectId> genreList;
+  private List<ObjectId> tagList;
+  //Content Detail
+  private int totalLikes;
+  private String description;
+  private String source;
+  private int wordCount;
+  private int chapterCount;
+  // private List<ObjectId> chapterList;
+
+  private int ratingAverage;
+  private int totalRating;
+  private int totalViews;
+  private int totalComments;
+  private int totalUpvotes;
+
+  //Metadata
+  private Date publicationDate;
+  private String language;
+  private String status;
+  private String targetAudience;
+  private String publisher;
+  private String coverArt;
+  //Timer
+  private Date created;
+  private Date updated;
+}
+
