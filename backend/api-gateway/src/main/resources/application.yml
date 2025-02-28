@@ -20,7 +20,7 @@ spring:
         - id: content-service
           uri: lb://content-service
           predicates:
-            - Path=/api/content/**
+            - Path=/api/v1/story/**
 
         - id: interaction-service
           uri: lb://interaction-service

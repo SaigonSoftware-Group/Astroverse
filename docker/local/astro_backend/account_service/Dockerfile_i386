@@ -1,40 +1,6 @@
-# Stage 1: Build stage
-FROM node:20-slim AS builder
-
-ARG SRC_DIR ENVIRONMENT COMPONENT PROJECT_NAME
+FROM amazoncorretto:21-al2023-jdk
 
 WORKDIR /app
+COPY ./backend/account-service/target/account-service-1.0.0.jar ./
 
-# Copy package.json and package-lock.json/yarn.lock
-COPY ${SRC_DIR}/package*.json ./
-
-# Install dependencies
-RUN yarn install
-
-# Copy the rest of the application source code
-COPY ${SRC_DIR} .
-
-# Build the application, if applicable
-# Add this if you have a build step like 'yarn build'
-# RUN yarn build
-
-# Stage 2: Production stage
-FROM node:20-slim AS production
-
-ARG PROJECT_NAME COMPONENT
-
-WORKDIR /app
-
-# Copy necessary files from the builder stage
-# If there's a build output directory, copy it. For example:
-# COPY --from=builder /app/build ./build
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app ./
-
-COPY ./docker/${PROJECT_NAME}_${COMPONENT}/start.sh /start.sh
-
-RUN chmod +x /start.sh
-
-EXPOSE 3000
-
-ENTRYPOINT ["/start.sh"]
+ENTRYPOINT ["java", "-jar", "/app/account-service-1.0.0.jar"]
