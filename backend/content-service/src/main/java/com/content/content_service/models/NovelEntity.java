@@ -21,6 +21,7 @@ public class NovelEntity {
   // Core Identity
   private String title;
   private String altTitle;
+  private String slug;
   private ObjectId authorId;
   private List<ObjectId> genreList;
   private List<ObjectId> tagList;
@@ -29,7 +30,7 @@ public class NovelEntity {
   private String source;
   private int wordCount;
   private int chapterCount;
-  // private List<ObjectId> chapterList;
+  private List<ObjectId> chapterList;
   private int ratingAverage;
   private int totalRating;
   private int totalLikes;
