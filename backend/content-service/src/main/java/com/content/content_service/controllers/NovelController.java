@@ -17,9 +17,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.content.content_service.dtos.NovelDTO.NovelBaseDTO;
+import com.content.content_service.dtos.NovelDTO.NovelCreateDTO;
+import com.content.content_service.dtos.NovelDTO.NovelResponseDTO;
 import com.content.content_service.models.NovelEntity;
 import com.content.content_service.services.NovelService;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -30,8 +34,9 @@ public class NovelController {
 
     // CRUD operations
     @PostMapping
-    public ResponseEntity<NovelEntity> createNovel(@RequestBody NovelEntity novel) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(novelService.createNovel(novel));
+    public ResponseEntity<NovelResponseDTO> createNovel(@Valid @RequestBody NovelCreateDTO novel) {
+        NovelResponseDTO created = novelService.createNovel(novel);
+        return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
     @GetMapping("/{id}")
@@ -41,8 +46,8 @@ public class NovelController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<NovelEntity> updateNovel(@PathVariable String id, @RequestBody NovelEntity novel) {
-        NovelEntity updated = novelService.updateNovel(id, novel);
+    public ResponseEntity<NovelResponseDTO> updateNovel(@PathVariable String id, @RequestBody NovelBaseDTO novel) {
+        NovelResponseDTO updated = novelService.updateNovel(id, novel);
         return updated != null ? ResponseEntity.ok(updated) : ResponseEntity.notFound().build();
     }
 
