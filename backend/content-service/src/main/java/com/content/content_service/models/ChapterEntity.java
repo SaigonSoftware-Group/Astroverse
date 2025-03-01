@@ -13,7 +13,7 @@ import lombok.NoArgsConstructor;
 
 @Document(collection = "chapter")
 @Data
-@NoArgsConstructor  
+@NoArgsConstructor
 @AllArgsConstructor
 @Builder
 public class ChapterEntity {
@@ -30,7 +30,7 @@ public class ChapterEntity {
   private String status; // DRAFT, PUBLISHED, etc.
   private int viewCount;
   private boolean isPremium;
-  
+
   private Date created;
   private Date updated;
 }

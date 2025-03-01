@@ -11,15 +11,16 @@ import com.content.content_service.models.CommentEntity;
 
 public interface CommentRepository extends MongoRepository<CommentEntity, String> {
     CommentEntity findById(ObjectId id);
+
     Page<CommentEntity> findByTargetIdAndTargetTypeAndParentCommentIdIsNull(
-        ObjectId targetId, String targetType, Pageable pageable);
-        
+            ObjectId targetId, String targetType, Pageable pageable);
+
     Page<CommentEntity> findByParentCommentId(ObjectId commentId, Pageable pageable);
-    
+
     Page<CommentEntity> findByStatus(String status, Pageable pageable);
-    
+
     Page<CommentEntity> findByContentContainingIgnoreCase(String query, Pageable pageable);
-    
+
     List<CommentEntity> findByTargetIdAndTargetTypeOrderByLikesCountDesc(
-        ObjectId targetId, String targetType, Pageable pageable);
-} 
+            ObjectId targetId, String targetType, Pageable pageable);
+}

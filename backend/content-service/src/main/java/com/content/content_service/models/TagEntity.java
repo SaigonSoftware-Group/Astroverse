@@ -20,10 +20,10 @@ import lombok.NoArgsConstructor;
 public class TagEntity {
   @Id
   private ObjectId id;
-  
+
   @Indexed(unique = true)
   private String name;
-  
+
   private String description;
   private String slug;
   private int usageCount;

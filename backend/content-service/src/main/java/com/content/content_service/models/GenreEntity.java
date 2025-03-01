@@ -23,8 +23,8 @@ public class GenreEntity {
   @Indexed(unique = true)
   private String name;
   private String description;
-  private String slug; //URL-friendly version of a name or title e.g: /genres/science-fiction
+  private String slug; // URL-friendly version of a name or title e.g: /genres/science-fiction
   private boolean isActive;
   private Date created;
-  private Date updated;  
+  private Date updated;
 }

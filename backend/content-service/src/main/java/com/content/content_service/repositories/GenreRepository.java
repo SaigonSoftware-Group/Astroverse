@@ -13,14 +13,16 @@ import com.content.content_service.models.GenreEntity;
 public interface GenreRepository extends MongoRepository<GenreEntity, String> {
 
   GenreEntity findOneById(String id);
+
   Optional<GenreEntity> findByNameIgnoreCase(String name);
-    
-    Optional<GenreEntity> findBySlug(String slug);
-    
-    Page<GenreEntity> findByIsActiveTrue(Pageable pageable);
-    
-    List<GenreEntity> findByIsActiveTrue();
-    
-    Page<GenreEntity> findByNameContainingIgnoreCase(String query, Pageable pageable);
-    GenreEntity findById(ObjectId id);
+
+  Optional<GenreEntity> findBySlug(String slug);
+
+  Page<GenreEntity> findByIsActiveTrue(Pageable pageable);
+
+  List<GenreEntity> findByIsActiveTrue();
+
+  Page<GenreEntity> findByNameContainingIgnoreCase(String query, Pageable pageable);
+
+  Optional<GenreEntity> findById(ObjectId id);
 }

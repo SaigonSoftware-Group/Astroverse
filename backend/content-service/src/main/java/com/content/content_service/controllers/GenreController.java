@@ -63,10 +63,10 @@ public class GenreController {
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(defaultValue = "name") String sort,
             @RequestParam(defaultValue = "asc") String direction) {
-        
+
         Sort.Direction sortDirection = Sort.Direction.fromString(direction);
         Pageable pageable = PageRequest.of(page, size, Sort.by(sortDirection, sort));
-        
+
         return ResponseEntity.ok(genreService.getAllGenres(pageable));
     }
 
@@ -76,10 +76,10 @@ public class GenreController {
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(defaultValue = "name") String sort,
             @RequestParam(defaultValue = "asc") String direction) {
-        
+
         Sort.Direction sortDirection = Sort.Direction.fromString(direction);
         Pageable pageable = PageRequest.of(page, size, Sort.by(sortDirection, sort));
-        
+
         return ResponseEntity.ok(genreService.getActiveGenres(pageable));
     }
 
@@ -97,7 +97,7 @@ public class GenreController {
     public ResponseEntity<GenreEntity> updateGenre(
             @PathVariable String id,
             @RequestBody GenreEntity genreDetails) {
-        
+
         GenreEntity updatedGenre = genreService.updateGenre(new ObjectId(id), genreDetails);
         if (updatedGenre == null) {
             return ResponseEntity.notFound().build();
@@ -115,7 +115,7 @@ public class GenreController {
     public ResponseEntity<GenreEntity> toggleGenreStatus(
             @PathVariable String id,
             @PathVariable boolean isActive) {
-        
+
         GenreEntity genre = genreService.toggleGenreStatus(new ObjectId(id), isActive);
         if (genre == null) {
             return ResponseEntity.notFound().build();
@@ -128,7 +128,7 @@ public class GenreController {
             @RequestParam String query,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        
+
         Pageable pageable = PageRequest.of(page, size);
         return ResponseEntity.ok(genreService.searchGenresByName(query, pageable));
     }

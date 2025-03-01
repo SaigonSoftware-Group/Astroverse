@@ -10,6 +10,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
+import com.content.content_service.exceptions.ResourceNotFoundException;
+import com.content.content_service.exceptions.ValidationException;
+import com.content.content_service.exceptions.DuplicateResourceException;
 import com.content.content_service.models.NovelEntity;
 import com.content.content_service.repositories.NovelRepository;
 
@@ -24,48 +27,116 @@ public class NovelService {
 
   // Author operations//
   public NovelEntity createNovel(NovelEntity novel) {
+    // Add validation for required fields
+    if (novel.getTitle() == null || novel.getTitle().trim().isEmpty()) {
+      throw new ValidationException("Novel title cannot be empty");
+    }
+
+    if (novel.getAuthorId() == null) {
+      throw new ValidationException("Author ID must be specified");
+    }
+
+    // Check for duplicate title by the same author
+    if (novelRepository.existsByTitleAndAuthorId(novel.getTitle(), novel.getAuthorId())) {
+      throw new DuplicateResourceException("Novel", "title", novel.getTitle());
+    }
+
+    // Set default values
     novel.setCreated(new Date());
     novel.setUpdated(new Date());
+    novel.setTotalViews(0);
+    novel.setViewsToday(0);
+    novel.setViewsThisWeek(0);
+    novel.setViewsThisMonth(0);
+    novel.setViewsThisYear(0);
+
+    log.info("Creating new novel: {}", novel.getTitle());
     return novelRepository.save(novel);
   }
 
   public NovelEntity updateNovel(String id, NovelEntity updatedNovel) {
-    NovelEntity existing = getNovelById(id);
-    if (existing != null) {
-      updatedNovel.setId(new ObjectId(id));
-      updatedNovel.setUpdated(new Date());
-      return novelRepository.save(updatedNovel);
+    // Validation
+    if (id == null || id.trim().isEmpty()) {
+      throw new ValidationException("Novel ID cannot be empty");
     }
-    return null;
+
+    if (updatedNovel.getTitle() == null || updatedNovel.getTitle().trim().isEmpty()) {
+      throw new ValidationException("Novel title cannot be empty");
+    }
+
+    NovelEntity existing = novelRepository.findOneById(id)
+        .orElseThrow(() -> new ResourceNotFoundException("Novel", "id", id));
+
+    // Check if title is changed and if there's a duplicate
+    if (!existing.getTitle().equals(updatedNovel.getTitle()) &&
+        novelRepository.existsByTitleAndAuthorId(updatedNovel.getTitle(), existing.getAuthorId())) {
+      throw new DuplicateResourceException("Novel", "title", updatedNovel.getTitle());
+    }
+
+    // Preserve fields that shouldn't be updated
+    updatedNovel.setId(new ObjectId(id));
+    updatedNovel.setCreated(existing.getCreated());
+    updatedNovel.setAuthorId(existing.getAuthorId()); // Don't allow changing author
+    updatedNovel.setTotalViews(existing.getTotalViews());
+    updatedNovel.setViewsToday(existing.getViewsToday());
+    updatedNovel.setViewsThisWeek(existing.getViewsThisWeek());
+    updatedNovel.setViewsThisMonth(existing.getViewsThisMonth());
+    updatedNovel.setViewsThisYear(existing.getViewsThisYear());
+    updatedNovel.setUpdated(new Date());
+
+    log.info("Updating novel with ID: {}", id);
+    return novelRepository.save(updatedNovel);
   }
 
-  //User operations //
+  // User operations //
   public NovelEntity getNovelById(String id) {
-    return novelRepository.findOneById(id);
+    if (id == null || id.trim().isEmpty()) {
+      throw new ValidationException("Novel ID cannot be empty");
+    }
+
+    return novelRepository.findOneById(id)
+        .orElseThrow(() -> new ResourceNotFoundException("Novel", "id", id));
   }
+
   // Search and discovery
   public List<NovelEntity> getAllNovels() {
     return novelRepository.findAll();
   }
+
   // Pagination
   public Page<NovelEntity> getNovelsPaginated(Pageable pageable) {
     return novelRepository.findAll(pageable);
   }
 
   public List<NovelEntity> searchNovels(String keyword) {
+    if (keyword == null || keyword.trim().isEmpty()) {
+      throw new ValidationException("Search keyword cannot be empty");
+    }
+
+    log.info("Searching novels with keyword: {}", keyword);
     return novelRepository.findByTitleContainingOrDescriptionContaining(keyword, keyword);
   }
 
   public List<NovelEntity> getNovelsByGenre(String genreId) {
+    if (genreId == null || genreId.trim().isEmpty()) {
+      throw new ValidationException("Genre ID cannot be empty");
+    }
+
     return novelRepository.findByGenreListContaining(genreId);
   }
 
   public List<NovelEntity> getNovelsByAuthor(String authorId) {
+    if (authorId == null || authorId.trim().isEmpty()) {
+      throw new ValidationException("Author ID cannot be empty");
+    }
+
     return novelRepository.findByAuthorId(authorId);
   }
+
   public List<NovelEntity> getRecentUpdates(int limit) {
     return novelRepository.findTopByOrderByUpdatedDesc(PageRequest.of(0, limit));
   }
+
   // Trending and popularity
   public List<NovelEntity> getTrendingNovels() {
     return novelRepository.findTop10ByOrderByTotalViewsDesc();
@@ -105,18 +176,24 @@ public class NovelService {
   public Page<NovelEntity> getTopNovelsByUpvotes(int limit) {
     return novelRepository.findTopByOrderByTotalUpvotesDesc(PageRequest.of(0, limit));
   }
+
   // Method to increment view count and update time-based counters
   public NovelEntity incrementViewCount(String id) {
-    NovelEntity novel = getNovelById(id);
-    if (novel != null) {
-      novel.setTotalViews(novel.getTotalViews() + 1);
-      novel.setViewsToday(novel.getViewsToday() + 1);
-      novel.setViewsThisWeek(novel.getViewsThisWeek() + 1);
-      novel.setViewsThisMonth(novel.getViewsThisMonth() + 1);
-      novel.setViewsThisYear(novel.getViewsThisYear() + 1);
-      return novelRepository.save(novel);
+    if (id == null || id.trim().isEmpty()) {
+      throw new ValidationException("Novel ID cannot be empty");
     }
-    return null;
+
+    NovelEntity novel = novelRepository.findOneById(id)
+        .orElseThrow(() -> new ResourceNotFoundException("Novel", "id", id));
+
+    novel.setTotalViews(novel.getTotalViews() + 1);
+    novel.setViewsToday(novel.getViewsToday() + 1);
+    novel.setViewsThisWeek(novel.getViewsThisWeek() + 1);
+    novel.setViewsThisMonth(novel.getViewsThisMonth() + 1);
+    novel.setViewsThisYear(novel.getViewsThisYear() + 1);
+
+    log.info("Incrementing view count for novel: {}", id);
+    return novelRepository.save(novel);
   }
 
   @Scheduled(cron = "0 0 0 * * *") // Runs at midnight
@@ -128,10 +205,12 @@ public class NovelService {
   public void resetWeeklyCounters() {
     novelRepository.resetAllWeeklyViewCounts();
   }
+
   @Scheduled(cron = "0 0 0 1 * *") // Runs at midnight on the 1st day of each month
   public void resetMonthlyCounters() {
     novelRepository.resetAllMonthlyViewCounts();
   }
+
   @Scheduled(cron = "0 0 0 1 1 *") // Runs at midnight on January 1st (New Year)
   public void resetYearlyCounters() {
     novelRepository.resetAllYearlyViewCounts();
@@ -139,16 +218,21 @@ public class NovelService {
 
   // Admin operations
   public boolean deleteNovel(String id) {
-    NovelEntity story = getNovelById(id);
-    if (story != null) {
-      novelRepository.delete(story);
-      return true;
+    if (id == null || id.trim().isEmpty()) {
+      throw new ValidationException("Novel ID cannot be empty");
     }
-    return false;
+
+    NovelEntity novel = novelRepository.findOneById(id)
+        .orElseThrow(() -> new ResourceNotFoundException("Novel", "id", id));
+
+    novelRepository.delete(novel);
+    log.info("Novel deleted: {}", id);
+    return true;
   }
 
   public void deleteAllNovels() {
     novelRepository.deleteAll();
+    log.warn("All novels have been deleted");
   }
 
 }
