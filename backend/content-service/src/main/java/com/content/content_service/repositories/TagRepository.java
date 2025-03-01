@@ -12,7 +12,7 @@ import com.content.content_service.models.TagEntity;
 
 public interface TagRepository extends MongoRepository<TagEntity, String> {
 
-  TagEntity findById(ObjectId id);
+  Optional<TagEntity> findById(ObjectId id);
 
   Optional<TagEntity> findByNameIgnoreCase(String name);
 

@@ -44,10 +44,10 @@ public class CommentController {
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(defaultValue = "created") String sort,
             @RequestParam(defaultValue = "desc") String direction) {
-        
+
         Sort.Direction sortDirection = Sort.Direction.fromString(direction);
         Pageable pageable = PageRequest.of(page, size, Sort.by(sortDirection, sort));
-        
+
         return ResponseEntity.ok(commentService.getCommentsByTarget(
                 new ObjectId(targetId), targetType, pageable));
     }
@@ -57,7 +57,7 @@ public class CommentController {
             @PathVariable String id,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
-        
+
         Pageable pageable = PageRequest.of(page, size);
         return ResponseEntity.ok(commentService.getRepliesForComment(new ObjectId(id), pageable));
     }
@@ -66,7 +66,7 @@ public class CommentController {
     public ResponseEntity<CommentEntity> updateComment(
             @PathVariable String id,
             @RequestBody Map<String, String> payload) {
-        
+
         return ResponseEntity.ok(commentService.updateComment(
                 new ObjectId(id), payload.get("content")));
     }
@@ -91,7 +91,7 @@ public class CommentController {
     public ResponseEntity<CommentEntity> flagComment(
             @PathVariable String id,
             @RequestBody Map<String, String> payload) {
-        
+
         return ResponseEntity.ok(commentService.flagComment(
                 new ObjectId(id), payload.get("reason")));
     }
@@ -101,7 +101,7 @@ public class CommentController {
             @PathVariable String status,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
-        
+
         Pageable pageable = PageRequest.of(page, size);
         return ResponseEntity.ok(commentService.getCommentsByStatus(status, pageable));
     }
@@ -111,7 +111,7 @@ public class CommentController {
             @RequestParam String query,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
-        
+
         Pageable pageable = PageRequest.of(page, size);
         return ResponseEntity.ok(commentService.searchCommentsByContent(query, pageable));
     }
@@ -121,7 +121,7 @@ public class CommentController {
             @RequestParam String targetId,
             @RequestParam String targetType,
             @RequestParam(defaultValue = "5") int limit) {
-        
+
         return ResponseEntity.ok(commentService.getPopularComments(
                 new ObjectId(targetId), targetType, limit));
     }

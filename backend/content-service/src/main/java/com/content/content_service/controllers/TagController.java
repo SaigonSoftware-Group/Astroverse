@@ -59,10 +59,10 @@ public class TagController {
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(defaultValue = "name") String sort,
             @RequestParam(defaultValue = "asc") String direction) {
-        
+
         Sort.Direction sortDirection = Sort.Direction.fromString(direction);
         Pageable pageable = PageRequest.of(page, size, Sort.by(sortDirection, sort));
-        
+
         return ResponseEntity.ok(tagService.getAllTags(pageable));
     }
 
@@ -70,7 +70,7 @@ public class TagController {
     public ResponseEntity<Page<TagEntity>> getActiveTags(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        
+
         Pageable pageable = PageRequest.of(page, size);
         return ResponseEntity.ok(tagService.getActiveTags(pageable));
     }
@@ -79,7 +79,7 @@ public class TagController {
     public ResponseEntity<TagEntity> updateTag(
             @PathVariable String id,
             @RequestBody TagEntity tagDetails) {
-        
+
         return ResponseEntity.ok(tagService.updateTag(new ObjectId(id), tagDetails));
     }
 
@@ -107,7 +107,7 @@ public class TagController {
     @GetMapping("/popular")
     public ResponseEntity<List<TagEntity>> getPopularTags(
             @RequestParam(defaultValue = "10") int limit) {
-        
+
         return ResponseEntity.ok(tagService.getPopularTags(limit));
     }
 
@@ -116,7 +116,7 @@ public class TagController {
             @RequestParam String query,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        
+
         Pageable pageable = PageRequest.of(page, size);
         return ResponseEntity.ok(tagService.searchTagsByName(query, pageable));
     }
@@ -124,7 +124,7 @@ public class TagController {
     @GetMapping("/usage-threshold/{threshold}")
     public ResponseEntity<List<TagEntity>> getTagsWithMinimumUsage(
             @PathVariable int threshold) {
-        
+
         return ResponseEntity.ok(tagService.getTagsWithMinimumUsage(threshold));
     }
 

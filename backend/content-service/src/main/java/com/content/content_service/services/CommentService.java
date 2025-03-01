@@ -18,7 +18,7 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 @Service
 public class CommentService {
-  private final CommentRepository commentRepository;
+    private final CommentRepository commentRepository;
 
     public CommentEntity createComment(CommentEntity comment) {
         comment.setCreated(new Date());
@@ -47,7 +47,7 @@ public class CommentService {
         comment.setContent(newContent);
         comment.setEdited(true);
         comment.setUpdated(new Date());
-        
+
         log.info("Updating comment with ID: {}", id);
         return commentRepository.save(comment);
     }
@@ -64,7 +64,7 @@ public class CommentService {
         comment.setLikesCount(comment.getLikesCount() + 1);
         return commentRepository.save(comment);
     }
-    
+
     public CommentEntity decrementLikes(ObjectId id) {
         CommentEntity comment = getCommentById(id);
         if (comment.getLikesCount() > 0) {
@@ -87,10 +87,10 @@ public class CommentService {
     public Page<CommentEntity> searchCommentsByContent(String query, Pageable pageable) {
         return commentRepository.findByContentContainingIgnoreCase(query, pageable);
     }
-    
+
     public List<CommentEntity> getPopularComments(ObjectId targetId, String targetType, int limit) {
         return commentRepository.findByTargetIdAndTargetTypeOrderByLikesCountDesc(
                 targetId, targetType, Pageable.ofSize(limit));
     }
-  
+
 }

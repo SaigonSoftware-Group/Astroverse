@@ -18,13 +18,13 @@ import lombok.NoArgsConstructor;
 public class NovelEntity {
   private ObjectId id;
 
-  //Core Identity
+  // Core Identity
   private String title;
   private String altTitle;
   private ObjectId authorId;
   private List<ObjectId> genreList;
   private List<ObjectId> tagList;
-  //Content Detail
+  // Content Detail
   private String description;
   private String source;
   private int wordCount;
@@ -36,23 +36,22 @@ public class NovelEntity {
   private int totalViews;
   private int totalComments;
   private int totalUpvotes;
-  
+
   // For tracking views
   private int viewsToday;
-  private int viewsThisWeek; 
+  private int viewsThisWeek;
   private int viewsThisMonth;
   private int viewsThisYear;
   private Date lastViewCountReset;
 
-  //Metadata
+  // Metadata
   private Date publicationDate;
   private String language;
   private String status;
   private String targetAudience;
   private String publisher;
   private String coverArt;
-  //Timer
+  // Timer
   private Date created;
   private Date updated;
 }
-

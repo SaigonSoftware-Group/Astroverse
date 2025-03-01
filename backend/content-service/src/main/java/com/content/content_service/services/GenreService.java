@@ -9,6 +9,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import com.content.content_service.exceptions.ResourceNotFoundException;
+import com.content.content_service.exceptions.ValidationException;
+import com.content.content_service.exceptions.DuplicateResourceException;
 import com.content.content_service.models.GenreEntity;
 import com.content.content_service.repositories.GenreRepository;
 
@@ -22,10 +25,17 @@ public class GenreService {
   private final GenreRepository genreRepository;
 
   public GenreEntity createGenre(GenreEntity genre) {
+    if (genre == null) {
+      throw new ValidationException("Genre cannot be null");
+    }
+
+    if (genre.getName() == null || genre.getName().trim().isEmpty()) {
+      throw new ValidationException("Genre name cannot be empty");
+    }
+
     // Check for existing genre with same name
     if (genreRepository.findByNameIgnoreCase(genre.getName()).isPresent()) {
-      log.warn("Genre with name '{}' already exists", genre.getName());
-      return null;
+      throw new DuplicateResourceException("Genre", "name", genre.getName());
     }
 
     // Generate slug if not provided
@@ -42,22 +52,43 @@ public class GenreService {
   }
 
   public GenreEntity getGenreById(ObjectId id) {
-    return genreRepository.findById(id);
+    if (id == null) {
+      throw new ValidationException("Genre ID cannot be null");
+    }
+
+    return genreRepository.findById(id)
+        .orElseThrow(() -> new ResourceNotFoundException("Genre", "id", id.toString()));
   }
 
   public Optional<GenreEntity> getGenreByName(String name) {
+    if (name == null || name.trim().isEmpty()) {
+      throw new ValidationException("Genre name cannot be empty");
+    }
+
     return genreRepository.findByNameIgnoreCase(name);
   }
 
   public Optional<GenreEntity> getGenreBySlug(String slug) {
+    if (slug == null || slug.trim().isEmpty()) {
+      throw new ValidationException("Genre slug cannot be empty");
+    }
+
     return genreRepository.findBySlug(slug);
   }
 
   public Page<GenreEntity> getAllGenres(Pageable pageable) {
+    if (pageable == null) {
+      throw new ValidationException("Pageable cannot be null");
+    }
+
     return genreRepository.findAll(pageable);
   }
 
   public Page<GenreEntity> getActiveGenres(Pageable pageable) {
+    if (pageable == null) {
+      throw new ValidationException("Pageable cannot be null");
+    }
+
     return genreRepository.findByIsActiveTrue(pageable);
   }
 
@@ -70,17 +101,24 @@ public class GenreService {
   }
 
   public GenreEntity updateGenre(ObjectId id, GenreEntity genreDetails) {
-    GenreEntity genre = getGenreById(id);
-    if (genre == null) {
-      log.error("Genre not found with id: {}", id);
-      return null;
+    if (id == null) {
+      throw new ValidationException("Genre ID cannot be null");
     }
+
+    if (genreDetails == null) {
+      throw new ValidationException("Genre details cannot be null");
+    }
+
+    if (genreDetails.getName() == null || genreDetails.getName().trim().isEmpty()) {
+      throw new ValidationException("Genre name cannot be empty");
+    }
+
+    GenreEntity genre = getGenreById(id);
 
     // Check if name is being changed and if new name already exists
     if (!genre.getName().equalsIgnoreCase(genreDetails.getName()) &&
         genreRepository.findByNameIgnoreCase(genreDetails.getName()).isPresent()) {
-      log.warn("Cannot update genre. Name '{}' already exists", genreDetails.getName());
-      return genre;
+      throw new DuplicateResourceException("Genre", "name", genreDetails.getName());
     }
 
     genre.setName(genreDetails.getName());
@@ -98,19 +136,21 @@ public class GenreService {
   }
 
   public void deleteGenre(ObjectId id) {
-    GenreEntity genre = getGenreById(id);
-    if (genre != null) {
-      genreRepository.delete(genre);
-      log.info("Deleted genre: {}", id);
+    if (id == null) {
+      throw new ValidationException("Genre ID cannot be null");
     }
+
+    GenreEntity genre = getGenreById(id);
+    genreRepository.delete(genre);
+    log.info("Deleted genre: {}", id);
   }
 
   public GenreEntity toggleGenreStatus(ObjectId id, boolean isActive) {
-    GenreEntity genre = getGenreById(id);
-    if (genre == null) {
-      log.error("Genre not found with id: {}", id);
-      return null;
+    if (id == null) {
+      throw new ValidationException("Genre ID cannot be null");
     }
+
+    GenreEntity genre = getGenreById(id);
 
     genre.setActive(isActive);
     genre.setUpdated(new Date());
@@ -121,13 +161,29 @@ public class GenreService {
   }
 
   public Page<GenreEntity> searchGenresByName(String query, Pageable pageable) {
+    if (query == null || query.trim().isEmpty()) {
+      throw new ValidationException("Search query cannot be empty");
+    }
+
+    if (pageable == null) {
+      throw new ValidationException("Pageable cannot be null");
+    }
+
     log.info("Searching genres with query: {}", query);
     return genreRepository.findByNameContainingIgnoreCase(query, pageable);
   }
 
   public List<GenreEntity> createGenresFromNames(List<String> genreNames) {
+    if (genreNames == null || genreNames.isEmpty()) {
+      throw new ValidationException("Genre names list cannot be empty");
+    }
+
     List<GenreEntity> genres = genreNames.stream()
         .map(name -> {
+          if (name == null || name.trim().isEmpty()) {
+            throw new ValidationException("Genre name cannot be empty");
+          }
+
           Optional<GenreEntity> existingGenre = getGenreByName(name);
           if (existingGenre.isPresent()) {
             return existingGenre.get();

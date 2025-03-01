@@ -26,79 +26,79 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping("/api/v1/novel")
 @RequiredArgsConstructor
 public class NovelController {
-  private final NovelService novelService;
+    private final NovelService novelService;
 
     // CRUD operations
     @PostMapping
     public ResponseEntity<NovelEntity> createNovel(@RequestBody NovelEntity novel) {
         return ResponseEntity.status(HttpStatus.CREATED).body(novelService.createNovel(novel));
     }
-    
+
     @GetMapping("/{id}")
     public ResponseEntity<NovelEntity> getNovel(@PathVariable String id) {
         NovelEntity novel = novelService.getNovelById(id);
         return novel != null ? ResponseEntity.ok(novel) : ResponseEntity.notFound().build();
     }
-    
+
     @PutMapping("/{id}")
     public ResponseEntity<NovelEntity> updateNovel(@PathVariable String id, @RequestBody NovelEntity novel) {
         NovelEntity updated = novelService.updateNovel(id, novel);
         return updated != null ? ResponseEntity.ok(updated) : ResponseEntity.notFound().build();
     }
-    
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteNovel(@PathVariable String id) {
         boolean deleted = novelService.deleteNovel(id);
         return deleted ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
     }
-    
+
     // Search and discovery
     @GetMapping
     public ResponseEntity<List<NovelEntity>> getAllNovels() {
         return ResponseEntity.ok(novelService.getAllNovels());
     }
-    
+
     @GetMapping("/paginated")
     public ResponseEntity<Page<NovelEntity>> getPaginatedNovels(@PageableDefault(size = 20) Pageable pageable) {
         return ResponseEntity.ok(novelService.getNovelsPaginated(pageable));
     }
-    
+
     @GetMapping("/search")
     public ResponseEntity<List<NovelEntity>> searchNovels(@RequestParam String keyword) {
         return ResponseEntity.ok(novelService.searchNovels(keyword));
     }
-    
+
     @GetMapping("/genre/{genreId}")
     public ResponseEntity<List<NovelEntity>> getNovelsByGenre(@PathVariable String genreId) {
         return ResponseEntity.ok(novelService.getNovelsByGenre(genreId));
     }
-    
+
     @GetMapping("/author/{authorId}")
     public ResponseEntity<List<NovelEntity>> getNovelsByAuthor(@PathVariable String authorId) {
         return ResponseEntity.ok(novelService.getNovelsByAuthor(authorId));
     }
-    
+
     // Trending and popularity
     @GetMapping("/trending")
     public ResponseEntity<List<NovelEntity>> getTrendingNovels() {
         return ResponseEntity.ok(novelService.getTrendingNovels());
     }
-    
+
     @GetMapping("/recent")
     public ResponseEntity<List<NovelEntity>> getRecentUpdates(@RequestParam(defaultValue = "10") int limit) {
         return ResponseEntity.ok(novelService.getRecentUpdates(limit));
     }
-    
+
     @GetMapping("/hot/daily")
     public ResponseEntity<Page<NovelEntity>> getHotNovelsByDay(@RequestParam(defaultValue = "10") int limit) {
         return ResponseEntity.ok(novelService.getHotNovelsByDay(limit));
     }
-    
+
     @GetMapping("/hot/weekly")
     public ResponseEntity<Page<NovelEntity>> getHotNovelsByWeek(@RequestParam(defaultValue = "10") int limit) {
         return ResponseEntity.ok(novelService.getHotNovelsByWeek(limit));
     }
-    
+
     @GetMapping("/hot/yearly")
     public ResponseEntity<Page<NovelEntity>> getHotNovelsByYear(@RequestParam(defaultValue = "10") int limit) {
         return ResponseEntity.ok(novelService.getHotNovelsByYear(limit));
@@ -124,14 +124,14 @@ public class NovelController {
     public ResponseEntity<Page<NovelEntity>> getTopNovelsByUpvotes(@RequestParam(defaultValue = "10") int limit) {
         return ResponseEntity.ok(novelService.getTopNovelsByUpvotes(limit));
     }
-    
+
     // User interaction
     @PostMapping("/{id}/view")
     public ResponseEntity<NovelEntity> incrementViewCount(@PathVariable String id) {
         NovelEntity novel = novelService.incrementViewCount(id);
         return novel != null ? ResponseEntity.ok(novel) : ResponseEntity.notFound().build();
     }
-    
+
     // Admin endpoints
     @DeleteMapping("/admin/all")
     public ResponseEntity<Void> deleteAllNovels() {
