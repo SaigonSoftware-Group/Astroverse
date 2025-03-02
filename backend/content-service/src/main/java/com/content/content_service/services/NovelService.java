@@ -3,7 +3,6 @@ package com.content.content_service.services;
 import java.util.Date;
 import java.util.List;
 
-import org.bson.types.ObjectId;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -31,9 +30,9 @@ public class NovelService {
   private final NovelMapper novelMapper;
 
   // Author operations//
-public NovelResponseDTO createNovel(NovelCreateDTO dto) {
+  public NovelResponseDTO createNovel(NovelCreateDTO dto) {
     NovelEntity novel = novelMapper.toEntity(dto);
-    
+
     // Add validation for required fields
     if (novel.getTitle() == null || novel.getTitle().trim().isEmpty()) {
       throw new ValidationException("Novel title cannot be empty");
@@ -41,12 +40,12 @@ public NovelResponseDTO createNovel(NovelCreateDTO dto) {
     if (novel.getAuthorId() == null) {
       throw new ValidationException("Author ID must be specified");
     }
-    
+
     // Check for duplicate title by the same author
     if (novelRepository.existsByTitleAndAuthorId(novel.getTitle(), novel.getAuthorId())) {
       throw new DuplicateResourceException("Novel", "title", novel.getTitle());
     }
-    
+
     // Set default values
     novel.setSlug(generateSlug(novel.getTitle()));
     novel.setCreated(new Date());
@@ -60,41 +59,41 @@ public NovelResponseDTO createNovel(NovelCreateDTO dto) {
     log.info("Creating new novel: {}", novel.getTitle());
     NovelEntity savedNovel = novelRepository.save(novel);
     return novelMapper.toResponseDTO(savedNovel);
-}
-
-public NovelResponseDTO updateNovel(String id, NovelBaseDTO dto) {
-  // Validation
-  if (id == null || id.trim().isEmpty()) {
-    throw new ValidationException("Novel ID cannot be empty");
   }
 
-  if (dto.getTitle() == null || dto.getTitle().trim().isEmpty()) {
-    throw new ValidationException("Novel title cannot be empty");
+  public NovelResponseDTO updateNovel(String id, NovelBaseDTO dto) {
+    // Validation
+    if (id == null || id.trim().isEmpty()) {
+      throw new ValidationException("Novel ID cannot be empty");
+    }
+
+    if (dto.getTitle() == null || dto.getTitle().trim().isEmpty()) {
+      throw new ValidationException("Novel title cannot be empty");
+    }
+
+    NovelEntity existing = novelRepository.findOneById(id)
+        .orElseThrow(() -> new ResourceNotFoundException("Novel", "id", id));
+
+    // Check if title is changed and if there's a duplicate
+    if (!existing.getTitle().equals(dto.getTitle()) &&
+        novelRepository.existsByTitleAndAuthorId(dto.getTitle(), existing.getAuthorId())) {
+      throw new DuplicateResourceException("Novel", "title", dto.getTitle());
+    }
+
+    // Update the entity with DTO values
+    NovelEntity updatedNovel = novelMapper.updateEntityFromDTO(existing, dto);
+
+    // Update slug if name changed
+    if (!existing.getTitle().equals(updatedNovel.getTitle())) {
+      updatedNovel.setSlug(generateSlug(updatedNovel.getTitle()));
+    }
+
+    updatedNovel.setUpdated(new Date());
+
+    log.info("Updating novel with ID: {}", id);
+    NovelEntity savedNovel = novelRepository.save(updatedNovel);
+    return novelMapper.toResponseDTO(savedNovel);
   }
-
-  NovelEntity existing = novelRepository.findOneById(id)
-      .orElseThrow(() -> new ResourceNotFoundException("Novel", "id", id));
-
-  // Check if title is changed and if there's a duplicate
-  if (!existing.getTitle().equals(dto.getTitle()) &&
-      novelRepository.existsByTitleAndAuthorId(dto.getTitle(), existing.getAuthorId())) {
-    throw new DuplicateResourceException("Novel", "title", dto.getTitle());
-  }
-
-  // Update the entity with DTO values
-  NovelEntity updatedNovel = novelMapper.updateEntityFromDTO(existing, dto);
-  
-  // Update slug if name changed
-  if (!existing.getTitle().equals(updatedNovel.getTitle())) {
-    updatedNovel.setSlug(generateSlug(updatedNovel.getTitle()));
-  }
-
-  updatedNovel.setUpdated(new Date());
-
-  log.info("Updating novel with ID: {}", id);
-  NovelEntity savedNovel = novelRepository.save(updatedNovel);
-  return novelMapper.toResponseDTO(savedNovel);
-}
 
   // User operations //
   public NovelEntity getNovelById(String id) {
@@ -249,6 +248,18 @@ public NovelResponseDTO updateNovel(String id, NovelBaseDTO dto) {
         .replaceAll("[^a-z0-9]", "-")
         .replaceAll("-{2,}", "-")
         .replaceAll("^-|-$", "");
+  }
+
+  public NovelResponseDTO convertToResponseDTO(NovelEntity novel) {
+    return novelMapper.toResponseDTO(novel);
+  }
+
+  public List<NovelResponseDTO> convertToResponseDTOList(List<NovelEntity> novels) {
+    return novelMapper.toResponseDTOList(novels);
+  }
+
+  public Page<NovelResponseDTO> convertToResponseDTOPage(Page<NovelEntity> novelPage) {
+    return novelPage.map(novelMapper::toResponseDTO);
   }
 
 }

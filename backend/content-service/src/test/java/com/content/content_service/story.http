@@ -3,14 +3,24 @@ POST http://localhost:8080/api/v1/novel
 Content-Type: application/json
 
 {
-  "title": "The Astral Chronicles",
-  "description": "An epic journey through distant galaxies",
-  "status": "PUBLISHED",
-  "wordCount": 50000
+  "title": "The Chronicles of Astroverse",
+  "altTitle": "Astroverse Chronicles",
+  "description": "A sprawling space epic that spans galaxies and millennia, following the journey of humanity as it reaches for the stars.",
+  "source": "Original Work",
+  "wordCount": 120000,
+  "chapterCount": 42,
+  "genreList": [],
+  "tagList": [],
+  "language": "English",
+  "status": "Ongoing",
+  "targetAudience": "Adult",
+  "publisher": "Astroverse Publishing",
+  "coverArt": "https://example.com/covers/astroverse.jpg",
+  "publicationDate": "2025-01-15T00:00:00.000Z",
+  "authorId": "65f45a7812c123456789abcd"  
 }
-
 ### Get novel by ID
-GET http://localhost:8080/api/v1/novel/:id
+GET http://localhost:8080/api/v1/novel/67c32c14bfd7e374d1079551
 
 ### Update novel
 PUT http://localhost:8080/api/v1/novel/:id

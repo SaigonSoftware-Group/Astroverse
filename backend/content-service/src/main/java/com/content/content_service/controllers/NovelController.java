@@ -25,39 +25,16 @@ import com.content.content_service.services.NovelService;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @RestController
 @RequestMapping("/api/v1/novel")
 @RequiredArgsConstructor
 public class NovelController {
     private final NovelService novelService;
 
-    // CRUD operations
-    @PostMapping
-    public ResponseEntity<NovelResponseDTO> createNovel(@Valid @RequestBody NovelCreateDTO novel) {
-        NovelResponseDTO created = novelService.createNovel(novel);
-        return ResponseEntity.status(HttpStatus.CREATED).body(created);
-    }
-
-    @GetMapping("/{id}")
-    public ResponseEntity<NovelEntity> getNovel(@PathVariable String id) {
-        NovelEntity novel = novelService.getNovelById(id);
-        return novel != null ? ResponseEntity.ok(novel) : ResponseEntity.notFound().build();
-    }
-
-    @PutMapping("/{id}")
-    public ResponseEntity<NovelResponseDTO> updateNovel(@PathVariable String id, @RequestBody NovelBaseDTO novel) {
-        NovelResponseDTO updated = novelService.updateNovel(id, novel);
-        return updated != null ? ResponseEntity.ok(updated) : ResponseEntity.notFound().build();
-    }
-
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteNovel(@PathVariable String id) {
-        boolean deleted = novelService.deleteNovel(id);
-        return deleted ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
-    }
-
-    // Search and discovery
+    // User endpoints
     @GetMapping
     public ResponseEntity<List<NovelEntity>> getAllNovels() {
         return ResponseEntity.ok(novelService.getAllNovels());
@@ -83,7 +60,6 @@ public class NovelController {
         return ResponseEntity.ok(novelService.getNovelsByAuthor(authorId));
     }
 
-    // Trending and popularity
     @GetMapping("/trending")
     public ResponseEntity<List<NovelEntity>> getTrendingNovels() {
         return ResponseEntity.ok(novelService.getTrendingNovels());
@@ -109,7 +85,6 @@ public class NovelController {
         return ResponseEntity.ok(novelService.getHotNovelsByYear(limit));
     }
 
-    // Top novels
     @GetMapping("/top/rating")
     public ResponseEntity<Page<NovelEntity>> getTopNovelsByRating(@RequestParam(defaultValue = "10") int limit) {
         return ResponseEntity.ok(novelService.getTopNovelsByRating(limit));
@@ -135,6 +110,35 @@ public class NovelController {
     public ResponseEntity<NovelEntity> incrementViewCount(@PathVariable String id) {
         NovelEntity novel = novelService.incrementViewCount(id);
         return novel != null ? ResponseEntity.ok(novel) : ResponseEntity.notFound().build();
+    }
+
+    // Author endpoints
+    @PostMapping
+    public ResponseEntity<NovelResponseDTO> createNovel(@Valid @RequestBody NovelCreateDTO novel) {
+        log.info("Creating new novel: {}", novel);
+        NovelResponseDTO created = novelService.createNovel(novel);
+        return ResponseEntity.status(HttpStatus.CREATED).body(created);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<NovelResponseDTO> getNovel(@PathVariable String id) {
+        NovelEntity novel = novelService.getNovelById(id);
+        return novel != null ? ResponseEntity.ok(novelService.convertToResponseDTO(novel))
+                : ResponseEntity.notFound().build();
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<NovelResponseDTO> updateNovel(@PathVariable String id,
+            @Valid @RequestBody NovelBaseDTO novel) {
+        NovelResponseDTO updated = novelService.updateNovel(id, novel);
+        return updated != null ? ResponseEntity.ok(updated) : ResponseEntity.notFound().build();
+    }
+
+    // Author and Admin endpoints
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteNovel(@PathVariable String id) {
+        boolean deleted = novelService.deleteNovel(id);
+        return deleted ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
     }
 
     // Admin endpoints
