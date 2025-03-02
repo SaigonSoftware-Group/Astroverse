@@ -19,12 +19,9 @@ public class NovelBaseDTO {
     @NotBlank(message = "Title is required")
     @Size(max = 255, message = "Title must be less than 255 characters")
     private String title;
-    
     private String altTitle;
-    
     @Size(max = 5000, message = "Description must be less than 5000 characters")
     private String description;
-    
     private String source;
     private Integer wordCount;
     private Integer chapterCount;
