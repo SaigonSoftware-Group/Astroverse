@@ -20,10 +20,10 @@ Content-Type: application/json
   "authorId": "65f45a7812c123456789abcd"  
 }
 ### Get novel by ID
-GET http://localhost:8080/api/v1/novel/67c32c14bfd7e374d1079551
+GET http://localhost:8080/api/v1/novel/67c41ee2a76eba68a8f29bb4
 
 ### Update novel
-PUT http://localhost:8080/api/v1/novel/:id
+PATCH http://localhost:8080/api/v1/novel/67c41ee2a76eba68a8f29bb4
 Content-Type: application/json
 
 {
@@ -35,14 +35,11 @@ Content-Type: application/json
 ### Delete novel
 DELETE http://localhost:8080/api/v1/novel/:id
 
-### Get all novels
-GET http://localhost:8080/api/v1/novel
-
 ### Get paginated novels (20 per page, first page)
 GET http://localhost:8080/api/v1/novel/paginated?page=0&size=20
 
 ### Search novels by keyword
-GET http://localhost:8080/api/v1/novel/search?keyword=astral
+GET http://localhost:8080/api/v1/novel/search?keyword=Astral
 
 ### Get novels by genre
 GET http://localhost:8080/api/v1/novel/genre/:id
@@ -64,6 +61,9 @@ GET http://localhost:8080/api/v1/novel/hot/yearly?limit=5
 
 ### Increment view count
 POST http://localhost:8080/api/v1/novel/64a5b2e3f2b3c41d8a9e7f2a/view
+
+### Get all novels
+GET http://localhost:8080/api/v1/novel
 
 ### Admin: Delete all novels
 DELETE http://localhost:8080/api/v1/novel/admin/all

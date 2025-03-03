@@ -1,6 +1,7 @@
 package com.content.content_service.repositories;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.bson.types.ObjectId;
 import org.springframework.data.domain.Page;
@@ -10,7 +11,7 @@ import org.springframework.data.mongodb.repository.MongoRepository;
 import com.content.content_service.models.CommentEntity;
 
 public interface CommentRepository extends MongoRepository<CommentEntity, String> {
-    CommentEntity findById(ObjectId id);
+    Optional<CommentEntity> findById(ObjectId id);
 
     Page<CommentEntity> findByTargetIdAndTargetTypeAndParentCommentIdIsNull(
             ObjectId targetId, String targetType, Pageable pageable);

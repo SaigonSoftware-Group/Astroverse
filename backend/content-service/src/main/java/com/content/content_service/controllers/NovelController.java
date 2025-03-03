@@ -9,9 +9,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -20,7 +20,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.content.content_service.dtos.NovelDTO.NovelBaseDTO;
 import com.content.content_service.dtos.NovelDTO.NovelCreateDTO;
 import com.content.content_service.dtos.NovelDTO.NovelResponseDTO;
-import com.content.content_service.models.NovelEntity;
 import com.content.content_service.services.NovelService;
 
 import jakarta.validation.Valid;
@@ -35,80 +34,75 @@ public class NovelController {
     private final NovelService novelService;
 
     // User endpoints
-    @GetMapping
-    public ResponseEntity<List<NovelEntity>> getAllNovels() {
-        return ResponseEntity.ok(novelService.getAllNovels());
-    }
-
     @GetMapping("/paginated")
-    public ResponseEntity<Page<NovelEntity>> getPaginatedNovels(@PageableDefault(size = 20) Pageable pageable) {
+    public ResponseEntity<Page<NovelResponseDTO>> getPaginatedNovels(@PageableDefault(size = 20) Pageable pageable) {
         return ResponseEntity.ok(novelService.getNovelsPaginated(pageable));
     }
 
     @GetMapping("/search")
-    public ResponseEntity<List<NovelEntity>> searchNovels(@RequestParam String keyword) {
+    public ResponseEntity<List<NovelResponseDTO>> searchNovels(@RequestParam String keyword) {
         return ResponseEntity.ok(novelService.searchNovels(keyword));
     }
 
     @GetMapping("/genre/{genreId}")
-    public ResponseEntity<List<NovelEntity>> getNovelsByGenre(@PathVariable String genreId) {
+    public ResponseEntity<List<NovelResponseDTO>> getNovelsByGenre(@PathVariable String genreId) {
         return ResponseEntity.ok(novelService.getNovelsByGenre(genreId));
     }
 
     @GetMapping("/author/{authorId}")
-    public ResponseEntity<List<NovelEntity>> getNovelsByAuthor(@PathVariable String authorId) {
+    public ResponseEntity<List<NovelResponseDTO>> getNovelsByAuthor(@PathVariable String authorId) {
         return ResponseEntity.ok(novelService.getNovelsByAuthor(authorId));
     }
 
     @GetMapping("/trending")
-    public ResponseEntity<List<NovelEntity>> getTrendingNovels() {
+    public ResponseEntity<List<NovelResponseDTO>> getTrendingNovels() {
         return ResponseEntity.ok(novelService.getTrendingNovels());
     }
 
     @GetMapping("/recent")
-    public ResponseEntity<List<NovelEntity>> getRecentUpdates(@RequestParam(defaultValue = "10") int limit) {
+    public ResponseEntity<List<NovelResponseDTO>> getRecentUpdates(@RequestParam(defaultValue = "10") int limit) {
         return ResponseEntity.ok(novelService.getRecentUpdates(limit));
     }
 
     @GetMapping("/hot/daily")
-    public ResponseEntity<Page<NovelEntity>> getHotNovelsByDay(@RequestParam(defaultValue = "10") int limit) {
+    public ResponseEntity<Page<NovelResponseDTO>> getHotNovelsByDay(@RequestParam(defaultValue = "10") int limit) {
         return ResponseEntity.ok(novelService.getHotNovelsByDay(limit));
     }
 
     @GetMapping("/hot/weekly")
-    public ResponseEntity<Page<NovelEntity>> getHotNovelsByWeek(@RequestParam(defaultValue = "10") int limit) {
+    public ResponseEntity<Page<NovelResponseDTO>> getHotNovelsByWeek(@RequestParam(defaultValue = "10") int limit) {
         return ResponseEntity.ok(novelService.getHotNovelsByWeek(limit));
     }
 
     @GetMapping("/hot/yearly")
-    public ResponseEntity<Page<NovelEntity>> getHotNovelsByYear(@RequestParam(defaultValue = "10") int limit) {
+    public ResponseEntity<Page<NovelResponseDTO>> getHotNovelsByYear(@RequestParam(defaultValue = "10") int limit) {
         return ResponseEntity.ok(novelService.getHotNovelsByYear(limit));
     }
 
     @GetMapping("/top/rating")
-    public ResponseEntity<Page<NovelEntity>> getTopNovelsByRating(@RequestParam(defaultValue = "10") int limit) {
+    public ResponseEntity<Page<NovelResponseDTO>> getTopNovelsByRating(@RequestParam(defaultValue = "10") int limit) {
         return ResponseEntity.ok(novelService.getTopNovelsByRating(limit));
     }
 
     @GetMapping("/top/likes")
-    public ResponseEntity<Page<NovelEntity>> getTopNovelsByLikes(@RequestParam(defaultValue = "10") int limit) {
+    public ResponseEntity<Page<NovelResponseDTO>> getTopNovelsByLikes(@RequestParam(defaultValue = "10") int limit) {
         return ResponseEntity.ok(novelService.getTopNovelsByLikes(limit));
     }
 
     @GetMapping("/top/views")
-    public ResponseEntity<Page<NovelEntity>> getTopNovelsByViews(@RequestParam(defaultValue = "10") int limit) {
+    public ResponseEntity<Page<NovelResponseDTO>> getTopNovelsByViews(@RequestParam(defaultValue = "10") int limit) {
         return ResponseEntity.ok(novelService.getTopNovelsByViews(limit));
     }
 
     @GetMapping("/top/upvotes")
-    public ResponseEntity<Page<NovelEntity>> getTopNovelsByUpvotes(@RequestParam(defaultValue = "10") int limit) {
+    public ResponseEntity<Page<NovelResponseDTO>> getTopNovelsByUpvotes(@RequestParam(defaultValue = "10") int limit) {
         return ResponseEntity.ok(novelService.getTopNovelsByUpvotes(limit));
     }
 
     // User interaction
     @PostMapping("/{id}/view")
-    public ResponseEntity<NovelEntity> incrementViewCount(@PathVariable String id) {
-        NovelEntity novel = novelService.incrementViewCount(id);
+    public ResponseEntity<NovelResponseDTO> incrementViewCount(@PathVariable String id) {
+        NovelResponseDTO novel = novelService.incrementViewCount(id);
         return novel != null ? ResponseEntity.ok(novel) : ResponseEntity.notFound().build();
     }
 
@@ -122,12 +116,12 @@ public class NovelController {
 
     @GetMapping("/{id}")
     public ResponseEntity<NovelResponseDTO> getNovel(@PathVariable String id) {
-        NovelEntity novel = novelService.getNovelById(id);
-        return novel != null ? ResponseEntity.ok(novelService.convertToResponseDTO(novel))
+        NovelResponseDTO novel = novelService.getNovelById(id);
+        return novel != null ? ResponseEntity.ok(novel)
                 : ResponseEntity.notFound().build();
     }
 
-    @PutMapping("/{id}")
+    @PatchMapping("/{id}")
     public ResponseEntity<NovelResponseDTO> updateNovel(@PathVariable String id,
             @Valid @RequestBody NovelBaseDTO novel) {
         NovelResponseDTO updated = novelService.updateNovel(id, novel);
@@ -142,6 +136,11 @@ public class NovelController {
     }
 
     // Admin endpoints
+    @GetMapping
+    public ResponseEntity<List<NovelResponseDTO>> getAllNovels() {
+        return ResponseEntity.ok(novelService.getAllNovels());
+    }
+
     @DeleteMapping("/admin/all")
     public ResponseEntity<Void> deleteAllNovels() {
         novelService.deleteAllNovels();
