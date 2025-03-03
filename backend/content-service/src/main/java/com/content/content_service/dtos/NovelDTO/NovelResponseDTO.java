@@ -2,16 +2,14 @@ package com.content.content_service.dtos.NovelDTO;
 
 import java.util.Date;
 
-import org.springframework.http.ResponseEntity;
-
-import com.content.content_service.models.NovelEntity;
-
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 
 @Data
+@EqualsAndHashCode(callSuper = true)
 @NoArgsConstructor
 @AllArgsConstructor
 @SuperBuilder

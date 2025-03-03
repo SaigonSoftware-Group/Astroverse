@@ -11,9 +11,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import com.content.content_service.models.TagEntity;
+import com.content.content_service.dtos.TagDTO.TagBaseDTO;
+import com.content.content_service.dtos.TagDTO.TagCreateDTO;
+import com.content.content_service.dtos.TagDTO.TagResponseDTO;
 import com.content.content_service.services.TagService;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -26,35 +29,27 @@ public class TagController {
     private final TagService tagService;
 
     @PostMapping
-    public ResponseEntity<TagEntity> createTag(@RequestBody TagEntity tag) {
-        TagEntity createdTag = tagService.createTag(tag);
-        if (createdTag == null) {
-            return ResponseEntity.badRequest().build();
-        }
-        return new ResponseEntity<>(createdTag, HttpStatus.CREATED);
+    public ResponseEntity<TagResponseDTO> createTag(@Valid @RequestBody TagCreateDTO tag) {
+        return new ResponseEntity<>(tagService.createTag(tag), HttpStatus.CREATED);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<TagEntity> getTagById(@PathVariable String id) {
+    public ResponseEntity<TagResponseDTO> getTagById(@PathVariable String id) {
         return ResponseEntity.ok(tagService.getTagById(new ObjectId(id)));
     }
 
     @GetMapping("/name/{name}")
-    public ResponseEntity<TagEntity> getTagByName(@PathVariable String name) {
-        return tagService.getTagByName(name)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<TagResponseDTO> getTagByName(@PathVariable String name) {
+        return ResponseEntity.ok(tagService.getTagByName(name));
     }
 
     @GetMapping("/slug/{slug}")
-    public ResponseEntity<TagEntity> getTagBySlug(@PathVariable String slug) {
-        return tagService.getTagBySlug(slug)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<TagResponseDTO> getTagBySlug(@PathVariable String slug) {
+        return ResponseEntity.ok(tagService.getTagBySlug(slug));
     }
 
     @GetMapping
-    public ResponseEntity<Page<TagEntity>> getAllTags(
+    public ResponseEntity<Page<TagResponseDTO>> getAllTags(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(defaultValue = "name") String sort,
@@ -67,52 +62,66 @@ public class TagController {
     }
 
     @GetMapping("/active")
-    public ResponseEntity<Page<TagEntity>> getActiveTags(
+    public ResponseEntity<Page<TagResponseDTO>> getActiveTags(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "name") String sort,
+            @RequestParam(defaultValue = "asc") String direction) {
 
-        Pageable pageable = PageRequest.of(page, size);
+        Sort.Direction sortDirection = Sort.Direction.fromString(direction);
+        Pageable pageable = PageRequest.of(page, size, Sort.by(sortDirection, sort));
+        
         return ResponseEntity.ok(tagService.getActiveTags(pageable));
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<TagEntity> updateTag(
-            @PathVariable String id,
-            @RequestBody TagEntity tagDetails) {
+    @GetMapping("/all")
+    public ResponseEntity<List<TagResponseDTO>> getAllTagsList() {
+        return ResponseEntity.ok(tagService.getAllTags());
+    }
 
-        return ResponseEntity.ok(tagService.updateTag(new ObjectId(id), tagDetails));
+    @GetMapping("/active/list")
+    public ResponseEntity<List<TagResponseDTO>> getActiveTagsList() {
+        return ResponseEntity.ok(tagService.getActiveTags());
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<TagResponseDTO> updateTag(
+            @PathVariable String id,
+            @Valid @RequestBody TagBaseDTO tagDetails) {
+
+        return ResponseEntity.ok(tagService.updateTag(id, tagDetails));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteTag(@PathVariable String id) {
-        tagService.deleteTag(new ObjectId(id));
+        tagService.deleteTag(id);
         return ResponseEntity.noContent().build();
     }
 
     @PatchMapping("/{id}/deactivate")
-    public ResponseEntity<TagEntity> softDeleteTag(@PathVariable String id) {
-        return ResponseEntity.ok(tagService.softDeleteTag(new ObjectId(id)));
+    public ResponseEntity<TagResponseDTO> softDeleteTag(@PathVariable String id) {
+        return ResponseEntity.ok(tagService.softDeleteTag(id));
     }
 
     @PatchMapping("/{id}/increment-usage")
-    public ResponseEntity<TagEntity> incrementUsageCount(@PathVariable String id) {
-        return ResponseEntity.ok(tagService.incrementUsageCount(new ObjectId(id)));
+    public ResponseEntity<TagResponseDTO> incrementUsageCount(@PathVariable String id) {
+        return ResponseEntity.ok(tagService.incrementUsageCount(id));
     }
 
     @PatchMapping("/{id}/decrement-usage")
-    public ResponseEntity<TagEntity> decrementUsageCount(@PathVariable String id) {
-        return ResponseEntity.ok(tagService.decrementUsageCount(new ObjectId(id)));
+    public ResponseEntity<TagResponseDTO> decrementUsageCount(@PathVariable String id) {
+        return ResponseEntity.ok(tagService.decrementUsageCount(id));
     }
 
     @GetMapping("/popular")
-    public ResponseEntity<List<TagEntity>> getPopularTags(
+    public ResponseEntity<List<TagResponseDTO>> getPopularTags(
             @RequestParam(defaultValue = "10") int limit) {
 
         return ResponseEntity.ok(tagService.getPopularTags(limit));
     }
 
     @GetMapping("/search")
-    public ResponseEntity<Page<TagEntity>> searchTagsByName(
+    public ResponseEntity<Page<TagResponseDTO>> searchTagsByName(
             @RequestParam String query,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
@@ -122,14 +131,14 @@ public class TagController {
     }
 
     @GetMapping("/usage-threshold/{threshold}")
-    public ResponseEntity<List<TagEntity>> getTagsWithMinimumUsage(
+    public ResponseEntity<List<TagResponseDTO>> getTagsWithMinimumUsage(
             @PathVariable int threshold) {
 
         return ResponseEntity.ok(tagService.getTagsWithMinimumUsage(threshold));
     }
 
     @PostMapping("/batch")
-    public ResponseEntity<List<TagEntity>> createTagsFromNames(@RequestBody List<String> tagNames) {
+    public ResponseEntity<List<TagResponseDTO>> createTagsFromNames(@RequestBody List<String> tagNames) {
         return new ResponseEntity<>(tagService.createTagsFromNames(tagNames), HttpStatus.CREATED);
     }
 }

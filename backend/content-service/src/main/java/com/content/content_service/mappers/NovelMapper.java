@@ -35,30 +35,67 @@ public class NovelMapper {
                 .build();
     }
 
-    public NovelEntity updateEntityFromDTO(NovelEntity entity, NovelBaseDTO dto) {
-        entity.setTitle(dto.getTitle());
-        entity.setAltTitle(dto.getAltTitle());
-        entity.setDescription(dto.getDescription());
-        entity.setSource(dto.getSource());
-        entity.setWordCount(dto.getWordCount() != null ? dto.getWordCount() : entity.getWordCount());
-        entity.setChapterCount(dto.getChapterCount() != null ? dto.getChapterCount() : entity.getChapterCount());
+    public NovelEntity updateEntityFromDTO(NovelBaseDTO dto, NovelEntity entity) {
+        // Only update fields that are present in the DTO (not null)
+        if (dto.getTitle() != null) {
+            entity.setTitle(dto.getTitle());
+        }
+        
+        if (dto.getAltTitle() != null) {
+            entity.setAltTitle(dto.getAltTitle());
+        }
+        
+        if (dto.getDescription() != null) {
+            entity.setDescription(dto.getDescription());
+        }
+        
+        if (dto.getSource() != null) {
+            entity.setSource(dto.getSource());
+        }
+        
+        if (dto.getWordCount() != null) {
+            entity.setWordCount(dto.getWordCount());
+        }
+        
+        if (dto.getChapterCount() != null) {
+            entity.setChapterCount(dto.getChapterCount());
+        }
         
         if (dto.getGenreList() != null) {
             entity.setGenreList(dto.getGenreList().stream()
-                    .map(ObjectId::new).collect(Collectors.toList()));
+                    .map(ObjectId::new)
+                    .collect(Collectors.toList()));
         }
         
         if (dto.getTagList() != null) {
             entity.setTagList(dto.getTagList().stream()
-                    .map(ObjectId::new).collect(Collectors.toList()));
+                    .map(ObjectId::new)
+                    .collect(Collectors.toList()));
         }
         
-        entity.setLanguage(dto.getLanguage());
-        entity.setStatus(dto.getStatus());
-        entity.setTargetAudience(dto.getTargetAudience());
-        entity.setPublisher(dto.getPublisher());
-        entity.setCoverArt(dto.getCoverArt());
-        entity.setPublicationDate(dto.getPublicationDate());
+        if (dto.getLanguage() != null) {
+            entity.setLanguage(dto.getLanguage());
+        }
+        
+        if (dto.getStatus() != null) {
+            entity.setStatus(dto.getStatus());
+        }
+        
+        if (dto.getTargetAudience() != null) {
+            entity.setTargetAudience(dto.getTargetAudience());
+        }
+        
+        if (dto.getPublisher() != null) {
+            entity.setPublisher(dto.getPublisher());
+        }
+        
+        if (dto.getCoverArt() != null) {
+            entity.setCoverArt(dto.getCoverArt());
+        }
+        
+        if (dto.getPublicationDate() != null) {
+            entity.setPublicationDate(dto.getPublicationDate());
+        }
         
         return entity;
     }

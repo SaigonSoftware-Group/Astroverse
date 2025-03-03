@@ -67,125 +67,122 @@ public class NovelService {
       throw new ValidationException("Novel ID cannot be empty");
     }
 
-    if (dto.getTitle() == null || dto.getTitle().trim().isEmpty()) {
-      throw new ValidationException("Novel title cannot be empty");
-    }
-
     NovelEntity existing = novelRepository.findOneById(id)
         .orElseThrow(() -> new ResourceNotFoundException("Novel", "id", id));
 
-    // Check if title is changed and if there's a duplicate
-    if (!existing.getTitle().equals(dto.getTitle()) &&
+    // Check for title duplication if title changed
+    if (dto.getTitle() != null && !dto.getTitle().trim().isEmpty() &&
+        !existing.getTitle().equals(dto.getTitle()) &&
         novelRepository.existsByTitleAndAuthorId(dto.getTitle(), existing.getAuthorId())) {
       throw new DuplicateResourceException("Novel", "title", dto.getTitle());
     }
 
-    // Update the entity with DTO values
-    NovelEntity updatedNovel = novelMapper.updateEntityFromDTO(existing, dto);
-
-    // Update slug if name changed
-    if (!existing.getTitle().equals(updatedNovel.getTitle())) {
-      updatedNovel.setSlug(generateSlug(updatedNovel.getTitle()));
+    // Update entity fields from DTO (only non-null fields)
+    novelMapper.updateEntityFromDTO(dto, existing);
+    
+    // Special case: update slug if title changed
+    if (dto.getTitle() != null && !dto.getTitle().trim().isEmpty()) {
+      existing.setSlug(generateSlug(dto.getTitle()));
     }
 
-    updatedNovel.setUpdated(new Date());
-
-    log.info("Updating novel with ID: {}", id);
-    NovelEntity savedNovel = novelRepository.save(updatedNovel);
-    return novelMapper.toResponseDTO(savedNovel);
-  }
+    // Always update timestamp
+    existing.setUpdated(new Date());
+    
+    log.info("Partially updating novel with ID: {}", id);
+    return novelMapper.toResponseDTO(novelRepository.save(existing));
+}
 
   // User operations //
-  public NovelEntity getNovelById(String id) {
+  public NovelResponseDTO getNovelById(String id) {
     if (id == null || id.trim().isEmpty()) {
       throw new ValidationException("Novel ID cannot be empty");
     }
-
-    return novelRepository.findOneById(id)
+    NovelEntity novel = novelRepository.findOneById(id)
         .orElseThrow(() -> new ResourceNotFoundException("Novel", "id", id));
+    return convertToResponseDTO(novel);
   }
 
   // Search and discovery
-  public List<NovelEntity> getAllNovels() {
-    return novelRepository.findAll();
+  public List<NovelResponseDTO> getAllNovels() {
+    return convertToResponseDTOList(novelRepository.findAll());
   }
 
   // Pagination
-  public Page<NovelEntity> getNovelsPaginated(Pageable pageable) {
-    return novelRepository.findAll(pageable);
+  public Page<NovelResponseDTO> getNovelsPaginated(Pageable pageable) {
+    return convertToResponseDTOPage(novelRepository.findAll(pageable));
   }
 
-  public List<NovelEntity> searchNovels(String keyword) {
+  public List<NovelResponseDTO> searchNovels(String keyword) {
     if (keyword == null || keyword.trim().isEmpty()) {
       throw new ValidationException("Search keyword cannot be empty");
     }
 
     log.info("Searching novels with keyword: {}", keyword);
-    return novelRepository.findByTitleContainingOrDescriptionContaining(keyword, keyword);
+    return convertToResponseDTOList(novelRepository.findByTitleContainingOrDescriptionContaining(keyword, keyword));
   }
 
-  public List<NovelEntity> getNovelsByGenre(String genreId) {
+  public List<NovelResponseDTO> getNovelsByGenre(String genreId) {
     if (genreId == null || genreId.trim().isEmpty()) {
       throw new ValidationException("Genre ID cannot be empty");
     }
 
-    return novelRepository.findByGenreListContaining(genreId);
+    return convertToResponseDTOList(novelRepository.findByGenreListContaining(genreId));
   }
 
-  public List<NovelEntity> getNovelsByAuthor(String authorId) {
+  public List<NovelResponseDTO> getNovelsByAuthor(String authorId) {
     if (authorId == null || authorId.trim().isEmpty()) {
       throw new ValidationException("Author ID cannot be empty");
     }
 
-    return novelRepository.findByAuthorId(authorId);
+    return convertToResponseDTOList(novelRepository.findByAuthorId(authorId));
   }
 
-  public List<NovelEntity> getRecentUpdates(int limit) {
-    return novelRepository.findTopByOrderByUpdatedDesc(PageRequest.of(0, limit));
+  public List<NovelResponseDTO> getRecentUpdates(int limit) {
+    return convertToResponseDTOList(novelRepository.findTopByOrderByUpdatedDesc(PageRequest.of(0, limit)));
   }
 
   // Trending and popularity
-  public List<NovelEntity> getTrendingNovels() {
-    return novelRepository.findTop10ByOrderByTotalViewsDesc();
+  public List<NovelResponseDTO> getTrendingNovels() {
+    return convertToResponseDTOList(novelRepository.findTop10ByOrderByTotalViewsDesc());
   }
 
   // Get hot novels by day
-  public Page<NovelEntity> getHotNovelsByDay(int limit) {
-    return novelRepository.findTopByOrderByViewsTodayDesc(PageRequest.of(0, limit));
+  public Page<NovelResponseDTO> getHotNovelsByDay(int limit) {
+    return convertToResponseDTOPage(novelRepository.findTopByOrderByViewsTodayDesc(PageRequest.of(0, limit)));
   }
 
   // Get hot novels by week
-  public Page<NovelEntity> getHotNovelsByWeek(int limit) {
-    return novelRepository.findTopByOrderByViewsThisWeekDesc(PageRequest.of(0, limit));
+  public Page<NovelResponseDTO> getHotNovelsByWeek(int limit) {
+    return convertToResponseDTOPage(novelRepository.findTopByOrderByViewsThisWeekDesc(PageRequest.of(0, limit)));
   }
 
   // Get hot novels by year
-  public Page<NovelEntity> getHotNovelsByYear(int limit) {
-    return novelRepository.findTopByOrderByViewsThisYearDesc(PageRequest.of(0, limit));
+  public Page<NovelResponseDTO> getHotNovelsByYear(int limit) {
+    return convertToResponseDTOPage(novelRepository.findTopByOrderByViewsThisYearDesc(PageRequest.of(0, limit)));
   }
 
   // Get top novels by rating
-  public Page<NovelEntity> getTopNovelsByRating(int limit) {
-    return novelRepository.findTopByOrderByRatingAverageDesc(PageRequest.of(0, limit));
+  public Page<NovelResponseDTO> getTopNovelsByRating(int limit) {
+    return convertToResponseDTOPage(novelRepository.findTopByOrderByRatingAverageDesc(PageRequest.of(0, limit)));
   }
 
   // Get top novels by likes
-  public Page<NovelEntity> getTopNovelsByLikes(int limit) {
-    return novelRepository.findTopByOrderByTotalLikesDesc(PageRequest.of(0, limit));
+  public Page<NovelResponseDTO> getTopNovelsByLikes(int limit) {
+    return convertToResponseDTOPage(novelRepository.findTopByOrderByTotalLikesDesc(PageRequest.of(0, limit)));
   }
 
   // Get top novels by views
-  public Page<NovelEntity> getTopNovelsByViews(int limit) {
-    return novelRepository.findTopByOrderByTotalViewsDesc(PageRequest.of(0, limit));
+  public Page<NovelResponseDTO> getTopNovelsByViews(int limit) {
+    return convertToResponseDTOPage(novelRepository.findTopByOrderByTotalViewsDesc(PageRequest.of(0, limit)));
   }
 
   // Get top novels by upvotes
-  public Page<NovelEntity> getTopNovelsByUpvotes(int limit) {
-    return novelRepository.findTopByOrderByTotalUpvotesDesc(PageRequest.of(0, limit));
+  public Page<NovelResponseDTO> getTopNovelsByUpvotes(int limit) {
+    return convertToResponseDTOPage(novelRepository.findTopByOrderByTotalUpvotesDesc(PageRequest.of(0, limit)));
   }
 
   // Method to increment view count and update time-based counters
-  public NovelEntity incrementViewCount(String id) {
+  public NovelResponseDTO incrementViewCount(String id) {
     if (id == null || id.trim().isEmpty()) {
       throw new ValidationException("Novel ID cannot be empty");
     }
@@ -200,7 +197,7 @@ public class NovelService {
     novel.setViewsThisYear(novel.getViewsThisYear() + 1);
 
     log.info("Incrementing view count for novel: {}", id);
-    return novelRepository.save(novel);
+    return convertToResponseDTO(novelRepository.save(novel));
   }
 
   @Scheduled(cron = "0 0 0 * * *") // Runs at midnight

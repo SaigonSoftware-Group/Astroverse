@@ -3,15 +3,20 @@ package com.content.content_service.services;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.bson.types.ObjectId;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import com.content.content_service.dtos.TagDTO.TagBaseDTO;
+import com.content.content_service.dtos.TagDTO.TagCreateDTO;
+import com.content.content_service.dtos.TagDTO.TagResponseDTO;
 import com.content.content_service.exceptions.ResourceNotFoundException;
 import com.content.content_service.exceptions.ValidationException;
 import com.content.content_service.exceptions.DuplicateResourceException;
+import com.content.content_service.mappers.TagMapper;
 import com.content.content_service.models.TagEntity;
 import com.content.content_service.repositories.TagRepository;
 
@@ -23,169 +28,196 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 public class TagService {
     private final TagRepository tagRepository;
+    private final TagMapper tagMapper;
 
-    public TagEntity createTag(TagEntity tag) {
-        if (tag == null) {
+    public TagResponseDTO createTag(TagCreateDTO dto) {
+        if (dto == null) {
             throw new ValidationException("Tag cannot be null");
         }
 
-        if (tag.getName() == null || tag.getName().trim().isEmpty()) {
+        if (dto.getName() == null || dto.getName().trim().isEmpty()) {
             throw new ValidationException("Tag name cannot be empty");
         }
 
         // Check for existing tag with same name
-        if (tagRepository.findByNameIgnoreCase(tag.getName()).isPresent()) {
-            throw new DuplicateResourceException("Tag", "name", tag.getName());
+        if (tagRepository.findByNameIgnoreCase(dto.getName()).isPresent()) {
+            throw new DuplicateResourceException("Tag", "name", dto.getName());
         }
 
-        // Generate slug if not provided
-        if (tag.getSlug() == null || tag.getSlug().isEmpty()) {
-            tag.setSlug(generateSlug(tag.getName()));
-        }
-
+        TagEntity tag = tagMapper.toEntity(dto);
+        
+        // Generate slug
+        tag.setSlug(generateSlug(tag.getName()));
+        
+        // Set metadata
         tag.setCreated(new Date());
         tag.setUpdated(new Date());
         tag.setUsageCount(0);
-        tag.setActive(true);
+        tag.setActive(dto.getIsActive() != null ? dto.getIsActive() : true);
 
         log.info("Creating new tag: {}", tag.getName());
-        return tagRepository.save(tag);
+        TagEntity savedTag = tagRepository.save(tag);
+        return tagMapper.toResponseDTO(savedTag);
     }
 
-    public TagEntity getTagById(ObjectId id) {
-        if (id == null) {
-            throw new ValidationException("Tag ID cannot be null");
-        }
+    public TagResponseDTO getTagById(ObjectId id) {
+            if (id == null) {
+                throw new ValidationException("Tag ID cannot be empty");
+            }
+    
+            TagEntity tag = tagRepository.findById(id)
+                    .orElseThrow(() -> new ResourceNotFoundException("Tag", "id", id));
 
-        return tagRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Tag", "id", id.toString()));
+        return tagMapper.toResponseDTO(tag);
     }
 
-    public Optional<TagEntity> getTagByName(String name) {
+    public TagResponseDTO getTagByName(String name) {
         if (name == null || name.trim().isEmpty()) {
             throw new ValidationException("Tag name cannot be empty");
         }
 
-        return tagRepository.findByNameIgnoreCase(name);
+        TagEntity tag = tagRepository.findByNameIgnoreCase(name)
+                .orElseThrow(() -> new ResourceNotFoundException("Tag", "name", name));
+                
+        return tagMapper.toResponseDTO(tag);
     }
 
-    public Optional<TagEntity> getTagBySlug(String slug) {
+    public TagResponseDTO getTagBySlug(String slug) {
         if (slug == null || slug.trim().isEmpty()) {
             throw new ValidationException("Tag slug cannot be empty");
         }
 
-        return tagRepository.findBySlug(slug);
+        TagEntity tag = tagRepository.findBySlug(slug)
+                .orElseThrow(() -> new ResourceNotFoundException("Tag", "slug", slug));
+                
+        return tagMapper.toResponseDTO(tag);
     }
 
-    public Page<TagEntity> getAllTags(Pageable pageable) {
+    public Page<TagResponseDTO> getAllTags(Pageable pageable) {
         if (pageable == null) {
             throw new ValidationException("Pageable cannot be null");
         }
 
-        return tagRepository.findAll(pageable);
+        return tagRepository.findAll(pageable).map(tagMapper::toResponseDTO);
     }
 
-    public Page<TagEntity> getActiveTags(Pageable pageable) {
+    public Page<TagResponseDTO> getActiveTags(Pageable pageable) {
         if (pageable == null) {
             throw new ValidationException("Pageable cannot be null");
         }
 
-        return tagRepository.findByIsActiveTrue(pageable);
+        return tagRepository.findByIsActiveTrue(pageable).map(tagMapper::toResponseDTO);
+    }
+    
+    public List<TagResponseDTO> getAllTags() {
+        return tagRepository.findAll().stream()
+            .map(tagMapper::toResponseDTO)
+            .collect(Collectors.toList());
+    }
+    
+    public List<TagResponseDTO> getActiveTags() {
+        return tagRepository.findByIsActiveTrue().stream()
+            .map(tagMapper::toResponseDTO)
+            .collect(Collectors.toList());
     }
 
-    public TagEntity updateTag(ObjectId id, TagEntity tagDetails) {
-        if (id == null) {
-            throw new ValidationException("Tag ID cannot be null");
+    public TagResponseDTO updateTag(String id, TagBaseDTO dto) {
+        if (id == null || id.trim().isEmpty()) {
+            throw new ValidationException("Tag ID cannot be empty");
         }
-
-        if (tagDetails == null) {
+    
+        if (dto == null) {
             throw new ValidationException("Tag details cannot be null");
         }
-
-        if (tagDetails.getName() == null || tagDetails.getName().trim().isEmpty()) {
-            throw new ValidationException("Tag name cannot be empty");
-        }
-
-        TagEntity tag = getTagById(id);
-
+    
+        TagEntity tag = tagRepository.findById(new ObjectId(id))
+                .orElseThrow(() -> new ResourceNotFoundException("Tag", "id", id));
+    
         // Check if name is being changed and if new name already exists
-        if (!tag.getName().equalsIgnoreCase(tagDetails.getName()) &&
-                tagRepository.findByNameIgnoreCase(tagDetails.getName()).isPresent()) {
-            throw new DuplicateResourceException("Tag", "name", tagDetails.getName());
+        if (dto.getName() != null && !dto.getName().trim().isEmpty() && 
+            !tag.getName().equalsIgnoreCase(dto.getName()) &&
+            tagRepository.findByNameIgnoreCase(dto.getName()).isPresent()) {
+            throw new DuplicateResourceException("Tag", "name", dto.getName());
         }
-
-        tag.setName(tagDetails.getName());
-        tag.setDescription(tagDetails.getDescription());
-
+    
+        // Update fields from DTO
+        tagMapper.updateEntityFromDTO(dto, tag);
+        
         // Update slug if name changed
-        if (!tag.getName().equalsIgnoreCase(tagDetails.getName())) {
-            tag.setSlug(generateSlug(tagDetails.getName()));
+        if (dto.getName() != null && !dto.getName().trim().isEmpty() && 
+            !tag.getName().equalsIgnoreCase(dto.getName())) {
+            tag.setSlug(generateSlug(dto.getName()));
         }
-
+    
         tag.setUpdated(new Date());
-
+    
         log.info("Updating tag: {}", tag.getId());
-        return tagRepository.save(tag);
+        TagEntity updatedTag = tagRepository.save(tag);
+        return tagMapper.toResponseDTO(updatedTag);
     }
 
-    public void deleteTag(ObjectId id) {
+    public TagResponseDTO softDeleteTag(String id) {
         if (id == null) {
             throw new ValidationException("Tag ID cannot be null");
         }
 
-        TagEntity tag = getTagById(id);
-        tagRepository.delete(tag);
-        log.info("Deleted tag: {}", id);
-    }
-
-    public TagEntity softDeleteTag(ObjectId id) {
-        if (id == null) {
-            throw new ValidationException("Tag ID cannot be null");
-        }
-
-        TagEntity tag = getTagById(id);
+        TagEntity tag = tagRepository.findById(id)
+                    .orElseThrow(() -> new ResourceNotFoundException("Tag", "id", id));
         tag.setActive(false);
         tag.setUpdated(new Date());
 
         log.info("Soft deleted tag: {}", id);
-        return tagRepository.save(tag);
+        return tagMapper.toResponseDTO(tagRepository.save(tag));
     }
 
-    public TagEntity incrementUsageCount(ObjectId id) {
+    public TagEntity deleteTag(String id){
+        if (id == null || id.trim().isEmpty()) {
+            throw new ValidationException("Tag ID cannot be empty");
+        }
+
+        TagEntity tag = tagRepository.findById(new ObjectId(id))
+                .orElseThrow(() -> new ResourceNotFoundException("Tag", "id", id));
+
+        log.info("Deleting tag: {}", id);
+        tagRepository.delete(tag);
+        return tag;
+    }
+
+    public TagResponseDTO incrementUsageCount(String id) {
         if (id == null) {
             throw new ValidationException("Tag ID cannot be null");
         }
-
-        TagEntity tag = getTagById(id);
+        TagEntity tag = tagRepository.findById(id)
+                    .orElseThrow(() -> new ResourceNotFoundException("Tag", "id", id));
         tag.setUsageCount(tag.getUsageCount() + 1);
 
         log.info("Incremented usage count for tag: {}", tag.getName());
-        return tagRepository.save(tag);
+        return tagMapper.toResponseDTO(tagRepository.save(tag));
     }
 
-    public TagEntity decrementUsageCount(ObjectId id) {
+    public TagResponseDTO decrementUsageCount(String id) {
         if (id == null) {
             throw new ValidationException("Tag ID cannot be null");
         }
-
-        TagEntity tag = getTagById(id);
+        TagEntity tag = tagRepository.findById(id)
+                    .orElseThrow(() -> new ResourceNotFoundException("Tag", "id", id));
         if (tag.getUsageCount() > 0) {
             tag.setUsageCount(tag.getUsageCount() - 1);
         }
 
         log.info("Decremented usage count for tag: {}", tag.getName());
-        return tagRepository.save(tag);
+        return tagMapper.toResponseDTO(tagRepository.save(tag));
     }
 
-    public List<TagEntity> getPopularTags(int limit) {
+    public List<TagResponseDTO> getPopularTags(int limit) {
         if (limit <= 0) {
             throw new ValidationException("Limit must be greater than zero");
         }
-
-        return tagRepository.findAllByOrderByUsageCountDesc(Pageable.ofSize(limit));
+        List<TagEntity> tags = tagRepository.findAllByOrderByUsageCountDesc(Pageable.ofSize(limit));
+        return tags.stream().map(tagMapper::toResponseDTO).collect(Collectors.toList());
     }
 
-    public Page<TagEntity> searchTagsByName(String query, Pageable pageable) {
+    public Page<TagResponseDTO> searchTagsByName(String query, Pageable pageable) {
         if (query == null || query.trim().isEmpty()) {
             throw new ValidationException("Search query cannot be empty");
         }
@@ -193,19 +225,19 @@ public class TagService {
         if (pageable == null) {
             throw new ValidationException("Pageable cannot be null");
         }
-
-        return tagRepository.findByNameContainingIgnoreCase(query, pageable);
+        Page<TagEntity> tags = tagRepository.findByNameContainingIgnoreCase(query, pageable);
+        return tags.map(tagMapper::toResponseDTO);
     }
 
-    public List<TagEntity> getTagsWithMinimumUsage(int threshold) {
+    public List<TagResponseDTO> getTagsWithMinimumUsage(int threshold) {
         if (threshold < 0) {
             throw new ValidationException("Usage threshold cannot be negative");
         }
-
-        return tagRepository.findByUsageCountGreaterThanEqual(threshold);
+        List<TagEntity> tags = tagRepository.findByUsageCountGreaterThanEqual(threshold);
+        return tags.stream().map(tagMapper::toResponseDTO).collect(Collectors.toList());
     }
 
-    public List<TagEntity> createTagsFromNames(List<String> tagNames) {
+    public List<TagResponseDTO> createTagsFromNames(List<String> tagNames) {
         if (tagNames == null || tagNames.isEmpty()) {
             throw new ValidationException("Tag names list cannot be empty");
         }
@@ -215,8 +247,8 @@ public class TagService {
                     if (name == null || name.trim().isEmpty()) {
                         throw new ValidationException("Tag name cannot be empty");
                     }
+                    Optional<TagEntity> existingTag = tagRepository.findByNameIgnoreCase(name);
 
-                    Optional<TagEntity> existingTag = getTagByName(name);
                     if (existingTag.isPresent()) {
                         TagEntity tag = existingTag.get();
                         tag.setUsageCount(tag.getUsageCount() + 1);
@@ -233,8 +265,8 @@ public class TagService {
                         return newTag;
                     }
                 }).toList();
-
-        return tagRepository.saveAll(tags);
+        tagRepository.saveAll(tags);
+        return tags.stream().map(tagMapper::toResponseDTO).collect(Collectors.toList());
     }
 
     private String generateSlug(String name) {

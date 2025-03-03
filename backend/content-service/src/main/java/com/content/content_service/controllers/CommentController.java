@@ -1,6 +1,5 @@
 package com.content.content_service.controllers;
 
-import org.bson.types.ObjectId;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -9,14 +8,16 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import com.content.content_service.models.CommentEntity;
+import com.content.content_service.dtos.CommentDTO.CommentBaseDTO;
+import com.content.content_service.dtos.CommentDTO.CommentCreateDTO;
+import com.content.content_service.dtos.CommentDTO.CommentResponseDTO;
 import com.content.content_service.services.CommentService;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
-import java.util.Map;
 
 @Slf4j
 @RestController
@@ -27,17 +28,17 @@ public class CommentController {
     private final CommentService commentService;
 
     @PostMapping
-    public ResponseEntity<CommentEntity> createComment(@RequestBody CommentEntity comment) {
+    public ResponseEntity<CommentResponseDTO> createComment(@Valid @RequestBody CommentCreateDTO comment) {
         return new ResponseEntity<>(commentService.createComment(comment), HttpStatus.CREATED);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<CommentEntity> getCommentById(@PathVariable String id) {
-        return ResponseEntity.ok(commentService.getCommentById(new ObjectId(id)));
+    public ResponseEntity<CommentResponseDTO> getCommentById(@PathVariable String id) {
+        return ResponseEntity.ok(commentService.getCommentById(id));
     }
 
     @GetMapping("/target/{targetId}/type/{targetType}")
-    public ResponseEntity<Page<CommentEntity>> getCommentsByTarget(
+    public ResponseEntity<Page<CommentResponseDTO>> getCommentsByTarget(
             @PathVariable String targetId,
             @PathVariable String targetType,
             @RequestParam(defaultValue = "0") int page,
@@ -48,56 +49,53 @@ public class CommentController {
         Sort.Direction sortDirection = Sort.Direction.fromString(direction);
         Pageable pageable = PageRequest.of(page, size, Sort.by(sortDirection, sort));
 
-        return ResponseEntity.ok(commentService.getCommentsByTarget(
-                new ObjectId(targetId), targetType, pageable));
+        return ResponseEntity.ok(commentService.getCommentsByTarget(targetId, targetType, pageable));
     }
 
     @GetMapping("/{id}/replies")
-    public ResponseEntity<Page<CommentEntity>> getRepliesForComment(
+    public ResponseEntity<Page<CommentResponseDTO>> getRepliesForComment(
             @PathVariable String id,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
 
         Pageable pageable = PageRequest.of(page, size);
-        return ResponseEntity.ok(commentService.getRepliesForComment(new ObjectId(id), pageable));
+        return ResponseEntity.ok(commentService.getRepliesForComment(id, pageable));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<CommentEntity> updateComment(
+    public ResponseEntity<CommentResponseDTO> updateComment(
             @PathVariable String id,
-            @RequestBody Map<String, String> payload) {
+            @Valid @RequestBody CommentBaseDTO commentDetails) {
 
-        return ResponseEntity.ok(commentService.updateComment(
-                new ObjectId(id), payload.get("content")));
+        return ResponseEntity.ok(commentService.updateComment(id, commentDetails));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteComment(@PathVariable String id) {
-        commentService.deleteComment(new ObjectId(id));
+        commentService.deleteComment(id);
         return ResponseEntity.noContent().build();
     }
 
     @PatchMapping("/{id}/like")
-    public ResponseEntity<CommentEntity> incrementLikes(@PathVariable String id) {
-        return ResponseEntity.ok(commentService.incrementLikes(new ObjectId(id)));
+    public ResponseEntity<CommentResponseDTO> incrementLikes(@PathVariable String id) {
+        return ResponseEntity.ok(commentService.incrementLikes(id));
     }
 
     @PatchMapping("/{id}/unlike")
-    public ResponseEntity<CommentEntity> decrementLikes(@PathVariable String id) {
-        return ResponseEntity.ok(commentService.decrementLikes(new ObjectId(id)));
+    public ResponseEntity<CommentResponseDTO> decrementLikes(@PathVariable String id) {
+        return ResponseEntity.ok(commentService.decrementLikes(id));
     }
 
     @PatchMapping("/{id}/flag")
-    public ResponseEntity<CommentEntity> flagComment(
+    public ResponseEntity<CommentResponseDTO> flagComment(
             @PathVariable String id,
-            @RequestBody Map<String, String> payload) {
+            @RequestParam(required = false) String reason) {
 
-        return ResponseEntity.ok(commentService.flagComment(
-                new ObjectId(id), payload.get("reason")));
+        return ResponseEntity.ok(commentService.flagComment(id, reason));
     }
 
     @GetMapping("/status/{status}")
-    public ResponseEntity<Page<CommentEntity>> getCommentsByStatus(
+    public ResponseEntity<Page<CommentResponseDTO>> getCommentsByStatus(
             @PathVariable String status,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
@@ -107,7 +105,7 @@ public class CommentController {
     }
 
     @GetMapping("/search")
-    public ResponseEntity<Page<CommentEntity>> searchCommentsByContent(
+    public ResponseEntity<Page<CommentResponseDTO>> searchCommentsByContent(
             @RequestParam String query,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
@@ -117,12 +115,11 @@ public class CommentController {
     }
 
     @GetMapping("/popular")
-    public ResponseEntity<List<CommentEntity>> getPopularComments(
+    public ResponseEntity<List<CommentResponseDTO>> getPopularComments(
             @RequestParam String targetId,
             @RequestParam String targetType,
             @RequestParam(defaultValue = "5") int limit) {
 
-        return ResponseEntity.ok(commentService.getPopularComments(
-                new ObjectId(targetId), targetType, limit));
+        return ResponseEntity.ok(commentService.getPopularComments(targetId, targetType, limit));
     }
 }

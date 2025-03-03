@@ -18,12 +18,14 @@ public interface TagRepository extends MongoRepository<TagEntity, String> {
 
   Optional<TagEntity> findBySlug(String slug);
 
-  Page<TagEntity> findByIsActiveTrue(Pageable pageable);
-
   Page<TagEntity> findByNameContainingIgnoreCase(String query, Pageable pageable);
 
   List<TagEntity> findAllByOrderByUsageCountDesc(Pageable pageable);
 
   List<TagEntity> findByUsageCountGreaterThanEqual(int threshold);
+
+  Page<TagEntity> findByIsActiveTrue(Pageable pageable);
+
+  Optional<TagEntity> findByIsActiveTrue();
 
 }
