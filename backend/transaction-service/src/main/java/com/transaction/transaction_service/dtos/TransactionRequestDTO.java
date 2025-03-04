@@ -5,8 +5,8 @@ import lombok.*;
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class TransactionRequestDTO {
     private String userId;
-    private String novelId;
-    private String chapterId;
+    private String itemType;
+    private String itemId;
     private double price;
     private String paymentMethod;
 }

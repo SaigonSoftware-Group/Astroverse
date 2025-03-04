@@ -1,0 +1,53 @@
+
+### POST request to create a new transaction for purchasing a chapter
+POST http://localhost:8080/api/v1/transaction
+Content-Type: application/json
+
+{
+  "userId": "duynguyen38",
+  "itemType": "chapter",
+  "itemId": "chapter789",
+  "price": 100,
+  "paymentMethod": "zalo_pay"
+}
+
+### POST request to create a new transaction for purchasing a premium subscription
+POST http://localhost:8080/api/v1/transaction
+Content-Type: application/json
+
+{
+  "userId": "duynguyen38",
+  "itemType": "premium",
+  "itemId": "premium_subscription",
+  "price": 5000,
+  "paymentMethod": "credit_card"
+}
+
+### POST request but missing payment method
+POST http://localhost:8080/api/v1/transaction
+Content-Type: application/json
+
+{
+  "userId": "duynguyen38",
+  "itemType": "chapter",
+  "itemId": "chapter789",
+  "price": 1000
+}
+
+
+
+### GET request to fetch all transaction by userID
+GET http://localhost:8080/api/v1/transaction/user/duynguyen38
+
+### Get transaction by not exist ID --> 400 Bad request
+GET http://localhost:8080/api/v1/transaction/txn001
+
+### Get all transactions with PENDING status
+GET http://localhost:8080/api/v1/transaction/status/PENDING
+
+
+### PUT request to update transaction status
+PUT http://localhost:8080/api/v1/transaction/{transactionID}?status=SUCCESS
+
+### DELETE request to remove transaction by ID
+DELETE http://localhost:8080/api/v1/transaction/{transactionId}

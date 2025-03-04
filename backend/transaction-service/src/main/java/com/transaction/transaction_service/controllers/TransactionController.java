@@ -26,6 +26,7 @@ public class TransactionController {
     
     private final TransactionService transactionService;
 
+
     @PostMapping
     public ApiResponse<TransactionResponseDTO> createTransaction(@RequestBody TransactionRequestDTO request) {
         TransactionResponseDTO response = transactionService.createTransaction(request);
@@ -38,13 +39,15 @@ public class TransactionController {
         return new ApiResponse<>(true, "Transaction retrieved successfully", transaction);
     }
 
+    // Get all transactions of a user
     @GetMapping("/user/{userId}")
     public ApiResponse<List<Transaction>> getTransactionByUser(@PathVariable String userId){
         List<Transaction> transactions = transactionService.getTransactionByUser(userId);
         return new ApiResponse<>(true, "User Transactions retrieved successfully", transactions);
     }
 
-        @GetMapping("/status/{status}")
+
+    @GetMapping("/status/{status}")
     public ApiResponse<List<Transaction>> getTransactionsByStatus(@PathVariable String status) {
         List<Transaction> transactions = transactionService.getTransactionsByStatus(status);
         return new ApiResponse<>(true, "Transactions by status retrieved", transactions);

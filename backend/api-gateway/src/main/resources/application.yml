@@ -35,7 +35,7 @@ spring:
         - id: transaction-service
           uri: lb://transaction-service
           predicates:
-            - Path=/api/v1/transaction/**
+            - Path=/api/v1/transaction/**, /api/v1/premium/**
 eureka:
   client:
     register-with-eureka: true
