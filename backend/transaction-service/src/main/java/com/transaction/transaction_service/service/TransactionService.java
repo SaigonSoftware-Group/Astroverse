@@ -24,11 +24,29 @@ public class TransactionService {
 
     @Transactional
     public TransactionResponseDTO createTransaction(TransactionRequestDTO request){
-    
+        
+
+        if (request.getItemType() == null || request.getItemType().isEmpty()) {
+            throw new TransactionException("Item type is required");
+        }
+
+        if (request.getItemId() == null || request.getItemId().isEmpty()) {
+            throw new TransactionException("Item id is required");
+        }
+
+        if (request.getPrice() <= 0) {
+            throw new TransactionException("Price must be greater than 0");
+        }
+
+        if (request.getPaymentMethod() == null || request.getPaymentMethod().isEmpty()) {
+            throw new TransactionException("Payment method is required");
+        }
+
+
         Transaction transaction = Transaction.builder()
             .userId(request.getUserId())
-            .novelId(request.getNovelId())
-            .chapterId(request.getChapterId())
+            .itemType(request.getItemType())
+            .itemId(request.getItemId())
             .price(request.getPrice())
             .paymentMethod(request.getPaymentMethod())
             .status("PENDING")

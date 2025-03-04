@@ -18,12 +18,12 @@ import lombok.NoArgsConstructor;
 public class Transaction {
     
     @Id
-    private String id;
-    private String userId;
-    private String novelId;
-    private String chapterId;
-    private double price;
-    private String paymentMethod;
-    private String status;
-    private LocalDateTime timestamp;  
+    private String id; // Transaction Id
+    private String userId; // User who made the purchaes
+    private String itemType; // "chapter" or "premium"
+    private String itemId; // ID of the purchased item (chapter123, sub_monthly)
+    private double price; //
+    private String paymentMethod; // Zalo_pay
+    private String status; // PENDING; SUCCESS; FAILED
+    private LocalDateTime timestamp; // Time of transaction occurred
 }
