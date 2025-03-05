@@ -8,12 +8,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.account.account_service.dtos.AccountDTO;
-import com.account.account_service.exceptions.EntityNotFoundException;
-import com.account.account_service.responses.CustomResponse;
 import com.account.account_service.services.AccountService;
 import com.account.account_service.services.RoleService;
 
-import io.swagger.annotations.ApiOperation;
 
 import java.util.List;
 

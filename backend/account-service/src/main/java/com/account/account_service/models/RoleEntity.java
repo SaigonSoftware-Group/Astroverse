@@ -32,11 +32,14 @@ public class RoleEntity {
     private String roleId;
 
     @Indexed(unique = true)
-    private String name;
+    private String roleName;
+
     @Size(max = 255)
     private String description;
+
     @Builder.Default
     private Date created = DateUtil.getCurrentByTimeZone(ZoneId.of("UTC"));
+
     @Builder.Default
     private Date updated = DateUtil.getCurrentByTimeZone(ZoneId.of("UTC"));
 }

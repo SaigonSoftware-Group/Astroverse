@@ -10,6 +10,7 @@ spring:
     mongodb:
       uri: mongodb://root:12345@db:27017/accountServiceDatabase?authSource=admin
       authentication-database: admin
+      auto-index-creation: true
 
 management:
   endpoints:

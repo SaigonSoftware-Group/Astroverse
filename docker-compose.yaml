@@ -29,6 +29,8 @@ services:
     volumes:
       - mongodb_data:/data/db
       - ./docker/${ENVIRONMENT}/${PROJECT_NAME}_database/init/initdb.js:/docker-entrypoint-initdb.d/initdb.js
+    ports:
+      - "27017:27017"
   gw:
     build:
       context: ./
@@ -47,15 +49,15 @@ services:
     ports:
       - "8080:8080"
     depends_on:
-      # asv:
-      #   condition: service_healthy
-      #   restart: true
+      asv:
+        condition: service_healthy
+        restart: true
       # bsv:
       #   condition: service_healthy
       #   restart: true
-      ctsv:
-        condition: service_healthy
-        restart: true
+      # ctsv:
+      #   condition: service_healthy
+      #   restart: true
       # rsv:
       #   condition: service_healthy
       #   restart: true
