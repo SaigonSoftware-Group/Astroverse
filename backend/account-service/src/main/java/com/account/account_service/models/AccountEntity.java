@@ -1,5 +1,6 @@
 package com.account.account_service.models;
 
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Date;
 // import java.util.List;
@@ -8,14 +9,21 @@ import java.util.List;
 import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.CompoundIndex;
+import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import com.account.account_service.enums.AccountLevel;
 import com.account.account_service.enums.AccountStatus;
-// import com.account.account_service.models.dependence.BasicInfoEntity;
-// import com.account.account_service.models.dependence.SettingEntity;
-// import com.account.account_service.models.dependence.WalletEntity;
+import com.account.account_service.models.dependence.BasicInfoEntity;
+import com.account.account_service.models.dependence.SettingEntity;
+import com.account.account_service.models.dependence.WalletEntity;
+import com.account.account_service.utils.DateUtil;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -31,25 +39,45 @@ public class AccountEntity {
     @Id
     private ObjectId id;
 
-    @Id
+    @Indexed(unique = true)
     private String accountID;
 
-    // private BasicInfoEntity basicInfo;
+    @Valid
+    private BasicInfoEntity basicInfo;
 
-    // private SettingEntity setting;
+    @Valid
+    private SettingEntity setting;
 
-    // private WalletEntity wallet;
+    @Valid
+    private WalletEntity wallet;
 
+    @Indexed(unique = true)
+    @Email
+    @NotNull
+    @NotEmpty
     private String email;
 
+    @NotNull
+    @NotEmpty
+    @Size(min = 6, max = 20)
+    @Indexed(unique = true)
     private String username;
 
+    @Size(min = 8, max = 20)
+    @NotNull
+    @NotEmpty
     private String password;
 
+    @NotEmpty
+    @NotNull
+    @Size(min = 2, max = 20)
     private String alias;
 
-    private Date created;
-    private Date updated;
+    @Builder.Default
+    private Date created = DateUtil.getCurrentByTimeZone(ZoneId.of("UTC"));
+
+    @Builder.Default
+    private Date updated = DateUtil.getCurrentByTimeZone(ZoneId.of("UTC"));
     private Date birthDate;
     private Date lastLogin;
 
@@ -65,14 +93,17 @@ public class AccountEntity {
     @Builder.Default
     private List<ObjectId> roleIdList = new ArrayList<>();
 
-    // @Builder.Default
-    // private List<ObjectId> favList = new ArrayList<>();
+    @Builder.Default
+    private List<ObjectId> favList = new ArrayList<>();
 
-    // @Builder.Default
-    // private List<ObjectId> historyList = new ArrayList<>();
+    @Builder.Default
+    private List<ObjectId> historyList = new ArrayList<>();
 
-    // @Builder.Default
-    // private List<ObjectId> publishedList = new ArrayList<>();
+    @Builder.Default
+    private List<ObjectId> publishedList = new ArrayList<>();
+
+    @Builder.Default
+    private List<ObjectId> draftList = new ArrayList<>();
 
     @Builder.Default
     private List<String> oldRefreshTokenList = new ArrayList<>();

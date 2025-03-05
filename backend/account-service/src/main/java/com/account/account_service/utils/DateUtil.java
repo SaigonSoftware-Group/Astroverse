@@ -5,16 +5,14 @@ import java.time.ZoneId;
 import java.util.Date;
 
 public class DateUtil {
-    private static final ZoneId ZONE_BANGKOK = ZoneId.of("Asia/Bangkok");
-
-    public static Date getCurrentGMT7Date() {
-        return Date.from(ZonedDateTime.now(ZONE_BANGKOK).toInstant());
-    }
-
-    public static Date convertToGMT7Date(Date date) {
+    public static Date convertToTimeZone(ZoneId zoneId, Date date) {
         if (date == null) return null;
         return Date.from(date.toInstant()
-                           .atZone(ZONE_BANGKOK)
+                           .atZone(zoneId)
                            .toInstant());
+    }
+
+    public static Date getCurrentByTimeZone(ZoneId zoneId) {
+        return Date.from(ZonedDateTime.now(zoneId).toInstant());
     }
 }
