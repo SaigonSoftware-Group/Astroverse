@@ -2,7 +2,10 @@ package com.content.content_service.services;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
+import org.bson.types.ObjectId;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -15,8 +18,13 @@ import com.content.content_service.dtos.NovelDTO.NovelBaseDTO;
 import com.content.content_service.dtos.NovelDTO.NovelCreateDTO;
 import com.content.content_service.dtos.NovelDTO.NovelResponseDTO;
 import com.content.content_service.exceptions.DuplicateResourceException;
+import com.content.content_service.models.GenreEntity;
 import com.content.content_service.models.NovelEntity;
+import com.content.content_service.models.TagEntity;
+import com.content.content_service.repositories.ChapterRepository;
+import com.content.content_service.repositories.GenreRepository;
 import com.content.content_service.repositories.NovelRepository;
+import com.content.content_service.repositories.TagRepository;
 import com.content.content_service.mappers.NovelMapper;
 
 import lombok.RequiredArgsConstructor;
@@ -28,6 +36,9 @@ import lombok.extern.slf4j.Slf4j;
 public class NovelService {
   private final NovelRepository novelRepository;
   private final NovelMapper novelMapper;
+  private final ChapterRepository chapterRepository;
+  private final TagRepository tagRepository;
+  private final GenreRepository genreRepository;
 
   // Author operations//
   public NovelResponseDTO createNovel(NovelCreateDTO dto) {
@@ -56,6 +67,15 @@ public class NovelService {
     novel.setViewsThisMonth(0);
     novel.setViewsThisYear(0);
 
+    // Process tags and genres if they exist in the DTO
+    if (dto.getTagList() != null && !dto.getTagList().isEmpty()) {
+      novel.setTagList(createFromTagList(dto.getTagList()));
+    }
+
+    if (dto.getGenreList() != null && !dto.getGenreList().isEmpty()) {
+      novel.setGenreList(createFromGenreList(dto.getGenreList()));
+    }
+
     log.info("Creating new novel: {}", novel.getTitle());
     NovelEntity savedNovel = novelRepository.save(novel);
     return novelMapper.toResponseDTO(savedNovel);
@@ -79,7 +99,7 @@ public class NovelService {
 
     // Update entity fields from DTO (only non-null fields)
     novelMapper.updateEntityFromDTO(dto, existing);
-    
+
     // Special case: update slug if title changed
     if (dto.getTitle() != null && !dto.getTitle().trim().isEmpty()) {
       existing.setSlug(generateSlug(dto.getTitle()));
@@ -87,10 +107,10 @@ public class NovelService {
 
     // Always update timestamp
     existing.setUpdated(new Date());
-    
+
     log.info("Partially updating novel with ID: {}", id);
     return novelMapper.toResponseDTO(novelRepository.save(existing));
-}
+  }
 
   // User operations //
   public NovelResponseDTO getNovelById(String id) {
@@ -109,7 +129,8 @@ public class NovelService {
 
   // Pagination
   public Page<NovelResponseDTO> getNovelsPaginated(Pageable pageable) {
-    return convertToResponseDTOPage(novelRepository.findAll(pageable));
+    Page<NovelEntity> novelPage = novelRepository.findAll(pageable);
+    return enrichNovelPageWithGenreAndTagNames(convertToResponseDTOPage(novelPage));
   }
 
   public List<NovelResponseDTO> searchNovels(String keyword) {
@@ -121,29 +142,39 @@ public class NovelService {
     return convertToResponseDTOList(novelRepository.findByTitleContainingOrDescriptionContaining(keyword, keyword));
   }
 
-  public List<NovelResponseDTO> getNovelsByGenre(String genreId) {
-    if (genreId == null || genreId.trim().isEmpty()) {
-      throw new ValidationException("Genre ID cannot be empty");
+  public Page<NovelResponseDTO> getNovelsByGenrePaginated(String genreName, Pageable pageable) {
+    if (genreName == null || genreName.trim().isEmpty()) {
+        throw new ValidationException("Genre name cannot be empty");
     }
+    
+    // Find the genre entity first to verify it exists
+    Optional<GenreEntity> genre = genreRepository.findByNameIgnoreCase(genreName);
+    if (genre.isEmpty()) {
+        throw new ResourceNotFoundException("Genre", "name", genreName);
+    }
+    
+    log.info("Finding novels by genre: {}", genreName);
+    Page<NovelEntity> novelPage = novelRepository.findByGenreListContaining(genre.get().getId(), pageable);
+    
+    // Convert to DTOs and enrich with genre and tag names
+    return enrichNovelPageWithGenreAndTagNames(convertToResponseDTOPage(novelPage));
+}
 
-    return convertToResponseDTOList(novelRepository.findByGenreListContaining(genreId));
-  }
-
-  public List<NovelResponseDTO> getNovelsByAuthor(String authorId) {
+  public Page<NovelResponseDTO> getNovelsByAuthor(String authorId, Pageable pageable) {
     if (authorId == null || authorId.trim().isEmpty()) {
       throw new ValidationException("Author ID cannot be empty");
     }
 
-    return convertToResponseDTOList(novelRepository.findByAuthorId(authorId));
+    return convertToResponseDTOPage(novelRepository.findByAuthorId(new ObjectId(authorId), pageable));
   }
 
-  public List<NovelResponseDTO> getRecentUpdates(int limit) {
-    return convertToResponseDTOList(novelRepository.findTopByOrderByUpdatedDesc(PageRequest.of(0, limit)));
+  public Page<NovelResponseDTO> getRecentUpdates(int limit) {
+    return convertToResponseDTOPage(novelRepository.findTopByOrderByUpdatedDesc(PageRequest.of(0, limit)));
   }
 
   // Trending and popularity
-  public List<NovelResponseDTO> getTrendingNovels() {
-    return convertToResponseDTOList(novelRepository.findTop10ByOrderByTotalViewsDesc());
+  public Page<NovelResponseDTO> getTrendingNovels(Pageable pageable) {
+    return convertToResponseDTOPage(novelRepository.findTopByOrderByTotalViewsDesc(pageable));
   }
 
   // Get hot novels by day
@@ -228,8 +259,8 @@ public class NovelService {
 
     NovelEntity novel = novelRepository.findOneById(id)
         .orElseThrow(() -> new ResourceNotFoundException("Novel", "id", id));
-
     novelRepository.delete(novel);
+    chapterRepository.deleteByNovelId(new ObjectId(id));
     log.info("Novel deleted: {}", id);
     return true;
   }
@@ -258,5 +289,152 @@ public class NovelService {
   public Page<NovelResponseDTO> convertToResponseDTOPage(Page<NovelEntity> novelPage) {
     return novelPage.map(novelMapper::toResponseDTO);
   }
+
+  private List<ObjectId> createFromTagList(List<String> tagNames) {
+    if (tagNames == null || tagNames.isEmpty()) {
+      return List.of();
+    }
+
+    List<TagEntity> tags = tagNames.stream()
+        .map(name -> {
+          if (name == null || name.trim().isEmpty()) {
+            throw new ValidationException("Tag name cannot be empty");
+          }
+          Optional<TagEntity> existingTag = tagRepository.findByNameIgnoreCase(name);
+
+          if (existingTag.isPresent()) {
+            TagEntity tag = existingTag.get();
+            tag.setUsageCount(tag.getUsageCount() + 1);
+            return tag;
+          } else {
+            TagEntity newTag = TagEntity.builder()
+                .name(name)
+                .slug(generateSlug(name))
+                .usageCount(1)
+                .isActive(true)
+                .created(new Date())
+                .updated(new Date())
+                .build();
+            return newTag;
+          }
+        }).toList();
+
+    List<TagEntity> savedTags = tagRepository.saveAll(tags);
+    log.info("Processed {} tags for novel", savedTags.size());
+
+    // Extract just the IDs for the novel
+    return savedTags.stream()
+        .map(TagEntity::getId)
+        .collect(Collectors.toList());
+  }
+
+  private List<ObjectId> createFromGenreList(List<String> genreNames) {
+    if (genreNames == null || genreNames.isEmpty()) {
+      return List.of();
+    }
+
+    List<GenreEntity> genres = genreNames.stream()
+        .map(name -> {
+          if (name == null || name.trim().isEmpty()) {
+            throw new ValidationException("Genre name cannot be empty");
+          }
+
+          Optional<GenreEntity> existingGenre = genreRepository.findByNameIgnoreCase(name);
+          if (existingGenre.isPresent()) {
+            return existingGenre.get();
+          } else {
+            GenreEntity newGenre = GenreEntity.builder()
+                .name(name)
+                .slug(generateSlug(name))
+                .isActive(true)
+                .created(new Date())
+                .updated(new Date())
+                .build();
+            return genreRepository.save(newGenre);
+          }
+        }).toList();
+
+    log.info("Processed {} genres for novel", genres.size());
+
+    // Extract just the IDs for the novel
+    return genres.stream()
+        .map(genre -> genre.getId())
+        .collect(Collectors.toList());
+  }
+
+  public List<NovelResponseDTO> enrichNovelListWithGenreAndTagNames(List<NovelResponseDTO> novels) {
+    if (novels == null || novels.isEmpty()) {
+      return List.of();
+    }
+
+    return novels.stream()
+        .map(novel -> {
+          // Process genre IDs
+          if (novel.getGenreList() != null && !novel.getGenreList().isEmpty()) {
+            List<String> genreNames = novel.getGenreList().stream()
+                .map(genreId -> {
+                  Optional<GenreEntity> genre = genreRepository.findById(genreId);
+                  return genre.map(GenreEntity::getName).orElse("Unknown Genre");
+                })
+                .collect(Collectors.toList());
+            novel.setGenreList(genreNames);
+          } else {
+            novel.setGenreList(List.of());
+          }
+
+          // Process tag IDs
+          if (novel.getTagList() != null && !novel.getTagList().isEmpty()) {
+            List<String> tagNames = novel.getTagList().stream()
+                .map(tagId -> {
+                  Optional<TagEntity> tag = tagRepository.findById(tagId);
+                  return tag.map(TagEntity::getName).orElse("Unknown Tag");
+                })
+                .collect(Collectors.toList());
+            novel.setTagList(tagNames);
+          } else {
+            novel.setTagList(List.of());
+          }
+
+          return novel;
+        })
+        .collect(Collectors.toList());
+  }
+  public Page<NovelResponseDTO> enrichNovelPageWithGenreAndTagNames(Page<NovelResponseDTO> novelPage) {
+    if (novelPage == null || novelPage.isEmpty()) {
+        return Page.empty();
+    }
+    
+    // Map each novel in the page, keeping pagination metadata intact
+    return novelPage.map(novel -> {
+        // Process genre IDs
+        if (novel.getGenreList() != null && !novel.getGenreList().isEmpty()) {
+            List<String> genreNames = novel.getGenreList().stream()
+                .map(genreId -> {
+                    Optional<GenreEntity> genre = genreRepository.findById(genreId);
+                    return genre.map(GenreEntity::getName).orElse("Unknown Genre");
+                })
+                .collect(Collectors.toList());
+            novel.setGenreList(genreNames);
+        } else {
+            novel.setGenreList(List.of());
+        }
+        
+        // Process tag IDs
+        if (novel.getTagList() != null && !novel.getTagList().isEmpty()) {
+            List<String> tagNames = novel.getTagList().stream()
+                .map(tagId -> {
+                    Optional<TagEntity> tag = tagRepository.findById(tagId);
+                    return tag.map(TagEntity::getName).orElse("Unknown Tag");
+                })
+                .collect(Collectors.toList());
+            novel.setTagList(tagNames);
+        } else {
+            novel.setTagList(List.of());
+        }
+        
+        return novel;
+    });
+}
+
 
 }

@@ -19,7 +19,7 @@ import lombok.NoArgsConstructor;
 public class ChapterEntity {
   @Id
   private ObjectId id;
-  private ObjectId storyId;
+  private ObjectId novelId;
 
   private String title;
   private String altTitle;

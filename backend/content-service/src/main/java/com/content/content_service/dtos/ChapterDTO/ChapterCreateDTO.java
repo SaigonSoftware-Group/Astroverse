@@ -14,8 +14,8 @@ import jakarta.validation.constraints.Size;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ChapterCreateDTO extends ChapterBaseDTO {
-    @NotBlank(message = "Story ID is required")
-    private String storyId;
+    @NotBlank(message = "Novel ID is required")
+    private String novelId;
     
     @NotBlank(message = "Title is required")
     @Size(max = 255, message = "Title must be less than 255 characters")

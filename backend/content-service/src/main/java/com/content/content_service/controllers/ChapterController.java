@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import com.content.content_service.dtos.ChapterDTO.ChapterBaseDTO;
 import com.content.content_service.dtos.ChapterDTO.ChapterCreateDTO;
 import com.content.content_service.dtos.ChapterDTO.ChapterResponseDTO;
+import com.content.content_service.dtos.ChapterDTO.ChapterSummaryDTO;
 import com.content.content_service.services.ChapterService;
 
 import jakarta.validation.Valid;
@@ -33,9 +34,9 @@ public class ChapterController {
         return ResponseEntity.ok(chapterService.getChapterById(id));
     }
 
-    @GetMapping("/story/{storyId}")
-    public ResponseEntity<List<ChapterResponseDTO>> getAllChaptersByStoryId(@PathVariable String storyId) {
-        return ResponseEntity.ok(chapterService.getChaptersByStoryId(storyId));
+    @GetMapping("/novel/{novelId}")
+    public ResponseEntity<List<ChapterSummaryDTO>> getAllChaptersByStoryId(@PathVariable String novelId) {
+        return ResponseEntity.ok(chapterService.getChaptersByNovelId(novelId));
     }
 
     @PutMapping("/{id}")
@@ -61,11 +62,11 @@ public class ChapterController {
         return ResponseEntity.ok(chapterService.incrementViewCount(id));
     }
 
-    @GetMapping("/story/{storyId}/status/{status}")
+    @GetMapping("/novel/{novelId}/status/{status}")
     public ResponseEntity<List<ChapterResponseDTO>> getChaptersByStatus(
-            @PathVariable String storyId,
+            @PathVariable String novelId,
             @PathVariable String status) {
-        return ResponseEntity.ok(chapterService.getChaptersByStatus(storyId, status));
+        return ResponseEntity.ok(chapterService.getChaptersByStatus(novelId, status));
     }
 
     @PatchMapping("/{id}/premium/{isPremium}")
@@ -86,21 +87,21 @@ public class ChapterController {
         return ResponseEntity.ok(chapterService.getPopularChapters(limit));
     }
 
-    @PutMapping("/story/{storyId}/reorder")
+    @PutMapping("/novel/{novelId}/reorder")
     public ResponseEntity<Void> updateChaptersOrder(
-            @PathVariable String storyId,
+            @PathVariable String novelId,
             @RequestBody List<String> chapterIds) {
         chapterService.updateChaptersOrder(chapterIds);
         return ResponseEntity.noContent().build();
     }
 
-    @GetMapping("/story/{storyId}/first")
-    public ResponseEntity<ChapterResponseDTO> getFirstChapter(@PathVariable String storyId) {
-        return ResponseEntity.ok(chapterService.getFirstChapter(storyId));
+    @GetMapping("/novel/{novelId}/first")
+    public ResponseEntity<ChapterResponseDTO> getFirstChapter(@PathVariable String novelId) {
+        return ResponseEntity.ok(chapterService.getFirstChapter(novelId));
     }
 
-    @GetMapping("/story/{storyId}/last")
-    public ResponseEntity<ChapterResponseDTO> getLastChapter(@PathVariable String storyId) {
-        return ResponseEntity.ok(chapterService.getLastChapter(storyId));
+    @GetMapping("/novel/{novelId}/last")
+    public ResponseEntity<ChapterResponseDTO> getLastChapter(@PathVariable String novelId) {
+        return ResponseEntity.ok(chapterService.getLastChapter(novelId));
     }
 }

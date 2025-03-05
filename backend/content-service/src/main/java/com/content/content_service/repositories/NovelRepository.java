@@ -2,10 +2,10 @@ package com.content.content_service.repositories;
 
 import java.util.List;
 import java.util.Optional;
-
 import org.bson.types.ObjectId;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.data.mongodb.repository.Query;
 
@@ -19,14 +19,14 @@ public interface NovelRepository extends MongoRepository<NovelEntity, ObjectId> 
   // Find novel methods
   List<NovelEntity> findByTitleContainingOrDescriptionContaining(String title, String description);
 
-  List<NovelEntity> findByGenreListContaining(String genreId);
+  Page<NovelEntity> findByGenreListContaining(ObjectId genreId, Pageable pageable);
 
-  List<NovelEntity> findByAuthorId(String authorId);
+  Page<NovelEntity> findByAuthorId(ObjectId authorId, Pageable pageable);
 
-  List<NovelEntity> findTop10ByOrderByTotalViewsDesc();
+  Page<NovelEntity> findTopByOrderByTotalViewsDesc(Pageable pageable);
 
   // Recent update novels method
-  List<NovelEntity> findTopByOrderByUpdatedDesc(PageRequest pageRequest);
+  Page<NovelEntity> findTopByOrderByUpdatedDesc(PageRequest pageRequest);
 
   // Hot novels methods
   Page<NovelEntity> findTopByOrderByViewsTodayDesc(PageRequest pageRequest);
