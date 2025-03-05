@@ -4,10 +4,10 @@ POST http://localhost:8080/api/v1/chapter
 Content-Type: application/json
 
 {
-  "novelId": "67c7cb182bd11e29b3ad0507",
-  "title": "Chapter 4: A New Beginning",
+  "novelId": "67c86f2472619318133db902",
+  "title": "Chapter 3: A New Beginning",
   "content": "Once upon a time in a galaxy far, far away... The stars were shining brightly.",
-  "chapterNumber": 4,
+  "chapterNumber": 3,
   "status": "DRAFT",
   "isPremium": false
 }
@@ -58,7 +58,6 @@ PATCH http://localhost:8080/api/v1/chapter/67c81f468ac992241736ead3/view
 ### Get chapters by status
 GET http://localhost:8080/api/v1/chapter/novel/67c7cb182bd11e29b3ad0507/status/PUBLISHED
 ### Search chapters by title
-/// FAILED
 GET http://localhost:8080/api/v1/chapter/search?query=Beginning
 ### Get popular 
 GET http://localhost:8080/api/v1/chapter/popular?limit=5

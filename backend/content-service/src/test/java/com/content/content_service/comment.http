@@ -4,8 +4,8 @@ Content-Type: application/json
 
 {
   "content": "This is a great chapter! I really enjoyed the character development.",
-  "authorId": ":id",
-  "targetId": ":id",
+  "authorId": "65f45a7812c123456789abcd",
+  "targetId": "67c86f7e72619318133db905",
   "targetType": "CHAPTER"
 }
 
@@ -15,35 +15,35 @@ Content-Type: application/json
 
 {
   "content": "I agree with your comment!",
-  "authorId": ":id",
-  "targetId": ":id",
+  "authorId": "65f45a7812c123456789abcd",
+  "targetId": "67c86f7e72619318133db905",
   "targetType": "CHAPTER",
-  "parentCommentId": ":id"
+  "parentCommentId": "67c86fc872619318133db908"
 }
 ### Update a comment
-PUT http://localhost:8080/api/v1/comment/:id
+PUT http://localhost:8080/api/v1/comment/67c86fe272619318133db909
 Content-Type: application/json
 
 {
   "content": "I've edited my original comment to provide more feedback."
 }
 ### Get comment by ID
-GET http://localhost:8080/api/v1/comment/:id
+GET http://localhost:8080/api/v1/comment/67c86fe272619318133db909
 
 ### Get comments for a specific target (e.g., a chapter)
-GET http://localhost:8080/api/v1/comment/target/:id/type/CHAPTER?page=0&size=20&sort=created&direction=desc
+GET http://localhost:8080/api/v1/comment/target/67c86f7e72619318133db905/type/CHAPTER?page=0&size=20&sort=created&direction=desc
 
 ### Get replies for a specific comment
-GET http://localhost:8080/api/v1/comment/:id/replies?page=0&size=10
+GET http://localhost:8080/api/v1/comment/67c86fc872619318133db908/replies?page=0&size=10
 
 ### Delete a comment
 DELETE http://localhost:8080/api/v1/comment/:id
 
 ### Like a comment
-PATCH http://localhost:8080/api/v1/comment/:id/like
+PATCH http://localhost:8080/api/v1/comment/67c86fe272619318133db909/like
 
 ### Unlike a comment
-PATCH http://localhost:8080/api/v1/comment/:id/unlike
+PATCH http://localhost:8080/api/v1/comment/67c86fe272619318133db909/unlike
 
 ### Flag a comment as inappropriate
 PATCH http://localhost:8080/api/v1/comment/:id/flag
