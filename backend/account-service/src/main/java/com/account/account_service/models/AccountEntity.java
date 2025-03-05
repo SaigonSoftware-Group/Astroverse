@@ -7,6 +7,7 @@ import java.util.Date;
 import java.util.List;
 
 import org.bson.types.ObjectId;
+import org.hibernate.validator.constraints.Length;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.CompoundIndex;
 import org.springframework.data.mongodb.core.index.Indexed;
@@ -40,7 +41,8 @@ public class AccountEntity {
     private ObjectId id;
 
     @Indexed(unique = true)
-    private String accountID;
+    @Size(min = 8, max = 8)
+    private String accountId;
 
     @Valid
     private BasicInfoEntity basicInfo;
@@ -59,7 +61,7 @@ public class AccountEntity {
 
     @NotNull
     @NotEmpty
-    @Size(min = 6, max = 20)
+    @Size(min = 8, max = 20)
     @Indexed(unique = true)
     private String username;
 
@@ -107,7 +109,7 @@ public class AccountEntity {
 
     @Builder.Default
     private List<String> oldRefreshTokenList = new ArrayList<>();
-    
+
     @Builder.Default
     private List<String> oldPasswordList = new ArrayList<>();
 }

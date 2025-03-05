@@ -1,6 +1,8 @@
 package com.account.account_service.repositories;
 
 import org.bson.types.ObjectId;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.data.mongodb.repository.Query;
 import org.springframework.data.mongodb.repository.Update;
@@ -8,40 +10,40 @@ import org.springframework.stereotype.Repository;
 
 import com.account.account_service.enums.AccountStatus;
 import com.account.account_service.models.AccountEntity;
-import com.mongodb.client.result.DeleteResult;
-import com.mongodb.client.result.UpdateResult;
+import com.account.account_service.models.dependence.WalletEntity;
 
+import java.sql.Date;
 import java.util.List;
 import java.util.Optional;
 
 @Repository
 public interface AccountRepository extends MongoRepository<AccountEntity, ObjectId> {
-    // save() is already provided by MongoRepository
     
-    // Custom queries using method naming conventions
-    List<AccountEntity> findByAliasContaining(String keyword);
+    Page<AccountEntity> findByAliasContaining(String keyword, Pageable pageable);
+    Page<AccountEntity> findByUsernameContaining(String keyword, Pageable pageable);
+    Page<AccountEntity> findByEmailContaining(String keyword, Pageable pageable);
+    Page<AccountEntity> findByCreatedBetween(Date from, Date to, Pageable pageable);
+    Page<AccountEntity> findByRoleIdListContaining(String roleId, Pageable pageable);
+
+    Optional<AccountEntity> findOneByAccountId(String accountId);
+    Optional<AccountEntity> findOneByUsername(String username);
+    Optional<AccountEntity> findOneByEmail(String email);
     
-    Optional<AccountEntity> findById(ObjectId id);
-    Optional<AccountEntity> findByUsername(String username);
-    Optional<AccountEntity> findByEmail(String email);
-    
-    // Custom update operations using @Query
     @Query("{ '_id' : ?0 }")
     @Update("{ '$set' : ?1 }")
-    UpdateResult updateById(ObjectId id, AccountEntity accountEntity);
+    void updateByAccountId(String accountId, AccountEntity accountEntity);
     
-    // Delete operations
-    DeleteResult deleteByUsername(String username);
-    DeleteResult deleteByEmail(String email);
-    // deleteAll() is already provided by MongoRepository
+    void deleteByUsername(String username);
+    void deleteByEmail(String email);
+    void deleteByAccountId(String accountId);
     
-    // Additional useful methods
     boolean existsByUsername(String username);
     boolean existsByEmail(String email);
     
-    // Find accounts by role
     List<AccountEntity> findByRoleIdListContaining(ObjectId roleId);
-    
-    // Count accounts by status
+    List<AccountEntity> findByWalletMeteorBalanceGreaterThan(Long balance);
+
+    WalletEntity getWalletByAccountId(String accountId);
+
     long countByStatus(AccountStatus status);
 }

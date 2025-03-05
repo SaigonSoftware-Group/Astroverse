@@ -1,90 +1,151 @@
 package com.account.account_service.services.impl;
 
-import java.util.List;
-
-import org.bson.types.ObjectId;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataAccessException;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
+
 import com.account.account_service.dtos.RoleDTO;
-import com.account.account_service.exceptions.DuplicateException;
+import com.account.account_service.exceptions.ApplicationException;
+import com.account.account_service.exceptions.business.DuplicateResourceException;
+import com.account.account_service.exceptions.technical.DatabaseException;
 import com.account.account_service.models.RoleEntity;
 import com.account.account_service.repositories.RoleRepository;
 import com.account.account_service.services.RoleService;
 
 @Service
 public class RoleServiceImpl implements RoleService {
+    private static final Logger LOGGER = LoggerFactory.getLogger(RoleServiceImpl.class);
 
     @Autowired
     private RoleRepository roleRepository;
-    private static final Logger LOGGER = LoggerFactory.getLogger(RoleServiceImpl.class);
 
     @Override
     public RoleDTO save(RoleDTO roleDTO) {
+        LOGGER.info("Creating new role with name: {}", roleDTO.getRoleName());
+
         try {
             return new RoleDTO(roleRepository.save(roleDTO.toRoleEntity()));
-        } catch (DuplicateException e) {
-            LOGGER.warn("Duplicate role creation attempted: {}", roleDTO.name());
-            return null;
+        } catch (DuplicateKeyException e){
+            LOGGER.error("Duplicate role name: {}", roleDTO.getRoleName(), e);
+            throw new DuplicateResourceException(RoleEntity.class, "roleName" , roleDTO.getRoleName());
         } catch (Exception e) {
-            LOGGER.error("Failed to save role in service layer: {}", roleDTO.name(), e);
-            return null;
+            LOGGER.error("Unexpected error while saving role: {}", roleDTO.getRoleName(), e);
+            throw new DatabaseException("Failed to save role");
         }
     }
 
-    @Override
-    public RoleDTO update(String id, RoleDTO roleDTO) {
-        try {
-            return new RoleDTO(roleRepository.updateOneById(new ObjectId(id), roleDTO.toRoleEntity()));
-        } catch (DuplicateException e) {
-            LOGGER.warn("Duplicate role update attempted: {}", roleDTO.name());
-            return null;
-        } catch (IllegalArgumentException e) {
-            LOGGER.error("Failed to save role in service layer: {}", roleDTO.name(), e);
-            return null;
-        }
-    }
+    // @Override
+    // public List<RoleDTO> findAll() {
+    // LOGGER.info("Fetching all roles");
+    // try {
+    // return roleRepository.findAll()
+    // .stream()
+    // .map(RoleDTO::new)
+    // .collect(Collectors.toList());
+    // } catch (Exception e) {
+    // LOGGER.error("Error fetching all roles", e);
+    // throw new RoleServiceException("Failed to fetch roles", e);
+    // }
+    // }
 
-    @Override
-    public List<RoleDTO> findAll() {
-        return roleRepository.findAll().stream().map(RoleDTO::new).toList();
-    }
+    // @Override
+    // public RoleDTO update(String id, RoleDTO roleDTO) {
+    // LOGGER.info("Updating role with ID: {}", id);
+    // try {
+    // if (!roleRepository.existsById(new ObjectId(id))) {
+    // throw new RoleNotFoundException("Role not found with id: " + id);
+    // }
 
-    @Override
-    public List<RoleDTO> findManyByRoleNameContain(String keyword) {
-        return roleRepository.findManyByRoleNameContain(keyword).stream().map(RoleDTO::new).toList();
-    }
+    // // Check if updated name conflicts with existing role
+    // if (!roleDTO.name().equals(findOneById(id).name()) &&
+    // existsByRoleName(roleDTO.name())) {
+    // throw new DuplicateRoleException("Role name '" + roleDTO.name() + "' already
+    // exists");
+    // }
 
-    @Override
-    public RoleDTO findOneById(String id) {
-        try {
-            return new RoleDTO(roleRepository.findOneById(new ObjectId(id)));
-        } catch (IllegalArgumentException e) {
-            return null;
-        }
-    }
+    // RoleEntity updatedRole = roleRepository.save(roleDTO.toRoleEntity());
+    // LOGGER.info("Role updated successfully: {}", id);
+    // return new RoleDTO(updatedRole);
+    // } catch (RoleNotFoundException | DuplicateRoleException e) {
+    // LOGGER.warn(e.getMessage());
+    // throw e;
+    // } catch (Exception e) {
+    // LOGGER.error("Error updating role: {}", id, e);
+    // throw new RoleServiceException("Failed to update role", e);
+    // }
+    // }
 
-    @Override
-    public RoleDTO findOneByRoleName(String name) {
-        RoleEntity role = roleRepository.findOneByRoleName(name);
-        return role == null ? null : new RoleDTO(role);
-    }
+    // @Override
+    // public long deleteAll() {
+    // LOGGER.warn("Deleting all roles - this operation cannot be undone");
+    // try {
+    // roleRepository.deleteAll();
+    // long count = roleRepository.count();
+    // LOGGER.info("All roles deleted successfully. Remaining count: {}", count);
+    // return count;
+    // } catch (Exception e) {
+    // LOGGER.error("Error deleting all roles", e);
+    // throw new RoleServiceException("Failed to delete all roles", e);
+    // }
+    // }
 
-    @Override
-    public long deleteAll() {
-        return roleRepository.deleteAll();
-    }
+    // @Override
+    // public List<RoleDTO> findManyByRoleNameContain(String keyword) {
+    // // TODO Auto-generated method stub
+    // throw new UnsupportedOperationException("Unimplemented method
+    // 'findManyByRoleNameContain'");
+    // }
 
-    @Override
-    public long deleteOneById(String id) {
-        try {
-            return roleRepository.deleteOneById(new ObjectId(id));
-        } catch (IllegalArgumentException e) {
-            return 0;
-        }
-    }
+    // @Override
+    // public RoleDTO findOneById(String id) {
+    // // TODO Auto-generated method stub
+    // throw new UnsupportedOperationException("Unimplemented method
+    // 'findOneById'");
+    // }
 
+    // @Override
+    // public RoleDTO findOneByRoleId(String roleId) {
+    // // TODO Auto-generated method stub
+    // throw new UnsupportedOperationException("Unimplemented method
+    // 'findOneByRoleId'");
+    // }
 
+    // @Override
+    // public RoleDTO findOneByRoleName(String roleName) {
+    // // TODO Auto-generated method stub
+    // throw new UnsupportedOperationException("Unimplemented method
+    // 'findOneByRoleName'");
+    // }
 
+    // @Override
+    // public Page<RoleDTO> findByRoleNameContaining(String keyword, Pageable
+    // pageable) {
+    // // TODO Auto-generated method stub
+    // throw new UnsupportedOperationException("Unimplemented method
+    // 'findByRoleNameContaining'");
+    // }
+
+    // @Override
+    // public long deleteOneById(String id) {
+    // // TODO Auto-generated method stub
+    // throw new UnsupportedOperationException("Unimplemented method
+    // 'deleteOneById'");
+    // }
+
+    // @Override
+    // public void deleteByRoleName(String roleName) {
+    // // TODO Auto-generated method stub
+    // throw new UnsupportedOperationException("Unimplemented method
+    // 'deleteByRoleName'");
+    // }
+
+    // @Override
+    // public boolean existsByRoleName(String roleName) {
+    // // TODO Auto-generated method stub
+    // throw new UnsupportedOperationException("Unimplemented method
+    // 'existsByRoleName'");
+    // }
 }
