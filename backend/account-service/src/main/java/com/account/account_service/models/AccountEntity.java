@@ -31,6 +31,9 @@ public class AccountEntity {
     @Id
     private ObjectId id;
 
+    @Id
+    private String accountID;
+
     // private BasicInfoEntity basicInfo;
 
     // private SettingEntity setting;

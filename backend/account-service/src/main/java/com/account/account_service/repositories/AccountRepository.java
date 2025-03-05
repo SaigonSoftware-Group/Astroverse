@@ -2,12 +2,17 @@ package com.account.account_service.repositories;
 
 import org.bson.types.ObjectId;
 import org.springframework.data.mongodb.repository.MongoRepository;
+import org.springframework.data.mongodb.repository.Query;
+import org.springframework.data.mongodb.repository.Update;
 import org.springframework.stereotype.Repository;
 
 import com.account.account_service.enums.AccountStatus;
 import com.account.account_service.models.AccountEntity;
+import com.mongodb.client.result.DeleteResult;
+import com.mongodb.client.result.UpdateResult;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface AccountRepository extends MongoRepository<AccountEntity, ObjectId> {
@@ -26,7 +31,8 @@ public interface AccountRepository extends MongoRepository<AccountEntity, Object
     UpdateResult updateById(ObjectId id, AccountEntity accountEntity);
     
     // Delete operations
-    long deleteById(ObjectId id);
+    DeleteResult deleteByUsername(String username);
+    DeleteResult deleteByEmail(String email);
     // deleteAll() is already provided by MongoRepository
     
     // Additional useful methods
