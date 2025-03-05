@@ -1,16 +1,17 @@
+### AUTHOR
 ### Create new novel
 POST http://localhost:8080/api/v1/novel
 Content-Type: application/json
 
 {
-  "title": "The Chronicles of Astroverse",
+  "title": "The Chronicles of Astroverse 6",
   "altTitle": "Astroverse Chronicles",
   "description": "A sprawling space epic that spans galaxies and millennia, following the journey of humanity as it reaches for the stars.",
   "source": "Original Work",
   "wordCount": 120000,
   "chapterCount": 42,
-  "genreList": [],
-  "tagList": [],
+  "genreList": ["Science Fiction", "Space Opera"],
+  "tagList": ["Guro", "Tragedy", "Space Battles", "Aliens", "Space Travel"],
   "language": "English",
   "status": "Ongoing",
   "targetAudience": "Adult",
@@ -19,9 +20,6 @@ Content-Type: application/json
   "publicationDate": "2025-01-15T00:00:00.000Z",
   "authorId": "65f45a7812c123456789abcd"  
 }
-### Get novel by ID
-GET http://localhost:8080/api/v1/novel/67c41ee2a76eba68a8f29bb4
-
 ### Update novel
 PATCH http://localhost:8080/api/v1/novel/67c41ee2a76eba68a8f29bb4
 Content-Type: application/json
@@ -33,34 +31,38 @@ Content-Type: application/json
 }
 
 ### Delete novel
-DELETE http://localhost:8080/api/v1/novel/:id
+DELETE http://localhost:8080/api/v1/novel/67c7cb522bd11e29b3ad050b
+
+### USER
+### Get novel by ID
+GET http://localhost:8080/api/v1/novel/67c7cb182bd11e29b3ad0507
 
 ### Get paginated novels (20 per page, first page)
 GET http://localhost:8080/api/v1/novel/paginated?page=0&size=20
 
 ### Search novels by keyword
-GET http://localhost:8080/api/v1/novel/search?keyword=Astral
+GET http://localhost:8080/api/v1/novel/search?keyword=space%20epic
 
 ### Get novels by genre
-GET http://localhost:8080/api/v1/novel/genre/:id
+GET http://localhost:8080/api/v1/novel/genre/Science%20Fiction?page=0&size=10&sort=totalViews,desc
 
 ### Get novels by author
-GET http://localhost:8080/api/v1/novel/author/:id
+GET http://localhost:8080/api/v1/novel/author/65f45a7812c123456789abcd
 
 ### Get trending novels
 GET http://localhost:8080/api/v1/novel/trending
 
 ### Get hot novels by day
-GET http://localhost:8080/api/v1/novel/hot/daily?limit=5
+GET http://localhost:8080/api/v1/novel/hot/daily?limit=10
 
 ### Get hot novels by week
-GET http://localhost:8080/api/v1/novel/hot/weekly?limit=5
+GET http://localhost:8080/api/v1/novel/hot/weekly?limit=10
 
 ### Get hot novels by year
-GET http://localhost:8080/api/v1/novel/hot/yearly?limit=5
+GET http://localhost:8080/api/v1/novel/hot/yearly?limit=10
 
 ### Increment view count
-POST http://localhost:8080/api/v1/novel/64a5b2e3f2b3c41d8a9e7f2a/view
+POST http://localhost:8080/api/v1/novel/67c7cb182bd11e29b3ad0507/view
 
 ### Get all novels
 GET http://localhost:8080/api/v1/novel

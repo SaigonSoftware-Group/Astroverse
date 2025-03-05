@@ -44,23 +44,27 @@ public class NovelController {
         return ResponseEntity.ok(novelService.searchNovels(keyword));
     }
 
-    @GetMapping("/genre/{genreId}")
-    public ResponseEntity<List<NovelResponseDTO>> getNovelsByGenre(@PathVariable String genreId) {
-        return ResponseEntity.ok(novelService.getNovelsByGenre(genreId));
+    @GetMapping("/genre/{genreName}")
+    public ResponseEntity<Page<NovelResponseDTO>> getNovelsByGenre(
+            @PathVariable String genreName,
+            @PageableDefault(size = 20) Pageable pageable) {
+        return ResponseEntity.ok(novelService.getNovelsByGenrePaginated(genreName, pageable));
     }
 
     @GetMapping("/author/{authorId}")
-    public ResponseEntity<List<NovelResponseDTO>> getNovelsByAuthor(@PathVariable String authorId) {
-        return ResponseEntity.ok(novelService.getNovelsByAuthor(authorId));
+    public ResponseEntity<Page<NovelResponseDTO>> getNovelsByAuthor(
+        @PathVariable String authorId,
+        @PageableDefault(size = 20) Pageable pageable) {
+        return ResponseEntity.ok(novelService.getNovelsByAuthor(authorId, pageable));
     }
 
     @GetMapping("/trending")
-    public ResponseEntity<List<NovelResponseDTO>> getTrendingNovels() {
-        return ResponseEntity.ok(novelService.getTrendingNovels());
+    public ResponseEntity<Page<NovelResponseDTO>> getTrendingNovels(@PageableDefault(size = 20) Pageable pageable) {
+        return ResponseEntity.ok(novelService.getTrendingNovels(pageable));
     }
 
     @GetMapping("/recent")
-    public ResponseEntity<List<NovelResponseDTO>> getRecentUpdates(@RequestParam(defaultValue = "10") int limit) {
+    public ResponseEntity<Page<NovelResponseDTO>> getRecentUpdates(@RequestParam(defaultValue = "10") int limit) {
         return ResponseEntity.ok(novelService.getRecentUpdates(limit));
     }
 
@@ -130,9 +134,9 @@ public class NovelController {
 
     // Author and Admin endpoints
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteNovel(@PathVariable String id) {
+    public ResponseEntity<String> deleteNovel(@PathVariable String id) {
         boolean deleted = novelService.deleteNovel(id);
-        return deleted ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
+        return deleted ? ResponseEntity.ok("Delete success") : ResponseEntity.notFound().build();
     }
 
     // Admin endpoints

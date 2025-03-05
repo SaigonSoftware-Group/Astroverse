@@ -6,6 +6,7 @@ import org.springframework.stereotype.Component;
 import com.content.content_service.dtos.ChapterDTO.ChapterBaseDTO;
 import com.content.content_service.dtos.ChapterDTO.ChapterCreateDTO;
 import com.content.content_service.dtos.ChapterDTO.ChapterResponseDTO;
+import com.content.content_service.dtos.ChapterDTO.ChapterSummaryDTO;
 import com.content.content_service.models.ChapterEntity;
 
 @Component
@@ -13,7 +14,7 @@ public class ChapterMapper {
 
     public ChapterEntity toEntity(ChapterCreateDTO dto) {
         return ChapterEntity.builder()
-                .storyId(new ObjectId(dto.getStoryId()))
+                .novelId(new ObjectId(dto.getNovelId()))
                 .title(dto.getTitle())
                 .altTitle(dto.getAltTitle())
                 .content(dto.getContent())
@@ -52,10 +53,26 @@ public class ChapterMapper {
     public ChapterResponseDTO toResponseDTO(ChapterEntity entity) {
         return ChapterResponseDTO.builder()
                 .id(entity.getId().toString())
-                .storyId(entity.getStoryId().toString())
+                .novelId(entity.getNovelId().toString())
                 .title(entity.getTitle())
                 .altTitle(entity.getAltTitle())
                 .content(entity.getContent())
+                .chapterNumber(entity.getChapterNumber())
+                .wordCount(entity.getWordCount())
+                .status(entity.getStatus())
+                .viewCount(entity.getViewCount())
+                .isPremium(entity.isPremium())
+                .created(entity.getCreated())
+                .updated(entity.getUpdated())
+                .build();
+    }
+
+    public ChapterSummaryDTO toSummaryDTO(ChapterEntity entity) {
+        return ChapterSummaryDTO.builder()
+                .id(entity.getId().toString())
+                .novelId(entity.getNovelId().toString())
+                .title(entity.getTitle())
+                .altTitle(entity.getAltTitle())
                 .chapterNumber(entity.getChapterNumber())
                 .wordCount(entity.getWordCount())
                 .status(entity.getStatus())
