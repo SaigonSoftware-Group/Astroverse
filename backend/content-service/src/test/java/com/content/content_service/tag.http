@@ -4,7 +4,7 @@ POST http://localhost:8080/api/v1/tag
 Content-Type: application/json
 
 {
-  "name": "Science Fiction",
+  "name": "Guro",
   "description": "Stories involving futuristic technology, space travel, or time manipulation"
 }
 
@@ -64,4 +64,4 @@ GET http://localhost:8080/api/v1/tag/popular?limit=5
 GET http://localhost:8080/api/v1/tag/search?query=fiction&page=0&size=10
 
 ### Get tags with minimum usage threshold
-GET http://localhost:8080/api/v1/tag/usage-threshold/10
+GET http://localhost:8080/api/v1/tag/usage-threshold/1

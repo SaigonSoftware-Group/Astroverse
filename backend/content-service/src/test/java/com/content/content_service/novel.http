@@ -4,7 +4,7 @@ POST http://localhost:8080/api/v1/novel
 Content-Type: application/json
 
 {
-  "title": "The Chronicles of Astroverse 6",
+  "title": "The Chronicles of Astroverse 3",
   "altTitle": "Astroverse Chronicles",
   "description": "A sprawling space epic that spans galaxies and millennia, following the journey of humanity as it reaches for the stars.",
   "source": "Original Work",
@@ -21,7 +21,7 @@ Content-Type: application/json
   "authorId": "65f45a7812c123456789abcd"  
 }
 ### Update novel
-PATCH http://localhost:8080/api/v1/novel/67c41ee2a76eba68a8f29bb4
+PATCH http://localhost:8080/api/v1/novel/67c86f2472619318133db902
 Content-Type: application/json
 
 {
@@ -35,7 +35,7 @@ DELETE http://localhost:8080/api/v1/novel/67c7cb522bd11e29b3ad050b
 
 ### USER
 ### Get novel by ID
-GET http://localhost:8080/api/v1/novel/67c7cb182bd11e29b3ad0507
+GET http://localhost:8080/api/v1/novel/67c86f2472619318133db902
 
 ### Get paginated novels (20 per page, first page)
 GET http://localhost:8080/api/v1/novel/paginated?page=0&size=20
