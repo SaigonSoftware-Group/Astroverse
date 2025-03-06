@@ -27,7 +27,7 @@ public class ChapterEntity {
 
   private int chapterNumber;
   private int wordCount;
-  private String status; // DRAFT, PUBLISHED, etc.
+  private String status; 
   private int viewCount;
   private boolean isPremium;
 
