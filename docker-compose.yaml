@@ -133,6 +133,8 @@ services:
       sr:
         condition: service_healthy
         restart: true
+    ports:
+      - 8081:8081
   bsv:
     build:
       context: ./

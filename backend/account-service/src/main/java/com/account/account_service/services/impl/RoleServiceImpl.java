@@ -3,17 +3,17 @@ package com.account.account_service.services.impl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 
-import com.account.account_service.dtos.RoleDTO;
-import com.account.account_service.exceptions.ApplicationException;
+import com.account.account_service.dtos.request.RoleRequestDTO;
+import com.account.account_service.dtos.response.RoleResponseDTO;
 import com.account.account_service.exceptions.business.DuplicateResourceException;
 import com.account.account_service.exceptions.technical.DatabaseException;
-import com.account.account_service.models.RoleEntity;
+import com.account.account_service.models.Role;
 import com.account.account_service.repositories.RoleRepository;
 import com.account.account_service.services.RoleService;
+import com.account.account_service.services.SequenceGeneratorService;
 
 @Service
 public class RoleServiceImpl implements RoleService {
@@ -22,17 +22,25 @@ public class RoleServiceImpl implements RoleService {
     @Autowired
     private RoleRepository roleRepository;
 
+    @Autowired
+    private SequenceGeneratorService sequenceGeneratorService;
+
     @Override
-    public RoleDTO save(RoleDTO roleDTO) {
-        LOGGER.info("Creating new role with name: {}", roleDTO.getRoleName());
+    public RoleResponseDTO save(RoleRequestDTO roleReqDTO) {
+        LOGGER.info("Creating new role with name: {}", roleReqDTO.getRoleName());
 
         try {
-            return new RoleDTO(roleRepository.save(roleDTO.toRoleEntity()));
+            //
+            Role roleReq = roleReqDTO.toRoleEntity();
+            roleReq.setRoleId(sequenceGeneratorService.generateSequence(Role.class));
+            // 
+            Role roleRes = roleRepository.save(roleReq);
+            return new RoleResponseDTO(roleRes);
         } catch (DuplicateKeyException e){
-            LOGGER.error("Duplicate role name: {}", roleDTO.getRoleName(), e);
-            throw new DuplicateResourceException(RoleEntity.class, "roleName" , roleDTO.getRoleName());
+            LOGGER.error("Duplicate role name: {}", roleReqDTO.getRoleName(), e);
+            throw new DuplicateResourceException(Role.class, "roleName" , roleReqDTO.getRoleName());
         } catch (Exception e) {
-            LOGGER.error("Unexpected error while saving role: {}", roleDTO.getRoleName(), e);
+            LOGGER.error("Unexpected error while saving role: {}", roleReqDTO.getRoleName(), e);
             throw new DatabaseException("Failed to save role");
         }
     }

@@ -8,16 +8,22 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.context.request.ServletWebRequest;
 
-import com.account.account_service.dtos.RoleDTO;
-import com.account.account_service.models.RoleEntity;
+import com.account.account_service.dtos.request.RoleRequestDTO;
 import com.account.account_service.responses.ApiResponse;
 import com.account.account_service.services.RoleService;
 import com.account.account_service.services.SequenceGeneratorService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/v1/role")
+@Tag(name = "Role Management", description = "API for managing Role")
 public class RoleController {
 
     @Autowired
@@ -27,11 +33,17 @@ public class RoleController {
 
     private final static Logger LOGGER = LoggerFactory.getLogger(RoleController.class);
 
+    @Operation(summary = "Create a new role", description = "Creates a new role with the provided details and auto-generated ID")
+    @ApiResponses(value = {
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "201", description = "Role created successfully", content = @Content(mediaType = "application/json", schema = @Schema(implementation = com.account.account_service.responses.ApiResponse.class))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "Invalid input data", content = @Content(mediaType = "application/json", schema = @Schema(implementation = com.account.account_service.responses.ApiResponse.class))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "409", description = "Role with same name already exists", content = @Content(mediaType = "application/json", schema = @Schema(implementation = com.account.account_service.responses.ApiResponse.class)))
+    })
     @PostMapping("add")
     @ResponseStatus(HttpStatus.CREATED)
-    public ResponseEntity<ApiResponse<Object>> save(@Valid @RequestBody RoleDTO roleDTO, ServletWebRequest request) {
-        // autogenerate role id based on data in db
-        roleDTO.setRoleId(sequenceGeneratorService.generateSequence(RoleEntity.class));
+    public ResponseEntity<ApiResponse<Object>> save(
+            @Parameter(description = "Role details to create", required = true, schema = @Schema(implementation = RoleRequestDTO.class)) @Valid @RequestBody RoleRequestDTO roleDTO,
+            ServletWebRequest request) {
         LOGGER.info("POST /add {}", roleDTO);
 
         return ResponseEntity

@@ -1,14 +1,11 @@
 package com.account.account_service.services;
 
-import com.account.account_service.dtos.RoleDTO;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-
-import java.util.List;
+import com.account.account_service.dtos.request.RoleRequestDTO;
+import com.account.account_service.dtos.response.RoleResponseDTO;
 
 public interface RoleService {
     // Create
-    RoleDTO save(RoleDTO roleDTO);
+    RoleResponseDTO save(RoleRequestDTO roleDTO);
 
     // Read
     // List<RoleDTO> findAll();

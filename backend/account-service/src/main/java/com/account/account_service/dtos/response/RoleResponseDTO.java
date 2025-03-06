@@ -1,4 +1,4 @@
-package com.account.account_service.dtos;
+package com.account.account_service.dtos.response;
 
 import java.time.ZoneId;
 import java.util.Date;
@@ -18,7 +18,7 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class RoleDTO {
+public class RoleResponseDTO {
     @Size(min = 5, max = 5)
     @Indexed(unique = true)
     private String roleId;
@@ -30,7 +30,7 @@ public class RoleDTO {
     private Date created;
     private Date updated;
 
-    public RoleDTO(RoleEntity roleEntity) {
+    public RoleResponseDTO(RoleEntity roleEntity) {
         this.roleId = roleEntity.getRoleId();
         this.roleName = roleEntity.getRoleName();
         this.description = roleEntity.getDescription();
