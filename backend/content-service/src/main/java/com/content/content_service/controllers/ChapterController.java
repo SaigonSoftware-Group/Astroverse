@@ -3,7 +3,9 @@ package com.content.content_service.controllers;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.context.request.ServletWebRequest;
 
 import com.content.content_service.dtos.ChapterDTO.ChapterBaseDTO;
 import com.content.content_service.dtos.ChapterDTO.ChapterCreateDTO;
@@ -12,6 +14,8 @@ import com.content.content_service.dtos.ChapterDTO.ChapterSummaryDTO;
 import com.content.content_service.responses.ApiResponse;
 import com.content.content_service.services.ChapterService;
 
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -25,98 +29,167 @@ public class ChapterController {
     private final ChapterService chapterService;
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public ApiResponse<ChapterResponseDTO> createChapter(@Valid @RequestBody ChapterCreateDTO chapter) {
+    public ResponseEntity<ApiResponse<ChapterResponseDTO>> createChapter(
+            @Parameter(description = "Chapter details to create", required = true, schema = @Schema(implementation = ChapterCreateDTO.class))
+            @Valid @RequestBody ChapterCreateDTO chapter,
+            ServletWebRequest request) {
+        log.info("POST /api/v1/chapter {}", chapter);
         ChapterResponseDTO createdChapter = chapterService.createChapter(chapter);
-        return ApiResponse.created(createdChapter, "/api/v1/chapter");
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(ApiResponse.created(createdChapter, request.getRequest().getRequestURI()));
     }
 
     @GetMapping("/{id}")
-    public ApiResponse<ChapterResponseDTO> getChapterById(@PathVariable String id) {
+    public ResponseEntity<ApiResponse<ChapterResponseDTO>> getChapterById(
+            @Parameter(description = "Chapter ID", required = true)
+            @PathVariable String id,
+            ServletWebRequest request) {
+        log.info("GET /api/v1/chapter/{}", id);
         ChapterResponseDTO chapter = chapterService.getChapterById(id);
-        return ApiResponse.success(chapter, "/api/v1/chapter/" + id);
+        return ResponseEntity
+                .ok(ApiResponse.success(chapter, request.getRequest().getRequestURI()));
     }
 
     @GetMapping("/novel/{novelId}")
-    public ApiResponse<List<ChapterSummaryDTO>> getAllChaptersByStoryId(@PathVariable String novelId) {
+    public ResponseEntity<ApiResponse<List<ChapterSummaryDTO>>> getAllChaptersByStoryId(
+            @Parameter(description = "Novel ID", required = true)
+            @PathVariable String novelId,
+            ServletWebRequest request) {
+        log.info("GET /api/v1/chapter/novel/{}", novelId);
         List<ChapterSummaryDTO> chapters = chapterService.getChaptersByNovelId(novelId);
-        return ApiResponse.success(chapters, "/api/v1/chapter/novel/" + novelId);
+        return ResponseEntity
+                .ok(ApiResponse.success(chapters, request.getRequest().getRequestURI()));
     }
 
     @PutMapping("/{id}")
-    public ApiResponse<ChapterResponseDTO> updateChapter(
+    public ResponseEntity<ApiResponse<ChapterResponseDTO>> updateChapter(
+            @Parameter(description = "Chapter ID", required = true)
             @PathVariable String id,
-            @Valid @RequestBody ChapterBaseDTO chapterDetails) {
+            @Parameter(description = "Updated chapter details", required = true, schema = @Schema(implementation = ChapterBaseDTO.class))
+            @Valid @RequestBody ChapterBaseDTO chapterDetails,
+            ServletWebRequest request) {
+        log.info("PUT /api/v1/chapter/{}", id);
         ChapterResponseDTO updatedChapter = chapterService.updateChapter(id, chapterDetails);
-        return ApiResponse.success(updatedChapter, "/api/v1/chapter/" + id);
+        return ResponseEntity
+                .ok(ApiResponse.success(updatedChapter, request.getRequest().getRequestURI()));
     }
 
     @DeleteMapping("/{id}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public ApiResponse<Void> deleteChapter(@PathVariable String id) {
+    public ResponseEntity<ApiResponse<Void>> deleteChapter(
+            @Parameter(description = "Chapter ID", required = true)
+            @PathVariable String id,
+            ServletWebRequest request) {
+        log.info("DELETE /api/v1/chapter/{}", id);
         chapterService.deleteChapter(id);
-        return ApiResponse.<Void>success(null, "/api/v1/chapter/" + id);
+        return ResponseEntity
+                .status(HttpStatus.NO_CONTENT)
+                .body(ApiResponse.<Void>success(null, request.getRequest().getRequestURI()));
     }
 
     @PatchMapping("/{id}/publish")
-    public ApiResponse<ChapterResponseDTO> publishChapter(@PathVariable String id) {
+    public ResponseEntity<ApiResponse<ChapterResponseDTO>> publishChapter(
+            @Parameter(description = "Chapter ID", required = true)
+            @PathVariable String id,
+            ServletWebRequest request) {
+        log.info("PATCH /api/v1/chapter/{}/publish", id);
         ChapterResponseDTO chapter = chapterService.publishChapter(id);
-        return ApiResponse.success(chapter, "/api/v1/chapter/" + id + "/publish");
+        return ResponseEntity
+                .ok(ApiResponse.success(chapter, request.getRequest().getRequestURI()));
     }
 
     @PatchMapping("/{id}/view")
-    public ApiResponse<ChapterResponseDTO> incrementViewCount(@PathVariable String id) {
+    public ResponseEntity<ApiResponse<ChapterResponseDTO>> incrementViewCount(
+            @Parameter(description = "Chapter ID", required = true)
+            @PathVariable String id,
+            ServletWebRequest request) {
+        log.info("PATCH /api/v1/chapter/{}/view", id);
         ChapterResponseDTO chapter = chapterService.incrementViewCount(id);
-        return ApiResponse.success(chapter, "/api/v1/chapter/" + id + "/view");
+        return ResponseEntity
+                .ok(ApiResponse.success(chapter, request.getRequest().getRequestURI()));
     }
 
     @GetMapping("/novel/{novelId}/status/{status}")
-    public ApiResponse<List<ChapterResponseDTO>> getChaptersByStatus(
+    public ResponseEntity<ApiResponse<List<ChapterResponseDTO>>> getChaptersByStatus(
+            @Parameter(description = "Novel ID", required = true)
             @PathVariable String novelId,
-            @PathVariable String status) {
+            @Parameter(description = "Chapter status", required = true)
+            @PathVariable String status,
+            ServletWebRequest request) {
+        log.info("GET /api/v1/chapter/novel/{}/status/{}", novelId, status);
         List<ChapterResponseDTO> chapters = chapterService.getChaptersByStatus(novelId, status);
-        return ApiResponse.success(chapters, "/api/v1/chapter/novel/" + novelId + "/status/" + status);
+        return ResponseEntity
+                .ok(ApiResponse.success(chapters, request.getRequest().getRequestURI()));
     }
 
     @PatchMapping("/{id}/premium/{isPremium}")
-    public ApiResponse<ChapterResponseDTO> togglePremiumStatus(
+    public ResponseEntity<ApiResponse<ChapterResponseDTO>> togglePremiumStatus(
+            @Parameter(description = "Chapter ID", required = true)
             @PathVariable String id,
-            @PathVariable boolean isPremium) {
+            @Parameter(description = "Premium status flag", required = true)
+            @PathVariable boolean isPremium,
+            ServletWebRequest request) {
+        log.info("PATCH /api/v1/chapter/{}/premium/{}", id, isPremium);
         ChapterResponseDTO chapter = chapterService.togglePremiumStatus(id, isPremium);
-        return ApiResponse.success(chapter, "/api/v1/chapter/" + id + "/premium/" + isPremium);
+        return ResponseEntity
+                .ok(ApiResponse.success(chapter, request.getRequest().getRequestURI()));
     }
 
     @GetMapping("/search")
-    public ApiResponse<List<ChapterResponseDTO>> searchChaptersByTitle(@RequestParam String query) {
+    public ResponseEntity<ApiResponse<List<ChapterResponseDTO>>> searchChaptersByTitle(
+            @Parameter(description = "Search query", required = true)
+            @RequestParam String query,
+            ServletWebRequest request) {
+        log.info("GET /api/v1/chapter/search?query={}", query);
         List<ChapterResponseDTO> chapters = chapterService.searchChaptersByTitle(query);
-        return ApiResponse.success(chapters, "/api/v1/chapter/search?query=" + query);
+        return ResponseEntity
+                .ok(ApiResponse.success(chapters, request.getRequest().getRequestURI()));
     }
 
     @GetMapping("/popular")
-    public ApiResponse<List<ChapterResponseDTO>> getPopularChapters(
-            @RequestParam(defaultValue = "10") int limit) {
+    public ResponseEntity<ApiResponse<List<ChapterResponseDTO>>> getPopularChapters(
+            @Parameter(description = "Limit number of results", required = false)
+            @RequestParam(defaultValue = "10") int limit,
+            ServletWebRequest request) {
+        log.info("GET /api/v1/chapter/popular?limit={}", limit);
         List<ChapterResponseDTO> chapters = chapterService.getPopularChapters(limit);
-        return ApiResponse.success(chapters, "/api/v1/chapter/popular?limit=" + limit);
+        return ResponseEntity
+                .ok(ApiResponse.success(chapters, request.getRequest().getRequestURI()));
     }
 
     @PutMapping("/novel/{novelId}/reorder")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public ApiResponse<Void> updateChaptersOrder(
+    public ResponseEntity<ApiResponse<Void>> updateChaptersOrder(
+            @Parameter(description = "Novel ID", required = true)
             @PathVariable String novelId,
-            @RequestBody List<String> chapterIds) {
+            @Parameter(description = "Ordered list of chapter IDs", required = true)
+            @RequestBody List<String> chapterIds,
+            ServletWebRequest request) {
+        log.info("PUT /api/v1/chapter/novel/{}/reorder", novelId);
         chapterService.updateChaptersOrder(chapterIds);
-        return ApiResponse.<Void>success(null, "/api/v1/chapter/novel/" + novelId + "/reorder");
+        return ResponseEntity
+                .status(HttpStatus.NO_CONTENT)
+                .body(ApiResponse.<Void>success(null, request.getRequest().getRequestURI()));
     }
 
     @GetMapping("/novel/{novelId}/first")
-    public ApiResponse<ChapterResponseDTO> getFirstChapter(@PathVariable String novelId) {
+    public ResponseEntity<ApiResponse<ChapterResponseDTO>> getFirstChapter(
+            @Parameter(description = "Novel ID", required = true)
+            @PathVariable String novelId,
+            ServletWebRequest request) {
+        log.info("GET /api/v1/chapter/novel/{}/first", novelId);
         ChapterResponseDTO chapter = chapterService.getFirstChapter(novelId);
-        return ApiResponse.success(chapter, "/api/v1/chapter/novel/" + novelId + "/first");
+        return ResponseEntity
+                .ok(ApiResponse.success(chapter, request.getRequest().getRequestURI()));
     }
 
     @GetMapping("/novel/{novelId}/last")
-    public ApiResponse<ChapterResponseDTO> getLastChapter(@PathVariable String novelId) {
+    public ResponseEntity<ApiResponse<ChapterResponseDTO>> getLastChapter(
+            @Parameter(description = "Novel ID", required = true)
+            @PathVariable String novelId,
+            ServletWebRequest request) {
+        log.info("GET /api/v1/chapter/novel/{}/last", novelId);
         ChapterResponseDTO chapter = chapterService.getLastChapter(novelId);
-        return ApiResponse.success(chapter, "/api/v1/chapter/novel/" + novelId + "/last");
+        return ResponseEntity
+                .ok(ApiResponse.success(chapter, request.getRequest().getRequestURI()));
     }
 }

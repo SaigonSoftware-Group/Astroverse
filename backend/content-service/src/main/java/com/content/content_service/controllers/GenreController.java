@@ -9,12 +9,16 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.context.request.ServletWebRequest;
 
 import com.content.content_service.dtos.GenreDTO.GenreBaseDTO;
 import com.content.content_service.dtos.GenreDTO.GenreCreateDTO;
 import com.content.content_service.dtos.GenreDTO.GenreResponseDTO;
+import com.content.content_service.responses.ApiResponse;
 import com.content.content_service.services.GenreService;
 
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -28,95 +32,176 @@ public class GenreController {
     private final GenreService genreService;
 
     @PostMapping
-    public ResponseEntity<GenreResponseDTO> createGenre(@Valid @RequestBody GenreCreateDTO genre) {
-        return new ResponseEntity<>(genreService.createGenre(genre), HttpStatus.CREATED);
+    public ResponseEntity<ApiResponse<GenreResponseDTO>> createGenre(
+            @Parameter(description = "Genre details to create", required = true, schema = @Schema(implementation = GenreCreateDTO.class))
+            @Valid @RequestBody GenreCreateDTO genre,
+            ServletWebRequest request) {
+        log.info("POST /api/v1/genre {}", genre);
+        GenreResponseDTO createdGenre = genreService.createGenre(genre);
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(ApiResponse.created(createdGenre, request.getRequest().getRequestURI()));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<GenreResponseDTO> getGenreById(@PathVariable String id) {
-        return ResponseEntity.ok(genreService.getGenreById(id));
+    public ResponseEntity<ApiResponse<GenreResponseDTO>> getGenreById(
+            @Parameter(description = "Genre ID", required = true)
+            @PathVariable String id,
+            ServletWebRequest request) {
+        log.info("GET /api/v1/genre/{}", id);
+        GenreResponseDTO genre = genreService.getGenreById(id);
+        return ResponseEntity
+                .ok(ApiResponse.success(genre, request.getRequest().getRequestURI()));
     }
 
     @GetMapping("/name/{name}")
-    public ResponseEntity<GenreResponseDTO> getGenreByName(@PathVariable String name) {
-        return ResponseEntity.ok(genreService.getGenreByName(name));
+    public ResponseEntity<ApiResponse<GenreResponseDTO>> getGenreByName(
+            @Parameter(description = "Genre name", required = true)
+            @PathVariable String name,
+            ServletWebRequest request) {
+        log.info("GET /api/v1/genre/name/{}", name);
+        GenreResponseDTO genre = genreService.getGenreByName(name);
+        return ResponseEntity
+                .ok(ApiResponse.success(genre, request.getRequest().getRequestURI()));
     }
 
     @GetMapping("/slug/{slug}")
-    public ResponseEntity<GenreResponseDTO> getGenreBySlug(@PathVariable String slug) {
-        return ResponseEntity.ok(genreService.getGenreBySlug(slug));
+    public ResponseEntity<ApiResponse<GenreResponseDTO>> getGenreBySlug(
+            @Parameter(description = "Genre slug", required = true)
+            @PathVariable String slug,
+            ServletWebRequest request) {
+        log.info("GET /api/v1/genre/slug/{}", slug);
+        GenreResponseDTO genre = genreService.getGenreBySlug(slug);
+        return ResponseEntity
+                .ok(ApiResponse.success(genre, request.getRequest().getRequestURI()));
     }
 
     @GetMapping
-    public ResponseEntity<Page<GenreResponseDTO>> getAllGenres(
+    public ResponseEntity<ApiResponse<Page<GenreResponseDTO>>> getAllGenres(
+            @Parameter(description = "Page number", required = false)
             @RequestParam(defaultValue = "0") int page,
+            @Parameter(description = "Page size", required = false)
             @RequestParam(defaultValue = "20") int size,
+            @Parameter(description = "Sort field", required = false)
             @RequestParam(defaultValue = "name") String sort,
-            @RequestParam(defaultValue = "asc") String direction) {
-
+            @Parameter(description = "Sort direction", required = false)
+            @RequestParam(defaultValue = "asc") String direction,
+            ServletWebRequest request) {
+        
+        log.info("GET /api/v1/genre?page={}&size={}&sort={}&direction={}", page, size, sort, direction);
         Sort.Direction sortDirection = Sort.Direction.fromString(direction);
         Pageable pageable = PageRequest.of(page, size, Sort.by(sortDirection, sort));
-
-        return ResponseEntity.ok(genreService.getAllGenres(pageable));
+        
+        Page<GenreResponseDTO> genres = genreService.getAllGenres(pageable);
+        return ResponseEntity
+                .ok(ApiResponse.success(genres, request.getRequest().getRequestURI()));
     }
 
     @GetMapping("/active")
-    public ResponseEntity<Page<GenreResponseDTO>> getActiveGenres(
+    public ResponseEntity<ApiResponse<Page<GenreResponseDTO>>> getActiveGenres(
+            @Parameter(description = "Page number", required = false)
             @RequestParam(defaultValue = "0") int page,
+            @Parameter(description = "Page size", required = false)
             @RequestParam(defaultValue = "20") int size,
+            @Parameter(description = "Sort field", required = false)
             @RequestParam(defaultValue = "name") String sort,
-            @RequestParam(defaultValue = "asc") String direction) {
-
+            @Parameter(description = "Sort direction", required = false)
+            @RequestParam(defaultValue = "asc") String direction,
+            ServletWebRequest request) {
+        
+        log.info("GET /api/v1/genre/active?page={}&size={}&sort={}&direction={}", page, size, sort, direction);
         Sort.Direction sortDirection = Sort.Direction.fromString(direction);
         Pageable pageable = PageRequest.of(page, size, Sort.by(sortDirection, sort));
-
-        return ResponseEntity.ok(genreService.getActiveGenres(pageable));
+        
+        Page<GenreResponseDTO> genres = genreService.getActiveGenres(pageable);
+        return ResponseEntity
+                .ok(ApiResponse.success(genres, request.getRequest().getRequestURI()));
     }
 
     @GetMapping("/all")
-    public ResponseEntity<List<GenreResponseDTO>> getAllGenresList() {
-        return ResponseEntity.ok(genreService.getAllGenres());
+    public ResponseEntity<ApiResponse<List<GenreResponseDTO>>> getAllGenresList(ServletWebRequest request) {
+        log.info("GET /api/v1/genre/all");
+        List<GenreResponseDTO> genres = genreService.getAllGenres();
+        return ResponseEntity
+                .ok(ApiResponse.success(genres, request.getRequest().getRequestURI()));
     }
 
     @GetMapping("/active/list")
-    public ResponseEntity<List<GenreResponseDTO>> getActiveGenresList() {
-        return ResponseEntity.ok(genreService.getActiveGenres());
+    public ResponseEntity<ApiResponse<List<GenreResponseDTO>>> getActiveGenresList(ServletWebRequest request) {
+        log.info("GET /api/v1/genre/active/list");
+        List<GenreResponseDTO> genres = genreService.getActiveGenres();
+        return ResponseEntity
+                .ok(ApiResponse.success(genres, request.getRequest().getRequestURI()));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<GenreResponseDTO> updateGenre(
+    public ResponseEntity<ApiResponse<GenreResponseDTO>> updateGenre(
+            @Parameter(description = "Genre ID", required = true)
             @PathVariable String id,
-            @Valid @RequestBody GenreBaseDTO genreDetails) {
-
-        return ResponseEntity.ok(genreService.updateGenre(id, genreDetails));
+            @Parameter(description = "Updated genre details", required = true, schema = @Schema(implementation = GenreBaseDTO.class))
+            @Valid @RequestBody GenreBaseDTO genreDetails,
+            ServletWebRequest request) {
+        
+        log.info("PUT /api/v1/genre/{}", id);
+        GenreResponseDTO updatedGenre = genreService.updateGenre(id, genreDetails);
+        return ResponseEntity
+                .ok(ApiResponse.success(updatedGenre, request.getRequest().getRequestURI()));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteGenre(@PathVariable String id) {
+    public ResponseEntity<ApiResponse<Void>> deleteGenre(
+            @Parameter(description = "Genre ID", required = true)
+            @PathVariable String id,
+            ServletWebRequest request) {
+        
+        log.info("DELETE /api/v1/genre/{}", id);
         genreService.deleteGenre(id);
-        return ResponseEntity.noContent().build();
+        return ResponseEntity
+                .status(HttpStatus.NO_CONTENT)
+                .body(ApiResponse.<Void>success(null, request.getRequest().getRequestURI()));
     }
 
     @PatchMapping("/{id}/status/{isActive}")
-    public ResponseEntity<GenreResponseDTO> toggleGenreStatus(
+    public ResponseEntity<ApiResponse<GenreResponseDTO>> toggleGenreStatus(
+            @Parameter(description = "Genre ID", required = true)
             @PathVariable String id,
-            @PathVariable boolean isActive) {
-
-        return ResponseEntity.ok(genreService.toggleGenreStatus(id, isActive));
+            @Parameter(description = "Active status flag", required = true)
+            @PathVariable boolean isActive,
+            ServletWebRequest request) {
+        
+        log.info("PATCH /api/v1/genre/{}/status/{}", id, isActive);
+        GenreResponseDTO genre = genreService.toggleGenreStatus(id, isActive);
+        return ResponseEntity
+                .ok(ApiResponse.success(genre, request.getRequest().getRequestURI()));
     }
 
     @GetMapping("/search")
-    public ResponseEntity<Page<GenreResponseDTO>> searchGenresByName(
+    public ResponseEntity<ApiResponse<Page<GenreResponseDTO>>> searchGenresByName(
+            @Parameter(description = "Search query", required = true)
             @RequestParam String query,
+            @Parameter(description = "Page number", required = false)
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
-
+            @Parameter(description = "Page size", required = false)
+            @RequestParam(defaultValue = "20") int size,
+            ServletWebRequest request) {
+        
+        log.info("GET /api/v1/genre/search?query={}&page={}&size={}", query, page, size);
         Pageable pageable = PageRequest.of(page, size);
-        return ResponseEntity.ok(genreService.searchGenresByName(query, pageable));
+        Page<GenreResponseDTO> genres = genreService.searchGenresByName(query, pageable);
+        return ResponseEntity
+                .ok(ApiResponse.success(genres, request.getRequest().getRequestURI()));
     }
 
     @PostMapping("/batch")
-    public ResponseEntity<List<GenreResponseDTO>> createGenresFromNames(@RequestBody List<String> genreNames) {
-        return new ResponseEntity<>(genreService.createGenresFromNames(genreNames), HttpStatus.CREATED);
+    public ResponseEntity<ApiResponse<List<GenreResponseDTO>>> createGenresFromNames(
+            @Parameter(description = "List of genre names", required = true)
+            @RequestBody List<String> genreNames,
+            ServletWebRequest request) {
+        
+        log.info("POST /api/v1/genre/batch with {} genre names", genreNames.size());
+        List<GenreResponseDTO> createdGenres = genreService.createGenresFromNames(genreNames);
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(ApiResponse.created(createdGenres, request.getRequest().getRequestURI()));
     }
 }

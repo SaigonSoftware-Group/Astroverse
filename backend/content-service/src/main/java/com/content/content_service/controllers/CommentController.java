@@ -7,12 +7,16 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.context.request.ServletWebRequest;
 
 import com.content.content_service.dtos.CommentDTO.CommentBaseDTO;
 import com.content.content_service.dtos.CommentDTO.CommentCreateDTO;
 import com.content.content_service.dtos.CommentDTO.CommentResponseDTO;
+import com.content.content_service.responses.ApiResponse;
 import com.content.content_service.services.CommentService;
 
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -28,98 +32,198 @@ public class CommentController {
     private final CommentService commentService;
 
     @PostMapping
-    public ResponseEntity<CommentResponseDTO> createComment(@Valid @RequestBody CommentCreateDTO comment) {
-        return new ResponseEntity<>(commentService.createComment(comment), HttpStatus.CREATED);
+    public ResponseEntity<ApiResponse<CommentResponseDTO>> createComment(
+            @Parameter(description = "Comment details to create", required = true, schema = @Schema(implementation = CommentCreateDTO.class))
+            @Valid @RequestBody CommentCreateDTO comment,
+            ServletWebRequest request) {
+        log.info("POST /api/v1/comment {}", comment);
+        CommentResponseDTO created = commentService.createComment(comment);
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(ApiResponse.created(created, request.getRequest().getRequestURI()));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<CommentResponseDTO> getCommentById(@PathVariable String id) {
-        return ResponseEntity.ok(commentService.getCommentById(id));
+    public ResponseEntity<ApiResponse<CommentResponseDTO>> getCommentById(
+            @Parameter(description = "Comment ID", required = true)
+            @PathVariable String id,
+            ServletWebRequest request) {
+        log.info("GET /api/v1/comment/{}", id);
+        CommentResponseDTO comment = commentService.getCommentById(id);
+        return ResponseEntity
+                .ok(ApiResponse.success(comment, request.getRequest().getRequestURI()));
     }
 
     @GetMapping("/target/{targetId}/type/{targetType}")
-    public ResponseEntity<Page<CommentResponseDTO>> getCommentsByTarget(
+    public ResponseEntity<ApiResponse<Page<CommentResponseDTO>>> getCommentsByTarget(
+            @Parameter(description = "Target ID (e.g. novel ID, chapter ID)", required = true)
             @PathVariable String targetId,
+            @Parameter(description = "Target type (e.g. NOVEL, CHAPTER)", required = true)
             @PathVariable String targetType,
+            @Parameter(description = "Page number", required = false)
             @RequestParam(defaultValue = "0") int page,
+            @Parameter(description = "Page size", required = false)
             @RequestParam(defaultValue = "10") int size,
+            @Parameter(description = "Sort field", required = false)
             @RequestParam(defaultValue = "created") String sort,
-            @RequestParam(defaultValue = "desc") String direction) {
-
+            @Parameter(description = "Sort direction", required = false)
+            @RequestParam(defaultValue = "desc") String direction,
+            ServletWebRequest request) {
+        
+        log.info("GET /api/v1/comment/target/{}/type/{}?page={}&size={}&sort={}&direction={}", 
+                targetId, targetType, page, size, sort, direction);
+        
         Sort.Direction sortDirection = Sort.Direction.fromString(direction);
         Pageable pageable = PageRequest.of(page, size, Sort.by(sortDirection, sort));
-
-        return ResponseEntity.ok(commentService.getCommentsByTarget(targetId, targetType, pageable));
+        
+        Page<CommentResponseDTO> comments = commentService.getCommentsByTarget(targetId, targetType, pageable);
+        return ResponseEntity
+                .ok(ApiResponse.success(comments, request.getRequest().getRequestURI()));
     }
 
     @GetMapping("/{id}/replies")
-    public ResponseEntity<Page<CommentResponseDTO>> getRepliesForComment(
+    public ResponseEntity<ApiResponse<Page<CommentResponseDTO>>> getRepliesForComment(
+            @Parameter(description = "Comment ID", required = true)
             @PathVariable String id,
+            @Parameter(description = "Page number", required = false)
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
-
+            @Parameter(description = "Page size", required = false)
+            @RequestParam(defaultValue = "10") int size,
+            ServletWebRequest request) {
+        
+        log.info("GET /api/v1/comment/{}/replies?page={}&size={}", id, page, size);
+        
         Pageable pageable = PageRequest.of(page, size);
-        return ResponseEntity.ok(commentService.getRepliesForComment(id, pageable));
+        Page<CommentResponseDTO> replies = commentService.getRepliesForComment(id, pageable);
+        
+        return ResponseEntity
+                .ok(ApiResponse.success(replies, request.getRequest().getRequestURI()));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<CommentResponseDTO> updateComment(
+    public ResponseEntity<ApiResponse<CommentResponseDTO>> updateComment(
+            @Parameter(description = "Comment ID", required = true)
             @PathVariable String id,
-            @Valid @RequestBody CommentBaseDTO commentDetails) {
-
-        return ResponseEntity.ok(commentService.updateComment(id, commentDetails));
+            @Parameter(description = "Updated comment details", required = true, schema = @Schema(implementation = CommentBaseDTO.class))
+            @Valid @RequestBody CommentBaseDTO commentDetails,
+            ServletWebRequest request) {
+        
+        log.info("PUT /api/v1/comment/{}", id);
+        CommentResponseDTO updated = commentService.updateComment(id, commentDetails);
+        
+        return ResponseEntity
+                .ok(ApiResponse.success(updated, request.getRequest().getRequestURI()));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteComment(@PathVariable String id) {
+    public ResponseEntity<ApiResponse<Void>> deleteComment(
+            @Parameter(description = "Comment ID", required = true)
+            @PathVariable String id,
+            ServletWebRequest request) {
+        
+        log.info("DELETE /api/v1/comment/{}", id);
         commentService.deleteComment(id);
-        return ResponseEntity.noContent().build();
+        
+        return ResponseEntity
+                .status(HttpStatus.NO_CONTENT)
+                .body(ApiResponse.<Void>success(null, request.getRequest().getRequestURI()));
     }
 
     @PatchMapping("/{id}/like")
-    public ResponseEntity<CommentResponseDTO> incrementLikes(@PathVariable String id) {
-        return ResponseEntity.ok(commentService.incrementLikes(id));
+    public ResponseEntity<ApiResponse<CommentResponseDTO>> incrementLikes(
+            @Parameter(description = "Comment ID", required = true)
+            @PathVariable String id,
+            ServletWebRequest request) {
+        
+        log.info("PATCH /api/v1/comment/{}/like", id);
+        CommentResponseDTO comment = commentService.incrementLikes(id);
+        
+        return ResponseEntity
+                .ok(ApiResponse.success(comment, request.getRequest().getRequestURI()));
     }
 
     @PatchMapping("/{id}/unlike")
-    public ResponseEntity<CommentResponseDTO> decrementLikes(@PathVariable String id) {
-        return ResponseEntity.ok(commentService.decrementLikes(id));
+    public ResponseEntity<ApiResponse<CommentResponseDTO>> decrementLikes(
+            @Parameter(description = "Comment ID", required = true)
+            @PathVariable String id,
+            ServletWebRequest request) {
+        
+        log.info("PATCH /api/v1/comment/{}/unlike", id);
+        CommentResponseDTO comment = commentService.decrementLikes(id);
+        
+        return ResponseEntity
+                .ok(ApiResponse.success(comment, request.getRequest().getRequestURI()));
     }
 
     @PatchMapping("/{id}/flag")
-    public ResponseEntity<CommentResponseDTO> flagComment(
+    public ResponseEntity<ApiResponse<CommentResponseDTO>> flagComment(
+            @Parameter(description = "Comment ID", required = true)
             @PathVariable String id,
-            @RequestParam(required = false) String reason) {
-
-        return ResponseEntity.ok(commentService.flagComment(id, reason));
+            @Parameter(description = "Reason for flagging", required = false)
+            @RequestParam(required = false) String reason,
+            ServletWebRequest request) {
+        
+        log.info("PATCH /api/v1/comment/{}/flag?reason={}", id, reason);
+        CommentResponseDTO comment = commentService.flagComment(id, reason);
+        
+        return ResponseEntity
+                .ok(ApiResponse.success(comment, request.getRequest().getRequestURI()));
     }
 
     @GetMapping("/status/{status}")
-    public ResponseEntity<Page<CommentResponseDTO>> getCommentsByStatus(
+    public ResponseEntity<ApiResponse<Page<CommentResponseDTO>>> getCommentsByStatus(
+            @Parameter(description = "Comment status", required = true)
             @PathVariable String status,
+            @Parameter(description = "Page number", required = false)
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
-
+            @Parameter(description = "Page size", required = false)
+            @RequestParam(defaultValue = "10") int size,
+            ServletWebRequest request) {
+        
+        log.info("GET /api/v1/comment/status/{}?page={}&size={}", status, page, size);
+        
         Pageable pageable = PageRequest.of(page, size);
-        return ResponseEntity.ok(commentService.getCommentsByStatus(status, pageable));
+        Page<CommentResponseDTO> comments = commentService.getCommentsByStatus(status, pageable);
+        
+        return ResponseEntity
+                .ok(ApiResponse.success(comments, request.getRequest().getRequestURI()));
     }
 
     @GetMapping("/search")
-    public ResponseEntity<Page<CommentResponseDTO>> searchCommentsByContent(
+    public ResponseEntity<ApiResponse<Page<CommentResponseDTO>>> searchCommentsByContent(
+            @Parameter(description = "Search query", required = true)
             @RequestParam String query,
+            @Parameter(description = "Page number", required = false)
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
-
+            @Parameter(description = "Page size", required = false)
+            @RequestParam(defaultValue = "10") int size,
+            ServletWebRequest request) {
+        
+        log.info("GET /api/v1/comment/search?query={}&page={}&size={}", query, page, size);
+        
         Pageable pageable = PageRequest.of(page, size);
-        return ResponseEntity.ok(commentService.searchCommentsByContent(query, pageable));
+        Page<CommentResponseDTO> comments = commentService.searchCommentsByContent(query, pageable);
+        
+        return ResponseEntity
+                .ok(ApiResponse.success(comments, request.getRequest().getRequestURI()));
     }
 
     @GetMapping("/popular")
-    public ResponseEntity<List<CommentResponseDTO>> getPopularComments(
+    public ResponseEntity<ApiResponse<List<CommentResponseDTO>>> getPopularComments(
+            @Parameter(description = "Target ID", required = true)
             @RequestParam String targetId,
+            @Parameter(description = "Target type", required = true)
             @RequestParam String targetType,
-            @RequestParam(defaultValue = "5") int limit) {
-
-        return ResponseEntity.ok(commentService.getPopularComments(targetId, targetType, limit));
+            @Parameter(description = "Limit number of results", required = false)
+            @RequestParam(defaultValue = "5") int limit,
+            ServletWebRequest request) {
+        
+        log.info("GET /api/v1/comment/popular?targetId={}&targetType={}&limit={}", 
+                targetId, targetType, limit);
+        
+        List<CommentResponseDTO> comments = commentService.getPopularComments(targetId, targetType, limit);
+        
+        return ResponseEntity
+                .ok(ApiResponse.success(comments, request.getRequest().getRequestURI()));
     }
 }
