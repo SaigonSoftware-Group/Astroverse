@@ -4,13 +4,13 @@ POST http://localhost:8080/api/v1/novel
 Content-Type: application/json
 
 {
-  "title": "The Chronicles of Astroverse 3",
+  "title": "The Chronicles of Astroverse 5",
   "altTitle": "Astroverse Chronicles",
   "description": "A sprawling space epic that spans galaxies and millennia, following the journey of humanity as it reaches for the stars.",
   "source": "Original Work",
   "wordCount": 120000,
   "chapterCount": 42,
-  "genreList": ["Science Fiction", "Space Opera"],
+  "genreList": ["Meomeo", "Meo"],
   "tagList": ["Guro", "Tragedy", "Space Battles", "Aliens", "Space Travel"],
   "language": "English",
   "status": "Ongoing",
