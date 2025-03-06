@@ -1,4 +1,4 @@
-package com.mongodb.apigateway.config;
+package com.mongodb.apigateway.config.swagger;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -22,7 +22,7 @@ public class ServiceDescriptionUpdater {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(ServiceDescriptionUpdater.class);
 
-    private static final String DEFAULT_SWAGGER_URL = "/v1/api-docs";
+    private static final String DEFAULT_SWAGGER_URL = "/api/v1/api-docs";
     private static final String KEY_SWAGGER_URL = "swagger_url";
 
     @Autowired

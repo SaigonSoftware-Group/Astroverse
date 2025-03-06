@@ -10,32 +10,39 @@ spring:
         - id: account-service
           uri: lb://account-service
           predicates:
-            - Path=/api/v1/account/**, /api/v1/role/**
+            - Path=/api/v1/account/**, /api/v1/role/**, /api/v1/account-service/**
+          # filters:
+          #   - name: RewritePath
+          #     args:
+          #       regexp: /api/v1/account-service
+          #       replacement: /api-docs
 
         - id: blockchain-service
           uri: lb://blockchain-service
           predicates:
-            - Path=/api/blockchain/**
+            - Path=/api/v1/blockchain/**
 
         - id: content-service
           uri: lb://content-service
           predicates:
-            - Path=/api/content/**
-
-        - id: interaction-service
-          uri: lb://interaction-service
-          predicates:
-            - Path=/api/interaction/**
+            - Path=/api/v1/content/**
 
         - id: recommendation-service
           uri: lb://recommendation-service
           predicates:
-            - Path=/api/recommendation/**
+            - Path=/api/v1/recommendation/**
 
         - id: transaction-service
           uri: lb://transaction-service
           predicates:
-            - Path=/api/transaction/**
+            - Path=/api/v1/transaction/**
+
+# springdoc:
+#   swagger-ui:
+#     urls:
+#       - name: account-swagger
+#         url: /v1/api-docs/account-service
+
 eureka:
   client:
     register-with-eureka: true

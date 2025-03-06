@@ -10,7 +10,7 @@ import com.account.account_service.dtos.request.RoleRequestDTO;
 import com.account.account_service.dtos.response.RoleResponseDTO;
 import com.account.account_service.exceptions.business.DuplicateResourceException;
 import com.account.account_service.exceptions.technical.DatabaseException;
-import com.account.account_service.models.Role;
+import com.account.account_service.models.RoleEntity;
 import com.account.account_service.repositories.RoleRepository;
 import com.account.account_service.services.RoleService;
 import com.account.account_service.services.SequenceGeneratorService;
@@ -31,14 +31,14 @@ public class RoleServiceImpl implements RoleService {
 
         try {
             //
-            Role roleReq = roleReqDTO.toRoleEntity();
-            roleReq.setRoleId(sequenceGeneratorService.generateSequence(Role.class));
+            RoleEntity roleReq = roleReqDTO.toRoleEntity();
+            roleReq.setRoleId(sequenceGeneratorService.generateSequence(RoleEntity.class));
             // 
-            Role roleRes = roleRepository.save(roleReq);
+            RoleEntity roleRes = roleRepository.save(roleReq);
             return new RoleResponseDTO(roleRes);
         } catch (DuplicateKeyException e){
             LOGGER.error("Duplicate role name: {}", roleReqDTO.getRoleName(), e);
-            throw new DuplicateResourceException(Role.class, "roleName" , roleReqDTO.getRoleName());
+            throw new DuplicateResourceException(RoleEntity.class, "roleName" , roleReqDTO.getRoleName());
         } catch (Exception e) {
             LOGGER.error("Unexpected error while saving role: {}", roleReqDTO.getRoleName(), e);
             throw new DatabaseException("Failed to save role");

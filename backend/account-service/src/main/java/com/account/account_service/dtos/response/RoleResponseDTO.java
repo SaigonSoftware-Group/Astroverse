@@ -19,13 +19,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class RoleResponseDTO {
-    @Size(min = 5, max = 5)
-    @Indexed(unique = true)
     private String roleId;
-    @Indexed(unique = true)
-    @Size(min = 4, max = 10)
     private String roleName;
-    @Size(max = 255)
     private String description;
     private Date created;
     private Date updated;
@@ -36,16 +31,5 @@ public class RoleResponseDTO {
         this.description = roleEntity.getDescription();
         this.created = roleEntity.getCreated();
         this.updated = roleEntity.getUpdated();
-    }
-
-    public RoleEntity toRoleEntity() {
-        return RoleEntity.builder()
-                .id(new ObjectId())
-                .roleId(roleId)
-                .roleName(roleName)
-                .description(description)
-                .created(created == null ? DateUtil.getCurrentByTimeZone(ZoneId.of("UTC")) : created)
-                .updated(updated == null ? DateUtil.getCurrentByTimeZone(ZoneId.of("UTC")) : updated)
-                .build();
     }
 }

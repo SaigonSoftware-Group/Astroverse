@@ -1,4 +1,4 @@
-package com.mongodb.apigateway.config;
+package com.mongodb.apigateway.config.swagger;
 
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
