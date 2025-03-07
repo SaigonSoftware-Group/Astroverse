@@ -15,7 +15,7 @@ public class SwaggerDocumentationConfiguration {
 		return new OpenAPI()
 				.info(new Info()
 						.title("Account Service API")
-						.description("API for account management operations")
+						.description("API for account service operations")
 						.version("1.0.0")
 						.contact(new Contact()
 								.name("LocLe")

@@ -1,4 +1,4 @@
-package com.account.account_service;
+package com.account.account_service.config;
 
 import com.mongodb.ConnectionString;
 import com.mongodb.MongoClientSettings;
