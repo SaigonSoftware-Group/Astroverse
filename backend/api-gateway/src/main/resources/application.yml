@@ -10,12 +10,12 @@ spring:
         - id: account-service
           uri: lb://account-service
           predicates:
-            - Path=/api/v1/account/**, /api/v1/role/**, /api/v1/service/account/**
+            - Path=/api/v1/account/**, /api/v1/role/** , /api/v1/service/account/**
           filters:
             - name: RewritePath
               args:
                 regexp: /api/v1/service/account/(?<path>.*)
-                replacement: /v3/${path}
+                replacement: /v1/$\{path}
 
         - id: blockchain-service
           uri: lb://blockchain-service
@@ -42,15 +42,19 @@ spring:
           predicates:
             - Path=/api/v1/transaction/**
 
+
 springdoc:
   api-docs:
     enabled: true
+    path: /v1/api-docs
   swagger-ui:
-    configUrl: ${server.servlet.contextPath}/v3/api-docs/swagger-config
-    url: ${server.servlet.contextPath}/v3/api-docs
+    path: /swagger-ui.html
+    # config-url: /v1/api-docs/swagger-config
+    disable-swagger-default-url: true
+    # display-request-duration: true
     urls:
       - name: account-service
-        url: /service/account/v3/api-docs
+        url: /api/v1/service/account/api-docs
 
 eureka:
   client:
