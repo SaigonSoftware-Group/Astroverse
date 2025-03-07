@@ -10,9 +10,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.transaction.transaction_service.dtos.PremiumRequestDTO;
-import com.transaction.transaction_service.dtos.PremiumResponseDTO;
-import com.transaction.transaction_service.models.Premium;
+import com.transaction.transaction_service.dtos.requests.PremiumRequestDTO;
+import com.transaction.transaction_service.dtos.responses.PremiumResponseDTO;
+import com.transaction.transaction_service.models.benefit.Premium;
 import com.transaction.transaction_service.responses.ApiResponse;
 import com.transaction.transaction_service.service.PremiumService;
 

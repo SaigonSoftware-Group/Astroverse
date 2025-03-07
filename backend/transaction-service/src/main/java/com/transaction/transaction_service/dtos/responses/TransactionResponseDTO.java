@@ -1,4 +1,4 @@
-package com.transaction.transaction_service.dtos;
+package com.transaction.transaction_service.dtos.responses;
 
 import lombok.*;
 

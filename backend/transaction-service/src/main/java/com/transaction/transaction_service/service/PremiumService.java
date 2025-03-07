@@ -4,10 +4,10 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
-import com.transaction.transaction_service.dtos.PremiumRequestDTO;
-import com.transaction.transaction_service.dtos.PremiumResponseDTO;
+import com.transaction.transaction_service.dtos.requests.PremiumRequestDTO;
+import com.transaction.transaction_service.dtos.responses.PremiumResponseDTO;
 import com.transaction.transaction_service.exceptions.TransactionException;
-import com.transaction.transaction_service.models.Premium;
+import com.transaction.transaction_service.models.benefit.Premium;
 import com.transaction.transaction_service.repositories.PremiumRepository;
 
 import lombok.*;
