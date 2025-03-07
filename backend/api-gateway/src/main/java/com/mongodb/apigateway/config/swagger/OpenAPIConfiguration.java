@@ -16,8 +16,8 @@ import io.swagger.v3.oas.models.info.Info;
 @Configuration
 public class OpenAPIConfiguration {
 
-    @Autowired
-    private RouteDefinitionLocator locator;
+    // @Autowired
+    // private RouteDefinitionLocator locator;
     
     @Bean
     public OpenAPI gatewayOpenAPI() {
@@ -28,19 +28,19 @@ public class OpenAPIConfiguration {
                 .version("1.0.0"));
     }
     
-    @Bean
-    public List<GroupedOpenApi> apis() {
-        List<GroupedOpenApi> groups = new ArrayList<>();
-        List<RouteDefinition> definitions = locator.getRouteDefinitions().collectList().block();
+    // @Bean
+    // public List<GroupedOpenApi> apis() {
+    //     List<GroupedOpenApi> groups = new ArrayList<>();
+    //     List<RouteDefinition> definitions = locator.getRouteDefinitions().collectList().block();
         
-        definitions.stream().filter(routeDefinition -> routeDefinition.getId().matches(".*-service"))
-            .forEach(routeDefinition -> {
-                String name = routeDefinition.getId().replaceAll("-service", "");
-                groups.add(GroupedOpenApi.builder()
-                    .pathsToMatch("/" + name + "/**")
-                    .group(name)
-                    .build());
-            });
-        return groups;
-    }
+    //     definitions.stream().filter(routeDefinition -> routeDefinition.getId().matches(".*-swagger"))
+    //         .forEach(routeDefinition -> {
+    //             String name = routeDefinition.getId().replaceAll("-swagger", "");
+    //             groups.add(GroupedOpenApi.builder()
+    //                 .pathsToMatch("/" + name + "/**")
+    //                 .group(name)
+    //                 .build());
+    //         });
+    //     return groups;
+    // }
 }
