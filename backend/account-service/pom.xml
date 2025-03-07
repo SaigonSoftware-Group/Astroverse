@@ -2,18 +2,17 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0"
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
-	<parent>
-		<groupId>org.springframework.boot</groupId>
-		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>3.2.0-M2</version>
-		<relativePath/>
-		<!-- lookup parent from repository -->
-	</parent>
-	<groupId>com.account</groupId>
-	<artifactId>account-service</artifactId>
-	<version>1.0.0</version>
-	<name>account-service</name>
-	<description>Demo project for Spring Boot</description>
+	    <parent>
+        <groupId>com.mongodb</groupId>
+        <artifactId>microservices</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>account-service</artifactId>
+    <version>1.0.0</version>
+    <name>Account Service</name>
+    <description>Account Service</description>
+
 	<url/>
 	<licenses>
 		<license/>
@@ -27,11 +26,11 @@
 		<tag/>
 		<url/>
 	</scm>
-	<properties>
+	<!-- <properties>
 		<java.version>21</java.version>
 		<spring-cloud.version>2023.0.0</spring-cloud.version>
 		<mongodb.version>4.11.1</mongodb.version>
-	</properties>
+	</properties> -->
 	<dependencyManagement>
 		<dependencies>
 			<dependency>
