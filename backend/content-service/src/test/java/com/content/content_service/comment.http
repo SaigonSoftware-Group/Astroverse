@@ -1,0 +1,63 @@
+### Create a new comment
+POST http://localhost:8080/api/v1/comment
+Content-Type: application/json
+
+{
+  "content": "This is a great chapter! I really enjoyed the character development.",
+  "authorId": "65f45a7812c123456789abcd",
+  "targetId": "67c86f7e72619318133db905",
+  "targetType": "CHAPTER"
+}
+
+### Create a reply to another comment
+POST http://localhost:8080/api/v1/comment
+Content-Type: application/json
+
+{
+  "content": "I agree with your comment!",
+  "authorId": "65f45a7812c123456789abcd",
+  "targetId": "67c86f7e72619318133db905",
+  "targetType": "CHAPTER",
+  "parentCommentId": "67c86fc872619318133db908"
+}
+### Update a comment
+PUT http://localhost:8080/api/v1/comment/67c86fe272619318133db909
+Content-Type: application/json
+
+{
+  "content": "I've edited my original comment to provide more feedback."
+}
+### Get comment by ID
+GET http://localhost:8080/api/v1/comment/67c86fe272619318133db909
+
+### Get comments for a specific target (e.g., a chapter)
+GET http://localhost:8080/api/v1/comment/target/67c86f7e72619318133db905/type/CHAPTER?page=0&size=20&sort=created&direction=desc
+
+### Get replies for a specific comment
+GET http://localhost:8080/api/v1/comment/67c86fc872619318133db908/replies?page=0&size=10
+
+### Delete a comment
+DELETE http://localhost:8080/api/v1/comment/:id
+
+### Like a comment
+PATCH http://localhost:8080/api/v1/comment/67c86fe272619318133db909/like
+
+### Unlike a comment
+PATCH http://localhost:8080/api/v1/comment/67c86fe272619318133db909/unlike
+
+### Flag a comment as inappropriate
+PATCH http://localhost:8080/api/v1/comment/:id/flag
+Content-Type: application/json
+
+{
+  "reason": "This comment contains offensive language"
+}
+
+### Get all comments with a specific status
+GET http://localhost:8080/api/v1/comment/status/FLAGGED?page=0&size=20
+
+### Search comments by content
+GET http://localhost:8080/api/v1/comment/search?query=character&page=0&size=20
+
+### Get popular comments for a specific target
+GET http://localhost:8080/api/v1/comment/popular?targetId=:id&targetType=CHAPTER&limit=5

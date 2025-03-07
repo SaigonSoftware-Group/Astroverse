@@ -25,7 +25,12 @@ spring:
         - id: content-service
           uri: lb://content-service
           predicates:
-            - Path=/api/v1/content/**
+            - Path=/api/v1/novel/**, /api/v1/chapter/**, /api/v1/genre/**, /api/v1/tag/**, /api/v1/comment/**
+
+        - id: interaction-service
+          uri: lb://interaction-service
+          predicates:
+            - Path=/api/interaction/**
 
         - id: recommendation-service
           uri: lb://recommendation-service
