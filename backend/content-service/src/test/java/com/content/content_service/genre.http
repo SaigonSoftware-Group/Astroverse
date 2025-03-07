@@ -1,0 +1,62 @@
+### ADMIN 
+### Create a new genre
+POST http://localhost:8080/api/v1/genre
+Content-Type: application/json
+
+{
+  "name": "Fantasy",
+  "description": "Fiction that features magical and supernatural elements as a primary plot element, theme, or setting"
+}
+### Batch create genres
+POST http://localhost:8080/api/v1/genre/batch
+Content-Type: application/json
+
+[
+  "Science Fiction",
+  "Horror",
+  "Mystery",
+  "Romance",
+  "Thriller"
+]
+### Update a genre
+PUT http://localhost:8080/api/v1/genre/:id
+Content-Type: application/json
+
+{
+  "name": "Epic Fantasy",
+  "description": "Fantasy works characterized by a grand scale narrative, epic themes, and complex world-building"
+}
+
+### Delete a genre
+DELETE http://localhost:8080/api/v1/genre/:id
+
+### Toggle genre status - Deactivate
+PATCH http://localhost:8080/api/v1/genre/:id/status/false
+
+### Toggle genre status - Activate
+PATCH http://localhost:8080/api/v1/genre/:id/status/true
+
+### USER
+### Get genre by ID
+GET http://localhost:8080/api/v1/genre/:id
+
+### Get genre by name
+GET http://localhost:8080/api/v1/genre/name/Fantasy
+
+### Get genre by slug
+GET http://localhost:8080/api/v1/genre/slug/fantasy
+
+### Get all genres (paginated)
+GET http://localhost:8080/api/v1/genre?page=0&size=10&sort=name&direction=asc
+
+### Get active genres (paginated)
+GET http://localhost:8080/api/v1/genre/active?page=0&size=10&sort=name&direction=asc
+
+### Get all genres (as list)
+GET http://localhost:8080/api/v1/genre/all
+
+### Get active genres (as list)
+GET http://localhost:8080/api/v1/genre/active/list
+
+### Search genres by name
+GET http://localhost:8080/api/v1/genre/search?query=fantasy&page=0&size=10
