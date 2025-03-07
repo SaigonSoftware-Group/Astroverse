@@ -17,6 +17,7 @@ import com.content.content_service.services.CommentService;
 
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -27,6 +28,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/comment")
 @RequiredArgsConstructor
+@Tag(name = "Comment", description = "Comment management endpoints")
 public class CommentController {
 
     private final CommentService commentService;

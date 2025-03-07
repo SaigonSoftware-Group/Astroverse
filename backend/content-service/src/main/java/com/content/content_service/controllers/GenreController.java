@@ -19,6 +19,7 @@ import com.content.content_service.services.GenreService;
 
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -27,6 +28,7 @@ import lombok.extern.slf4j.Slf4j;
 @RestController
 @RequestMapping("/api/v1/genre")
 @RequiredArgsConstructor
+@Tag(name = "Genre", description = "Genre management endpoints")
 public class GenreController {
 
     private final GenreService genreService;
