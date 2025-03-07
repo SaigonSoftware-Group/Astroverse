@@ -1,10 +1,10 @@
 package com.transaction.transaction_service.service;
 
 
-import com.transaction.transaction_service.dtos.TransactionRequestDTO;
-import com.transaction.transaction_service.dtos.TransactionResponseDTO;
+import com.transaction.transaction_service.dtos.requests.TransactionRequestDTO;
+import com.transaction.transaction_service.dtos.responses.TransactionResponseDTO;
 import com.transaction.transaction_service.exceptions.TransactionException;
-import com.transaction.transaction_service.models.Transaction;
+import com.transaction.transaction_service.models.transaction.Transaction;
 import com.transaction.transaction_service.repositories.TransactionRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -24,33 +24,15 @@ public class TransactionService {
 
     @Transactional
     public TransactionResponseDTO createTransaction(TransactionRequestDTO request){
-        
-
-        if (request.getItemType() == null || request.getItemType().isEmpty()) {
-            throw new TransactionException("Item type is required");
-        }
-
-        if (request.getItemId() == null || request.getItemId().isEmpty()) {
-            throw new TransactionException("Item id is required");
-        }
-
-        if (request.getPrice() <= 0) {
-            throw new TransactionException("Price must be greater than 0");
-        }
-
-        if (request.getPaymentMethod() == null || request.getPaymentMethod().isEmpty()) {
-            throw new TransactionException("Payment method is required");
-        }
 
 
         Transaction transaction = Transaction.builder()
             .userId(request.getUserId())
-            .itemType(request.getItemType())
-            .itemId(request.getItemId())
-            .price(request.getPrice())
+            .totalAmount(request.getTotalAmount())
+            .status(request.getStatus())
+            .paymentStatus(request.getPaymentStatus())
             .paymentMethod(request.getPaymentMethod())
-            .status("PENDING")
-            .timestamp(LocalDateTime.now())
+            .createAt(LocalDateTime.now())
             .build();
 
         Transaction savedTransaction = transactionRepository.save(transaction);

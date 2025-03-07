@@ -1,4 +1,4 @@
-package com.transaction.transaction_service.models;
+package com.transaction.transaction_service.models.benefit;
 
 import java.time.LocalDateTime;
 

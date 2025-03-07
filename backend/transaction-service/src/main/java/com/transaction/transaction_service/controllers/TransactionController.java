@@ -2,6 +2,7 @@ package com.transaction.transaction_service.controllers;
 
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -13,9 +14,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.transaction.transaction_service.dtos.TransactionRequestDTO;
-import com.transaction.transaction_service.dtos.TransactionResponseDTO;
-import com.transaction.transaction_service.models.Transaction;
+import com.transaction.transaction_service.dtos.requests.TransactionRequestDTO;
+import com.transaction.transaction_service.dtos.responses.TransactionResponseDTO;
+import com.transaction.transaction_service.models.transaction.Transaction;
 import com.transaction.transaction_service.service.TransactionService;
 import lombok.RequiredArgsConstructor;
 
@@ -24,10 +25,12 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class TransactionController {
     
+    // when Spring Boot creates a instance of TransactionController, it will inject an instance of TransactionService
+    @Autowired // used to automatically inject dependencies into a Spring bean
     private final TransactionService transactionService;
 
 
-    @PostMapping
+    @PostMapping("/checkout")
     public ApiResponse<TransactionResponseDTO> createTransaction(@RequestBody TransactionRequestDTO request) {
         TransactionResponseDTO response = transactionService.createTransaction(request);
         return new ApiResponse<>(true, "Transaction processed successfully", response);
