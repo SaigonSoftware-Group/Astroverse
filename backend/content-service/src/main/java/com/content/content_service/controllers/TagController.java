@@ -20,6 +20,7 @@ import com.content.content_service.services.TagService;
 
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -28,6 +29,7 @@ import lombok.extern.slf4j.Slf4j;
 @RestController
 @RequestMapping("/api/v1/tag")
 @RequiredArgsConstructor
+@Tag(name = "Tag", description = "Tag management endpoints")
 public class TagController {
 
     private final TagService tagService;
