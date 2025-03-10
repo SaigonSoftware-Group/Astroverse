@@ -26,12 +26,16 @@ public interface RoleRepository extends MongoRepository<RoleEntity, ObjectId> {
     List<RoleEntity> findManyByRoleNameContaining(String keyword);
     List<RoleEntity> findAll();
     
-    @Query("{ '_id' : ?0 }")
-    @Update("{ '$set' : ?1 }")
-    RoleEntity updateByRoleId(String roleId, RoleEntity roleEntity);
+    @Query(value = "{'roleId' : ?0}")
+    RoleEntity save(String roleId, RoleEntity roleEntity);
+
+    // RoleEntity findAndUpdateByRoleId(String roleId, RoleEntity roleEntity);
     
-    void deleteByRoleId(String id);
-    void deleteByRoleName(String roleName);
+    @Query(value ="{'roleId' : ?0}", delete = true)
+    long deleteByRoleId(String roleId);
+
+    @Query(value = "{'roleName' : ?0}", delete = true)
+    long deleteByRoleName(String roleName);
     
     boolean existsByRoleName(String roleName);    
 }
