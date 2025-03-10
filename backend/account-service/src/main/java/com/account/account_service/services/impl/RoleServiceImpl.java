@@ -67,13 +67,14 @@ public class RoleServiceImpl implements RoleService {
     }
 
     @Override
-    public RoleResponseDTO update(String id, RoleUpdateReqDTO roleDTO) {
-        LOGGER.info("Updating role with ID: {}", id);
+    public RoleResponseDTO update(RoleUpdateReqDTO roleDTO) {
+        LOGGER.info("Updating role with ID: {}", roleDTO.getRoleId());
 
         try {
-            RoleEntity role = roleRepository.updateByRoleId(id, roleDTO.toRoleEntity());
+            RoleEntity role = roleRepository.save(roleDTO.getRoleId(), roleDTO.toRoleEntity());
             return new RoleResponseDTO(role);
         } catch (Exception e) {
+            LOGGER.error("Error updating role with ID: {}", roleDTO.getRoleId(), e);
             throw new DatabaseException("Failed to update role");
         }
     }
@@ -102,6 +103,7 @@ public class RoleServiceImpl implements RoleService {
                     .map(RoleResponseDTO::new)
                     .collect(Collectors.toList());
         } catch (Exception e) {
+            LOGGER.error("Error fetching role by keyword: {}", keyword, e);
             throw new DatabaseException("Failed to fetch roles by keyword");
         }
     }
@@ -112,6 +114,7 @@ public class RoleServiceImpl implements RoleService {
             return roleRepository.findManyByRoleNameContaining(keyword, pageable)
                     .map(RoleResponseDTO::new);
         } catch (Exception e) {
+            LOGGER.error("Error fetching role by keyword: {}", keyword, e);
             throw new DatabaseException("Failed to fetch roles by keyword");
         }
     }
@@ -122,6 +125,7 @@ public class RoleServiceImpl implements RoleService {
             return roleRepository.findAll(pageable)
                     .map(RoleResponseDTO::new);
         } catch (Exception e) {
+            LOGGER.error("Error fetching all roles", e);
             throw new DatabaseException("Failed to fetch all roles");
         }
     }
@@ -136,6 +140,7 @@ public class RoleServiceImpl implements RoleService {
             // how to handle this case?
             return null;
         } catch (Exception e) {
+            LOGGER.error("Error fetching role by name: {}", roleName, e);
             throw new DatabaseException("Failed to fetch role by name");
         }
     }
@@ -146,6 +151,7 @@ public class RoleServiceImpl implements RoleService {
             roleRepository.deleteAll();
             return roleRepository.count();
         } catch (Exception e) {
+            LOGGER.error("Error deleting all roles", e);
             throw new DatabaseException("Failed to delete all roles");
         }
     }
@@ -153,9 +159,13 @@ public class RoleServiceImpl implements RoleService {
     @Override
     public boolean deleteOneByRoleId(String roleId) {
         try {
-            roleRepository.deleteByRoleId(roleId);
-            return true;
+            if (roleRepository.deleteByRoleId(roleId) > 0) {
+                LOGGER.info("Deleted role(s) by ID: {}", roleId);
+                return true;
+            }
+            return false;
         } catch (Exception e) {
+            LOGGER.error("Error deleting role by ID: {}", roleId, e);
             throw new DatabaseException("Failed to delete role by ID");
         }
     }
@@ -163,9 +173,13 @@ public class RoleServiceImpl implements RoleService {
     @Override
     public boolean deleteOneByRoleName(String roleName) {
         try {
-            roleRepository.deleteByRoleName(roleName);
-            return true;
+            LOGGER.info("Deleted role(s) by name: {}", roleName);
+            if (roleRepository.deleteByRoleName(roleName) > 0) {
+                return true;
+            }
+            return false;
         } catch (Exception e) {
+            LOGGER.error("Error deleting role by name: {}", roleName, e);
             throw new DatabaseException("Failed to delete role by name");
         }
     }
@@ -175,6 +189,7 @@ public class RoleServiceImpl implements RoleService {
         try {
             return roleRepository.existsByRoleName(roleName);
         } catch (Exception e) {
+            LOGGER.error("Error checking role existence by name: {}", roleName, e);
             throw new DatabaseException("Failed to check role existence by name");
         }
     }
