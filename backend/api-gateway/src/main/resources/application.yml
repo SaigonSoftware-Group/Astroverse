@@ -16,6 +16,14 @@ spring:
               args:
                 regexp: /api/v1/service/account/(?<path>.*)
                 replacement: /v1/$\{path}
+            - SwaggerUrlRewrite
+            # - name: ModifyResponseBody
+            #   args:
+            #     contentType: application/json
+            #     rewriteFunction: "#{@rewriteSwaggerUrls}"
+            #     bodyClass: java.lang.String
+            #     responseClass: java.lang.String
+            
 
         - id: blockchain-service
           uri: lb://blockchain-service
@@ -49,8 +57,9 @@ springdoc:
     path: /v1/api-docs
   swagger-ui:
     path: /swagger-ui.html
-    # config-url: /v1/api-docs/swagger-config
+    config-url: /v1/api-docs/swagger-config
     disable-swagger-default-url: true
+    use-root-path: true
     # display-request-duration: true
     urls:
       - name: account-service

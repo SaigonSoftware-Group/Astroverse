@@ -24,6 +24,9 @@ springdoc:
   swagger-ui:
     path: /swagger-ui.html
     disable-swagger-default-url: true
+  servers:
+    - url: http://localhost:8080
+      description: Gateway URL
 
 eureka:
   client:

@@ -1,0 +1,44 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "com.astroverse.grpc.account";
+option java_outer_classname = "AccountServiceProto";
+
+package account;
+
+// Account service definition
+service AccountService {
+  // Get account details by ID
+  rpc GetAccount (AccountRequest) returns (AccountResponse);
+  
+  // Validate credentials
+  rpc ValidateCredentials (CredentialsRequest) returns (ValidationResponse);
+}
+
+// Request message containing the account ID
+message AccountRequest {
+  string account_id = 1;
+}
+
+// Response with account details
+message AccountResponse {
+  string account_id = 1;
+  string username = 2;
+  string email = 3;
+  string role = 4;
+  bool active = 5;
+}
+
+// Request for credential validation
+message CredentialsRequest {
+  string username = 1;
+  string password = 2;
+}
+
+// Response for validation
+message ValidationResponse {
+  bool valid = 1;
+  string account_id = 2;
+  string role = 3;
+  string error_message = 4;
+}
