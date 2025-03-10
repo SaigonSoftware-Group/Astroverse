@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+package com.astro.shared.grpc;
+
+option java_multiple_files = true;
+option java_package = "com.astro.shared.grpc";
+
+service SequenceGeneratorService{
+  rpc generateSequence(SequenceRequest) returns (SequenceResponse){};
+  rpc RegisterSequence(SequenceRegisterRequest) returns (SequenceResponse) {};
+
+}
+
+message SequenceRequest{
+  string sequenceName = 1;
+}
+
+message SequenceRegisterRequest{
+    string sequenceName = 1;
+    string prefix=2;
+    int32 seqLength=3;
+}
+
+message SequenceResponse{
+  string pvalue = 1;
+}

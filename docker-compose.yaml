@@ -49,15 +49,15 @@ services:
     ports:
       - "8080:8080"
     depends_on:
-      # asv:
-      #   condition: service_healthy
-      #   restart: true
+      asv:
+        condition: service_healthy
+        restart: true
       # bsv:
       #   condition: service_healthy
       #   restart: true
-      ctsv:
-        condition: service_healthy
-        restart: true
+      # ctsv:
+      #   condition: service_healthy
+      #   restart: true
       # rsv:
       #   condition: service_healthy
       #   restart: true
@@ -133,6 +133,8 @@ services:
       sr:
         condition: service_healthy
         restart: true
+    ports:
+      - 8081:8081
   bsv:
     build:
       context: ./

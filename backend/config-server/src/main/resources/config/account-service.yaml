@@ -17,6 +17,17 @@ spring:
     virtual:
       enabled: true
 
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v1/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    disable-swagger-default-url: true
+  servers:
+    - url: http://localhost:8080
+      description: Gateway URL
+
 eureka:
   client:
     register-with-eureka: true
@@ -35,7 +46,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: "*"
+        include: '*'
   info:
     env:
       enabled: true

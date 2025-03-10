@@ -1,0 +1,17 @@
+package com.account.account_service.grpc;
+
+@Service
+public class AccountService {
+    @Autowired
+    private AccountServiceClient accountServiceClient;
+
+    public void processTransaction(String accountId, double amount) {
+        // Get account details via gRPC
+        AccountResponse account = accountServiceClient.getAccount(accountId);
+
+        // Process transaction using account details
+        if (account != null && account.getActive()) {
+            // Process transaction logic
+        }
+    }
+}

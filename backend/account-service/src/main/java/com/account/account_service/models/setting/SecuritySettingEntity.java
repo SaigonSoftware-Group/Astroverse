@@ -1,6 +1,7 @@
 package com.account.account_service.models.setting;
 
 
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -10,8 +11,12 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@NotNull
 public class SecuritySettingEntity {
-    private boolean twoFactorAuthentication;
-    private boolean loginAlert;
-    private boolean loginNotification;
+    @Builder.Default
+    private boolean twoFactorAuthentication = false;
+    @Builder.Default
+    private boolean loginAlert = true;
+    @Builder.Default
+    private boolean loginNotification = true;
 }
