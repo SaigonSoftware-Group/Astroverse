@@ -1,5 +1,7 @@
 package com.account.account_service.models.dependence;
 
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -9,8 +11,13 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@NotNull
 public class WalletEntity {
-    private Long meteorBalance; // tien de mua chuong truyen
-    private Long moleculeBalance; // tien de rut ra
+    @Builder.Default
+    private Long meteorBalance = 0L; // tien de mua chuong truyen
+    @Builder.Default
+    private Long moleculeBalance = 0L; // tien de rut ra
+    
+    @NotEmpty
     private String walletId;
 }
