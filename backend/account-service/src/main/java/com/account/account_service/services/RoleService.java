@@ -1,6 +1,12 @@
 package com.account.account_service.services;
 
+import java.util.List;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
 import com.account.account_service.dtos.request.RoleRequestDTO;
+import com.account.account_service.dtos.request.RoleUpdateReqDTO;
 import com.account.account_service.dtos.response.RoleResponseDTO;
 
 public interface RoleService {
@@ -8,23 +14,23 @@ public interface RoleService {
     RoleResponseDTO save(RoleRequestDTO roleDTO);
 
     // Read
-    // List<RoleDTO> findAll();
-    // List<RoleDTO> findManyByRoleNameContain(String keyword);
+    List<RoleResponseDTO> findAll();
+    List<RoleResponseDTO> findManyByRoleNameContain(String keyword);
 
-    // RoleDTO findOneById(String id);
-    // RoleDTO findOneByRoleId(String roleId);
-    // RoleDTO findOneByRoleName(String roleName);
+    Page<RoleResponseDTO> findByRoleNameContaining(String keyword, Pageable pageable);
+    Page<RoleResponseDTO> findAll(Pageable pageable);
 
-    // Page<RoleDTO> findByRoleNameContaining(String keyword, Pageable pageable);
+    RoleResponseDTO findOneByRoleId(String roleId);
+    RoleResponseDTO findOneByRoleName(String roleName);
 
-    // // Update
-    // RoleDTO update(String id, RoleDTO roleDTO);
+    // Update
+    RoleResponseDTO update(String roleId, RoleUpdateReqDTO roleDTO);
 
-    // // Delete
-    // long deleteAll();
-    // long deleteOneById(String id);
-    // void deleteByRoleName(String roleName);
+    // Delete
+    long deleteAll();
+    boolean deleteOneByRoleId(String roleId);
+    boolean deleteOneByRoleName(String roleName);
 
-    // // Validation
-    // boolean existsByRoleName(String roleName);
+    // Validation
+    boolean existsByRoleName(String roleName);
 }
