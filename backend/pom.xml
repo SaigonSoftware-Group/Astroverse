@@ -17,6 +17,7 @@
     <springdoc-openapi-starter-webmvc-ui.version>2.5.0</springdoc-openapi-starter-webmvc-ui.version>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+    <grpc.version>1.58.0</grpc.version>
   </properties>
   <modules>
     <module>account-service</module>
@@ -27,6 +28,7 @@
     <module>recommendation-service</module>
     <module>service-registry</module>
     <module>transaction-service</module>
+    <module>proto-lib</module>
   </modules>
   <dependencyManagement>
     <dependencies>

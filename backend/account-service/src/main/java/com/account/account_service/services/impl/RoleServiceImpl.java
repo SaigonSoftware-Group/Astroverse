@@ -13,7 +13,7 @@ import com.account.account_service.exceptions.technical.DatabaseException;
 import com.account.account_service.models.RoleEntity;
 import com.account.account_service.repositories.RoleRepository;
 import com.account.account_service.services.RoleService;
-import com.account.account_service.services.SequenceGeneratorService;
+import com.account.account_service.services.SequenceGeneratorServiceClient;
 
 @Service
 public class RoleServiceImpl implements RoleService {
@@ -23,7 +23,7 @@ public class RoleServiceImpl implements RoleService {
     private RoleRepository roleRepository;
 
     @Autowired
-    private SequenceGeneratorService sequenceGeneratorService;
+    private SequenceGeneratorServiceClient sequenceGeneratorService;
 
     @Override
     public RoleResponseDTO save(RoleRequestDTO roleReqDTO) {
@@ -32,7 +32,7 @@ public class RoleServiceImpl implements RoleService {
         try {
             //
             RoleEntity roleReq = roleReqDTO.toRoleEntity();
-            roleReq.setRoleId(sequenceGeneratorService.generateSequence(RoleEntity.class));
+            roleReq.setRoleId(sequenceGeneratorService.generateSequence("role"));
             // 
             RoleEntity roleRes = roleRepository.save(roleReq);
             return new RoleResponseDTO(roleRes);
