@@ -24,7 +24,7 @@ public interface RoleService {
     RoleResponseDTO findOneByRoleName(String roleName);
 
     // Update
-    RoleResponseDTO update(String roleId, RoleUpdateReqDTO roleDTO);
+    RoleResponseDTO update(RoleUpdateReqDTO roleDTO);
 
     // Delete
     long deleteAll();

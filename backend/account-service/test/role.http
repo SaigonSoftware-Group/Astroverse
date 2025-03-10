@@ -30,7 +30,7 @@ Content-Type: application/json
     "description": "Content creator with publishing rights"
 }
 
-### 1.4 Create role with minimum data - bad request 400
+### 1.4 Create role with missing description - bad request 400
 POST http://localhost:8080/api/v1/role/add
 Content-Type: application/json
 
@@ -50,8 +50,11 @@ Content-Type: application/json
 
 ### 1.6 Create role with invalid data - bad request 400
 POST http://localhost:8080/api/v1/role/add
+Content-Type: application/json
 
-### 1.7 Create role with existing name - duplicate error
+{}
+
+### 1.7 Create role with existing name - conflict 409
 POST http://localhost:8080/api/v1/role/add
 Content-Type: application/json
 
@@ -59,3 +62,62 @@ Content-Type: application/json
     "roleName": "ADMIN",
     "description": "Duplicate role name"
 }
+
+### 2. RETRIEVAL TESTS
+
+### 2.1 Get all roles
+GET http://localhost:8080/api/v1/role/all
+
+### 2.2 Get role by ID
+GET http://localhost:8080/api/v1/role/id/ROL0001
+
+### 2.3 Get role by name
+GET http://localhost:8080/api/v1/role/name/ADMIN
+
+### 2.4 Get non-existent role - 404
+GET http://localhost:8080/api/v1/role/id/ROL9999
+
+### 3. UPDATE TESTS
+
+### 3.1 Update role description
+PUT http://localhost:8080/api/v1/role/update
+Content-Type: application/json
+
+{
+    "id": "ROL0001",
+    "description": "Updated administrator role with full system access"
+}
+
+### 3.2 Update non-existent role - 404
+PUT http://localhost:8080/api/v1/role/update
+Content-Type: application/json
+
+{
+    "id": "ROL9999",
+    "description": "This role doesn't exist"
+}
+
+### 3.3 Update role with invalid data - 400
+PUT http://localhost:8080/api/v1/role/update
+Content-Type: application/json
+
+{
+    "id": "ROL0001",
+    "description": ""
+}
+
+### 4. DELETE TESTS
+
+### 4.1 Delete role by ID
+DELETE http://localhost:8080/api/v1/role/delete/ROL0003
+
+### 4.2 Delete non-existent role - 404
+DELETE http://localhost:8080/api/v1/role/delete/ROL9999
+
+### 5. PAGINATION TESTS
+
+### 5.1 Get roles with pagination
+GET http://localhost:8080/api/v1/role/page?page=0&size=2
+
+### 5.2 Get roles with sorting
+GET http://localhost:8080/api/v1/role/page?page=0&size=10&sort=roleName,asc
