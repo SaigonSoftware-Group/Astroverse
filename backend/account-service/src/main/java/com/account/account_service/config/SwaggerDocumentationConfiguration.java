@@ -1,11 +1,14 @@
 package com.account.account_service.config;
 
+import java.util.List;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Contact;
 import io.swagger.v3.oas.models.info.Info;
+import io.swagger.v3.oas.models.servers.Server;
 
 @Configuration
 public class SwaggerDocumentationConfiguration {
@@ -20,6 +23,9 @@ public class SwaggerDocumentationConfiguration {
 						.contact(new Contact()
 								.name("LocLe")
 								.url("https://github.com/loc-phuoc")
-								.email("loc.le02032003@hcmut.edu.vn")));
+								.email("loc.le02032003@hcmut.edu.vn")))
+				.servers(List.of(new Server()
+						.url("http://localhost:8080")
+						.description("API Gateway server")));
 	}
 }
