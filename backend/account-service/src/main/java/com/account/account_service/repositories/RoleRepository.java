@@ -10,6 +10,7 @@ import org.springframework.stereotype.Repository;
 
 import com.account.account_service.models.RoleEntity;
 
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -18,11 +19,16 @@ public interface RoleRepository extends MongoRepository<RoleEntity, ObjectId> {
     // Find operations
     Optional<RoleEntity> findOneByRoleId(String roleId);
     Optional<RoleEntity> findOneByRoleName(String roleName);
-    Page<RoleEntity> findByRoleNameContaining(String keyword, Pageable pageable);
+
+    Page<RoleEntity> findManyByRoleNameContaining(String keyword, Pageable pageable);
+    Page<RoleEntity> findAll(Pageable pageable);
+
+    List<RoleEntity> findManyByRoleNameContaining(String keyword);
+    List<RoleEntity> findAll();
     
     @Query("{ '_id' : ?0 }")
     @Update("{ '$set' : ?1 }")
-    void updateByRoleId(String roleId, RoleEntity roleEntity);
+    RoleEntity updateByRoleId(String roleId, RoleEntity roleEntity);
     
     void deleteByRoleId(String id);
     void deleteByRoleName(String roleName);

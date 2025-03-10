@@ -41,6 +41,16 @@ public class ApiResponse<T> {
                 .build();
     }
 
+    public static <T> ApiResponse<T> empty(String path){
+        return ApiResponse.<T>builder()
+                .status(204)
+                .message("No content found")
+                .responseCode("NO_CONTENT")
+                .timestamp(LocalDateTime.now())
+                .path(path)
+                .build();
+    }
+
     // Error response factories
     public static <T> ApiResponse<T> badRequest(String message, String path) {
         return ApiResponse.<T>builder()
