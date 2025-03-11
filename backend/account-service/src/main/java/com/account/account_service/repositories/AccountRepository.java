@@ -29,9 +29,8 @@ public interface AccountRepository extends MongoRepository<AccountEntity, Object
     Optional<AccountEntity> findOneByUsername(String username);
     Optional<AccountEntity> findOneByEmail(String email);
     
-    @Query("{ '_id' : ?0 }")
-    @Update("{ '$set' : ?1 }")
-    void updateByAccountId(String accountId, AccountEntity accountEntity);
+    @Query(value = "{'accountId' : ?0}")
+    void save(String accountId, AccountEntity accountEntity);
     
     void deleteByUsername(String username);
     void deleteByEmail(String email);
@@ -39,6 +38,7 @@ public interface AccountRepository extends MongoRepository<AccountEntity, Object
     
     boolean existsByUsername(String username);
     boolean existsByEmail(String email);
+    boolean existsByAccountId(String accountId);
     
     List<AccountEntity> findByRoleIdListContaining(ObjectId roleId);
     List<AccountEntity> findByWalletMeteorBalanceGreaterThan(Long balance);
