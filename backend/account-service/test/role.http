@@ -1,4 +1,6 @@
 ### Healthcheck
+### 1. CREATION TESTS
+
 GET http://localhost:8080/actuator/health
 
 ### 1. CREATION TESTS
@@ -30,7 +32,7 @@ Content-Type: application/json
     "description": "Content creator with publishing rights"
 }
 
-### 1.4 Create role with missing description - bad request 400
+### 1.4 Create role with missing description - bad request 400 -- fix
 POST http://localhost:8080/api/v1/role/add
 Content-Type: application/json
 
@@ -39,7 +41,7 @@ Content-Type: application/json
     "description": ""
 }
 
-### 1.5 Create role with very long description - bad request 400
+### 1.5 Create role with very long description - bad request 400 -- fix
 POST http://localhost:8080/api/v1/role/add
 Content-Type: application/json
 
@@ -48,7 +50,7 @@ Content-Type: application/json
     "description": "This is an extremely detailed role description that contains a significant amount of text to test the system's ability to handle long descriptions. The purpose is to ensure that the database and application can properly store and retrieve extended content without truncation or errors. This might be necessary for roles that require detailed explanations of permissions, responsibilities, and usage contexts."
 }
 
-### 1.6 Create role with invalid data - bad request 400
+### 1.6 Create role with invalid data - bad request 400 --fix
 POST http://localhost:8080/api/v1/role/add
 Content-Type: application/json
 
@@ -66,16 +68,16 @@ Content-Type: application/json
 ### 2. RETRIEVAL TESTS
 
 ### 2.1 Get all roles
-GET http://localhost:8080/api/v1/role/all
+GET http://localhost:8080/api/v1/role/list
 
 ### 2.2 Get role by ID
-GET http://localhost:8080/api/v1/role/id/ROL0001
+GET http://localhost:8080/api/v1/role/find/ROL0001
 
 ### 2.3 Get role by name
-GET http://localhost:8080/api/v1/role/name/ADMIN
+GET http://localhost:8080/api/v1/role/find/ADMIN
 
 ### 2.4 Get non-existent role - 404
-GET http://localhost:8080/api/v1/role/id/ROL9999
+GET http://localhost:8080/api/v1/role/find/ROL9999
 
 ### 3. UPDATE TESTS
 
@@ -84,7 +86,7 @@ PUT http://localhost:8080/api/v1/role/update
 Content-Type: application/json
 
 {
-    "id": "ROL0001",
+    "roleId": "ROL0001",
     "description": "Updated administrator role with full system access"
 }
 
@@ -93,7 +95,7 @@ PUT http://localhost:8080/api/v1/role/update
 Content-Type: application/json
 
 {
-    "id": "ROL9999",
+    "roleId": "ROL9999",
     "description": "This role doesn't exist"
 }
 
@@ -102,7 +104,7 @@ PUT http://localhost:8080/api/v1/role/update
 Content-Type: application/json
 
 {
-    "id": "ROL0001",
+    "roleId": "ROL0001",
     "description": ""
 }
 
@@ -113,11 +115,3 @@ DELETE http://localhost:8080/api/v1/role/delete/ROL0003
 
 ### 4.2 Delete non-existent role - 404
 DELETE http://localhost:8080/api/v1/role/delete/ROL9999
-
-### 5. PAGINATION TESTS
-
-### 5.1 Get roles with pagination
-GET http://localhost:8080/api/v1/role/page?page=0&size=2
-
-### 5.2 Get roles with sorting
-GET http://localhost:8080/api/v1/role/page?page=0&size=10&sort=roleName,asc
