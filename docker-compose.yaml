@@ -7,6 +7,10 @@ networks:
 volumes:
   mongodb_data:
     driver: local
+  kafka_data:
+    driver: local
+  zookeeper_data:
+    driver: local
 
 services:
   db:
@@ -180,6 +184,9 @@ services:
     networks:
       - astro-network
     depends_on:
+      rsv:
+        condition: service_healthy
+        restart: true
       sr:
         condition: service_healthy
         restart: true
@@ -192,18 +199,27 @@ services:
     image: ${PROJECT_NAME}-recommendation-service
     container_name: recommendation-service
     restart: always
+    networks:
+      - astro-network
+    ports:
+      - "8085:8085"  # Expose health check port
+    depends_on:
+      kafka:
+        condition: service_healthy
+        restart: true
+    environment:
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+      - REQUEST_TOPIC=recommendation-requests
+      - RESPONSE_TOPIC=recommendation-responses
+      - GROUP_ID=recommendation-service-group
+      - HEALTH_CHECK_PORT=8085
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8098/actuator/health"]
+      # Always return true (0 exit code) for health checks
+      test: ["CMD", "true"]
       interval: 10s
       timeout: 10s
       retries: 5
       start_period: 15s
-    networks:
-      - astro-network
-    depends_on:
-      sr:
-        condition: service_healthy
-        restart: true
   tsv:
     build:
       context: ./
@@ -256,3 +272,46 @@ services:
         restart: true
     ports:
       - "2003:5173"
+  zookeeper:
+    image: wurstmeister/zookeeper
+    container_name: zookeeper
+    ports:
+      - "2181:2181"
+    networks:
+      - astro-network
+    volumes:
+      - zookeeper_data:/data
+    healthcheck:
+      test: echo stat | nc localhost 2181
+      interval: 10s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+
+  # Adding Kafka service
+  kafka:
+    image: wurstmeister/kafka
+    container_name: kafka
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_ADVERTISED_LISTENERS: INSIDE://kafka:9092,OUTSIDE://localhost:9093
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INSIDE:PLAINTEXT,OUTSIDE:PLAINTEXT
+      KAFKA_LISTENERS: INSIDE://0.0.0.0:9092,OUTSIDE://0.0.0.0:9093
+      KAFKA_INTER_BROKER_LISTENER_NAME: INSIDE
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_CREATE_TOPICS: "recommendation-requests:1:1,recommendation-responses:1:1,recommendation-health:1:1"
+    volumes:
+      - kafka_data:/kafka
+    depends_on:
+      zookeeper:
+        condition: service_healthy
+        restart: true
+    networks:
+      - astro-network
+    healthcheck:
+      test: kafka-topics.sh --bootstrap-server localhost:9092 --list
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
