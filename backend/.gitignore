@@ -58,3 +58,6 @@ replay_pid*
 
 .idea/
 **/target/
+
+*.pkl
+*.pyc

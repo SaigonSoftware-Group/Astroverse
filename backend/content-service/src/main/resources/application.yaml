@@ -11,6 +11,14 @@ spring:
       uri: mongodb://root:12345@db:27017/contentServiceDatabase?authSource=admin
       authentication-database: admin
 
+kafka:
+  bootstrap-servers: kafka:9092
+  recommendation:
+    request-topic: recommendation-requests
+    response-topic: recommendation-responses
+  consumer:
+    group-id: content-service-consumer
+    
 management:
   endpoints:
     web:
@@ -19,3 +27,9 @@ management:
   info:
     env:
       enabled: true
+
+logging:
+  level:
+    root: INFO
+    com.content.content_service.kafka.RecommendationKafkaClient: DEBUG
+    org.springframework.kafka: INFO
