@@ -25,8 +25,12 @@ spring:
         - id: content-service
           uri: lb://content-service
           predicates:
-            - Path=/api/v1/novel/**, /api/v1/chapter/**, /api/v1/genre/**, /api/v1/tag/**, /api/v1/comment/**
-
+            - Path=/api/v1/novel/**, /api/v1/chapter/**, /api/v1/genre/**, /api/v1/tag/**, /api/v1/comment/**,/api/v1/service/content/**
+          filters:
+            - name: RewritePath
+              args:
+                regexp: /api/v1/service/content/(?<path>.*)
+                replacement: /v1/$\{path}
         - id: interaction-service
           uri: lb://interaction-service
           predicates:
@@ -55,6 +59,8 @@ springdoc:
     urls:
       - name: account-service
         url: /api/v1/service/account/api-docs
+      - name: content-service
+        url: /api/v1/service/content/api-docs
 
 eureka:
   client:

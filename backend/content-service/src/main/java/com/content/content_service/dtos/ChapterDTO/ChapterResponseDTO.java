@@ -13,6 +13,7 @@ import java.util.Date;
 @Builder
 public class ChapterResponseDTO {
     private String id;
+    private String chapterId;
     private String novelId;
     private String title;
     private String altTitle;
