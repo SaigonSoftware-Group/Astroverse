@@ -55,9 +55,9 @@ services:
       # bsv:
       #   condition: service_healthy
       #   restart: true
-      # ctsv:
-      #   condition: service_healthy
-      #   restart: true
+      ctsv:
+        condition: service_healthy
+        restart: true
       # rsv:
       #   condition: service_healthy
       #   restart: true
@@ -183,6 +183,8 @@ services:
       sr:
         condition: service_healthy
         restart: true
+    ports:
+      - 8083:8083
   rsv:
     build:
       context: ./
