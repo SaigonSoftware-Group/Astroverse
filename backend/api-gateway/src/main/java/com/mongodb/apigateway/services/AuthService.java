@@ -3,6 +3,7 @@ package com.mongodb.apigateway.services;
 import java.util.logging.Logger;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
 import com.astro.shared.grpc.RegisterResponse;
 import com.astro.shared.grpc.AuthServiceGrpc.AuthServiceBlockingStub;
@@ -13,10 +14,11 @@ import com.mongodb.apigateway.dtos.response.RegisterResDTO;
 import com.mongodb.apigateway.grpc.client.Client;
 import com.netflix.discovery.shared.Pair;
 
+@Service
 public class AuthService {
     private static final Logger LOGGER = Logger.getLogger(AuthService.class.getName());
 
-    @Autowired
+    // @Autowired
     private AuthServiceBlockingStub stub;
 
     public LoginResDTO login(LoginReqDTO loginReqDTO) {

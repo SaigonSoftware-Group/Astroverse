@@ -4,10 +4,13 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 import com.account.account_service.dtos.request.AccountCreateReqDTO;
+import com.account.account_service.dtos.request.AccountLoginReqDTO;
 import com.account.account_service.dtos.response.AccountCreateResDTO;
 
 public interface AccountService {
     AccountCreateResDTO save(AccountCreateReqDTO accountDTO);
+
+    <T> T login(AccountLoginReqDTO accountDTO, Class<T> responseType);
 
     AccountCreateResDTO update(String accountId, AccountCreateReqDTO accountDTO);
 

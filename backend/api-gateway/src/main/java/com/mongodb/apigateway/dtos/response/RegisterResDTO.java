@@ -15,7 +15,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class RegisterReqDTO {
+public class RegisterResDTO {
     private String accountId;
     private String username;
     private String email;
@@ -23,7 +23,7 @@ public class RegisterReqDTO {
     private Date created;
     private Date updated;
 
-    public RegisterReqDTO(RegisterResponse accountEntity) {
+    public RegisterResDTO(RegisterResponse accountEntity) {
         this.accountId = accountEntity.getAccountId();
         this.created = DateUtil.getCurrentByTimeZone(ZoneId.of("UTC"));
         this.updated = DateUtil.getCurrentByTimeZone(ZoneId.of("UTC"));

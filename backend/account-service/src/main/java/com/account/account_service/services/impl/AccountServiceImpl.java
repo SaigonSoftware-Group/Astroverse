@@ -1,5 +1,8 @@
 package com.account.account_service.services.impl;
 
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
 import java.util.logging.Logger;
 
 import org.modelmapper.ModelMapper;
@@ -9,7 +12,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import com.account.account_service.dtos.request.AccountCreateReqDTO;
+import com.account.account_service.dtos.request.AccountLoginReqDTO;
 import com.account.account_service.dtos.response.AccountCreateResDTO;
+import com.account.account_service.dtos.response.AccountLoginResDTO;
 import com.account.account_service.dtos.response.AccountResDTO;
 import com.account.account_service.exceptions.business.DuplicateResourceException;
 import com.account.account_service.exceptions.business.ResourceNotFoundException;
@@ -18,6 +23,9 @@ import com.account.account_service.repositories.AccountRepository;
 import com.account.account_service.repositories.RoleRepository;
 import com.account.account_service.services.AccountService;
 import com.account.account_service.services.SequenceGeneratorServiceClient;
+import com.account.account_service.utils.HashUtil;
+import com.account.account_service.utils.JwtUtil;
+import com.netflix.discovery.shared.Pair;
 
 @Service
 public class AccountServiceImpl implements AccountService {
@@ -136,6 +144,45 @@ public class AccountServiceImpl implements AccountService {
     public long deleteAll() {
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'deleteAll'");
+    }
+
+    @Override
+    public <T> T login(AccountLoginReqDTO accountDTO, Class<T> responseType) {
+        String username = accountDTO.getUsername();
+        String password = accountDTO.getPassword();
+
+        AccountEntity account = accountRepository.findOneByUsername(username)
+                .orElseThrow(() -> new ResourceNotFoundException("Account not found with username: " + username));
+
+        if (!HashUtil.verifyPassword(password, account.getPassword())) {
+            throw new ResourceNotFoundException("Invalid password for username: " + username);
+        }
+
+        // Get role names from the roleRepository
+        List<String> roleNames = new ArrayList<>();
+        for (String roleId : account.getRoleIdList()) {
+            roleRepository.findOneByRoleId(roleId).ifPresent(role -> roleNames.add(role.getRoleName()));
+        }
+
+        // Generate tokens
+        String accessToken = JwtUtil.generateAccessToken(
+                account.getAccountId(),
+                roleNames);
+        String refreshToken = JwtUtil.generateRefreshToken(account.getAccountId());
+
+        // Get token expiry dates from JwtUtil or calculate them
+        Date accessTokenExpiry = new Date(System.currentTimeMillis() + JwtUtil.getAccessTokenValidity());
+        Date refreshTokenExpiry = new Date(System.currentTimeMillis() + JwtUtil.getRefreshTokenValidity());
+
+        // Create a DTO with all required fields
+        AccountLoginResDTO tokenPair = new AccountLoginResDTO(
+                accessToken,
+                refreshToken,
+                accessTokenExpiry,
+                refreshTokenExpiry,
+                roleNames);
+
+        return modelMapper.map(tokenPair, responseType);
     }
 
 }
