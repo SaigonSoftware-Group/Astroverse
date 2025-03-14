@@ -3,6 +3,7 @@ package com.transaction.transaction_service.controllers;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -16,7 +17,8 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import jakarta.servlet.http.HttpServletRequest;
 
-@RestController
+
+@Controller
 @RequestMapping("/api/v1/payment")
 public class PaymentController {    
     
@@ -25,15 +27,15 @@ public class PaymentController {
     private ZaloPayService zaloPayService;
 
 
-//    @GetMapping("")
-//    public String home(){
-//        return "index";
-//    }
+    @GetMapping("")
+    public String home(){
+        return "index";
+    }
 
-    @GetMapping("/vnpay/createOrder")
-    public String submidOrder(HttpServletRequest request){
-        int orderTotal = 10000;
-        String orderInfo = "THONG TIN DON HANG TEST";
+    @PostMapping("/submitOrder")
+    public String submidOrder(@RequestParam("amount") int orderTotal,
+                              @RequestParam("orderInfo") String orderInfo,
+                              HttpServletRequest request){
         String baseUrl = request.getScheme() + "://" + request.getServerName() + ":" + request.getServerPort();
         String vnpayUrl = vnPayService.createOrder(orderTotal, orderInfo, baseUrl);
         return "redirect:" + vnpayUrl;

@@ -14,7 +14,7 @@ import java.util.*;
 @Component
 public class VNPayConfig {
     public static String vnp_PayUrl = "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html";
-    public static String vnp_Returnurl = "/vnpay-payment";
+    public static String vnp_Returnurl = "/api/v1/payment/vnpay-payment";
     public static String vnp_TmnCode = "EJ6XY9E8";
     public static String vnp_HashSecret = "5DML43A5JGELR9X8K6TJJQ6REZOCE7C0";
     public static String vnp_apiUrl = "https://sandbox.vnpayment.vn/merchant_webapi/api/transaction";
