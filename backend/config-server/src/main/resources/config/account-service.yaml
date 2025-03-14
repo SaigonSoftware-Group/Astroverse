@@ -16,6 +16,22 @@ spring:
   threads:
     virtual:
       enabled: true
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://gw:8080/auth/realms/your-realm
+
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v1/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    disable-swagger-default-url: true
+  servers:
+    - url: http://localhost:8080
+      description: Gateway URL
 
 eureka:
   client:
@@ -35,7 +51,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: "*"
+        include: '*'
   info:
     env:
       enabled: true
