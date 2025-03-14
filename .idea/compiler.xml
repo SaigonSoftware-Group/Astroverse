@@ -12,6 +12,7 @@
         <module name="api-gateway" />
         <module name="transaction-service" />
         <module name="account-service" />
+        <module name="proto-lib" />
         <module name="service-registry" />
         <module name="recommendation-service" />
       </profile>
@@ -19,11 +20,11 @@
   </component>
   <component name="JavacSettings">
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
-      <module name="account-service" options="-parameters" />
-      <module name="blockchain-service" options="-parameters" />
-      <module name="content-service" options="-parameters" />
-      <module name="recommendation-service" options="-parameters" />
-      <module name="transaction-service" options="-parameters" />
+      <module name="account-service" options="" />
+      <module name="blockchain-service" options="" />
+      <module name="content-service" options="" />
+      <module name="recommendation-service" options="" />
+      <module name="transaction-service" options="" />
     </option>
   </component>
 </project>

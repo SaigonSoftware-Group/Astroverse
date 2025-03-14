@@ -1,4 +1,4 @@
-package com.account.account_service.utils;
+package com.account.account_service.annotations.validators;
 
 import org.passay.*;
 
