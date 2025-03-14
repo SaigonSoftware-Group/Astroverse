@@ -11,6 +11,8 @@ volumes:
     driver: local
   zookeeper_data:
     driver: local
+  redis-data:
+    driver: local
 
 services:
   db:
@@ -207,12 +209,18 @@ services:
       kafka:
         condition: service_healthy
         restart: true
+      redis:
+        condition: service_healthy
+        restart: true
     environment:
       - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
       - REQUEST_TOPIC=recommendation-requests
       - RESPONSE_TOPIC=recommendation-responses
       - GROUP_ID=recommendation-service-group
       - HEALTH_CHECK_PORT=8085
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_CACHE_TTL=3600
     healthcheck:
       # Always return true (0 exit code) for health checks
       test: ["CMD", "true"]
@@ -315,3 +323,18 @@ services:
       timeout: 10s
       retries: 3
       start_period: 30s
+  redis:
+      image: redis:alpine
+      ports:
+        - "6379:6379"
+      volumes:
+        - redis-data:/data
+      command: redis-server --appendonly yes
+      healthcheck:
+        test: ["CMD", "redis-cli", "ping"]
+        interval: 5s
+        timeout: 3s
+        retries: 5
+        start_period: 10s
+      networks:
+        - astro-network

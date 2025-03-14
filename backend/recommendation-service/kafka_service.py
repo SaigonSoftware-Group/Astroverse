@@ -7,6 +7,8 @@ import numpy as np
 import threading
 import signal
 import sys
+import redis
+import hashlib
 from hybrid import hybrid_recommendations, content_based_recommendations, collaborative_recommendations
 
 # Setup logging
@@ -35,6 +37,25 @@ class RecommendationService:
         self.response_topic = os.getenv('RESPONSE_TOPIC', 'recommendation-responses')
         self.group_id = os.getenv('GROUP_ID', 'recommendation-service-group')
         self.health_port = int(os.getenv('HEALTH_CHECK_PORT', '8085'))
+        
+        # Redis configuration
+        self.redis_host = os.getenv('REDIS_HOST', 'localhost')
+        self.redis_port = int(os.getenv('REDIS_PORT', 6379))
+        self.redis_db = int(os.getenv('REDIS_DB', 0))
+        self.cache_ttl = int(os.getenv('REDIS_CACHE_TTL', 3600))  # 1 hour by default
+        
+        # Initialize Redis client
+        try:
+            self.redis = redis.Redis(
+                host=self.redis_host,
+                port=self.redis_port,
+                db=self.redis_db,
+                decode_responses=False  # Keep bytes response for compatibility with JSON
+            )
+            logger.info(f"Connected to Redis at {self.redis_host}:{self.redis_port}")
+        except Exception as e:
+            logger.error(f"Failed to initialize Redis: {e}", exc_info=True)
+            self.redis = None
         
         logger.info("Initializing recommendation models...")
         try:
@@ -93,24 +114,78 @@ class RecommendationService:
         
         sys.exit(0)
     
+    def generate_cache_key(self, *args):
+        """Generate a cache key from arguments"""
+        key_string = ':'.join(str(arg) for arg in args)
+        return hashlib.md5(key_string.encode('utf-8')).hexdigest()
+    
+    def get_from_cache(self, key):
+        """Get data from Redis cache if available"""
+        if not self.redis:
+            return None
+        
+        try:
+            cached_data = self.redis.get(key)
+            if cached_data:
+                logger.info(f"Cache hit for key: {key}")
+                return json.loads(cached_data)
+            return None
+        except Exception as e:
+            logger.warning(f"Error retrieving from cache: {e}")
+            return None
+    
+    def save_to_cache(self, key, data):
+        """Save data to Redis cache"""
+        if not self.redis:
+            return
+        
+        try:
+            self.redis.setex(
+                key,
+                self.cache_ttl,
+                json.dumps(data, cls=NumpyEncoder)
+            )
+            logger.info(f"Saved to cache with key: {key}, TTL: {self.cache_ttl}s")
+        except Exception as e:
+            logger.warning(f"Error saving to cache: {e}")
+    
     def start_health_server(self):
         """Start a simple HTTP server for health checks"""
         from http.server import HTTPServer, BaseHTTPRequestHandler
         import threading
         
         class HealthHandler(BaseHTTPRequestHandler):
-            def do_GET(self):
-                if self.path == "/health":
-                    self.send_response(200)
-                    self.send_header('Content-type', 'application/json')
-                    self.end_headers()
-                    self.wfile.write(json.dumps({
+            def __init__(self_handler, *args, **kwargs):
+                self_handler.service = self  # Give handler access to service instance
+                super().__init__(*args, **kwargs)
+                
+            def do_GET(self_handler):
+                if self_handler.path == "/health":
+                    # Check Redis connection
+                    redis_status = "UP"
+                    try:
+                        if self_handler.service.redis:
+                            self_handler.service.redis.ping()
+                        else:
+                            redis_status = "DOWN"
+                    except:
+                        redis_status = "DOWN"
+                    
+                    self_handler.send_response(200)
+                    self_handler.send_header('Content-type', 'application/json')
+                    self_handler.end_headers()
+                    health_data = {
                         "status": "UP",
+                        "components": {
+                            "redis": redis_status,
+                            "kafka": "UP" if self_handler.service.producer and self_handler.service.consumer else "DOWN"
+                        },
                         "timestamp": time.time()
-                    }).encode())
+                    }
+                    self_handler.wfile.write(json.dumps(health_data).encode())
                 else:
-                    self.send_response(404)
-                    self.end_headers()
+                    self_handler.send_response(404)
+                    self_handler.end_headers()
                     
             def log_message(self, format, *args):
                 # Suppress logs for health checks to avoid cluttering
@@ -118,7 +193,7 @@ class RecommendationService:
         
         def run_server():
             try:
-                server = HTTPServer(('0.0.0.0', self.health_port), HealthHandler)
+                server = HTTPServer(('0.0.0.0', self.health_port), lambda *args, **kwargs: HealthHandler(*args, **kwargs))
                 logger.info(f"Health check server running on port {self.health_port}")
                 server.serve_forever()
             except Exception as e:
@@ -168,20 +243,32 @@ class RecommendationService:
                     novel_title = request_data.get("novel_title")
                     limit = request_data.get("limit", 10)
                     
-                    # Process different types of recommendation requests
-                    if request_type == "similar-novels":
-                        recommendations = self.get_similar_novels(novel_title, limit)
-                    elif request_type == "user-based":
-                        recommendations = self.get_user_recommendations(user_id, limit)
+                    # Try to get recommendations from cache first
+                    cache_key = self.generate_cache_key(request_type, user_id, novel_title, limit)
+                    cached_recommendations = self.get_from_cache(cache_key)
+                    
+                    if cached_recommendations:
+                        recommendations = cached_recommendations
+                        logger.info(f"Using cached recommendations for request {request_id}")
                     else:
-                        # Default hybrid approach
-                        recommendations = self.get_hybrid_recommendations(user_id, novel_title, limit)
+                        # Process different types of recommendation requests
+                        if request_type == "similar-novels":
+                            recommendations = self.get_similar_novels(novel_title, limit)
+                        elif request_type == "user-based":
+                            recommendations = self.get_user_recommendations(user_id, limit)
+                        else:
+                            # Default hybrid approach
+                            recommendations = self.get_hybrid_recommendations(user_id, novel_title, limit)
+                        
+                        # Save results to cache
+                        self.save_to_cache(cache_key, recommendations)
                     
                     # Send response back
                     response = {
                         "request_id": request_id,
                         "recommendations": recommendations,
-                        "timestamp": int(time.time())
+                        "timestamp": int(time.time()),
+                        "cached": cached_recommendations is not None
                     }
                     
                     if self.producer:
@@ -221,16 +308,81 @@ class RecommendationService:
         logger.info(f"Getting content-based recommendations for novel {novel_title}")
         recommendation = content_based_recommendations(novel_title, limit)
         logger.info(f"Found {len(recommendation)} similar novels")
-        # This is just a placeholder implementation with correct field names to match Java DTO
         return recommendation
     
     #Collaborative recommendation
     def get_user_recommendations(self, user_id, limit=10):
         """Get collaborative filtering recommendations for user - PLACEHOLDER IMPLEMENTATION"""
         logger.info(f"Getting collaborative recommendations for user {user_id}")
-        # This is just a placeholder implementation with correct field names to match Java DTO
         recommendation = collaborative_recommendations(user_id, limit)
         return recommendation
+
+    def get_cache_stats(self):
+        """Get cache statistics"""
+        if not self.redis:
+            return {"status": "Redis not available"}
+        
+        try:
+            info = self.redis.info()
+            # Get key count for current database
+            db_info = info.get(f"db{self.redis_db}", {})
+            key_count = db_info.get("keys", 0)
+            
+            stats = {
+                "hits": info.get("keyspace_hits", 0),
+                "misses": info.get("keyspace_misses", 0),
+                "keys": key_count,
+                "memory_used": info.get("used_memory_human", "unknown"),
+                "uptime_seconds": info.get("uptime_in_seconds", 0)
+            }
+            return stats
+        except Exception as e:
+            logger.error(f"Error getting Redis stats: {e}")
+            return {"status": f"Error: {str(e)}"}
+
+    def clear_cache(self):
+        """Clear all cached recommendations"""
+        if not self.redis:
+            return False
+        
+        try:
+            # Only clear keys in our database, not the entire Redis instance
+            self.redis.flushdb()
+            logger.info("Cache cleared successfully")
+            return True
+        except Exception as e:
+            logger.error(f"Error clearing cache: {e}")
+            return False
+
+    def invalidate_user_cache(self, user_id):
+        """Invalidate cache for a specific user"""
+        if not self.redis or not user_id:
+            return
+        
+        try:
+            # Find and delete all keys related to this user
+            pattern = f"*{user_id}*"
+            keys = list(self.redis.scan_iter(match=pattern))
+            if keys:
+                self.redis.delete(*keys)
+                logger.info(f"Invalidated {len(keys)} cache entries for user {user_id}")
+        except Exception as e:
+            logger.error(f"Error invalidating user cache: {e}")
+
+    def invalidate_novel_cache(self, novel_title):
+        """Invalidate cache for a specific novel"""
+        if not self.redis or not novel_title:
+            return
+        
+        try:
+            # Find and delete all keys related to this novel
+            pattern = f"*{novel_title}*"
+            keys = list(self.redis.scan_iter(match=pattern))
+            if keys:
+                self.redis.delete(*keys)
+                logger.info(f"Invalidated {len(keys)} cache entries for novel {novel_title}")
+        except Exception as e:
+            logger.error(f"Error invalidating novel cache: {e}")
 
 
 if __name__ == "__main__":
