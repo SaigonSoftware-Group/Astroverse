@@ -37,28 +37,30 @@ public class SwaggerDocumentationConfiguration {
 						.addSecuritySchemes("bearer-jwt", new SecurityScheme()
 								.type(SecurityScheme.Type.HTTP)
 								.scheme("bearer")
-								.bearerFormat("JWT")));
+								.bearerFormat("JWT")))
+				.addSecurityItem(new SecurityRequirement().addList("bearer-jwt"));
 	}
 
 	// @Override
 	// public void addResourceHandlers(ResourceHandlerRegistry registry) {
-	// 	registry.addResourceHandler("/swagger-ui/**")
-	// 			.addResourceLocations("classpath:/META-INF/resources/webjars/swagger-ui/4.15.5/");
+	// registry.addResourceHandler("/swagger-ui/**")
+	// .addResourceLocations("classpath:/META-INF/resources/webjars/swagger-ui/4.15.5/");
 
-	// 	registry.addResourceHandler("/custom-swagger-ui.js")
-	// 			.addResourceLocations("classpath:/static/");
+	// registry.addResourceHandler("/custom-swagger-ui.js")
+	// .addResourceLocations("classpath:/static/");
 	// }
 
 	// @Bean
 	// public GroupedOpenApi publicApi() {
-	// 	return GroupedOpenApi.builder()
-	// 			.group("public-api")
-	// 			.pathsToMatch("/api/v1/**")
-	// 			.build();
+	// return GroupedOpenApi.builder()
+	// .group("public-api")
+	// .pathsToMatch("/api/v1/**")
+	// .build();
 	// }
 
 	// @Bean
 	// public OpenApiCustomizer customizer() {
-	// 	return openApi -> openApi.addExtension("x-custom-script", "/custom-swagger-ui.js");
+	// return openApi -> openApi.addExtension("x-custom-script",
+	// "/custom-swagger-ui.js");
 	// }
 }
