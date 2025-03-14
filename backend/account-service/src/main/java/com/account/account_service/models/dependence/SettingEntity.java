@@ -5,6 +5,7 @@ import com.account.account_service.models.setting.NotificationSettingEntity;
 import com.account.account_service.models.setting.PrivacySettingEntity;
 import com.account.account_service.models.setting.SecuritySettingEntity;
 
+import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -15,6 +16,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@Valid
 public class SettingEntity {
     private GeneralSettingEntity generalSetting;
     private NotificationSettingEntity notificationSetting;

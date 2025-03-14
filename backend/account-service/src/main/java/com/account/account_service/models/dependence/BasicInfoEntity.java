@@ -1,7 +1,5 @@
 package com.account.account_service.models.dependence;
 
-import com.account.account_service.dtos.BasicInfoDTO;
-
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -12,10 +10,15 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @Builder
 public class BasicInfoEntity {
-    private String avatarPath;
-    private String backgroundPath;
 
-    private String title; // title of account
+    @Builder.Default
+    private String avatarPath = "default_avatar.png";
+
+    @Builder.Default
+    private String backgroundPath = "default_background.png";
+
+    // private String title; // title of account
+
 
     private String phone;
     private String address;

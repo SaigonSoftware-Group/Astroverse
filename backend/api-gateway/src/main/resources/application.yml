@@ -6,16 +6,23 @@ spring:
     name: api-gateway
   cloud:
     gateway:
+      grpc:
+        enabled: true
       routes:
         - id: account-service
           uri: lb://account-service
           predicates:
-            - Path=/api/v1/account/**, /api/v1/role/**
-
+            - Path=/api/v1/account/**, /api/v1/role/** , /api/v1/service/account/**
+          filters:
+            - name: RewritePath
+              args:
+                regexp: /api/v1/service/account/(?<path>.*)
+                replacement: /v1/$\{path}
+            
         - id: blockchain-service
           uri: lb://blockchain-service
           predicates:
-            - Path=/api/blockchain/**
+            - Path=/api/v1/blockchain/**
 
         - id: content-service
           uri: lb://content-service
@@ -30,12 +37,27 @@ spring:
         - id: recommendation-service
           uri: lb://recommendation-service
           predicates:
-            - Path=/api/recommendation/**
+            - Path=/api/v1/recommendation/**
 
         - id: transaction-service
           uri: lb://transaction-service
           predicates:
-            - Path=/api/v1/transaction/**, /api/v1/payment/**, /api/v1/premium/**
+            - Path=/api/v1/v1/transaction/**, /api/v1/payment/**, /api/v1/premium/**
+
+springdoc:
+  api-docs:
+    path: /v1/api-docs
+    enabled: true
+  swagger-ui:
+    path: /swagger-ui.html
+    config-url: /v1/api-docs/swagger-config
+    disable-swagger-default-url: true
+    use-root-path: true
+    # display-request-duration: true
+    urls:
+      - name: account-service
+        url: /api/v1/service/account/api-docs
+
 eureka:
   client:
     register-with-eureka: true

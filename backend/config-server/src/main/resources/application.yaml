@@ -1,9 +1,20 @@
 server:
-  port: 8888
+  port: 8888  
+
+grpc:
+  server:
+    port: 6565
 
 spring:
   application:
     name: config-server
+  data:
+    mongodb:
+      uri: mongodb://root:12345@db:27017/ManagementDatabase?authSource=admin
+      authentication-database: admin
+  threads:
+    virtual:
+      enabled: true
   profiles:
     active: native
   cloud:
