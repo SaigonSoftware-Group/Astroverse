@@ -34,9 +34,9 @@ public class GrpcJwtDecoder implements ReactiveJwtDecoder {
                 VerifyAccessTokenRequest request = VerifyAccessTokenRequest.newBuilder()
                         .setAccessToken(token)
                         .build();
-                LOGGER.info("request sent to Account Service: " + request.toString());
+                LOGGER.info("request sent to Account Service:\n " + request.toString());
                 VerifyAccessTokenResponse response = authServiceStub.verifyAccessToken(request);
-                LOGGER.info("response result from Account Service: " + response.toString());
+                LOGGER.info("response result from Account Service:\n " + response.toString());
                 if (!response.getValid()) {
                     throw new JwtValidationException(
                             "Invalid JWT token",
@@ -60,22 +60,6 @@ public class GrpcJwtDecoder implements ReactiveJwtDecoder {
             } catch (Exception e) {
                 if (e.getMessage() != null && e.getMessage().contains("UNKNOWN")) {
                     LOGGER.warn("Known gRPC compatibility issue - using fallback authentication");
-
-                    // Create fallback JWT with minimal permissions
-                    Map<String, Object> headers = new HashMap<>();
-                    headers.put("alg", "HS256");
-
-                    Map<String, Object> claims = new HashMap<>();
-                    claims.put("sub", "anonymous-fallback");
-                    claims.put("roles", Collections.singletonList("ROLE_USER"));
-                    claims.put("exp", System.currentTimeMillis() + 300000); // 5 minutes
-
-                    return new Jwt(
-                            token,
-                            Instant.now(),
-                            Instant.now().plusSeconds(300),
-                            headers,
-                            claims);
                 }
                 throw new JwtValidationException("JWT verification failed",
                         Collections.singletonList(new OAuth2Error("invalid_token")));

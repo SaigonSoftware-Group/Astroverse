@@ -15,6 +15,7 @@ import org.springframework.security.oauth2.server.resource.authentication.Reacti
 import org.springframework.security.web.server.SecurityWebFilterChain;
 
 import com.mongodb.apigateway.components.GrpcJwtDecoder;
+import com.mongodb.apigateway.entrypoints.CustomAuthenticationEntryPoint;
 
 @Configuration
 @EnableWebFluxSecurity
@@ -31,7 +32,8 @@ public class SecurityConfiguration {
     }
 
     @Bean
-    public SecurityWebFilterChain securityWebFilterChain(ServerHttpSecurity http) {
+    public SecurityWebFilterChain securityWebFilterChain(ServerHttpSecurity http,
+            CustomAuthenticationEntryPoint authEntryPoint) {
         LOGGER.info("Setting up security web filter chain");
         return http
                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
@@ -43,12 +45,17 @@ public class SecurityConfiguration {
                         .pathMatchers("/api/v1/account/auth/**").permitAll()
                         .pathMatchers("/api/v1/service/**").permitAll()
                         .pathMatchers("/webjars/swagger-ui/**").permitAll()
-                        // private endpoints requiring authentication 
+                        // admin endpoints requiring admin role
+                        // .pathMatchers("/api/v1/admin/**").hasRole("ADMIN")
+                        // author endponts requiring author role
+                        // .pathMatchers("/api/v1/author/**").hasRole("AUTHOR")
+                        // private endpoints requiring authentication
                         .anyExchange().authenticated())
                 .oauth2ResourceServer(oauth2 -> oauth2
                         .jwt(jwt -> jwt
                                 .jwtDecoder(grpcJwtDecoder)
                                 .jwtAuthenticationConverter(jwtAuthenticationConverter())))
+                .exceptionHandling(exceptionHandling -> exceptionHandling.authenticationEntryPoint(authEntryPoint))
                 .build();
     }
 
@@ -63,7 +70,7 @@ public class SecurityConfiguration {
                 new ReactiveJwtGrantedAuthoritiesConverterAdapter(grantedAuthoritiesConverter));
         return jwtAuthenticationConverter;
     }
-    
+
     @Bean
     @Primary
     public ReactiveJwtDecoder reactiveJwtDecoder() {

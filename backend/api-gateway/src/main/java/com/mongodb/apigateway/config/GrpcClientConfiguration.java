@@ -11,8 +11,9 @@ import io.grpc.ManagedChannelBuilder;
 
 import com.astro.shared.grpc.AuthServiceGrpc;
 import com.astro.shared.grpc.SequenceGeneratorServiceGrpc;
-
+import com.mongodb.apigateway.interceptors.ClientHeaderInterceptor;
 import com.mongodb.apigateway.interceptors.HeaderDebugInterceptor;
+
 
 @Configuration
 public class GrpcClientConfiguration {
@@ -32,6 +33,7 @@ public class GrpcClientConfiguration {
                 .keepAliveWithoutCalls(true)
                 .maxInboundMessageSize(10 * 1024 * 1024) // 10MB
                 .intercept(new HeaderDebugInterceptor())
+                .intercept(new ClientHeaderInterceptor())
                 .build();
     }
 
