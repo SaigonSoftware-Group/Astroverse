@@ -24,6 +24,7 @@ public class Transaction {
     private String id; // Transaction Id
     private String userId; // User who made the purchaes
     private String totalAmount; // Payment sum of transaction
+    private String transactionType; // Type of transaction (purchase, refund) {enum}
     private String status; // state of transaction (pending, paid, failed)
     private String paymentStatus; // (processing, success, failed)
     private String paymentMethod; // Zalo_pay, Momo, Visa, Mastercard

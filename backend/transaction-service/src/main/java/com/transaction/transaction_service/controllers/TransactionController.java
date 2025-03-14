@@ -18,11 +18,17 @@ import com.transaction.transaction_service.dtos.requests.TransactionRequestDTO;
 import com.transaction.transaction_service.dtos.responses.TransactionResponseDTO;
 import com.transaction.transaction_service.models.transaction.Transaction;
 import com.transaction.transaction_service.service.TransactionService;
+
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/api/v1/transaction")
 @RequiredArgsConstructor
+@Tag(name = "Transaction", description = "The Transaction API")
 public class TransactionController {
     
     // when Spring Boot creates a instance of TransactionController, it will inject an instance of TransactionService
@@ -31,7 +37,7 @@ public class TransactionController {
 
 
     @PostMapping("/checkout")
-    public ApiResponse<TransactionResponseDTO> createTransaction(@RequestBody TransactionRequestDTO request) {
+    public ApiResponse<TransactionResponseDTO> createTransaction(@Parameter(description = "Transaction details to create", required = true, schema = @Schema(implementation = TransactionRequestDTO.class)) @Valid @RequestBody TransactionRequestDTO request) {
         TransactionResponseDTO response = transactionService.createTransaction(request);
         return new ApiResponse<>(true, "Transaction processed successfully", response);
     }

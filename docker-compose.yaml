@@ -229,6 +229,8 @@ services:
       sr:
         condition: service_healthy
         restart: true
+    ports:
+      - "8090:8090"
   px:
     build:
       context: ./
