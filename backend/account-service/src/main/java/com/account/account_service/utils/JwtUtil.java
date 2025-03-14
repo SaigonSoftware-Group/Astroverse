@@ -1,5 +1,6 @@
 package com.account.account_service.utils;
 
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
@@ -49,5 +50,13 @@ public class JwtUtil {
 
     public static long getRefreshTokenValidity() {
         return REFRESH_TOKEN_VALIDITY;
+    }
+
+    public static Claims parseToken(String token) {
+        return Jwts.parserBuilder()
+                .setSigningKey(SIGNING_KEY)
+                .build()
+                .parseClaimsJws(token)
+                .getBody();
     }
 }

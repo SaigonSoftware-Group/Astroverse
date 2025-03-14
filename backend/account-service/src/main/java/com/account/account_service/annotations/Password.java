@@ -4,7 +4,7 @@ import jakarta.validation.Constraint;
 import jakarta.validation.Payload;
 import java.lang.annotation.*;
 
-import com.account.account_service.utils.PasswordConstraintsValidator;
+import com.account.account_service.annotations.validators.PasswordConstraintsValidator;
 
 @Target(ElementType.FIELD)
 @Retention(RetentionPolicy.RUNTIME)

@@ -2,47 +2,71 @@ package com.account.account_service.grpc.server;
 
 import net.devh.boot.grpc.server.service.GrpcService;
 
-import org.modelmapper.ModelMapper;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.astro.shared.grpc.AuthServiceGrpc.AuthServiceImplBase;
-import com.account.account_service.dtos.request.AccountCreateReqDTO;
-import com.account.account_service.dtos.response.AccountCreateResDTO;
-import com.account.account_service.dtos.response.VerifyLoginResDTO;
-import com.account.account_service.services.AccountService;
-import com.astro.shared.grpc.LoginRequest;
-import com.astro.shared.grpc.LoginResponse;
-import com.astro.shared.grpc.RegisterRequest;
-import com.astro.shared.grpc.RegisterResponse;
+import com.astro.shared.grpc.VerifyAccessTokenRequest;
+import com.astro.shared.grpc.VerifyAccessTokenResponse;
+import com.account.account_service.utils.JwtUtil;
 
+import io.grpc.Status;
 import io.grpc.stub.StreamObserver;
+import io.jsonwebtoken.Claims;
 
 @GrpcService
 public class Server extends AuthServiceImplBase {
-    @Autowired
-    private AccountService accountService;
 
     @Autowired
-    private ModelMapper modelMapper;
+    private static final Logger LOGGER = LoggerFactory.getLogger(Server.class);
 
     @Override
-    public void login(final LoginRequest request,
-            final StreamObserver<LoginResponse> responseObserver) {
-        // final String sequenceName = request.getSequenceName();
-        VerifyLoginResDTO DTO = accountService.findOneByUsername(request.getUsername(), VerifyLoginResDTO.class);
-        // verify hased password
-        final LoginResponse response = LoginResponse.newBuilder().setSuccess(false).build();
-        responseObserver.onNext(response);
-        responseObserver.onCompleted();
-    }
+    public void verifyAccessToken(VerifyAccessTokenRequest request,
+            StreamObserver<VerifyAccessTokenResponse> responseObserver) {
+        LOGGER.info("Received request to verify access token: " + request.getAccessToken());
+        boolean isValid = false;
+        String sub = null;
+        List<String> roles = new ArrayList<>();
+        long expiration = 0;
 
-    @Override
-    public void register(final RegisterRequest request,
-            final StreamObserver<RegisterResponse> responseObserver) {
-        AccountCreateResDTO DTO = accountService.save(modelMapper.map(request, AccountCreateReqDTO.class));
-        final RegisterResponse response = RegisterResponse.newBuilder().setSuccess(false).build();
-        responseObserver.onNext(response);
-        responseObserver.onCompleted();
+        try {
+            Claims claims = JwtUtil.parseToken(request.getAccessToken());
+            LOGGER.info(claims.toString());
+            sub = claims.getSubject();
+            List<?> rawRoles = claims.get("roles", List.class);
+            if (rawRoles != null) {
+                for (Object role : rawRoles) {
+                    if (role instanceof String) {
+                        roles.add((String) role);
+                    }
+                }
+            }
+            expiration = claims.getExpiration().getTime();
+            isValid = true;
+        } catch (Exception e) {
+            LOGGER.warn("Invalid token: " + e.getMessage());
+        }
+
+        VerifyAccessTokenResponse response = VerifyAccessTokenResponse.newBuilder()
+                .setValid(isValid)
+                .setAccountId(sub != null ? sub : "")
+                .addAllRoleName(roles != null ? roles : Collections.emptyList())
+                .setExp(expiration)
+                .build();
+        try {
+            LOGGER.info("Sending response:\n " + response.toString());
+            responseObserver.onNext(response);
+            responseObserver.onCompleted();
+        } catch (Exception e) {
+            LOGGER.error("Error processing request", e);
+            responseObserver.onError(Status.INTERNAL
+                    .withDescription("Internal error: " + e.getMessage())
+                    .asRuntimeException());
+        }
     }
 
 }
