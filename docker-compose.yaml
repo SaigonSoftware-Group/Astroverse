@@ -32,11 +32,11 @@ services:
       start_period: 15s
     env_file:
       - ./docker/${ENVIRONMENT}/${PROJECT_NAME}_database/.env
+    ports:
+      - 28017:27017
     volumes:
       - mongodb_data:/data/db
       - ./docker/${ENVIRONMENT}/${PROJECT_NAME}_database/init/initdb.js:/docker-entrypoint-initdb.d/initdb.js
-    ports:
-      - "27017:27017"
   gw:
     build:
       context: ./
@@ -55,21 +55,24 @@ services:
     ports:
       - "8080:8080"
     depends_on:
-      asv:
-        condition: service_healthy
-        restart: true
+      # asv:
+      #   condition: service_healthy
+      #   restart: true
       # bsv:
       #   condition: service_healthy
       #   restart: true
-      ctsv:
-        condition: service_healthy
-        restart: true
+      # ctsv:
+      #   condition: service_healthy
+      #   restart: true
+      # ctsv:
+      #   condition: service_healthy
+      #   restart: true
       # rsv:
       #   condition: service_healthy
       #   restart: true
-      # tsv:
-      #   condition: service_healthy
-      #   restart: true
+      tsv:
+        condition: service_healthy
+        restart: true
   cs:
     build:
       context: ./
@@ -236,7 +239,17 @@ services:
     container_name: transaction-service
     restart: always
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8090/actuator/health"]
+      test:
+        [
+          "CMD",
+          "curl",
+          "-f",
+          "http://localhost:8090/actuator/health",
+          "&&",
+          "curl",
+          "-f",
+          "http://service-registry:8761/eureka/apps/transaction-service",
+        ]
       interval: 10s
       timeout: 10s
       retries: 5
@@ -247,6 +260,13 @@ services:
       sr:
         condition: service_healthy
         restart: true
+    ports:
+      - "8090:8090"
+    environment:
+      - TZ=Asia/Ho_Chi_Minh
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - /etc/timezone:/etc/timezone:ro
   px:
     build:
       context: ./

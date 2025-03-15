@@ -11,7 +11,7 @@ info:
 spring:
   data:
     mongodb:
-      uri: mongodb://root:12345@db:27017/
+      uri: mongodb://root:12345@db:27017/transactionServiceDatabase?authSource=admin
       authentication-database: admin
   threads:
     virtual:
@@ -39,3 +39,11 @@ management:
   info:
     env:
       enabled: true
+
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v1/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    disable-swagger-default-url: true

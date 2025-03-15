@@ -46,7 +46,7 @@ spring:
         - id: transaction-service
           uri: lb://transaction-service
           predicates:
-            - Path=/api/v1/transaction/**
+            - Path=/api/v1/v1/transaction/**, /api/v1/payment/**, /api/v1/premium/**
 
 springdoc:
   api-docs:
