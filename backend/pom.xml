@@ -25,7 +25,7 @@
     <module>blockchain-service</module>
     <module>config-server</module>
     <module>content-service</module>
-    <module>recommendation-service</module>
+    <!-- <module>recommendation-service</module> -->
     <module>service-registry</module>
     <module>transaction-service</module>
     <module>proto-lib</module>

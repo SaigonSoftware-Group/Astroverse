@@ -53,6 +53,7 @@ public class ChapterMapper {
     public ChapterResponseDTO toResponseDTO(ChapterEntity entity) {
         return ChapterResponseDTO.builder()
                 .id(entity.getId().toString())
+                .chapterId(entity.getChapterId())
                 .novelId(entity.getNovelId().toString())
                 .title(entity.getTitle())
                 .altTitle(entity.getAltTitle())

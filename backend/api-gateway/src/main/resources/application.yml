@@ -27,8 +27,12 @@ spring:
         - id: content-service
           uri: lb://content-service
           predicates:
-            - Path=/api/v1/novel/**, /api/v1/chapter/**, /api/v1/genre/**, /api/v1/tag/**, /api/v1/comment/**
-
+            - Path=/api/v1/novel/**, /api/v1/chapter/**, /api/v1/genre/**, /api/v1/tag/**, /api/v1/comment/**,/api/v1/service/content/**, /api/v1/recommendations/**
+          filters:
+            - name: RewritePath
+              args:
+                regexp: /api/v1/service/content/(?<path>.*)
+                replacement: /v1/$\{path}
         - id: interaction-service
           uri: lb://interaction-service
           predicates:
@@ -57,6 +61,15 @@ springdoc:
     urls:
       - name: account-service
         url: /api/v1/service/account/api-docs
+      - name: content-service
+        url: /api/v1/service/content/api-docs
+
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG
+    org.springframework.security: DEBUG
+    reactor.netty: DEBUG
+    com.mongodb.apigateway: DEBUG
 
 eureka:
   client:
@@ -67,3 +80,12 @@ eureka:
   instance:
     hostname: gw
     preferIpAddress: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: gateway,health,info
+  endpoint:
+    gateway:
+      enabled: true
