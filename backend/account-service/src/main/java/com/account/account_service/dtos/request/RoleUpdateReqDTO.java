@@ -1,8 +1,11 @@
 package com.account.account_service.dtos.request;
 
+import java.time.ZoneId;
+
 import org.bson.types.ObjectId;
 
 import com.account.account_service.models.RoleEntity;
+import com.account.account_service.utils.DateUtil;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
@@ -35,6 +38,7 @@ public class RoleUpdateReqDTO {
                 .id(new ObjectId())
                 .roleName(roleName)
                 .description(description)
+                .updated(DateUtil.getCurrentByTimeZone(ZoneId.of("UTC")))
                 .build();
     }
 }

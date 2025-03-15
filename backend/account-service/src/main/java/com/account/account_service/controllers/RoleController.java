@@ -16,7 +16,6 @@ import com.account.account_service.dtos.response.RoleResponseDTO;
 import com.account.account_service.responses.ApiResponse;
 import com.account.account_service.services.RoleService;
 
-import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -44,7 +43,7 @@ public class RoleController {
 
                 return ResponseEntity
                                 .status(HttpStatus.CREATED)
-                                .body(ApiResponse.created(roleService.save(roleDTO),
+                                .body(ApiResponse.created(roleService.save(roleDTO, RoleResponseDTO.class),
                                                 request.getRequest().getRequestURI()));
         }
 
@@ -53,7 +52,7 @@ public class RoleController {
                         @Parameter(description = "Role details to update", required = true, schema = @Schema(implementation = RoleUpdateReqDTO.class)) @Valid @RequestBody RoleUpdateReqDTO roleDTO,
                         ServletWebRequest request) {
                 LOGGER.info("PUT /update {}", roleDTO);
-                RoleResponseDTO role = roleService.update(roleDTO);
+                RoleResponseDTO role = roleService.update(roleDTO, RoleResponseDTO.class);
                 return ResponseEntity.status(HttpStatus.OK)
                                 .body(ApiResponse.success(role, request.getRequest().getRequestURI()));
         }
@@ -61,46 +60,46 @@ public class RoleController {
         @GetMapping("/list")
         public ResponseEntity<ApiResponse<Object>> getRoleList(ServletWebRequest request) {
                 LOGGER.info("GET /list");
-                List<RoleResponseDTO> roleList = roleService.findAll();
+                List<RoleResponseDTO> roleList = roleService.findAll(RoleResponseDTO.class);
                 return ResponseEntity.status(HttpStatus.OK)
                                 .body(ApiResponse.success(roleList, request.getRequest().getRequestURI()));
         }
 
-        @GetMapping(value = "/find/roleId", params = "roleId")
+        @GetMapping(value = "/find")
         public ResponseEntity<ApiResponse<Object>> getRoleByRoleId(
-                        @RequestParam("roleId") @NotNull @NotBlank @Size(min = 7, max = 7) String roleId,
+                        @RequestParam(name = "roleId", required = false) @Size(min = 7, max = 7) String roleId,
+                        @RequestParam(name = "roleName", required = false) String roleName,
                         ServletWebRequest request) {
                 LOGGER.info("GET /find?roleId={}", roleId);
-                RoleResponseDTO role = roleService.findOneByRoleId(roleId);
+                RoleResponseDTO role = null;
+                if (roleId != null && roleName == null) {
+                        role = roleService.findOneByRoleId(roleId, RoleResponseDTO.class);
+                } else if (roleId == null && roleName != null) {
+                        role = roleService.findOneByRoleName(roleName, RoleResponseDTO.class);
+                } else {
+                        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                                        .body(ApiResponse.badRequest("Invalid query parameters",
+                                                        request.getRequest().getRequestURI()));
+                }
                 return ResponseEntity.status(HttpStatus.OK)
                                 .body(role == null ? ApiResponse.empty(request.getRequest().getRequestURI())
                                                 : ApiResponse.success(role, request.getRequest().getRequestURI()));
         }
 
-        @GetMapping(value = "/find/roleName/", params = "roleName")
-        public ResponseEntity<ApiResponse<Object>> getRoleByRoleName(
-                        @RequestParam("roleName") @NotNull @NotBlank String roleName,
-                        ServletWebRequest request) {
-                LOGGER.info("GET /find?roleName={}", roleName);
-                RoleResponseDTO role = roleService.findOneByRoleName(roleName);
-                return ResponseEntity.status(HttpStatus.OK)
-                                .body(role == null ? ApiResponse.empty(request.getRequest().getRequestURI())
-                                                : ApiResponse.success(role, request.getRequest().getRequestURI()));
-        }
-
-        @GetMapping(value = "/find/contain/", params = "keyword")
+        @GetMapping(value = "/find/contain")
         public ResponseEntity<ApiResponse<Object>> getRoleByKeyword(
-                        @RequestParam("keyword") @NotNull @NotBlank String keyword,
+                        @RequestParam(name = "keyword", required = true) String keyword,
                         ServletWebRequest request) {
                 LOGGER.info("GET /find?keyword={}", keyword);
-                List<RoleResponseDTO> roleList = roleService.findManyByRoleNameContain(keyword);
+                List<RoleResponseDTO> roleList = roleService.findManyByRoleNameContain(keyword, RoleResponseDTO.class);
                 return ResponseEntity.status(HttpStatus.OK)
                                 .body(roleList.isEmpty() ? ApiResponse.empty(request.getRequest().getRequestURI())
                                                 : ApiResponse.success(roleList, request.getRequest().getRequestURI()));
         }
 
-        @DeleteMapping(name = "/delete", params = "roleId")
-        public ResponseEntity<ApiResponse<Object>> deleteRole(@NotNull @NotBlank @RequestParam("roleId") String roleId,
+        @DeleteMapping(value = "/delete")
+        public ResponseEntity<ApiResponse<Object>> deleteRole(
+                        @RequestParam(name = "roleId", required = true) @NotNull @NotBlank String roleId,
                         ServletWebRequest request) {
                 LOGGER.info("DELETE /delete?roleId={}", roleId);
                 boolean isDeleted = roleService.deleteOneByRoleId(roleId);
@@ -110,7 +109,7 @@ public class RoleController {
                                                                 request.getRequest().getRequestURI()));
         }
 
-        @DeleteMapping(name = "/delete", params = "all")
+        @DeleteMapping(value = "/delete/all")
         public ResponseEntity<ApiResponse<Object>> deleteAllRoles(ServletWebRequest request) {
                 LOGGER.info("DELETE /delete?all");
                 long count = roleService.deleteAll();
@@ -119,5 +118,4 @@ public class RoleController {
                                                 : ApiResponse.badRequest("No roles found",
                                                                 request.getRequest().getRequestURI()));
         }
-
 }

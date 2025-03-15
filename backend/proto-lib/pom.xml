@@ -38,7 +38,6 @@
             <artifactId>protobuf-java</artifactId>
             <version>${protobuf.version}</version>
         </dependency>
-        <!-- Required for @Generated annotation -->
         <dependency>
             <groupId>javax.annotation</groupId>
             <artifactId>javax.annotation-api</artifactId>
@@ -48,7 +47,6 @@
 
     <build>
         <extensions>
-            <!-- OS detection for protoc binary -->
             <extension>
                 <groupId>kr.motd.maven</groupId>
                 <artifactId>os-maven-plugin</artifactId>
@@ -57,7 +55,6 @@
         </extensions>
         
         <plugins>
-            <!-- Protobuf/gRPC compilation -->
             <plugin>
                 <groupId>org.xolstice.maven.plugins</groupId>
                 <artifactId>protobuf-maven-plugin</artifactId>
@@ -80,7 +77,6 @@
                 </executions>
             </plugin>
             
-            <!-- Include generated sources -->
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>build-helper-maven-plugin</artifactId>
@@ -102,7 +98,6 @@
                 </executions>
             </plugin>
             
-            <!-- Standard JAR packaging -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-jar-plugin</artifactId>
@@ -117,7 +112,6 @@
                 </configuration>
             </plugin>
             
-            <!-- Source JAR for reference -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-source-plugin</artifactId>

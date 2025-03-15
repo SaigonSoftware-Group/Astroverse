@@ -16,7 +16,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class RoleRequestDTO {
     @NotBlank(message = "Role name is required")
-    @Size(min = 4, max = 10, message = "Role name must be between 4 and 10 characters")
+    @Size(min = 4, max = 24, message = "Role name must be between 4 and 10 characters")
     @Schema(description = "Role name", example = "ADMIN", requiredMode = Schema.RequiredMode.REQUIRED)
     private String roleName;
     

@@ -3,11 +3,9 @@ package com.account.account_service.models;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Date;
-// import java.util.List;
 import java.util.List;
 
 import org.bson.types.ObjectId;
-import org.hibernate.validator.constraints.Length;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.CompoundIndex;
 import org.springframework.data.mongodb.core.index.Indexed;
@@ -41,7 +39,7 @@ public class AccountEntity {
     private ObjectId id;
 
     @Indexed(unique = true)
-    @Size(min = 8, max = 8)
+    @Size(min = 10, max = 10)
     private String accountId;
 
     @Valid
@@ -93,19 +91,19 @@ public class AccountEntity {
     private AccountLevel level = AccountLevel.VENUS;
 
     @Builder.Default
-    private List<ObjectId> roleIdList = new ArrayList<>();
+    private List<String> roleIdList = new ArrayList<>();
 
     @Builder.Default
-    private List<ObjectId> favList = new ArrayList<>();
+    private List<String> favList = new ArrayList<>();
 
     @Builder.Default
-    private List<ObjectId> historyList = new ArrayList<>();
+    private List<String> historyList = new ArrayList<>();
 
     @Builder.Default
-    private List<ObjectId> publishedList = new ArrayList<>();
+    private List<String> publishedList = new ArrayList<>();
 
     @Builder.Default
-    private List<ObjectId> draftList = new ArrayList<>();
+    private List<String> draftList = new ArrayList<>();
 
     @Builder.Default
     private List<String> oldRefreshTokenList = new ArrayList<>();

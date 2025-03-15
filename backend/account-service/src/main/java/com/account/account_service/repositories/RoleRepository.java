@@ -5,7 +5,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.data.mongodb.repository.Query;
-import org.springframework.data.mongodb.repository.Update;
 import org.springframework.stereotype.Repository;
 
 import com.account.account_service.models.RoleEntity;
@@ -16,7 +15,6 @@ import java.util.Optional;
 @Repository
 public interface RoleRepository extends MongoRepository<RoleEntity, ObjectId> {
 
-    // Find operations
     Optional<RoleEntity> findOneByRoleId(String roleId);
     Optional<RoleEntity> findOneByRoleName(String roleName);
 
@@ -28,8 +26,6 @@ public interface RoleRepository extends MongoRepository<RoleEntity, ObjectId> {
     
     @Query(value = "{'roleId' : ?0}")
     RoleEntity save(String roleId, RoleEntity roleEntity);
-
-    // RoleEntity findAndUpdateByRoleId(String roleId, RoleEntity roleEntity);
     
     @Query(value ="{'roleId' : ?0}", delete = true)
     long deleteByRoleId(String roleId);
@@ -37,5 +33,6 @@ public interface RoleRepository extends MongoRepository<RoleEntity, ObjectId> {
     @Query(value = "{'roleName' : ?0}", delete = true)
     long deleteByRoleName(String roleName);
     
-    boolean existsByRoleName(String roleName);    
+    boolean existsByRoleName(String roleName);   
+    boolean existsByRoleId(String roleId); 
 }
