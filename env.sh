@@ -1,4 +1,4 @@
-#!/bin/zsh
+#!/bin/bash
 
 # Project configuration
 PROJECT_NAME="astro"

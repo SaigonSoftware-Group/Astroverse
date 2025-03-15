@@ -11,11 +11,22 @@ info:
 spring:
   data:
     mongodb:
-      uri: mongodb://root:12345@db:27017/
+      uri: mongodb://root:12345@db:27017/accountServiceDatabase?authSource=admin
       authentication-database: admin
   threads:
     virtual:
       enabled: true
+
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v1/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    disable-swagger-default-url: true
+  servers:
+    - url: http://localhost:8080
+      description: Gateway URL
 
 eureka:
   client:
@@ -35,7 +46,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: "*"
+        include: '*'
   info:
     env:
       enabled: true
