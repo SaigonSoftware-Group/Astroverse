@@ -10,7 +10,6 @@ import java.util.Arrays;
 
 public class PasswordConstraintsValidator implements ConstraintValidator<Password, String> {
 
-
     @Override
     public boolean isValid(String password, ConstraintValidatorContext constraintValidatorContext) {
 
@@ -32,17 +31,13 @@ public class PasswordConstraintsValidator implements ConstraintValidator<Passwor
                         new CharacterRule(EnglishCharacterData.Special, 1),
 
                         new WhitespaceRule()
-
-
                 )
         );
 
         RuleResult result = passwordValidator.validate(new PasswordData(password));
 
         if (result.isValid()) {
-
             return true;
-
         }
         
         //Sending one message each time failed validation. 

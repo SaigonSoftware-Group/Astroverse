@@ -1,5 +1,6 @@
 package com.account.account_service.utils;
 
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
@@ -13,7 +14,10 @@ public class JwtUtil {
     private static final Key SIGNING_KEY = Keys.secretKeyFor(SignatureAlgorithm.HS256);
 
     // Access token validity (15 minutes)
-    private static final long ACCESS_TOKEN_VALIDITY = 15 * 60 * 1000;
+    // private static final long ACCESS_TOKEN_VALIDITY = 15 * 60 * 1000;
+
+    // Access token validity (24 hours)
+    private static final long ACCESS_TOKEN_VALIDITY = 24 * 60 * 60 * 1000;
 
     // Refresh token validity (7 days)
     private static final long REFRESH_TOKEN_VALIDITY = 7 * 24 * 60 * 60 * 1000;
@@ -49,5 +53,13 @@ public class JwtUtil {
 
     public static long getRefreshTokenValidity() {
         return REFRESH_TOKEN_VALIDITY;
+    }
+
+    public static Claims parseToken(String token) {
+        return Jwts.parserBuilder()
+                .setSigningKey(SIGNING_KEY)
+                .build()
+                .parseClaimsJws(token)
+                .getBody();
     }
 }
