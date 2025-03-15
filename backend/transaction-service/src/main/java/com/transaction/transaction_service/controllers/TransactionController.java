@@ -2,17 +2,13 @@ package com.transaction.transaction_service.controllers;
 
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 import com.transaction.transaction_service.responses.ApiResponse;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
 
 import com.transaction.transaction_service.dtos.requests.TransactionRequestDTO;
 import com.transaction.transaction_service.dtos.responses.TransactionResponseDTO;
@@ -24,53 +20,70 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
+import org.springframework.web.context.request.ServletWebRequest;
 
 @RestController
 @RequestMapping("/api/v1/transaction")
 @RequiredArgsConstructor
 @Tag(name = "Transaction", description = "The Transaction API")
 public class TransactionController {
-    
-    // when Spring Boot creates a instance of TransactionController, it will inject an instance of TransactionService
+
+
+    private final static Logger LOGGER = LoggerFactory.getLogger(TransactionController.class);
+
+    // when Spring Boot creates an instance of TransactionController, it will inject an instance of TransactionService
     @Autowired // used to automatically inject dependencies into a Spring bean
     private final TransactionService transactionService;
 
-
     @PostMapping("/checkout")
-    public ApiResponse<TransactionResponseDTO> createTransaction(@Parameter(description = "Transaction details to create", required = true, schema = @Schema(implementation = TransactionRequestDTO.class)) @Valid @RequestBody TransactionRequestDTO request) {
-        TransactionResponseDTO response = transactionService.createTransaction(request);
-        return new ApiResponse<>(true, "Transaction processed successfully", response);
+    @ResponseStatus(HttpStatus.CREATED)
+    public ResponseEntity<ApiResponse<TransactionResponseDTO>> createTransaction(
+            @Parameter(description = "Transaction details to create", required = true, schema = @Schema(implementation = TransactionRequestDTO.class))
+            @Valid @RequestBody TransactionRequestDTO requestDTO,
+            ServletWebRequest webRequest) {
+
+        LOGGER.info("POST:Creating transaction: {}", requestDTO);
+
+        // Check PaymentMethod will be chosen by user
+        if ("vnpay".equalsIgnoreCase(requestDTO.getPaymentMethod())) {
+            return transactionService.processVnPayPayment(requestDTO, webRequest);
+        } else if ("zalopay".equalsIgnoreCase(requestDTO.getPaymentMethod())) {
+            return transactionService.processZaloPayPayment(requestDTO, webRequest);
+        } else {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(ApiResponse.badRequest("Invalid payment method", webRequest.getRequest().getRequestURI()));
+        }
     }
 
     @GetMapping("/{id}")
-    public ApiResponse<Transaction> getTransactionById(@PathVariable String id){
+    @ResponseStatus(HttpStatus.OK)
+    public ResponseEntity<ApiResponse<Transaction>> getTransactionById(@PathVariable String id, ServletWebRequest webRequest) {
+
+        LOGGER.info("GET transaction by id: {}", id);
         Transaction transaction = transactionService.getTransactionById(id);
-        return new ApiResponse<>(true, "Transaction retrieved successfully", transaction);
+        return ResponseEntity.status(HttpStatus.OK).body(ApiResponse.success("Transaction retrieved successfully", transaction, webRequest.getRequest().getRequestURI()));
     }
 
     // Get all transactions of a user
     @GetMapping("/user/{userId}")
-    public ApiResponse<List<Transaction>> getTransactionByUser(@PathVariable String userId){
+    @ResponseStatus(HttpStatus.OK)
+    public ResponseEntity<ApiResponse<List<Transaction>>> getTransactionByUser(@PathVariable String userId, ServletWebRequest webRequest) {
+
+        LOGGER.info("GET all transaction of user by user id {}", userId);
         List<Transaction> transactions = transactionService.getTransactionByUser(userId);
-        return new ApiResponse<>(true, "User Transactions retrieved successfully", transactions);
+        return ResponseEntity.status(HttpStatus.OK).body(ApiResponse.success("User Transactions retrieved successfully", transactions, webRequest.getRequest().getRequestURI()));
     }
 
 
-    @GetMapping("/status/{status}")
-    public ApiResponse<List<Transaction>> getTransactionsByStatus(@PathVariable String status) {
-        List<Transaction> transactions = transactionService.getTransactionsByStatus(status);
-        return new ApiResponse<>(true, "Transactions by status retrieved", transactions);
-    }
-
-    @PutMapping("/{id}")
-    public ApiResponse<Transaction> updateTransaction(@PathVariable String id, @RequestParam String status) {
-        Transaction transaction = transactionService.updateTransaction(id, status);
-        return new ApiResponse<>(true, "Transaction updated", transaction);
-    }
+//    @GetMapping("/status/{status}")
+//    @PutMapping("/{id}")
 
     @DeleteMapping("/{id}")
-    public ApiResponse<String> deleteTransaction(@PathVariable String id) {
+    @ResponseStatus(HttpStatus.NO_CONTENT) // success without payload response
+    public ResponseEntity<ApiResponse<String>> deleteTransaction(@PathVariable String id, ServletWebRequest webRequest) {
+
+        LOGGER.info("DELETE transaction by id: {}", id);
         transactionService.deleteTransaction(id);
-        return new ApiResponse<>(true, "Transaction deleted", "Transaction " + id + " has been deleted.");
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).body(ApiResponse.no_content("Transaction " + id + " has been deleted.", webRequest.getRequest().getRequestURI()));
     }
 }
