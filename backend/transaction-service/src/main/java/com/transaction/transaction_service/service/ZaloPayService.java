@@ -8,8 +8,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.*;
 
 import java.nio.charset.StandardCharsets;
+import java.security.NoSuchAlgorithmException;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -26,9 +28,9 @@ public class ZaloPayService {
     ZonedDateTime now = ZonedDateTime.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh"));
     String dateFormatted = now.format(DateTimeFormatter.ofPattern("yyMMdd"));
     
-    String orderId = "007242";
+    Long app_time = System.currentTimeMillis();
 
-    String appTransId = dateFormatted + "_" + orderId;
+    String appTransId = dateFormatted + "_" + app_time;
 
     private RestTemplate restTemplate;
 
@@ -37,21 +39,22 @@ public class ZaloPayService {
         this.restTemplate = restTemplate;
     }
 
-    public String createOrder(Map<String, Object> paymentDetails){
+    public String createOrder(int amount, String description) {
 
         // Create Request body        
         Map<String,Object> requestBody = new HashMap<>();
         requestBody.put("app_id", appId);
-        requestBody.put("app_user", paymentDetails.get("app_user"));
+        requestBody.put("app_user", "ZaloPayDemo");
         requestBody.put("app_trans_id", appTransId);
-        requestBody.put("app_time", System.currentTimeMillis());
-        requestBody.put("amount", paymentDetails.get("amount"));
-        requestBody.put("item", paymentDetails.get("item"));
-        requestBody.put("description", paymentDetails.get("description"));
-        requestBody.put("embed_data", paymentDetails.get("embed_data"));
-        requestBody.put("bank_code", "zalopayapp");
+        requestBody.put("app_time", app_time);
+        requestBody.put("amount", amount);
+        requestBody.put("item", "[]");
+        requestBody.put("description", description);
+        requestBody.put("embed_data", "{}");
+        requestBody.put("bank_code", "");
         requestBody.put("mac", generateMac(requestBody));
 
+        System.out.println("Request Body: " + requestBody);
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
@@ -63,12 +66,11 @@ public class ZaloPayService {
     }
 
 
-    private String key1 = ZaloPayConfig.key1; // Key nhận từ ZaloPay
+    String key1 = ZaloPayConfig.key1; // Key from ZaloPay
 
     public String generateMac(Map<String, Object> requestBody) {
         try {
-        
-            // Tạo chuỗi hmac_input theo đúng định dạng từ API ZaloPay
+
             String hmacInput = requestBody.get("app_id") + "|" +
                                requestBody.get("app_trans_id") + "|" +
                                requestBody.get("app_user") + "|" +
@@ -77,27 +79,46 @@ public class ZaloPayService {
                                requestBody.get("embed_data") + "|" +
                                requestBody.get("item");
 
-            // Khởi tạo HMAC với thuật toán HmacSHA256
-            Mac sha256_HMAC = Mac.getInstance("HmacSHA256");
-            SecretKeySpec secret_key = new SecretKeySpec(key1.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
-            sha256_HMAC.init(secret_key);
+            System.out.println("hmacInput: " + hmacInput);
 
-            // Tính toán MAC (chữ ký)
-            byte[] macBytes = sha256_HMAC.doFinal(hmacInput.getBytes(StandardCharsets.UTF_8));
+            return hmacSHA256(hmacInput, key1);
 
-            // Chuyển đổi macBytes sang định dạng Hex
-            return bytesToHex(macBytes); // Trả về chữ ký dưới dạng Hex
         } catch (Exception e) {
             throw new RuntimeException("Error generating MAC", e);
         }
+
     }
 
-    // Hàm chuyển đổi byte array sang String (Hex format)
-    private String bytesToHex(byte[] bytes) {
-        StringBuilder sb = new StringBuilder();
-        for (byte b : bytes) {
-            sb.append(String.format("%02x", b));
+    private String hmacSHA256(String data, String key) throws NoSuchAlgorithmException {
+        try {
+            // Tạo đối tượng SecretKeySpec từ khóa
+            SecretKeySpec secretKey = new SecretKeySpec(key.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
+
+            // Khởi tạo Mac (Message Authentication Code) với thuật toán HMAC-SHA256
+            Mac mac = Mac.getInstance("HmacSHA256");
+            mac.init(secretKey);
+
+            // Tính toán HMAC
+            byte[] hmacBytes = mac.doFinal(data.getBytes(StandardCharsets.UTF_8));
+
+            // Chuyển đổi byte[] thành chuỗi Hex
+            return bytesToHex(hmacBytes);
+        } catch (Exception e) {
+            throw new RuntimeException("Error generating HMAC-SHA256", e);
         }
-        return sb.toString();
     }
+
+    // Phương thức chuyển byte[] thành chuỗi Hex
+    private String bytesToHex(byte[] bytes) {
+        StringBuilder hexString = new StringBuilder();
+        for (byte b : bytes) {
+            String hex = Integer.toHexString(0xff & b);
+            if (hex.length() == 1) {
+                hexString.append('0');
+            }
+            hexString.append(hex);
+        }
+        return hexString.toString();
+    }
+
 }
