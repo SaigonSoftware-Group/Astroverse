@@ -61,3 +61,6 @@ replay_pid*
 
 *.pkl
 *.pyc
+
+*.pkl
+*.pyc
