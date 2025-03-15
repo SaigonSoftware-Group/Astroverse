@@ -1,40 +1,28 @@
-# Stage 1: Build stage
-FROM node:20-slim AS builder
-
-ARG SRC_DIR ENVIRONMENT COMPONENT PROJECT_NAME
+FROM python:3.10-slim
 
 WORKDIR /app
 
-# Copy package.json and package-lock.json/yarn.lock
-COPY ${SRC_DIR}/package*.json ./
+# Install required system dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
 
-# Install dependencies
-RUN yarn install
+# Copy requirements first to leverage Docker cache
+COPY backend/recommendation-service/requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy the rest of the application source code
-COPY ${SRC_DIR} .
+# Copy model files and code
+COPY backend/recommendation-service/collaborative_model/ ./collaborative_model/
+COPY backend/recommendation-service/recommendation_model/ ./recommendation_model/
+COPY backend/recommendation-service/all_novels_info.csv .
+COPY backend/recommendation-service/collaborative.py .
+COPY backend/recommendation-service/content_base.py .
+COPY backend/recommendation-service/hybrid.py .
+COPY backend/recommendation-service/kafka_service.py .
 
-# Build the application, if applicable
-# Add this if you have a build step like 'yarn build'
-# RUN yarn build
 
-# Stage 2: Production stage
-FROM node:20-slim AS production
-
-ARG PROJECT_NAME COMPONENT
-
-WORKDIR /app
-
-# Copy necessary files from the builder stage
-# If there's a build output directory, copy it. For example:
-# COPY --from=builder /app/build ./build
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app ./
-
-COPY ./docker/${PROJECT_NAME}_${COMPONENT}/start.sh /start.sh
-
-RUN chmod +x /start.sh
-
-EXPOSE 3000
-
-ENTRYPOINT ["/start.sh"]
+# Expose health check port
+EXPOSE 8085
+# Run the service
+CMD ["python", "kafka_service.py"]
