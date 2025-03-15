@@ -4,18 +4,16 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import org.modelmapper.ModelMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.dao.DuplicateKeyException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import com.account.account_service.dtos.request.RoleRequestDTO;
-import com.account.account_service.dtos.request.RoleUpdateReqDTO;
-import com.account.account_service.dtos.response.RoleResponseDTO;
 import com.account.account_service.exceptions.business.DuplicateResourceException;
+import com.account.account_service.exceptions.business.ResourceNotFoundException;
 import com.account.account_service.exceptions.technical.DatabaseException;
 import com.account.account_service.models.RoleEntity;
 import com.account.account_service.repositories.RoleRepository;
@@ -32,33 +30,34 @@ public class RoleServiceImpl implements RoleService {
     @Autowired
     private SequenceGeneratorServiceClient sequenceGeneratorService;
 
-    @Override
-    public RoleResponseDTO save(RoleRequestDTO roleReqDTO) {
-        LOGGER.info("Creating new role with name: {}", roleReqDTO.getRoleName());
+    @Autowired
+    private ModelMapper modelMapper;
 
-        try {
-            //
-            RoleEntity roleReq = roleReqDTO.toRoleEntity();
-            roleReq.setRoleId(sequenceGeneratorService.generateSequence("role"));
-            //
-            RoleEntity roleRes = roleRepository.save(roleReq);
-            return new RoleResponseDTO(roleRes);
-        } catch (DuplicateKeyException e) {
-            LOGGER.error("Duplicate role name: {}", roleReqDTO.getRoleName(), e);
-            throw new DuplicateResourceException(RoleEntity.class, "roleName", roleReqDTO.getRoleName());
-        } catch (Exception e) {
-            LOGGER.error("Unexpected error while saving role: {}", roleReqDTO.getRoleName(), e);
-            throw new DatabaseException("Failed to save role");
+    @Override
+    public <T, D> T save(D roleReqDTO, Class<T> responseType) {
+        LOGGER.info("Creating new role");
+        //
+        RoleEntity roleReq = modelMapper.map(roleReqDTO, RoleEntity.class);
+        roleReq.setRoleId(sequenceGeneratorService.generateSequence("role"));
+        //
+        if (roleRepository.existsByRoleName(roleReq.getRoleName())) {
+            throw new DuplicateResourceException(RoleEntity.class, "roleName", roleReq.getRoleName());
         }
+        if (roleRepository.existsByRoleId(roleReq.getRoleId())) {
+            throw new DuplicateResourceException(RoleEntity.class, "roleId", roleReq.getRoleId());
+        }
+        //
+        RoleEntity roleRes = roleRepository.save(roleReq);
+        return modelMapper.map(roleRes, responseType);
     }
 
     @Override
-    public List<RoleResponseDTO> findAll() {
+    public <T> List<T> findAll(Class<T> responseType) {
         LOGGER.info("Fetching all roles");
         try {
             return roleRepository.findAll()
                     .stream()
-                    .map(RoleResponseDTO::new)
+                    .map(role -> modelMapper.map(role, responseType))
                     .collect(Collectors.toList());
         } catch (Exception e) {
             LOGGER.error("Error fetching all roles", e);
@@ -67,25 +66,28 @@ public class RoleServiceImpl implements RoleService {
     }
 
     @Override
-    public RoleResponseDTO update(RoleUpdateReqDTO roleDTO) {
-        LOGGER.info("Updating role with ID: {}", roleDTO.getRoleId());
+    public <T, D> T update(D roleDTO, Class<T> responseType) {
+        RoleEntity role = modelMapper.map(roleDTO, RoleEntity.class);
+        LOGGER.info("Updating role with ID: {}", role.getRoleId());
 
-        try {
-            RoleEntity role = roleRepository.save(roleDTO.getRoleId(), roleDTO.toRoleEntity());
-            return new RoleResponseDTO(role);
-        } catch (Exception e) {
-            LOGGER.error("Error updating role with ID: {}", roleDTO.getRoleId(), e);
-            throw new DatabaseException("Failed to update role");
+        if (!roleRepository.existsByRoleId(role.getRoleId())) {
+            throw new ResourceNotFoundException("Role not found");
         }
+        if (!roleRepository.existsByRoleName(role.getRoleName())) {
+            throw new ResourceNotFoundException("RoleName not found");
+        }
+
+        RoleEntity newRole = roleRepository.save(role.getRoleId(), role);
+        return modelMapper.map(newRole, responseType);
     }
 
     @Override
-    public RoleResponseDTO findOneByRoleId(String roleId) {
+    public <T> T findOneByRoleId(String roleId, Class<T> responseType) {
         LOGGER.info("Fetching role by ID: {}", roleId);
         try {
             Optional<RoleEntity> role = roleRepository.findOneByRoleId(roleId);
             if (role.isPresent()) {
-                return new RoleResponseDTO(role.get());
+                return modelMapper.map(role.get(), responseType);
             }
             // how to handle this case?
             return null;
@@ -96,11 +98,11 @@ public class RoleServiceImpl implements RoleService {
     }
 
     @Override
-    public List<RoleResponseDTO> findManyByRoleNameContain(String keyword) {
+    public <T> List<T> findManyByRoleNameContain(String keyword, Class<T> responseType) {
         try {
             return roleRepository.findManyByRoleNameContaining(keyword)
                     .stream()
-                    .map(RoleResponseDTO::new)
+                    .map(role -> modelMapper.map(role, responseType))
                     .collect(Collectors.toList());
         } catch (Exception e) {
             LOGGER.error("Error fetching role by keyword: {}", keyword, e);
@@ -109,10 +111,10 @@ public class RoleServiceImpl implements RoleService {
     }
 
     @Override
-    public Page<RoleResponseDTO> findByRoleNameContaining(String keyword, Pageable pageable) {
+    public <T> Page<T> findByRoleNameContaining(String keyword, Pageable pageable, Class<T> responseType) {
         try {
             return roleRepository.findManyByRoleNameContaining(keyword, pageable)
-                    .map(RoleResponseDTO::new);
+                    .map(role -> modelMapper.map(role, responseType));
         } catch (Exception e) {
             LOGGER.error("Error fetching role by keyword: {}", keyword, e);
             throw new DatabaseException("Failed to fetch roles by keyword");
@@ -120,10 +122,10 @@ public class RoleServiceImpl implements RoleService {
     }
 
     @Override
-    public Page<RoleResponseDTO> findAll(Pageable pageable) {
+    public <T> Page<T> findAll(Pageable pageable, Class<T> responseType) {
         try {
             return roleRepository.findAll(pageable)
-                    .map(RoleResponseDTO::new);
+                    .map(role -> modelMapper.map(role, responseType));
         } catch (Exception e) {
             LOGGER.error("Error fetching all roles", e);
             throw new DatabaseException("Failed to fetch all roles");
@@ -131,11 +133,11 @@ public class RoleServiceImpl implements RoleService {
     }
 
     @Override
-    public RoleResponseDTO findOneByRoleName(String roleName) {
+    public <T> T findOneByRoleName(String roleName, Class<T> responseType) {
         try {
             Optional<RoleEntity> role = roleRepository.findOneByRoleName(roleName);
             if (role.isPresent()) {
-                return new RoleResponseDTO(role.get());
+                return modelMapper.map(role.get(), responseType);
             }
             // how to handle this case?
             return null;
@@ -148,8 +150,9 @@ public class RoleServiceImpl implements RoleService {
     @Override
     public long deleteAll() {
         try {
+            long current = roleRepository.count();
             roleRepository.deleteAll();
-            return roleRepository.count();
+            return current - roleRepository.count();
         } catch (Exception e) {
             LOGGER.error("Error deleting all roles", e);
             throw new DatabaseException("Failed to delete all roles");
@@ -181,16 +184,6 @@ public class RoleServiceImpl implements RoleService {
         } catch (Exception e) {
             LOGGER.error("Error deleting role by name: {}", roleName, e);
             throw new DatabaseException("Failed to delete role by name");
-        }
-    }
-
-    @Override
-    public boolean existsByRoleName(String roleName) {
-        try {
-            return roleRepository.existsByRoleName(roleName);
-        } catch (Exception e) {
-            LOGGER.error("Error checking role existence by name: {}", roleName, e);
-            throw new DatabaseException("Failed to check role existence by name");
         }
     }
 

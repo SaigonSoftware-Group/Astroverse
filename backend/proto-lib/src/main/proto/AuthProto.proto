@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package com.astro.shared.grpc;
+
+option java_multiple_files = true;
+option java_package = "com.astro.shared.grpc";
+
+service AuthService{
+  rpc verifyAccessToken(VerifyAccessTokenRequest) returns (VerifyAccessTokenResponse) {};
+}
+
+message VerifyAccessTokenRequest{
+  string accessToken = 1;
+}
+
+message VerifyAccessTokenResponse{
+  bool valid = 1;
+  string accountId = 2;
+  repeated string roleName = 3;
+  int64 exp = 4;
+}

@@ -8,7 +8,6 @@ option java_package = "com.astro.shared.grpc";
 service SequenceGeneratorService{
   rpc generateSequence(SequenceRequest) returns (SequenceResponse){};
   rpc RegisterSequence(SequenceRegisterRequest) returns (SequenceResponse) {};
-
 }
 
 message SequenceRequest{
