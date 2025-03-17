@@ -13,7 +13,7 @@
     <spring-boot.version>3.2.0</spring-boot.version>
     <spring-cloud.version>2023.0.1</spring-cloud.version>
     <mongodb.version>5.0.1</mongodb.version>
-    <maven-compiler-plugin.version>3.13.0</maven-compiler-plugin.version>
+    <maven-compiler-plugin.version>3.11.0</maven-compiler-plugin.version>
     <springdoc-openapi-starter-webmvc-ui.version>2.5.0</springdoc-openapi-starter-webmvc-ui.version>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
@@ -25,7 +25,7 @@
     <module>blockchain-service</module>
     <module>config-server</module>
     <module>content-service</module>
-    <module>recommendation-service</module>
+    <!-- <module>recommendation-service</module> -->
     <module>service-registry</module>
     <module>transaction-service</module>
     <module>proto-lib</module>
@@ -67,6 +67,7 @@
         <configuration>
           <source>${java.version}</source>
           <target>${java.version}</target>
+          <release>21</release>
         </configuration>
       </plugin>
     </plugins>

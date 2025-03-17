@@ -1,0 +1,27 @@
+@host = http://localhost:8083
+@contentType = application/json
+
+### Get Hybrid Recommendations
+GET http://localhost:8080/api/v1/recommendations/hybrid?userId=100&novelTitle=Nghịch%20Duyên
+Accept: {{contentType}}
+
+### Get Similar Novels
+GET http://localhost:8080/api/v1/recommendations/similar?novelTitle=Xuyên%20Không
+Accept: {{contentType}}
+
+### Get User Recommendations
+GET http://localhost:8080/api/v1/recommendations/user?userId=100
+Accept: {{contentType}}
+
+
+### Test with Invalid Novel ID
+GET {{host}}/api/v1/recommendations/similar/invalid_id
+Accept: {{contentType}}
+
+### Test with Invalid User ID
+GET {{host}}/api/v1/recommendations/user/invalid_user
+Accept: {{contentType}}
+
+### Test with Very Large Limit
+GET {{host}}/api/v1/recommendations/similar/123?limit=100
+Accept: {{contentType}}

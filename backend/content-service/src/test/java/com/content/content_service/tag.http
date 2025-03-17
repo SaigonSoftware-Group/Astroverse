@@ -1,3 +1,70 @@
+<<<<<<< HEAD
+### Create a new tag
+POST http://localhost:8080/api/v1/tag
+Content-Type: application/json
+
+{
+  "name": "Science Fiction",
+  "description": "Stories involving futuristic technology, space travel, or time manipulation"
+}
+
+### Get tag by ID
+GET http://localhost:8080/api/v1/tag/:id
+
+### Get tag by name
+GET http://localhost:8080/api/v1/tag/name/Science%20Fiction
+
+### Get tag by slug
+GET http://localhost:8080/api/v1/tag/slug/science-fiction
+
+### Get all tags (with pagination and sorting)
+GET http://localhost:8080/api/v1/tag?page=0&size=20&sort=usageCount&direction=desc
+
+### Get only active tags
+GET http://localhost:8080/api/v1/tag/active?page=0&size=20
+
+### Update a tag
+PUT http://localhost:8080/api/v1/tag/:id
+Content-Type: application/json
+
+{
+  "name": "Sci-Fi",
+  "description": "Updated description for science fiction genre covering futuristic concepts, technology, and space exploration"
+}
+
+### Delete a tag
+DELETE http://localhost:8080/api/v1/tag/:id
+
+### Soft delete (deactivate) a tag
+PATCH http://localhost:8080/api/v1/tag/:id/deactivate
+
+### Increment tag usage count
+PATCH http://localhost:8080/api/v1/tag/:id/increment-usage
+
+### Decrement tag usage count
+PATCH http://localhost:8080/api/v1/tag/:id/decrement-usage
+
+### Get popular tags
+GET http://localhost:8080/api/v1/tag/popular?limit=5
+
+### Search tags by name
+GET http://localhost:8080/api/v1/tag/search?query=fiction&page=0&size=10
+
+### Get tags with minimum usage threshold
+GET http://localhost:8080/api/v1/tag/usage-threshold/10
+
+### Batch create tags from names
+POST http://localhost:8080/api/v1/tag/batch
+Content-Type: application/json
+
+[
+  "Fantasy",
+  "Adventure",
+  "Mystery",
+  "Horror",
+  "Romance"
+]
+=======
 ### ADMIN 
 ### Create a new tag
 POST http://localhost:8080/api/v1/tag
@@ -65,3 +132,4 @@ GET http://localhost:8080/api/v1/tag/search?query=fiction&page=0&size=10
 
 ### Get tags with minimum usage threshold
 GET http://localhost:8080/api/v1/tag/usage-threshold/1
+>>>>>>> feat/be/VERSE-4

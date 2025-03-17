@@ -1,3 +1,4 @@
+
 // initdb for mongodb
 // Connect to the MongoDB server (local or remote)
 
@@ -57,3 +58,4 @@ db.sequences.insertMany([
     seq: 4,
   },
 ]);
+

@@ -1,3 +1,68 @@
+<<<<<<< HEAD
+### Create a new chapter
+POST http://localhost:8080/api/v1/chapter
+Content-Type: application/json
+
+{
+  "title": "Chapter 1: The Beginning",
+  "content": "Once upon a time in a galaxy far, far away...",
+  "chapterNumber": 1,
+  "status": "DRAFT",
+  "isPremium": false
+}
+### Get chapter by ID
+GET http://localhost:8080/api/v1/chapter/:id
+### Get all chapters by story ID
+GET http://localhost:8080/api/v1/chapter/story/:id
+### Update chapter
+PUT http://localhost:8080/api/v1/chapter/:id
+Content-Type: application/json
+
+{
+  "title": "Chapter 1: A New Beginning",
+  "content": "Once upon a time in a galaxy far, far away... The stars were shining brightly.",
+  "chapterNumber": 1,
+  "status": "DRAFT",
+  "isPremium": false
+}
+### Delete chapter
+DELETE http://localhost:8080/api/v1/chapter/:id
+### Publish a chapter
+PATCH http://localhost:8080/api/v1/chapter/:id/publish
+### Increment view count
+PATCH http://localhost:8080/api/v1/chapter/:id/view
+### Get chapters by status
+GET http://localhost:8080/api/v1/chapter/story/:id/status/PUBLISHED
+### Toggle premium status
+PATCH http://localhost:8080/api/v1/chapter/:id/premium/true
+### Search chapters by title
+GET http://localhost:8080/api/v1/chapter/search?query=Beginning
+### Get popular 
+GET http://localhost:8080/api/v1/chapter/popular?limit=5
+### Update chapters order
+PUT http://localhost:8080/api/v1/chapter/story/507f1f77bcf86cd799439011/reorder
+Content-Type: application/json
+
+[
+  {
+    "id": ":id",
+    "chapterNumber": 2
+  },
+  {
+    "id": ":id",
+    "chapterNumber": 1
+  },
+  {
+    "id": ":id",
+    "chapterNumber": 3
+  }
+]
+### Get first chapter
+GET http://localhost:8080/api/v1/chapter/story/:id/first
+### Get last chapter
+GET http://localhost:8080/api/v1/chapter/story/:id/last
+
+=======
 ### AUTHOR
 ### Create a new chapter
 POST http://localhost:8080/api/v1/chapter
@@ -66,3 +131,4 @@ GET http://localhost:8080/api/v1/chapter/novel/67c7cb182bd11e29b3ad0507/first
 ### Get last chapter
 GET http://localhost:8080/api/v1/chapter/novel/67c7cb182bd11e29b3ad0507/last
 
+>>>>>>> feat/be/VERSE-4
