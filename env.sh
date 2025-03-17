@@ -8,36 +8,49 @@ Dockerfile_amd="Dockerfile_i386"
 # Environment configuration
 ENV_LOCAL="local"
 ENV_DEV="dev"
-ENV_STG="stg"
+ENV_STG="stg" 
 ENV_PRD="prod"
 
 # Default environment
 ENVIRONMENT=${ENV_DEV}
 
-# Parse command line arguments
-while getopts "e:" opt; do
+# Process environment argument
+process_args() {
+  local OPTIND opt OPTARG
+  
+  # Reset OPTIND for each call
+  OPTIND=1
+  
+  while getopts ":e:" opt "$@"; do
     case ${opt} in
-        e )
-            case $OPTARG in
-                local|dev|stg|prod)
-                    ENVIRONMENT=$OPTARG
-                    ;;
-                *)
-                    echo "Invalid environment. Use: local, dev, stg, or prod"
-                    exit 1
-                    ;;
-            esac
+      e)
+        case $OPTARG in
+          local|dev|stg|prod)
+            ENVIRONMENT=$OPTARG
             ;;
-        \? )
-            echo "Invalid option: -$OPTARG" 1>&2
-            exit 1
+          *)
+            echo "Invalid environment. Use: local, dev, stg, or prod"
+            return 1
             ;;
-        : )
-            echo "Invalid option: $OPTARG requires an argument" 1>&2
-            exit 1
-            ;;
+        esac
+        ;;
+      \?)
+        echo "Invalid option: -$OPTARG" 1>&2
+        return 1
+        ;;
+      :)
+        echo "Invalid option: $OPTARG requires an argument" 1>&2
+        return 1
+        ;;
     esac
-done
+  done
+  
+  return 0
+}
+
+# The critical fix - handle sourcing with arguments correctly
+# This is the key issue in your script
+process_args "$@"
 
 # Export project name
 export PROJECT_NAME=$PROJECT_NAME
@@ -71,7 +84,7 @@ elif [[ "$OS_TYPE" == "Linux" ]]; then
 elif [[ "$OS_TYPE" == "CYGWIN"* || "$OS_TYPE" == "MINGW"* ]]; then
     echo "Operating System: Windows"
     if [[ "$ARCHITECTURE" == "x86_64" ]]; then
-        echo "Architecture: AMD/Intel"
+        echo "Architecture: AMD/Intel" 
         export DOCKERFILE=$Dockerfile_amd
     else
         echo "Architecture: Unknown"
@@ -91,3 +104,12 @@ echo "Architecture: $ARCHITECTURE"
 echo "Environment: $ENVIRONMENT"
 echo "Dockerfile: $DOCKERFILE"
 echo "----------------------------------------"
+
+# Check if script is being sourced
+if [[ "${BASH_SOURCE[0]}" != "${0}" ]]; then
+    # We're being sourced, so don't exit
+    return 0
+else
+    # We're being executed directly
+    exit 0
+fi
