@@ -28,6 +28,7 @@ public class ChapterService {
   private final ChapterRepository chapterRepository;
   private final NovelRepository novelRepository;
   private final ChapterMapper chapterMapper;
+  private final SequenceGeneratorServiceClient sequenceGeneratorService;
 
   public ChapterResponseDTO createChapter(ChapterCreateDTO dto) {
     // Validate required fields - already handled by @NotBlank annotations
@@ -35,6 +36,7 @@ public class ChapterService {
         .orElseThrow(() -> new ResourceNotFoundException("Novel", "id", dto.getNovelId()));
 
     ChapterEntity chapter = chapterMapper.toEntity(dto);
+    chapter.setChapterId(sequenceGeneratorService.generateSequence("chapter"));
     // Set initial values
     chapter.setCreated(new Date());
     chapter.setUpdated(new Date());
