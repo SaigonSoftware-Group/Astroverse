@@ -1,7 +1,3 @@
-
-// initdb for mongodb
-// Connect to the MongoDB server (local or remote)
-
 db = connect("mongodb://root:12345@localhost:27017");
 
 db = db.getSiblingDB("accountServiceDatabase");
@@ -46,4 +42,3 @@ db.sequences.insertMany([
     seq: 4,
   },
 ]);
-
