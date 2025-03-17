@@ -99,6 +99,7 @@ public class NovelMapper {
     public NovelResponseDTO toResponseDTO(NovelEntity entity) {
         return NovelResponseDTO.builder()
                 .id(entity.getId().toString())
+                .novelId(entity.getNovelId())
                 .title(entity.getTitle())
                 .altTitle(entity.getAltTitle())
                 .slug(entity.getSlug())

@@ -1,6 +1,25 @@
-FROM --platform=arm64 amazoncorretto:21-al2023-jdk
+FROM python:3.10-slim
 
 WORKDIR /app
-COPY ./backend/recommendation-service/target/recommendation-service-1.0.0.jar ./
 
-ENTRYPOINT ["java", "-jar", "/app/recommendation-service-1.0.0.jar"]
+# Install required system dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy requirements first to leverage Docker cache
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy model files and code
+COPY collaborative_model/ ./collaborative_model/
+COPY recommendation_model/ ./recommendation_model/
+COPY all_novels_info.csv .
+COPY collaborative.py .
+COPY content_base.py .
+COPY hybrid.py .
+COPY kafka_service.py .
+
+# Run the service
+CMD ["python", "kafka_service.py"]

@@ -2,6 +2,9 @@ package com.content.content_service.models;
 
 import org.bson.types.ObjectId;
 import org.springframework.data.mongodb.core.mapping.Document;
+
+import jakarta.validation.constraints.Size;
+
 import java.util.Date;
 import java.util.List;
 
@@ -17,7 +20,8 @@ import lombok.NoArgsConstructor;
 @Builder
 public class NovelEntity {
   private ObjectId id;
-
+  @Size(min = 8, max = 8)
+  private String novelId;
   // Core Identity
   private String title;
   private String altTitle;

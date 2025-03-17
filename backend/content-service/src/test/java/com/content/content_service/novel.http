@@ -4,7 +4,7 @@ POST http://localhost:8080/api/v1/novel
 Content-Type: application/json
 
 {
-  "title": "The Chronicles of Astroverse 6",
+  "title": "The Chronicles of Astroverse 7",
   "altTitle": "Astroverse Chronicles",
   "description": "A sprawling space epic that spans galaxies and millennia, following the journey of humanity as it reaches for the stars.",
   "source": "Original Work",
