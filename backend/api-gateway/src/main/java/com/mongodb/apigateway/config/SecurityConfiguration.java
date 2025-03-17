@@ -25,7 +25,6 @@ public class SecurityConfiguration {
 
     private final GrpcJwtDecoder grpcJwtDecoder;
 
-    @Autowired
     public SecurityConfiguration(GrpcJwtDecoder grpcJwtDecoder) {
         LOGGER.info("Setting up security configuration");
         this.grpcJwtDecoder = grpcJwtDecoder;
