@@ -1,0 +1,723 @@
+[33mcommit 24cc504889b4c29c49f4a01e152541e3277920c7[m[33m ([m[1;36mHEAD -> [m[1;32mfeat/be/VERSE-11[m[33m)[m
+Author: Yamakunda <son.nguyenyamakun@hcmut.edu.vn>
+Date:   Wed Mar 12 21:07:23 2025 +0700
+
+    update: add recommendation service
+
+[33mcommit 779094e5514d4d72a43027529b0bd6a0d42cd638[m
+Author: Yamakunda <son.nguyenyamakun@hcmut.edu.vn>
+Date:   Wed Mar 12 21:04:50 2025 +0700
+
+    update: add recommendation service
+
+[33mcommit 261e25b629c8740324dd36abb6ecc15c80e02d67[m
+Author: Yamakunda <son.nguyenyamakun@hcmut.edu.vn>
+Date:   Wed Mar 12 21:02:04 2025 +0700
+
+    update: add recommendation service
+
+[33mcommit 330c37003e8e3adfc30fbaa70d4d08e4a40026ff[m
+Author: Yamakunda <son.nguyenyamakun@hcmut.edu.vn>
+Date:   Wed Mar 12 20:58:43 2025 +0700
+
+    update: add recommendation service
+
+[33mcommit 48f998664bd40f570d472e00915c52aefefe68fa[m
+Author: Yamakunda <son.nguyenyamakun@hcmut.edu.vn>
+Date:   Wed Mar 12 20:49:36 2025 +0700
+
+    update: add recommendation service
+
+[33mcommit d5ef2f5b7490a50b061c247a01e9a5fc6a3fc975[m[33m ([m[1;31morigin/feat/be/VERSE-11[m[33m)[m
+Author: Yamakunda <son.nguyenyamakun@hcmut.edu.vn>
+Date:   Wed Mar 12 09:33:23 2025 +0700
+
+    update: generateSequence for Novel, Chapter
+
+[33mcommit 03065164b3496c0ef3665943d202299a6d165f41[m
+Merge: 0ba01fd 5792a3f
+Author: Yamakunda <son.nguyenyamakun@hcmut.edu.vn>
+Date:   Mon Mar 10 22:27:26 2025 +0700
+
+    Merge branch 'feat/be/VERSE-4' of https://github.com/SaigonSoftware-01/Astroverse into feat/be/VERSE-11
+
+[33mcommit 5792a3fabfa081a70edf6d3e89f47706ac25484e[m[33m ([m[1;31morigin/feat/be/VERSE-4[m[33m)[m
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Mon Mar 10 22:25:52 2025 +0700
+
+    update: basic role
+
+[33mcommit 0ba01fdb8037ef4153762e393a523cffaac725d0[m
+Merge: 86dec1e f350697
+Author: Yamakunda <151489781+Yamakunda@users.noreply.github.com>
+Date:   Mon Mar 10 21:53:13 2025 +0700
+
+    Merge pull request #9 from SaigonSoftware-01/feat/be/VERSE-4
+    
+    Feat/be/verse 4
+
+[33mcommit f3506977fd91bbf8b381d024a44b862e65d551cb[m[33m ([m[1;32mfeat/be/VERSE-4[m[33m)[m
+Author: vl-locle <loc.le@vietlink.jp>
+Date:   Mon Mar 10 14:40:36 2025 +0700
+
+    update: basic role controller
+
+[33mcommit 158dbfa916fbd8fe7450136a1f47e2e76f93af3d[m
+Author: vl-locle <loc.le@vietlink.jp>
+Date:   Mon Mar 10 11:34:47 2025 +0700
+
+    fix: servers host centralized api doc
+
+[33mcommit 400476e2b6302fcf1080fbd730e97f200942d67a[m
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Mon Mar 10 10:36:52 2025 +0700
+
+    update: centralied api gw
+
+[33mcommit 1f49d282eed4c30f9be45f1c9b9cc00b23afac17[m
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Fri Mar 7 21:35:29 2025 +0700
+
+    update: centralized api document
+
+[33mcommit f2d45bc44621d2fb4a72dc45019d4be0bc5c0781[m
+Author: vl-locle <loc.le@vietlink.jp>
+Date:   Fri Mar 7 17:41:11 2025 +0700
+
+    udpate: basic swagger
+
+[33mcommit a5143b9847791254914911353f8e6644932e7bca[m
+Merge: 86ffdd8 86dec1e
+Author: vl-locle <loc.le@vietlink.jp>
+Date:   Fri Mar 7 16:58:06 2025 +0700
+
+    update Dockerfile for amd
+
+[33mcommit 86ffdd88a0bc6c4d0d935cf501956f2c4d46a2b8[m
+Author: vl-locle <loc.le@vietlink.jp>
+Date:   Fri Mar 7 16:56:26 2025 +0700
+
+    update version child service
+
+[33mcommit 86dec1e6a601fd867eb2ba11c08551a440b5ca4d[m
+Author: Yamakunda <son.nguyenyamakun@hcmut.edu.vn>
+Date:   Fri Mar 7 09:32:25 2025 +0700
+
+    update: swagger v2
+
+[33mcommit 6b41499b6503f02f34685a72261726b9ae0615c9[m
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Fri Mar 7 00:06:18 2025 +0700
+
+    update: swagger decentralized
+
+[33mcommit 5c716ba2b5b4e550f4e575c50a78165d9138d2d2[m
+Author: Yamakunda <son.nguyenyamakun@hcmut.edu.vn>
+Date:   Thu Mar 6 22:54:09 2025 +0700
+
+    update: swagger v1
+
+[33mcommit 1ee242cd0a01ac0bd6b136391ca6b7dfbf276807[m
+Author: Yamakunda <son.nguyenyamakun@hcmut.edu.vn>
+Date:   Thu Mar 6 22:22:18 2025 +0700
+
+    test
+
+[33mcommit fc6c17a2a9fbb0a1bb72487bfb4ae4ad86c17952[m
+Author: Yamakunda <son.nguyenyamakun@hcmut.edu.vn>
+Date:   Thu Mar 6 22:11:57 2025 +0700
+
+    export port
+
+[33mcommit f155b2854a2b7e540d9bb590e8796855ca68cfea[m
+Author: Yamakunda <son.nguyenyamakun@hcmut.edu.vn>
+Date:   Thu Mar 6 21:17:30 2025 +0700
+
+    ?
+
+[33mcommit 5f4140abe71f7244c9991722681c7239818b452a[m
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Thu Mar 6 11:51:32 2025 +0700
+
+    update: swagger + split dtos
+
+[33mcommit 32f65a24a4f7414c15c6b321c1d08a45fd737df9[m
+Author: Yamakunda <son.nguyenyamakun@hcmut.edu.vn>
+Date:   Wed Mar 5 22:59:44 2025 +0700
+
+    add: exception message
+
+[33mcommit 7901b1710300ac844448d76bcfbd2f609f00bffb[m
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Wed Mar 5 18:23:13 2025 +0700
+
+    update: standard role add service
+
+[33mcommit 35a1ba6d8c6b59f826edd92d0f0e7b72e8879b8b[m
+Author: Yamakunda <son.nguyenyamakun@hcmut.edu.vn>
+Date:   Wed Mar 5 17:07:07 2025 +0700
+
+    testAPI:novel&chapter
+
+[33mcommit e34598ad669a5ad0c993eb5d59f957de92f1a164[m
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Wed Mar 5 11:23:37 2025 +0700
+
+    update: change to MongoRepo
+
+[33mcommit 8aecbd83f881a5c3549f5dc4ea7541cdda739392[m
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Wed Mar 5 09:41:32 2025 +0700
+
+    update: change to MongoRepo
+
+[33mcommit 2502677ee81994d097b75a0558a32e8500709cf7[m
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Wed Mar 5 09:31:14 2025 +0700
+
+    update: change to MongoRepo
+
+[33mcommit e63efd503deb82b58c29050c6c2d44bf7847a4d8[m
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Wed Mar 5 09:26:18 2025 +0700
+
+    update: change to MongoRepo
+
+[33mcommit b8e69915d2c710d1d34f208863e19b3dbc627207[m
+Author: Yamakunda <son.nguyenyamakun@hcmut.edu.vn>
+Date:   Mon Mar 3 10:50:57 2025 +0700
+
+    add:content DTO
+
+[33mcommit a09817ada98b70f518ec0b8b3bc2e029d9337ba4[m
+Author: Yamakunda <son.nguyenyamakun@hcmut.edu.vn>
+Date:   Sun Mar 2 14:55:57 2025 +0700
+
+    test:global credential git
+
+[33mcommit 7e245ac35cf1e4fb26ad216e95ec8b105f5442c1[m
+Author: Yamakunda <son.nguyenyamakun@hcmut.edu.vn>
+Date:   Sat Mar 1 20:50:43 2025 +0700
+
+    1/3
+
+[33mcommit 4faca73542e95d4f551fcffb7565493b6707a922[m
+Author: Yamakunda <son.nguyenyamakun@hcmut.edu.vn>
+Date:   Sat Mar 1 16:23:21 2025 +0700
+
+    1/3
+
+[33mcommit 7c66ea1a74e7b55d507f594fd63209688005ac0f[m
+Author: Yamakunda <son.nguyenyamakun@hcmut.edu.vn>
+Date:   Fri Feb 28 23:58:27 2025 +0700
+
+    28/2
+
+[33mcommit 9b81b0e0da39ec63d49e9561d57039782cad40dd[m
+Author: Yamakunda <son.nguyenyamakun@hcmut.edu.vn>
+Date:   Fri Feb 28 08:59:29 2025 +0700
+
+    FirstCommit
+
+[33mcommit 6ad3c8c0d2ba316ba1150912321ddf40fd8528c9[m
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Fri Feb 28 00:58:03 2025 +0700
+
+    update: content config
+
+[33mcommit 78d5afa75ec503dc65b85091d2452bbe666c1cb5[m
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Fri Feb 28 00:56:22 2025 +0700
+
+    update: content config
+
+[33mcommit 9e22b280bf8445ac353bb53888005181a5c99712[m
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Mon Feb 24 23:36:11 2025 +0700
+
+    update: role
+
+[33mcommit 31a2df2d64669b50c18d27fe449381927496a116[m
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Mon Feb 24 21:08:50 2025 +0700
+
+    tmp: develop loc
+
+[33mcommit c7ea023a39b8391e9277cfed799d7ab69fde5700[m
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Sun Feb 23 04:01:58 2025 +0700
+
+    update: add, find, deleteall account-service
+
+[33mcommit 703144d4195fad934a488c322fcdd8949e98bee5[m
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Sat Feb 22 15:18:05 2025 +0700
+
+    update: init project folder docker run
+
+[33mcommit 0b41e285e52f2449232ed59dd0cac00d879ac897[m
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Sat Feb 22 01:30:44 2025 +0700
+
+    update: microservice example docker run
+
+[33mcommit 1a44b248e2f3de44f09eadb40a110b40fc88b4d3[m
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Thu Feb 20 21:44:33 2025 +0700
+
+    update: able to build cont
+
+[33mcommit dca06c6d6f47bc1eb8d2c9db7e2ca408fd7e5650[m
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Thu Feb 20 05:29:34 2025 +0700
+
+    update: basic not be
+
+[33mcommit 8de63a56aea55e01f66b8a89627658433d2caa26[m
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Thu Jan 9 09:42:58 2025 +0700
+
+    test: rule
+
+[33mcommit 18d1bc53acb5c7513c16c34da7f8aaacf07fd6a3[m
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Thu Jan 9 09:40:16 2025 +0700
+
+    test: rule
+
+[33mcommit 621ee084d5e50c5185fc9ab0aae5cc9d9e8347e2[m
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Thu Jan 9 09:24:47 2025 +0700
+
+    modify: .gitignore
+
+[33mcommit aaa2f23046ae955d957866ab30ef06168875d1ad[m
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Wed Jan 8 20:42:10 2025 +0700
+
+    folder structure
+
+[33mcommit 5015d7e1aa06d99ea03ffd6181136626a4eeaaea[m
+Merge: 1778db5 96fc91e
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Wed Jan 8 20:40:04 2025 +0700
+
+    folder structure
+
+[33mcommit 1778db51f932d8cfb655a5f08901a5e3d60fcc80[m
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Wed Jan 8 20:39:15 2025 +0700
+
+    folder structure
+
+[33mcommit 96fc91e4b6195d7aedb435c8b57379c44dfd5dff[m
+Merge: c283e2a 3d61185
+Author: Lộc Phước <43961278+i-am-page@users.noreply.github.com>
+Date:   Wed Jan 8 20:32:24 2025 +0700
+
+    Merge pull request #5 from SaigonSoftware-01/feat/devops/VERSE-1
+    
+    initial: folder structure
+
+[33mcommit 3d611853341ad487a8393437c916165e19f18663[m[33m ([m[1;31morigin/feat/devops/VERSE-1[m[33m)[m
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Wed Jan 8 20:29:50 2025 +0700
+
+    initial: folder structure
+
+[33mcommit c283e2a37c84be47a83006667abb0a0f02a66f21[m
+Merge: 6ef3680 ac54a76
+Author: Lộc Phước <43961278+i-am-page@users.noreply.github.com>
+Date:   Wed Jan 8 20:25:54 2025 +0700
+
+    Merge pull request #4 from SaigonSoftware-01/feat/devops/VERSE-1
+    
+    Feat/devops/verse 1
+
+[33mcommit ac54a7628ba433eba157e43669dca33c690ceaa8[m
+Merge: 572b636 49fd400
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Wed Jan 8 20:24:29 2025 +0700
+
+    initial: commit folder structure
+
+[33mcommit 49fd4000e342891cad29a77ac3beaa8f0acae2bc[m[33m ([m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m, [m[1;32mmain[m[33m)[m
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Wed Jan 8 20:13:44 2025 +0700
+
+    update: new readme
+
+[33mcommit 572b636befbc9219928020ed39f6e8ed8bd17660[m
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Wed Jan 8 19:54:55 2025 +0700
+
+    update: modify change in navbar
+
+[33mcommit 00b51e4fd69eb4c5eafa13bf21a776e406845d93[m
+Merge: 5b6319c 6ef3680
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Wed Jan 8 19:49:36 2025 +0700
+
+    modify: develop
+
+[33mcommit 5b6319c4aa8b6ff66c690d8154e2547136531538[m[33m ([m[1;31morigin/release[m[33m)[m
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Wed Jan 8 19:45:58 2025 +0700
+
+    modify: update readme
+
+[33mcommit a529b1b135336a20227a8e2ca2c24cc4743b9e78[m
+Merge: 49ee1cd 07a3d5c
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Wed Jan 8 19:33:55 2025 +0700
+
+    modify: update readme
+
+[33mcommit 49ee1cd826b95629b64373c04601d9ae8804c580[m
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Wed Jan 8 19:32:51 2025 +0700
+
+    modify: update readme
+
+[33mcommit 6ef368048ad29affb3e6ae38d4e4ca87fd930ed1[m
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Mon Dec 30 21:35:59 2024 +0700
+
+    add:writing page
+
+[33mcommit 8fa711f4bd956199ba6a24c652c1172173e6a621[m
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Fri Dec 13 12:13:55 2024 +0700
+
+    add: profile
+
+[33mcommit ccc65fbb46594d4d710fd238f76df6b05a365561[m
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Thu Dec 12 23:54:48 2024 +0700
+
+    update:profile
+
+[33mcommit 260e0dc8dd0472e903dd19f4923e5d4320fbea78[m
+Merge: 9873936 51281ec
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Thu Dec 12 21:47:35 2024 +0700
+
+    Merge branch 'Duy' of https://github.com/SaigonSoftware-01/DACN into loc
+
+[33mcommit 98739367f6dc08b4739e10d1863277b548ff0f2e[m
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Thu Dec 12 21:42:04 2024 +0700
+
+    check duy branch
+
+[33mcommit 51281ec0102c8bea0e278ea455af15cc079d18af[m
+Author: Duy Nguyễn <104379213+duynguyen38@users.noreply.github.com>
+Date:   Thu Dec 12 21:33:02 2024 +0700
+
+    code ReadingPage + HistoryPage
+
+[33mcommit 44199f60a32653cfe41816cb1c5e4006d44b7541[m
+Merge: ffd9091 724851e
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Tue Dec 10 22:05:54 2024 +0700
+
+    Merge branch 'Duy' of https://github.com/SaigonSoftware-01/DACN into loc
+
+[33mcommit 724851e803b824a2f8ad68b67be46623367a42c1[m
+Author: Duy Nguyễn <104379213+duynguyen38@users.noreply.github.com>
+Date:   Tue Dec 10 22:04:45 2024 +0700
+
+    fixbug navbar
+
+[33mcommit ffd9091336d9ddfd5560aa7fe69418eee76b258d[m
+Merge: e1bbdfa 855757d
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Tue Dec 10 21:59:47 2024 +0700
+
+    Merge branch 'Duy' of https://github.com/SaigonSoftware-01/DACN into loc
+
+[33mcommit e1bbdfacfd07b347a22071f094387e01cfec329a[m
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Tue Dec 10 21:22:27 2024 +0700
+
+    tmp
+
+[33mcommit 1da4a006d29228ef7f492b382e1a632fb26b1211[m
+Author: Duy Nguyễn <104379213+duynguyen38@users.noreply.github.com>
+Date:   Tue Dec 10 16:18:55 2024 +0700
+
+    code Navbar + minor fix
+
+[33mcommit 855757d3b162fcde512295ed350b1e4bb5eab7fb[m
+Author: Duy Nguyễn <104379213+duynguyen38@users.noreply.github.com>
+Date:   Mon Dec 9 23:09:53 2024 +0700
+
+    fixbug+changeUI: Homepage + ReviewPage
+
+[33mcommit f22db9a6007eac38499bf005838794a1c05bfa25[m
+Author: Duy Nguyễn <104379213+duynguyen38@users.noreply.github.com>
+Date:   Sun Oct 6 16:40:42 2024 +0700
+
+    (optimize): Pagination Logic
+
+[33mcommit 6042f64baa4339143e7fe124bdf5e2dee9379e9d[m
+Author: Duy Nguyễn <104379213+duynguyen38@users.noreply.github.com>
+Date:   Sun Oct 6 16:12:00 2024 +0700
+
+    (fix bug): Pagination
+
+[33mcommit d6a88f7d26ce19dd545c6b037e7aec25852259c0[m
+Author: Duy Nguyễn <104379213+duynguyen38@users.noreply.github.com>
+Date:   Tue Sep 24 11:10:41 2024 +0700
+
+    (update): ReviewPage
+
+[33mcommit 3139d394fcdc21c3c9aa5dec1abb5ac127926ba5[m
+Author: Duy Nguyễn <104379213+duynguyen38@users.noreply.github.com>
+Date:   Sat Sep 21 16:26:35 2024 +0700
+
+    (update): ReviewPage, Nofication, fix minor bugs
+
+[33mcommit 454a3af32fd0d4dd07e1e5687afcdba0e03bc79d[m
+Merge: 39b0d84 352473e
+Author: Duy Nguyễn <104379213+duynguyen38@users.noreply.github.com>
+Date:   Sat Sep 21 13:27:02 2024 +0700
+
+    Merge branch 'loc' of https://github.com/SaigonSoftware-01/DACN into Duy
+
+[33mcommit 39b0d84f93ad9972e93f506c40f0a699d85931f8[m
+Author: Duy Nguyễn <104379213+duynguyen38@users.noreply.github.com>
+Date:   Sat Sep 21 13:26:50 2024 +0700
+
+    (minor edit)
+
+[33mcommit 352473e1eb8ff043b85d2a7a5d7952829811f460[m
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Fri Sep 20 20:13:35 2024 +0700
+
+    (add): temporary account management tab, setting tab, sizing artifact card, add progress bar in intro////temporarily remain reading page, need to be updated when do backend
+
+[33mcommit 710e538d8ae3c47ceb8aa911316e6b5072566653[m
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Thu Sep 19 22:40:20 2024 +0700
+
+    (add): add artifact function in profile page
+
+[33mcommit 3a40ebb2a20d758ec8c9378df161820aecef0b1c[m
+Merge: d287bef 07a3d5c
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Tue Sep 17 16:26:25 2024 +0700
+
+    second time commit before merge local
+
+[33mcommit d287bef4181d014c2510905ef14c66d0f6daf0e3[m
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Tue Sep 17 16:23:58 2024 +0700
+
+    commit before merge local
+
+[33mcommit 07a3d5c1754cc944d4d47024f2655015e2c0f41d[m
+Merge: c9a4841 53031d1
+Author: Duy Nguyễn <104379213+duynguyen38@users.noreply.github.com>
+Date:   Tue Sep 17 16:06:25 2024 +0700
+
+    Merge pull request #3 from SaigonSoftware-01/Duy
+    
+    Duy
+
+[33mcommit 53031d16ef34deaaaefe80b4edf960165ddb93e2[m
+Author: Duy Nguyễn <104379213+duynguyen38@users.noreply.github.com>
+Date:   Tue Sep 17 16:05:23 2024 +0700
+
+    (update): Merge with loc, navbar (click to logo -> /home)
+
+[33mcommit caffa911437eba8b8fa1c17c0d845ae4765585fa[m
+Merge: 6de5a83 2db10e7
+Author: Duy Nguyễn <104379213+duynguyen38@users.noreply.github.com>
+Date:   Tue Sep 17 15:57:39 2024 +0700
+
+    Merge branch 'loc' of https://github.com/SaigonSoftware-01/DACN into Duy
+
+[33mcommit 2db10e757924d725f8191f2bc30e20252c93b017[m
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Tue Sep 17 07:09:19 2024 +0700
+
+    (add feature): intro profile page
+
+[33mcommit 6de5a831f0f163f402382017d41f7918979d529a[m
+Merge: 8f17764 3f685d1
+Author: Duy Nguyễn <104379213+duynguyen38@users.noreply.github.com>
+Date:   Mon Sep 16 17:52:44 2024 +0700
+
+    (update): StoryCard's UI, edit Footer, add logic for Pagination
+
+[33mcommit 3f685d1b891c73bebacfef40ef553cc2006fe64b[m
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Sun Sep 15 19:19:48 2024 +0700
+
+    (add): bookshelfpage, pop-up animation, split component in homepage
+
+[33mcommit b60e88a7703dcc829c58731f26704ec9fdf6f57d[m
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Sun Sep 15 14:51:42 2024 +0700
+
+    (update): navbar color, profile change tabs, color, layout
+
+[33mcommit 48152c1ed9958558539c781c53ac93130c4ce923[m
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Sun Sep 15 12:42:30 2024 +0700
+
+    (update): pop-up with animation
+
+[33mcommit d1db9cb82ee7cf0cfb2090f20f6be627b3dfc4a6[m
+Merge: 50c89e7 c9a4841
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Sun Sep 15 12:02:16 2024 +0700
+
+    Merge branch 'main' of https://github.com/SaigonSoftware-01/DACN into loc
+
+[33mcommit 50c89e7993d1c06f49355a7fc2a5a2c0ab1e7103[m
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Sat Sep 14 11:53:48 2024 +0700
+
+    (fixbug): bug click inside element of login form close popup
+
+[33mcommit 8f17764fb4bde2f956a38d48c2a7bd75c42dea9a[m
+Author: Duy Nguyễn <104379213+duynguyen38@users.noreply.github.com>
+Date:   Sat Sep 14 11:35:10 2024 +0700
+
+    Merge with branch Loc
+
+[33mcommit c9a4841e0af9a184f3ccfbcf9723a3c5c82517b5[m
+Author: Dat Nguyen <51911269+thanhdat2605@users.noreply.github.com>
+Date:   Sat Sep 14 11:21:05 2024 +0700
+
+    Update README.md
+
+[33mcommit 9f64f6e94e68ace8023e323f47f431a2cdaeed21[m
+Author: Dat Nguyen <51911269+thanhdat2605@users.noreply.github.com>
+Date:   Sat Sep 14 11:20:00 2024 +0700
+
+    Update README.md
+
+[33mcommit 4ea3c6c4ee41935d4cac50a580551188b0ac1618[m
+Author: Dat Nguyen <51911269+thanhdat2605@users.noreply.github.com>
+Date:   Sat Sep 14 11:19:22 2024 +0700
+
+    Update README.md
+
+[33mcommit 4bdbb2bf85ed6a24ec3956f9a757768048b7e34e[m
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Sat Sep 14 11:07:52 2024 +0700
+
+    (update): loigin pop-up click outside to close
+
+[33mcommit 48ec401fece412b79de9b4d4548531edbd1a4453[m
+Merge: c50faea a8160fe
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Fri Sep 13 22:41:11 2024 +0700
+
+    (update): login/signup pop-up
+
+[33mcommit c50faeac458d263545e111d45de5b3bbc731578e[m
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Fri Sep 13 16:41:10 2024 +0700
+
+    (update):profile
+
+[33mcommit a8160fe43c90659f00fea80ca55f644911a94d70[m
+Merge: b491a05 7ba3561
+Author: Duy Nguyễn <104379213+duynguyen38@users.noreply.github.com>
+Date:   Fri Sep 13 15:39:16 2024 +0700
+
+    Merge pull request #2 from SaigonSoftware-01/Duy
+    
+    Duy
+
+[33mcommit 7ba35614fa3eef0a92508a5acd8b3ee4bac9fd9e[m
+Author: Duy Nguyễn <104379213+duynguyen38@users.noreply.github.com>
+Date:   Fri Sep 13 15:36:46 2024 +0700
+
+    (change routes): Homepage
+
+[33mcommit e055112f98ba6b0d4cbf7d61b0eb754701883124[m
+Merge: a17f758 de88b79
+Author: Duy Nguyễn <104379213+duynguyen38@users.noreply.github.com>
+Date:   Fri Sep 13 15:33:12 2024 +0700
+
+    Merge branch 'loc' of https://github.com/duynguyen38/DACN into Duy
+
+[33mcommit a17f758c0df14d469dcb2f5ca0459f35e6083dc2[m
+Author: Duy Nguyễn <104379213+duynguyen38@users.noreply.github.com>
+Date:   Fri Sep 13 14:23:11 2024 +0700
+
+    (bonus):Homepage(truyen de xuat), Navbar(chưa login)
+
+[33mcommit de88b79330f78dfa5ac68dbbf54e0b2876e86be2[m
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Fri Sep 13 10:49:14 2024 +0700
+
+    (function): add Profile page fe
+
+[33mcommit c828279212d79e04cef334ebedef7b79cf059375[m
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Fri Sep 13 10:40:12 2024 +0700
+
+    (structure):updrage template for basic pages
+
+[33mcommit fef5bc13ea3bb59cb1adbf39620a1b7f76c533e4[m
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Fri Sep 13 09:48:44 2024 +0700
+
+    (update):add AuthMain component instead of manually 4 forms, update LoginPage
+
+[33mcommit b491a05e016941929e215293796b51483a9a5305[m
+Merge: 1ce7f2b 98e598c
+Author: Lộc Phước <43961278+i-am-page@users.noreply.github.com>
+Date:   Thu Sep 12 16:36:26 2024 +0700
+
+    Merge pull request #1 from SaigonSoftware-01/Duy
+    
+    (function):login/register/forgotpwd
+
+[33mcommit 98e598ce089709d723609b802a1f2b72e33d248d[m
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Thu Sep 12 07:15:08 2024 +0700
+
+    (function):login/register/forgotpwd
+
+[33mcommit 1ce7f2b361c4de11260662a2be2766ae7f7abef6[m
+Author: Lộc Phước <43961278+LeeUyn77@users.noreply.github.com>
+Date:   Wed Sep 11 21:56:09 2024 +0700
+
+    (function):login
+
+[33mcommit 1a0cff1ee083fedb76e7bec2f57172d55ff5fed4[m
+Author: Duy Nguyễn <104379213+duynguyen38@users.noreply.github.com>
+Date:   Wed Sep 11 18:32:04 2024 +0700
+
+    Homepage, Header/Footer/Navbar components
+
+[33mcommit 3bdcc04ffe205110088a371160cc6c9d8c0a38d0[m
+Author: Duy Nguyễn <104379213+duynguyen38@users.noreply.github.com>
+Date:   Mon Sep 9 17:12:10 2024 +0700
+
+    Change initial source to Vite+Vue
+
+[33mcommit 1852f6a9f7fba6bcd73861aa1266771fca2dcb15[m
+Author: Duy Nguyễn <104379213+duynguyen38@users.noreply.github.com>
+Date:   Wed Sep 4 20:50:34 2024 +0700
+
+    FE initial commit
+
+[33mcommit ef220564e569d7521bcf192a0163c510b52d718f[m
+Author: Duy Nguyễn <104379213+duynguyen38@users.noreply.github.com>
+Date:   Wed Sep 4 18:34:11 2024 +0700
+
+    Update README.md
+
+[33mcommit 6e840f8f8246650801d966311b710ab4c5a1670a[m
+Author: Duy Nguyễn <104379213+duynguyen38@users.noreply.github.com>
+Date:   Wed Sep 4 18:33:27 2024 +0700
+
+    Initial commit

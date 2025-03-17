@@ -6,6 +6,7 @@ import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -19,6 +20,8 @@ import lombok.NoArgsConstructor;
 public class ChapterEntity {
   @Id
   private ObjectId id;
+  @Size(min = 8, max = 8)
+  private String chapterId;
   private ObjectId novelId;
 
   private String title;

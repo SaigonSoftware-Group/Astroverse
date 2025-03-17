@@ -39,11 +39,12 @@ public class NovelService {
   private final ChapterRepository chapterRepository;
   private final TagRepository tagRepository;
   private final GenreRepository genreRepository;
+  private final SequenceGeneratorServiceClient sequenceGeneratorService;
 
   // Author operations//
   public NovelResponseDTO createNovel(NovelCreateDTO dto) {
     NovelEntity novel = novelMapper.toEntity(dto);
-
+    novel.setNovelId(sequenceGeneratorService.generateSequence("novel"));
     // Add validation for required fields
     if (novel.getTitle() == null || novel.getTitle().trim().isEmpty()) {
       throw new ValidationException("Novel title cannot be empty");
