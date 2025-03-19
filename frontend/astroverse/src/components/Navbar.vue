@@ -1,30 +1,21 @@
 <template>
-    <Disclosure as="nav" class="shadow-lg rounded-lg backdrop-blur-xl backdrop-brightness-150 bg-white/45 fixed top-0 left-0 right-0 z-30 mx-20 mt-5" v-slot="{ open }">
-        <div class="mx-auto max-w-7xl px-2 sm:px-6 lg:px-8">
-            <div class="relative flex h-16 items-center justify-between">
-                <div class="absolute inset-y-0 left-0 flex items-center sm:hidden">
-                    <!-- Mobile menu button-->
-                    <DisclosureButton
-                        class="relative inline-flex items-center justify-center rounded-md p-2 text-gray-400 hover:bg-gray-700 hover:text-white focus:outline-none focus:ring-2 focus:ring-inset focus:ring-white"
-                    >
-                        <span class="absolute -inset-0.5" />
-                        <span class="sr-only">Open main menu</span>
-                        <Bars3Icon v-if="!open" class="block h-6 w-6" aria-hidden="true" />
-                        <XMarkIcon v-else class="block h-6 w-6" aria-hidden="true" />
-                    </DisclosureButton>
-                </div>
-
-                <div class="flex flex-1 items-center justify-start sm:items-stretch sm:justify-start">
-                    <div class="flex-shrink-0">
+    <Disclosure as="nav" :class="{ '-translate-y-full': !isVisible, 'translate-y-0 sm:mt-5': isVisible }" class="fixed max-sm:w-full sm:mx-20 sm:top-0 sm:left-0 sm:right-0 z-30 shadow-lg sm:rounded-lg backdrop-blur-xl backdrop-brightness-150 bg-white/45" v-slot="{ open }">
+        <div class="mx-auto max-w-7xl px-4">
+            <div class="flex h-16 items-center justify-between sm:max-lg:gap-1">
+                <!--  -->
+                <div class="flex items-center justify-start">
+                    <div class="flex sm:max-md:mx-4 md:mx-3">
                         <a href="/home">
                             <img class="h-8 w-auto" src="../assets/images/hcmut.png" alt="Your Company" />
                         </a>
                     </div>
-                    <div class="hidden sm:block sm:ml-6">
-                        <div class="flex space-x-4">
+                    <div class="sm:block">
+                        <div class="flex">
                             <Menu as="div" class="relative">
                                 <!-- Sử dụng MenuButton trực tiếp cho nút "THỂ LOẠI" -->
-                                <MenuButton class="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-700 rounded-md hover:bg-blue-500 hover:text-white"> THỂ LOẠI </MenuButton>
+                                <MenuButton class="max-sm:mx-4 inline-flex items-center xl:px-6 px-3 py-2 text-sm font-medium text-gray-700 rounded-md hover:bg-blue-500 hover:text-white">
+                                    THỂ LOẠI
+                                </MenuButton>
 
                                 <!-- Menu Items hiển thị khi nhấn vào MenuButton -->
                                 <transition
@@ -36,7 +27,7 @@
                                     leave-to-class="transform opacity-0 scale-95"
                                 >
                                     <MenuItems
-                                        class="grid grid-cols-4 absolute left-0 z-20 mt-2 width-custom origin-top-left rounded-md bg-white py-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none"
+                                        class="grid grid-cols-4 absolute left-0 z-20 mt-2 w-category-custom origin-top-left rounded-md bg-white py-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none"
                                     >
                                         <!-- Hiển thị các mục từ categories -->
                                         <MenuItem v-for="(item, index) in categories" :key="index" v-slot="{ active }">
@@ -48,9 +39,11 @@
                                 </transition>
                             </Menu>
 
-                            <Menu as="div" class="relative">
+                            <Menu as="div" class="relative max-sm:hidden">
                                 <!-- Nút "XẾP HẠNG" -->
-                                <MenuButton class="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-700 rounded-md hover:bg-blue-500 hover:text-white"> XẾP HẠNG </MenuButton>
+                                <MenuButton class="inline-flex items-center xl:px-6 px-3 py-2 text-sm font-medium text-gray-700 rounded-md hover:bg-blue-500 hover:text-white">
+                                    XẾP HẠNG
+                                </MenuButton>
 
                                 <!-- Menu Items -->
                                 <transition
@@ -66,7 +59,7 @@
                                         <MenuItem v-for="(item, index) in ranking" :key="index" v-slot="{ active }">
                                             <router-link
                                                 :to="item.href"
-                                                :class="[active ? 'bg-gray-100' : '', 'flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:text-gray-900 transition']"
+                                                :class="[active ? 'bg-gray-100' : '', 'flex items-center gap-2 px-4 py-2 text-sm  text-gray-700 hover:text-gray-900 transition']"
                                             >
                                                 <i :class="item.icon"></i>
                                                 {{ item.name }}
@@ -81,7 +74,7 @@
                                 v-for="item in navigation"
                                 :key="item.name"
                                 :href="item.href"
-                                :class="[item.current ? 'bg-gray-900 text-white' : 'text-gray-700 hover:bg-blue-500 hover:text-white', 'rounded-md px-3 py-2 text-sm font-medium']"
+                                :class="[item.current ? 'bg-gray-900 text-white' : 'text-gray-700 hover:bg-blue-500 hover:text-white', 'rounded-md md:pr-2 xl:px-6 px-3 hidden-folow-history py-2 text-sm font-medium ']"
                                 :aria-current="item.current ? 'page' : undefined"
                                 @click.native="navigateTo(item.href)"
                             >
@@ -95,10 +88,10 @@
                 </div>
 
                 <!-- Search Box -->
-                <div class="flex-grow max-w-md mx-4">
-                    <form class="flex items-center max-w-sm mx-auto">
+                <div class="flex-grow mx-4 sm:ml-auto xl:max-w-md lg:max-w-xs sm:max-md:max-w-[190px]">
+                    <form class="flex items-center max-w-sm mx-auto justify-end">
                         <label for="simple-search" class="sr-only">Search</label>
-                        <div class="relative w-full">
+                        <div class="relative flex-row w-full hidden-custom ">
                             <div class="absolute inset-y-0 start-0 flex items-center ps-3 pointer-events-none">
                                 <svg class="w-4 h-4 text-gray-500 dark:text-gray-400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20">
                                     <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 19-4-4m0-7A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z" />
@@ -125,7 +118,7 @@
                 </div>
 
                 <!-- Notification and User Menu -->
-                <div class="flex items-center space-x-4">
+                <div class="flex items-center space-x-2">
                     <Menu as="div" class="relative">
                         <div>
                             <!-- Notification Button with Badge -->
@@ -149,10 +142,10 @@
                             leave-to-class="transform opacity-0 scale-95"
                         >
                             <!-- Notification Dropdown -->
-                            <MenuItems class="absolute right-0 z-10 mt-2 w-max origin-top-right rounded-md bg-white py-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
+                            <MenuItems class="absolute right-0 z-10 mt-2 max-sm:w-64 lg:w-max w-nofi-custom origin-top-right rounded-md bg-white py-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
                                 <!-- Sample Notification Item -->
                                 <div class="mx-4 my-3 flex items-center">
-                                    <h1 class="font-bold text-2xl">Thông báo</h1>
+                                    <h1 class="font-bold max-sm:text-lg text-2xl">Thông báo</h1>
                                     <button class="ml-auto text-xs text-blue-500 hover:underline self-end mt-2">Đánh dấu đã đọc tất cả</button>
                                 </div>
 
@@ -291,11 +284,14 @@ export default {
         return {
             isLoggedIn: true,
             showMenu: null,
+
+            lassScrollY: 0,
+            isVisible: true,
+
             navigation: [
                 { name: "THEO DÕI", href: "#", current: false },
                 { name: "LỊCH SỬ", href: "/history", current: false },
             ],
-
             ranking: [
                 { name: "Top đề cử", icon: "fa-solid fa-thumbs-up mt-1", href: "/rating/de-cu" },
                 { name: "Top lượt đọc", icon: "fa-solid fa-eye mt-1", href: "/rating/luot-doc" },
@@ -353,7 +349,6 @@ export default {
                 { name: "Xuyên Không", href: "#" },
                 // Add more types as needed
             ],
-
             notifications: [
                 {
                     title: "Thông Báo: Cập Nhật Quyền Lợi Thành Viên VIP",
@@ -376,7 +371,6 @@ export default {
                     read: true,
                 },
             ],
-
             profileMenus: [
                 { menu: "Thông tin tài khoản", icon: "fa-solid fa-user", action: "account" },
                 { menu: "Thông tin tác giả", icon: "fa-solid fa-feather-pointed", action: "accountold" },
@@ -403,13 +397,51 @@ export default {
         navigateTo(path) {
             window.location.href = path; // Điều hướng đến URL
         },
+
+        handleScroll() {
+            const currentScrollY = window.scrollY;
+            if (currentScrollY > this.lastScrollY && currentScrollY > 600) {
+                this.isVisible = false;
+            } else {
+                this.isVisible = true;
+            }
+            this.lastScrollY = currentScrollY;
+        },
+    },
+    mounted() {
+        window.addEventListener("scroll", this.handleScroll);
+    },
+    beforeUnmount() {
+        window.removeEventListener("scroll", this.handleScroll);
     },
 };
 </script>
 
 <style scoped>
 /* Add any specific styles here */
-.width-custom {
+.w-category-custom {
     width: 650px;
+}
+@media screen and (min-width: 640px) and (max-width: 1023px) {
+    .w-category-custom {
+        width: 450px;
+    }
+
+    .w-nofi-custom {
+        width: 400px;
+    }
+}
+
+@media screen and (max-width: 970px) {
+    .hidden-custom {
+        display: none;
+    }
+}
+
+@media screen and (max-width: 764px){
+    .hidden-folow-history {
+        display: none;
+    }
+    
 }
 </style>

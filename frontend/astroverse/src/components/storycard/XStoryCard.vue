@@ -22,9 +22,11 @@ export default {
 
         <!-- Info -->
         <div class="flex-grow p-2">
-            <div class="flex">
-                <h3 class="text-left font-semibold text-lg">{{ book.title }}</h3>
-                <span class="ml-auto text-sm text-gray-400 flex items-center">
+            <div class="flex sm:max-md:flex-col">
+                <div>
+                    <h3 class="text-left font-semibold text-lg overflow-hidden overflow-ellipsis whitespace-nowrap">{{ book.title }}</h3>
+                </div>
+                <div class="md:ml-auto max-md:mr-auto text-sm text-gray-400 flex items-center">
                     <!-- Icon mắt và lượt xem -->
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" class="w-5 h-5 m-1 pt-0.5">
                         <path d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z" />
@@ -43,10 +45,10 @@ export default {
                         />
                     </svg>
                     <span>{{ book.votes.toLocaleString() }}</span>
-                </span>
+                </div>
             </div>
 
-            <div class="flex items-center mb-2">
+            <div class="flex items-center mb-2 lg:ml-2">
                 <span class="text-sm">{{ book.latestChapter.number }} Chương</span>
 
                 <!-- Star -->

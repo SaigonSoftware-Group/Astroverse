@@ -187,7 +187,7 @@ Khi những lời này vang lên, cả vũ trụ như đông cứng lại trong 
         <img src="../../assets/images/bg-chapter6.jpg" alt="" class="w-full h-64 object-cover" />
 
         <div class="flex justify-center header mt-4 py-4 px-6">
-            <div class="text-center rounded-lg border-2 border-black w-4/12 p-5">
+            <div class="xl:w-4/12 text-center rounded-lg border-2 border-black p-5">
                 <h2 class="text-gray-500 text-xl font-semibold">Tác giả: duynguyen382</h2>
                 <h1 class="text-3xl font-bold">{{ bookTitle }}</h1>
                 <p class="text-gray-700 text-xl mt-1">Chương {{ chapterNumber }}: {{ chapterTitle }}</p>
@@ -200,7 +200,7 @@ Khi những lời này vang lên, cả vũ trụ như đông cứng lại trong 
         </div>
 
         <!-- Nội dung chương -->
-        <div class="content p-6 mx-40 border-t-2">
+        <div class="content p-6 md:mx-20 lg:mx-40 border-t-2">
             <p class="text-gray-800 leading-relaxed whitespace-pre-line text-xl">{{ chapterContent }}</p>
         </div>
 
@@ -211,30 +211,30 @@ Khi những lời này vang lên, cả vũ trụ như đông cứng lại trong 
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                 </svg>
-                <span class="font-semibold">CHƯƠNG TRƯỚC</span>
+                <span class="font-semibold max-sm:hidden">CHƯƠNG TRƯỚC</span>
             </button>
 
             <!-- Báo cáo -->
             <div class="flex flex-col items-center justify-center border-l border-r px-4 text-orange-500">
                 <i class="fa-sharp fa-solid fa-flag text-3xl mb-2"></i>
-                <p class="font-semibold">BÁO CÁO</p>
+                <p class="font-semibold max-lg:hidden">BÁO CÁO</p>
             </div>
 
             <!-- Yêu thích -->
             <div class="flex flex-col items-center justify-center border-l border-r px-4 text-red-600">
                 <i class="fa-solid fa-heart text-3xl mb-2"></i>
-                <span class="font-semibold">YÊU THÍCH</span>
+                <span class="font-semibold max-lg:hidden">YÊU THÍCH</span>
             </div>
 
             <!-- Ủng hộ -->
             <div class="flex flex-col items-center justify-center border-l border-r px-4 text-amber-400">
                 <i class="fa-sharp fa-solid fa-circle-dollar-to-slot text-3xl mb-2"></i>
-                <span class="font-semibold">ỦNG HỘ</span>
+                <span class="font-semibold max-lg:hidden">ỦNG HỘ</span>
             </div>
 
             <!-- Nút "Sau" -->
             <button class="flex items-center space-x-2 text-black hover:text-blue-600">
-                <span class="font-semibold">CHƯƠNG SAU</span>
+                <span class="font-semibold max-sm:hidden">CHƯƠNG SAU</span>
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                 </svg>
@@ -253,7 +253,7 @@ Khi những lời này vang lên, cả vũ trụ như đông cứng lại trong 
             <!-- Card -->
             <div class="container mx-auto px-2">
                 <!-- Grid layout cho các thẻ truyện -->
-                <div class="grid grid-cols-1 md:grid-cols-6 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
                     <!-- BookCard -->
                     <router-link v-for="book in books" :to="{ name: 'ReviewPage', params: { bookID: book.id } }" @click.native="storeBook(book)" class="block">
                         <YStoryCard :book="book" />
@@ -265,7 +265,7 @@ Khi những lời này vang lên, cả vũ trụ như đông cứng lại trong 
         </section>
 
         <!-- Bình luận -->
-        <div class="mx-40 mb">
+        <div class="mx-2 lg:mx-40 mb">
             <!-- Khung nhập bình luận -->
             <hr class="mb-6" />
 
@@ -310,11 +310,11 @@ Khi những lời này vang lên, cả vũ trụ như đông cứng lại trong 
                                 <div class="flex items-center mt-3 text-gray-500 space-x-4">
                                     <div class="flex items-center space-x-1">
                                         <i class="fa-sharp fa-regular fa-thumbs-up"></i>
-                                        <span>20 lượt thích</span>
+                                        <span>20</span>
                                     </div>
                                     <div class="flex items-center space-x-1">
                                         <i class="fa-duotone fa-regular fa-comments"></i>
-                                        <span>10 lượt bình luận</span>
+                                        <span>10</span>
                                     </div>
                                 </div>
                             </div>
@@ -354,11 +354,11 @@ Khi những lời này vang lên, cả vũ trụ như đông cứng lại trong 
                                 <div class="flex items-center mt-3 text-gray-500 space-x-4">
                                     <div class="flex items-center space-x-1">
                                         <i class="fa-sharp fa-regular fa-thumbs-up"></i>
-                                        <span>20 lượt thích</span>
+                                        <span>20</span>
                                     </div>
                                     <div class="flex items-center space-x-1">
                                         <i class="fa-duotone fa-regular fa-comments"></i>
-                                        <span>10 lượt bình luận</span>
+                                        <span>10</span>
                                     </div>
                                 </div>
                             </div>
@@ -385,11 +385,11 @@ Khi những lời này vang lên, cả vũ trụ như đông cứng lại trong 
                                 <div class="flex items-center mt-3 text-gray-500 space-x-4">
                                     <div class="flex items-center space-x-1">
                                         <i class="fa-sharp fa-regular fa-thumbs-up"></i>
-                                        <span>20 lượt thích</span>
+                                        <span>20</span>
                                     </div>
                                     <div class="flex items-center space-x-1">
                                         <i class="fa-duotone fa-regular fa-comments"></i>
-                                        <span>10 lượt bình luận</span>
+                                        <span>10</span>
                                     </div>
                                 </div>
                             </div>
