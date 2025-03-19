@@ -5,7 +5,7 @@
 
         <div class="flex">
             <!-- Title -->
-            <div class="text-left text-black text-sm font-semibold mb-2">{{ book.title }}</div>
+            <div class="text-left text-black text-sm font-semibold mb-2 overflow-hidden overflow-ellipsis whitespace-nowrap">{{ book.title }}</div>
 
             <!-- Rating and Star -->
             <span class="text-sm ml-auto flex items-center mb-2">
@@ -21,12 +21,12 @@
         </div>
 
         <!-- Tags -->
-        <div class="text-xs mb-2 flex">
+        <!-- <div class="text-xs mb-2 flex">
             <span v-for="tag in book.tags" :key="tag" class="px-2 py-1 bg-gray-200 rounded-full mr-1">
                 <i class="fas fa-tag pr-1"></i>
                 <span>{{ tag }}</span>
             </span>
-        </div>
+        </div> -->
 
         <!-- Số lượt xem và số người bình chọn -->
         <div class="flex items-center text-gray-400 text-sm mb-2">
