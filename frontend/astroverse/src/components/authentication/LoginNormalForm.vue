@@ -60,6 +60,9 @@
                     </div>
                 </div>
 
+                <!-- Error Message -->
+                 <div v-if="errorMessage" class="text-red-500 text-sm mb-4">{{ errorMessage }}</div>
+
                 <!-- Login Button -->
                 <button type="submit"
                     class="w-full py-3 bg-black text-white rounded-full hover:bg-gray-800 focus:outline-none">
@@ -75,6 +78,7 @@
 </template>
 
 <script>
+import { mapActions } from 'vuex';
 import { login } from "../../services/authService";
 
 export default {
@@ -83,9 +87,11 @@ export default {
             username: "",
             password: "",
             showPassword: false,
+            errorMessage: "",
         };
     },
     methods: {
+        ...mapActions(["login"]),
         async handleLogin() {
             try {
                 const response = await login({
@@ -93,7 +99,24 @@ export default {
                     password: this.password,
                 });
                 console.log("Login successful:", response);
+                // console.log("Token will be saved:", response.payload.accessToken);
+
+                // Store the token and user info in vuex
+                this.login({
+                    // user: response.payload.user,
+                });
+                
+                localStorage.setItem("accessToken", response.payload.accessToken);
+                localStorage.setItem("accessTokenExpiry", response.payload.accessTokenExpiry);
+
+                // Emit an event to the parent to close the modal
+                this.$emit('close');
+
+                // Redirect to the homepage
+                // this.$router.push("/home");
+
             } catch (error) {
+                this.errorMessage = "Sai tên đăng nhập hoặc mật khẩu!";
                 console.error("Login failed:", error);
             }
         },
@@ -101,14 +124,14 @@ export default {
         togglePasswordVisibility() {
             this.showPassword = !this.showPassword;
         },
-    switchToO2uthLogin() {
-      // Emit an event to the parent to switch to the normal login form
-      this.$emit("switch-form", "oauth");
+        switchToO2uthLogin() {
+            // Emit an event to the parent to switch to the normal login form
+            this.$emit("switch-form", "oauth");
+        },
+        switchToForgotPassword() {
+            // Emit an event to the parent to switch to the forgot password form
+            this.$emit("switch-form", "forgotPassword");
+        },
     },
-    switchToForgotPassword() {
-      // Emit an event to the parent to switch to the forgot password form
-      this.$emit("switch-form", "forgotPassword");
-    },
-  },
 };
 </script>

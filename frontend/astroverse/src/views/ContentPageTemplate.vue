@@ -7,9 +7,11 @@
         <Footer />
         <!-- Login Modal -->
         <transition name="modal" appear>
-            <div v-if="isModalOpen" @click="handleCloseModal" class="fixed z-50 inset-0 flex items-center justify-center bg-black bg-opacity-50">
+            <div v-if="isModalOpen" @click="handleCloseModal"
+                class="fixed z-50 inset-0 flex items-center justify-center bg-black bg-opacity-50">
                 <div @click.stop class="bg-white rounded-lg shadow-lg transform">
-                    <AuthMain @close="handle" @switch="handleSwitchForm" :currentForm="form" />
+                    <AuthMain @close="handle" @switch="handleSwitchForm" @login-success="handleLoginSuccess"
+                        :currentForm="form" />
                 </div>
             </div>
         </transition>
@@ -43,6 +45,9 @@ export default {
             this.form = form;
         },
         handleCloseModal() {
+            this.isModalOpen = false;
+        },
+        handleLoginSuccess() {
             this.isModalOpen = false;
         },
     },

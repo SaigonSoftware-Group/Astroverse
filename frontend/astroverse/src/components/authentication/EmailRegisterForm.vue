@@ -168,9 +168,11 @@ export default {
         async handleRegister() {
             try {
                 const reponse = await register({
-                    email: this.email,
                     username: this.username,
+                    email: this.email,
                     password: this.password,
+                    alias: 'user',
+                    roleIdList: 'ROL0002',
                 });
                 console.log("Register successful:", response);
             } catch (error) {
