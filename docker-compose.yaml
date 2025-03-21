@@ -55,24 +55,24 @@ services:
     ports:
       - "8080:8080"
     depends_on:
-      # asv:
-      #   condition: service_healthy
-      #   restart: true
+      asv:
+        condition: service_healthy
+        restart: true
       # bsv:
       #   condition: service_healthy
       #   restart: true
-      # ctsv:
-      #   condition: service_healthy
-      #   restart: true
+      ctsv:
+        condition: service_healthy
+        restart: true
       # ctsv:
       #   condition: service_healthy
       #   restart: true
       # rsv:
       #   condition: service_healthy
       #   restart: true
-      tsv:
-        condition: service_healthy
-        restart: true
+      # tsv:
+      #   condition: service_healthy
+      #   restart: true
   cs:
     build:
       context: ./
@@ -300,6 +300,12 @@ services:
         restart: true
     ports:
       - "2003:5173"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5173"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
   zookeeper:
     image: wurstmeister/zookeeper
     container_name: zookeeper

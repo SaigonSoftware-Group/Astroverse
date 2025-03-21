@@ -282,7 +282,7 @@ export default {
     },
     data() {
         return {
-            isLoggedIn: true,
+            isLoggedIn: false,
             showMenu: null,
 
             lassScrollY: 0,

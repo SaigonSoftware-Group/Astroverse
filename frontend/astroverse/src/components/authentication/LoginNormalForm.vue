@@ -27,7 +27,7 @@
                 <div class="">
                     <label for="email" class="block text-left text-lg font-bold text-gray-700 mb-1">Email hoặc tên đăng
                         nhập</label>
-                    <input v-model="username" type="email" id="email"
+                    <input v-model="username" type="text" id="email"
                         class="w-full px-4 py-2 border rounded-md text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
                         placeholder="Email hoặc tên đăng nhập" required />
                 </div>
