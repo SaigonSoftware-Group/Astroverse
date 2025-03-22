@@ -27,8 +27,8 @@ public class NovelEntity {
   private String altTitle;
   private String slug;
   private ObjectId authorId;
-  private List<ObjectId> genreList;
-  private List<ObjectId> tagList;
+  private List<String> genreList;
+  private List<String> tagList;
   // Content Detail
   private String description;
   private String source;

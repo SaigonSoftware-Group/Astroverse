@@ -1,21 +1,21 @@
-<<<<<<< HEAD
 ### Create a new chapter
 POST http://localhost:8080/api/v1/chapter
 Content-Type: application/json
 
 {
   "title": "Chapter 1: The Beginning",
+  "novelId": "NOV0000010",
   "content": "Once upon a time in a galaxy far, far away...",
   "chapterNumber": 1,
   "status": "DRAFT",
   "isPremium": false
 }
 ### Get chapter by ID
-GET http://localhost:8080/api/v1/chapter/:id
+GET http://localhost:8080/api/v1/chapter/CHA0000002
 ### Get all chapters by story ID
-GET http://localhost:8080/api/v1/chapter/story/:id
+GET http://localhost:8080/api/v1/chapter/novel/NOV0000010
 ### Update chapter
-PUT http://localhost:8080/api/v1/chapter/:id
+PUT http://localhost:8080/api/v1/chapter/CHA0000002
 Content-Type: application/json
 
 {
@@ -26,21 +26,21 @@ Content-Type: application/json
   "isPremium": false
 }
 ### Delete chapter
-DELETE http://localhost:8080/api/v1/chapter/:id
+DELETE http://localhost:8080/api/v1/chapter/CHA0000002
 ### Publish a chapter
-PATCH http://localhost:8080/api/v1/chapter/:id/publish
+PATCH http://localhost:8080/api/v1/chapter/CHA0000002/publish
 ### Increment view count
-PATCH http://localhost:8080/api/v1/chapter/:id/view
+PATCH http://localhost:8080/api/v1/chapter/CHA0000002/view
 ### Get chapters by status
-GET http://localhost:8080/api/v1/chapter/story/:id/status/PUBLISHED
+GET http://localhost:8080/api/v1/chapter/story/CHA0000002/status/PUBLISHED
 ### Toggle premium status
-PATCH http://localhost:8080/api/v1/chapter/:id/premium/true
+PATCH http://localhost:8080/api/v1/chapter/CHA0000002/premium/true
 ### Search chapters by title
 GET http://localhost:8080/api/v1/chapter/search?query=Beginning
 ### Get popular 
 GET http://localhost:8080/api/v1/chapter/popular?limit=5
 ### Update chapters order
-PUT http://localhost:8080/api/v1/chapter/story/507f1f77bcf86cd799439011/reorder
+PUT http://localhost:8080/api/v1/chapter/story/CHA0000002/reorder
 Content-Type: application/json
 
 [
@@ -58,77 +58,8 @@ Content-Type: application/json
   }
 ]
 ### Get first chapter
-GET http://localhost:8080/api/v1/chapter/story/:id/first
+GET http://localhost:8080/api/v1/chapter/novel/CHA0000002/first
 ### Get last chapter
-GET http://localhost:8080/api/v1/chapter/story/:id/last
+GET http://localhost:8080/api/v1/chapter/novel/CHA0000002/last
 
-=======
-### AUTHOR
-### Create a new chapter
-POST http://localhost:8080/api/v1/chapter
-Content-Type: application/json
 
-{
-  "novelId": "67c86f2472619318133db902",
-  "title": "Chapter 3: A New Beginning",
-  "content": "Once upon a time in a galaxy far, far away... The stars were shining brightly.",
-  "chapterNumber": 3,
-  "status": "DRAFT",
-  "isPremium": false
-}
-### Update chapter
-PUT http://localhost:8080/api/v1/chapter/67c81f468ac992241736ead3
-Content-Type: application/json
-
-{
-
-  "title": "Chapter 1: A New Beginning",
-  "content": "Once upon a time in a galaxy far, far away... The stars were shining brightly.",
-  "chapterNumber": 1,
-  "status": "DRAFT",
-  "isPremium": false
-}
-### Publish a chapter
-PATCH http://localhost:8080/api/v1/chapter/67c81f468ac992241736ead3/publish
-### Toggle premium status
-PATCH http://localhost:8080/api/v1/chapter/67c81f468ac992241736ead3/premium/true
-### Update chapters order
-PUT http://localhost:8080/api/v1/chapter/novel/507f1f77bcf86cd799439011/reorder
-Content-Type: application/json
-
-[
-  {
-    "id": ":id",
-    "chapterNumber": 2
-  },
-  {
-    "id": ":id",
-    "chapterNumber": 1
-  },
-  {
-    "id": ":id",
-    "chapterNumber": 3
-  }
-]
-### Delete chapter
-DELETE http://localhost:8080/api/v1/chapter/:id
-
-### USER
-### Get chapter by ID
-GET http://localhost:8080/api/v1/chapter/67c81f468ac992241736ead3
-### Get all chapters by novel ID
-GET http://localhost:8080/api/v1/chapter/novel/67c7cb182bd11e29b3ad0507
-### Increment view count
-PATCH http://localhost:8080/api/v1/chapter/67c81f468ac992241736ead3/view
-### Get chapters by status
-GET http://localhost:8080/api/v1/chapter/novel/67c7cb182bd11e29b3ad0507/status/PUBLISHED
-### Search chapters by title
-GET http://localhost:8080/api/v1/chapter/search?query=Beginning
-### Get popular 
-GET http://localhost:8080/api/v1/chapter/popular?limit=5
-### Get first chapter
-GET http://localhost:8080/api/v1/chapter/novel/67c7cb182bd11e29b3ad0507/first
-### Get last chapter
-GET http://localhost:8080/api/v1/chapter/novel/67c7cb182bd11e29b3ad0507/last
-
->>>>>>> feat/be/VERSE-4

@@ -4,7 +4,6 @@ import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import org.bson.types.ObjectId;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -27,10 +26,11 @@ import lombok.extern.slf4j.Slf4j;
 public class CommentService {
     private final CommentRepository commentRepository;
     private final CommentMapper commentMapper;
+    private final SequenceGeneratorServiceClient sequenceGeneratorService;
 
     public CommentResponseDTO createComment(CommentCreateDTO dto) {
         CommentEntity comment = commentMapper.toEntity(dto);
-        
+        comment.setCommentId(sequenceGeneratorService.generateSequence("comment"));
         comment.setCreated(new Date());
         comment.setUpdated(new Date());
         comment.setLikesCount(0);
@@ -47,7 +47,8 @@ public class CommentService {
             throw new ValidationException("Comment ID cannot be empty");
         }
         
-        CommentEntity comment = commentRepository.findById(new ObjectId(id))
+        // CommentEntity comment = commentRepository.findById(new ObjectId(id))
+        CommentEntity comment = commentRepository.findByCommentId(id)
             .orElseThrow(() -> new ResourceNotFoundException("Comment", "id", id));
         
         return commentMapper.toResponseDTO(comment);
@@ -63,7 +64,7 @@ public class CommentService {
         }
         
         Page<CommentEntity> comments = commentRepository.findByTargetIdAndTargetTypeAndParentCommentIdIsNull(
-                new ObjectId(targetId), targetType, pageable);
+                targetId, targetType, pageable);
                 
         return comments.map(commentMapper::toResponseDTO);
     }
@@ -74,7 +75,7 @@ public class CommentService {
         }
         
         Page<CommentEntity> replies = commentRepository.findByParentCommentId(
-                new ObjectId(commentId), pageable);
+                commentId, pageable);
                 
         return replies.map(commentMapper::toResponseDTO);
     }
@@ -84,7 +85,7 @@ public class CommentService {
             throw new ValidationException("Comment ID cannot be empty");
         }
         
-        CommentEntity comment = commentRepository.findById(new ObjectId(id))
+        CommentEntity comment = commentRepository.findByCommentId(id)
             .orElseThrow(() -> new ResourceNotFoundException("Comment", "id", id));
         
         commentMapper.updateEntityFromDTO(dto, comment);
@@ -101,7 +102,7 @@ public class CommentService {
             throw new ValidationException("Comment ID cannot be empty");
         }
         
-        CommentEntity comment = commentRepository.findById(new ObjectId(id))
+        CommentEntity comment = commentRepository.findByCommentId(id)
             .orElseThrow(() -> new ResourceNotFoundException("Comment", "id", id));
             
         comment.setStatus("DELETED");
@@ -116,7 +117,7 @@ public class CommentService {
             throw new ValidationException("Comment ID cannot be empty");
         }
         
-        CommentEntity comment = commentRepository.findById(new ObjectId(id))
+        CommentEntity comment = commentRepository.findByCommentId(id)
             .orElseThrow(() -> new ResourceNotFoundException("Comment", "id", id));
             
         comment.setLikesCount(comment.getLikesCount() + 1);
@@ -129,7 +130,7 @@ public class CommentService {
             throw new ValidationException("Comment ID cannot be empty");
         }
         
-        CommentEntity comment = commentRepository.findById(new ObjectId(id))
+        CommentEntity comment = commentRepository.findByCommentId(id)
             .orElseThrow(() -> new ResourceNotFoundException("Comment", "id", id));
             
         if (comment.getLikesCount() > 0) {
@@ -145,7 +146,7 @@ public class CommentService {
             throw new ValidationException("Comment ID cannot be empty");
         }
         
-        CommentEntity comment = commentRepository.findById(new ObjectId(id))
+        CommentEntity comment = commentRepository.findByCommentId(id)
             .orElseThrow(() -> new ResourceNotFoundException("Comment", "id", id));
             
         comment.setStatus("FLAGGED");
@@ -187,7 +188,7 @@ public class CommentService {
         }
         
         List<CommentEntity> comments = commentRepository.findByTargetIdAndTargetTypeOrderByLikesCountDesc(
-                new ObjectId(targetId), targetType, Pageable.ofSize(limit));
+                targetId, targetType, Pageable.ofSize(limit));
                 
         return comments.stream()
             .map(commentMapper::toResponseDTO)

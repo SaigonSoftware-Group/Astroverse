@@ -39,17 +39,18 @@ public class SecurityConfiguration {
                 .cors(ServerHttpSecurity.CorsSpec::disable)
                 .authorizeExchange(exchanges -> exchanges
                         // public endpoints
-                        .pathMatchers("/actuator/**").permitAll()
-                        .pathMatchers("/swagger-ui.html", "/v1/api-docs/**", "/swagger-ui/**").permitAll()
-                        .pathMatchers("/api/v1/account/auth/**").permitAll()
-                        .pathMatchers("/api/v1/service/**").permitAll()
-                        .pathMatchers("/webjars/swagger-ui/**").permitAll()
+                        // .pathMatchers("/actuator/**").permitAll()
+                        // .pathMatchers("/swagger-ui.html", "/v1/api-docs/**", "/swagger-ui/**").permitAll()
+                        // .pathMatchers("/api/v1/account/auth/**").permitAll()
+                        // .pathMatchers("/api/v1/service/**").permitAll()
+                        // .pathMatchers("/webjars/swagger-ui/**").permitAll()
                         // admin endpoints requiring admin role
                         // .pathMatchers("/api/v1/admin/**").hasRole("ADMIN")
                         // author endponts requiring author role
                         // .pathMatchers("/api/v1/author/**").hasRole("AUTHOR")
                         // private endpoints requiring authentication
-                        .anyExchange().authenticated())
+                        // .anyExchange().authenticated())
+                        .anyExchange().permitAll())
                 .oauth2ResourceServer(oauth2 -> oauth2
                         .jwt(jwt -> jwt
                                 .jwtDecoder(grpcJwtDecoder)

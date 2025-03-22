@@ -13,6 +13,7 @@ import java.util.Date;
 @Builder
 public class TagResponseDTO {
     private String id;
+    private String tagId;
     private String name;
     private String description;
     private String slug;
