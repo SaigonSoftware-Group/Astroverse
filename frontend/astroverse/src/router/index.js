@@ -1,4 +1,6 @@
 import { createRouter, createWebHistory } from "vue-router";
+import store from "../store";
+
 
 import HomePage from "../views/contents/HomePage.vue";
 import LoginPage from "../views/LoginPage.vue";
@@ -7,6 +9,7 @@ import ReviewPage from "../views/contents/ReviewPage.vue";
 import HistoryPage from "../views/contents/HistoryPage.vue";
 import ContentPageTemplate from "../views/ContentPageTemplate.vue";
 import RatingPage from "../views/contents/RatingPage.vue";
+import FollowPage from "../views/contents/FollowPage.vue";
 
 const routes = [
     {
@@ -27,7 +30,8 @@ const routes = [
             { path: "account", name: "account", component: () => import("../components/user/AccountPage.vue") },
             { path: "home", name: "home", component: HomePage },
             { path: "profile", name: "profile", component: () => import("../components/user/UserProfile.vue") },
-            { path: "history", name: "history", component: HistoryPage },
+            { path: "history/:username", name: "history", component: HistoryPage },
+            { path: "follow-novel/:username", name: "follow", component: FollowPage },
             { path: "reading/chapter/:chapterID", name: "chapter", component: ReadingPage },
             { path: "review/:bookID", name: "ReviewPage", component: ReviewPage, props: true },
             {
@@ -82,6 +86,7 @@ const router = createRouter({
         // Cuộn lên đầu trang mượt mà khi không có hash
         return { top: 0, left: 0 };
     },
+
 });
 
 export default router;

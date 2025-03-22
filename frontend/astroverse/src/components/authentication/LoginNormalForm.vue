@@ -91,7 +91,7 @@ export default {
         };
     },
     methods: {
-        ...mapActions(["login"]),
+        ...mapActions(["login", "initializeLoginState"]),
         async handleLogin() {
             try {
                 const response = await login({
@@ -100,10 +100,11 @@ export default {
                 });
                 console.log("Login successful:", response);
                 // console.log("Token will be saved:", response.payload.accessToken);
-
+                const user = { username: "duynguyen38" };
                 // Store the token and user info in vuex
                 this.login({
-                    // user: response.payload.user,
+                    isLoggedIn: true,
+                    user: user,
                 });
                 
                 localStorage.setItem("accessToken", response.payload.accessToken);
