@@ -1,6 +1,5 @@
 package com.content.content_service.mappers;
 
-import org.bson.types.ObjectId;
 import org.springframework.stereotype.Component;
 
 import com.content.content_service.dtos.ChapterDTO.ChapterBaseDTO;
@@ -14,7 +13,7 @@ public class ChapterMapper {
 
     public ChapterEntity toEntity(ChapterCreateDTO dto) {
         return ChapterEntity.builder()
-                .novelId(new ObjectId(dto.getNovelId()))
+                .novelId(dto.getNovelId())
                 .title(dto.getTitle())
                 .altTitle(dto.getAltTitle())
                 .content(dto.getContent())

@@ -36,6 +36,7 @@ public class TagMapper {
     public TagResponseDTO toResponseDTO(TagEntity entity) {
         return TagResponseDTO.builder()
                 .id(entity.getId().toString())
+                .tagId(entity.getTagId())
                 .name(entity.getName())
                 .description(entity.getDescription())
                 .slug(entity.getSlug())

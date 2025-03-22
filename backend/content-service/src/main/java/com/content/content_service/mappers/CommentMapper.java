@@ -18,7 +18,7 @@ public class CommentMapper {
         CommentEntity entity = CommentEntity.builder()
                 .content(dto.getContent())
                 .authorId(new ObjectId(dto.getAuthorId()))
-                .targetId(new ObjectId(dto.getTargetId()))
+                .targetId(dto.getTargetId())
                 .targetType(dto.getTargetType())
                 .status(dto.getStatus() != null ? dto.getStatus() : "ACTIVE")
                 .isEdited(false)
@@ -27,7 +27,7 @@ public class CommentMapper {
         
         // Only set parentCommentId if it exists
         if (dto.getParentCommentId() != null && !dto.getParentCommentId().trim().isEmpty()) {
-            entity.setParentCommentId(new ObjectId(dto.getParentCommentId()));
+            entity.setParentCommentId(dto.getParentCommentId());
         }
         
         return entity;
@@ -54,6 +54,7 @@ public class CommentMapper {
     public CommentResponseDTO toResponseDTO(CommentEntity entity) {
         CommentResponseDTO.CommentResponseDTOBuilder builder = CommentResponseDTO.builder()
                 .id(entity.getId().toString())
+                .commentId(entity.getCommentId().toString())
                 .content(entity.getContent())
                 .authorId(entity.getAuthorId().toString())
                 .targetId(entity.getTargetId().toString())

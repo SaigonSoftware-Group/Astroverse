@@ -13,6 +13,7 @@ import java.util.Date;
 @Builder
 public class GenreResponseDTO {
     private String id;
+    private String genreId;
     private String name;
     private String description;
     private String slug;

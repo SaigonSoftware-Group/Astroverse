@@ -1,74 +1,10 @@
-<<<<<<< HEAD
-### Create a new genre
-POST http://localhost:8080/api/v1/genre
-Content-Type: application/json
-
-{
-  "name": "Fantasy",
-  "description": "Fiction that features magical and supernatural elements as a primary plot element, theme, or setting"
-}
-
-### Get genre by ID
-GET http://localhost:8080/api/v1/genre/:id
-
-### Get genre by name
-GET http://localhost:8080/api/v1/genre/name/Fantasy
-
-### Get genre by slug
-GET http://localhost:8080/api/v1/genre/slug/fantasy
-
-### Get all genres (paginated)
-GET http://localhost:8080/api/v1/genre?page=0&size=10&sort=name&direction=asc
-
-### Get active genres (paginated)
-GET http://localhost:8080/api/v1/genre/active?page=0&size=10&sort=name&direction=asc
-
-### Get all genres (as list)
-GET http://localhost:8080/api/v1/genre/all
-
-### Get active genres (as list)
-GET http://localhost:8080/api/v1/genre/active/list
-
-### Update a genre
-PUT http://localhost:8080/api/v1/genre/:id
-Content-Type: application/json
-
-{
-  "name": "Epic Fantasy",
-  "description": "Fantasy works characterized by a grand scale narrative, epic themes, and complex world-building"
-}
-
-### Delete a genre
-DELETE http://localhost:8080/api/v1/genre/:id
-
-### Toggle genre status - Deactivate
-PATCH http://localhost:8080/api/v1/genre/:id/status/false
-
-### Toggle genre status - Activate
-PATCH http://localhost:8080/api/v1/genre/:id/status/true
-
-### Search genres by name
-GET http://localhost:8080/api/v1/genre/search?query=fantasy&page=0&size=10
-
-### Batch create genres
-POST http://localhost:8080/api/v1/genre/batch
-Content-Type: application/json
-
-[
-  "Science Fiction",
-  "Horror",
-  "Mystery",
-  "Romance",
-  "Thriller"
-]
-=======
 ### ADMIN 
 ### Create a new genre
 POST http://localhost:8080/api/v1/genre
 Content-Type: application/json
 
 {
-  "name": "Fantasy",
+  "name": "Cokkie",
   "description": "Fiction that features magical and supernatural elements as a primary plot element, theme, or setting"
 }
 ### Batch create genres
@@ -83,7 +19,7 @@ Content-Type: application/json
   "Thriller"
 ]
 ### Update a genre
-PUT http://localhost:8080/api/v1/genre/:id
+PUT http://localhost:8080/api/v1/genre/GEN0000003
 Content-Type: application/json
 
 {
@@ -92,17 +28,17 @@ Content-Type: application/json
 }
 
 ### Delete a genre
-DELETE http://localhost:8080/api/v1/genre/:id
+DELETE http://localhost:8080/api/v1/genre/GEN0000003
 
 ### Toggle genre status - Deactivate
-PATCH http://localhost:8080/api/v1/genre/:id/status/false
+PATCH http://localhost:8080/api/v1/genre/GEN0000003/status/false
 
 ### Toggle genre status - Activate
-PATCH http://localhost:8080/api/v1/genre/:id/status/true
+PATCH http://localhost:8080/api/v1/genre/GEN0000003/status/true
 
 ### USER
 ### Get genre by ID
-GET http://localhost:8080/api/v1/genre/:id
+GET http://localhost:8080/api/v1/genre/GEN0000003
 
 ### Get genre by name
 GET http://localhost:8080/api/v1/genre/name/Fantasy
@@ -124,4 +60,3 @@ GET http://localhost:8080/api/v1/genre/active/list
 
 ### Search genres by name
 GET http://localhost:8080/api/v1/genre/search?query=fantasy&page=0&size=10
->>>>>>> feat/be/VERSE-4
