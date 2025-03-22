@@ -4,12 +4,12 @@ const store = createStore({
   state: {
     isLoggedIn: false,
     accessToken: null,
-    currentBook: null,
     user: null,
   },
   mutations: {
     SET_LOGIN_STATE(state, payload) {
       state.isLoggedIn = payload.isLoggedIn;
+      state.accessToken = payload.accessToken;
       state.user = payload.user;
     },
 
@@ -26,7 +26,7 @@ const store = createStore({
   actions: {
     login({ commit }, payload) {
       commit("SET_LOGIN_STATE", {
-        isLoggedIn: true,
+        isLoggedIn: payload.isLoggedIn,
         user: payload.user,
       });
     },
@@ -42,17 +42,20 @@ const store = createStore({
         const expiry = localStorage.getItem("accessTokenExpiry");
         const now = new Date();
 
+        const user = { username: "duynguyen38" };
+
         if(accessToken && expiry && new Date(expiry) > now) {
             commit("SET_LOGIN_STATE", {
                 isLoggedIn: true,
                 accessToken: accessToken,
-                user: null,
+                user: user,
             });
         }
         else {
           dispatch("logout");
         }
     },
+
     updateCurrentBook({ commit }, book) {
       commit("setCurrentBook", book);
     },
@@ -61,8 +64,9 @@ const store = createStore({
     },
   },
   getters: {
-    // This getter returns the current book object from the state
+    
     isLoggedIn: state => state.isLoggedIn,
+    user: state => state.user,
     currentBook: (state) => state.currentBook,
   },
 });

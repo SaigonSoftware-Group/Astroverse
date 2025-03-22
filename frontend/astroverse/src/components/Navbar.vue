@@ -1,6 +1,6 @@
 <template>
     <Disclosure as="nav" :class="{ '-translate-y-full': !isVisible, 'translate-y-0 sm:mt-5': isVisible }"
-        class="fixed max-sm:w-full sm:mx-20 sm:top-0 sm:left-0 sm:right-0 z-30 shadow-lg sm:rounded-lg backdrop-blur-xl backdrop-brightness-150 bg-white/45"
+        class="fixed max-sm:w-full sm:mx-16 sm:top-0 sm:left-0 sm:right-0 z-30 shadow-lg sm:rounded-lg backdrop-blur-xl backdrop-brightness-150 bg-white/45"
         v-slot="{ open }">
         <div class="mx-auto max-w-7xl px-4">
             <div class="flex h-16 items-center justify-between sm:max-lg:gap-1">
@@ -69,9 +69,9 @@
                             </Menu>
 
                             <!-- Các mục khác của navbar -->
-                            <a v-for="item in navigation" :key="item.name" :href="item.href"
+                            <a v-for="item in navigation" :key="item.name"
                                 :class="[item.current ? 'bg-gray-900 text-white' : 'text-gray-700 hover:bg-blue-500 hover:text-white', 'rounded-md md:pr-2 xl:px-6 px-3 hidden-folow-history py-2 text-sm font-medium ']"
-                                :aria-current="item.current ? 'page' : undefined" @click.native="navigateTo(item.href)">
+                                @click="item.action === 'history' ? navigateToHistory($event) : navigateToFollow($event)">
                                 {{ item.name }}
                             </a>
 
@@ -83,7 +83,7 @@
                 </div>
 
                 <!-- Search Box -->
-                <div class="flex-grow mx-4 sm:ml-auto xl:max-w-md lg:max-w-xs sm:max-md:max-w-[190px]">
+                <div class="flex-grow mx-4 sm:ml-auto xl:max-w-md lg:max-w-xs sm:max-md:max-w-[190px] min-w-fit">
                     <form class="flex items-center max-w-sm mx-auto justify-end">
                         <label for="simple-search" class="sr-only">Search</label>
                         <div class="relative flex-row w-full hidden-custom ">
@@ -114,28 +114,28 @@
                 <div class="flex items-center space-x-2">
                     <Menu as="div" class="relative">
                         <div>
-                            <!-- Notification Button with Badge -->
+                            
                             <MenuButton
                                 class="relative rounded-full bg-gray-100 p-1 text-gray-700 hover:text-black focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-gray-800">
                                 <span class="sr-only">View notifications</span>
                                 <BellIcon class="h-6 w-6" aria-hidden="true" />
-                                <!-- Notification Badge -->
+                                
                                 <span
                                     class="absolute top-0 right-0 inline-block w-2.5 h-2.5 bg-red-500 rounded-full ring-2 ring-white"></span>
                             </MenuButton>
                         </div>
 
-                        <!-- Transition for Notification Menu -->
+                        
                         <transition enter-active-class="transition ease-out duration-100"
                             enter-from-class="transform opacity-0 scale-95"
                             enter-to-class="transform opacity-100 scale-100"
                             leave-active-class="transition ease-in duration-75"
                             leave-from-class="transform opacity-100 scale-100"
                             leave-to-class="transform opacity-0 scale-95">
-                            <!-- Notification Dropdown -->
+                            
                             <MenuItems
                                 class="absolute right-0 z-10 mt-2 max-sm:w-64 lg:w-max w-nofi-custom origin-top-right rounded-md bg-white py-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
-                                <!-- Sample Notification Item -->
+                                
                                 <div class="mx-4 my-3 flex items-center">
                                     <h1 class="font-bold max-sm:text-lg text-2xl">Thông báo</h1>
                                     <button class="ml-auto text-xs text-blue-500 hover:underline self-end mt-2">Đánh dấu
@@ -151,20 +151,20 @@
                                         <i v-if="!item.read" class="fa-solid fa-paper-plane" style="font-size: 20px">
                                         </i>
                                         <i v-else class="fa-solid fa-check text-green-500" style="font-size: 20px"> </i>
-                                        <!-- Title and Content -->
+                                        
                                         <div>
                                             <span class="font-bold">{{ item.title }}</span>
                                             <p class="text-gray-500 text-sm mt-1">{{ item.content }}</p>
                                         </div>
                                     </div>
-                                    <!-- Button for Mark as Read -->
+                                    
                                     <button v-if="!item.read"
                                         class="text-xs text-blue-500 hover:underline self-end mt-2">Đánh dấu đã
                                         đọc</button>
                                 </a>
                                 </MenuItem>
 
-                                <!-- "Xem tất cả" Button -->
+                                
                                 <div class="flex justify-center items-center my-2 mx-5">
                                     <button
                                         class="w-full rounded-lg text-center text-sm font-semibold text-blue-500 hover:underline p-2 border bg-slate-200">Xem
@@ -222,10 +222,10 @@
                     </div>
                     <div v-else class="mt-2 flex items-center">
                         <!-- Nút "Log in" -->
-                        <button @click="$emit('open', 'login')"
+                        <button @click="showLogin"
                             class="relative inline-flex items-center rounded-lg justify-center p-0.5 mb-2 overflow-hidden text-sm font-medium text-gray-900 group bg-gradient-to-br from-cyan-500 to-blue-500 group-hover:from-cyan-500 group-hover:to-blue-500 hover:text-white dark:text-white focus:ring-4 focus:outline-none focus:ring-cyan-200 dark:focus:ring-cyan-800">
                             <span
-                                class="relative px-5 py-1.5 transition-all ease-in duration-75 bg-white dark:bg-gray-900 rounded-md group-hover:bg-opacity-0">Đăng
+                                class="relative px-3 py-1.5 transition-all ease-in duration-75 bg-white dark:bg-gray-900 rounded-md group-hover:bg-opacity-0">Đăng
                                 nhập</span>
                         </button>
 
@@ -283,8 +283,8 @@ export default {
             isVisible: true,
 
             navigation: [
-                { name: "THEO DÕI", href: "#", current: false },
-                { name: "LỊCH SỬ", href: "/history", current: false },
+                { name: "THEO DÕI", action: "follow", current: false },
+                { name: "LỊCH SỬ", action: "history", current: false },
             ],
             ranking: [
                 { name: "Top đề cử", icon: "fa-solid fa-thumbs-up mt-1", href: "/rating/de-cu" },
@@ -377,7 +377,7 @@ export default {
         };
     },
     computed: {
-        ...mapGetters(["isLoggedIn", 'user']),
+        ...mapGetters(["isLoggedIn", "user"]),
     },
     methods: {
         ...mapActions(['logout']),
@@ -400,6 +400,31 @@ export default {
         navigateTo(path) {
             window.location.href = path; // Điều hướng đến URL
         },
+
+        navigateToHistory(event) {
+            if (this.isLoggedIn) {
+                console.log("Navigating to history page...");
+                const username = this.user.username;
+                this.$router.push(`/history/${username}`);
+            }
+            else {
+                event.preventDefault();
+                this.showLogin();
+            }
+        },
+
+        navigateToFollow(event) {
+            if (this.isLoggedIn) {
+                console.log("Navigating to follow page...");
+                const username = this.user.username;
+                this.$router.push(`/follow-novel/${username}`);
+            }
+            else {
+                event.preventDefault();
+                this.showLogin();
+            }
+        },
+
 
         handleScroll() {
             const currentScrollY = window.scrollY;
@@ -436,7 +461,7 @@ export default {
     }
 }
 
-@media screen and (max-width: 970px) {
+@media screen and (max-width: 980px) {
     .hidden-custom {
         display: none;
     }
@@ -446,6 +471,5 @@ export default {
     .hidden-folow-history {
         display: none;
     }
-
 }
 </style>

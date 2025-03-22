@@ -6,6 +6,7 @@ import Footer from "../../components/Footer.vue";
 import PagePagination from "../../components/PagePagination.vue";
 import YStoryCard from "../../components/storycard/YStoryCard.vue";
 import XStoryCard from "../../components/storycard/XStoryCard.vue";
+import { mapGetters, mapActions } from "vuex";
 
 export default {
     components: {
@@ -272,6 +273,9 @@ export default {
     },
 
     computed: {
+
+        ...mapGetters(["isLoggedIn"]),
+
         // Recent List Pagination
         totalPagesOfRecLst() {
             return this.calculateTotalPages(this.rowsPerPageOfRecLst, this.numberOfItemsInRecLst);
@@ -367,9 +371,14 @@ export default {
             <!-- Carousel -->
             <div class="w-full max-w-6xl sm:mx-auto py-1">
                 <!-- Carousel text -->
-                <div class="text-left mb-4 max-sm:ml-2">
-                    <h2 class="text-xl font-bold">Hi, DUY NGUYEN! 🐺</h2>
+                <div v-if="isLoggedIn" class="text-left mb-4 max-sm:ml-2">
+                    <h2  class="text-xl font-bold">Hi, DUY NGUYEN! 🐺</h2>
                     <p class="text-gray-500">Sẵn sàng bước vào thế giới truyện chưa?</p>
+                </div>
+
+                <div v-else class="text-left mb-4 max-sm:ml-2">
+                    <h2 class="text-xl font-bold">Chào mừng bạn!</h2>
+                    <p class="text-gray-500">Đăng nhập để có thế giới truyện của riêng bạn!</p>
                 </div>
 
                 <!-- Carousel container -->
