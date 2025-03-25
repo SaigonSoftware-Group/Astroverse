@@ -5,7 +5,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.account.account_service.grpc.client.Client;
+import com.account.account_service.grpc.client.SequenceGeneratorClient;
 
 import com.astro.shared.grpc.SequenceGeneratorServiceGrpc;
 
@@ -19,6 +19,6 @@ public class SequenceGeneratorServiceClient {
     public String generateSequence(String entityClass) {
         LOGGER.info("Generating sequence for entity: {}", entityClass.toLowerCase());
         String seqName = entityClass.toLowerCase();
-        return Client.generateSequence(sequenceGeneratorStub, seqName);
+        return SequenceGeneratorClient.generateSequence(sequenceGeneratorStub, seqName);
     }
 }

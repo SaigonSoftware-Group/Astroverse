@@ -18,13 +18,15 @@ import com.account.account_service.dtos.response.AccountLoginResDTO;
 import com.account.account_service.dtos.response.AccountResDTO;
 import com.account.account_service.exceptions.business.DuplicateResourceException;
 import com.account.account_service.exceptions.business.ResourceNotFoundException;
+import com.account.account_service.grpc.client.JwtGeneratorClient;
 import com.account.account_service.models.AccountEntity;
 import com.account.account_service.repositories.AccountRepository;
 import com.account.account_service.repositories.RoleRepository;
 import com.account.account_service.services.AccountService;
+import com.account.account_service.services.JwtGeneratorService;
 import com.account.account_service.services.SequenceGeneratorServiceClient;
 import com.account.account_service.utils.HashUtil;
-import com.account.account_service.utils.JwtUtil;
+import com.astro.shared.grpc.TokensResponse;
 import com.netflix.discovery.shared.Pair;
 
 @Service
@@ -39,6 +41,9 @@ public class AccountServiceImpl implements AccountService {
 
     @Autowired
     private SequenceGeneratorServiceClient sequenceGeneratorService;
+
+    @Autowired
+    private JwtGeneratorService jwtGeneratorService;
 
     @Autowired
     private ModelMapper modelMapper;
@@ -158,31 +163,12 @@ public class AccountServiceImpl implements AccountService {
             throw new ResourceNotFoundException("Invalid password for username: " + username);
         }
 
-        // Get role names from the roleRepository
-        List<String> roleNames = new ArrayList<>();
-        for (String roleId : account.getRoleIdList()) {
-            roleRepository.findOneByRoleId(roleId).ifPresent(role -> roleNames.add(role.getRoleName()));
-        }
 
         // Generate tokens
-        String accessToken = JwtUtil.generateAccessToken(
-                account.getAccountId(),
-                roleNames);
-        String refreshToken = JwtUtil.generateRefreshToken(account.getAccountId());
+        List<String> roleIds = account.getRoleIdList();
+        AccountLoginResDTO accountLoginResDTO = jwtGeneratorService.generateTokens(account.getAccountId(), roleIds);
 
-        // Get token expiry dates from JwtUtil or calculate them
-        Date accessTokenExpiry = new Date(System.currentTimeMillis() + JwtUtil.getAccessTokenValidity());
-        Date refreshTokenExpiry = new Date(System.currentTimeMillis() + JwtUtil.getRefreshTokenValidity());
-
-        // Create a DTO with all required fields
-        AccountLoginResDTO tokenPair = new AccountLoginResDTO(
-                accessToken,
-                refreshToken,
-                accessTokenExpiry,
-                refreshTokenExpiry,
-                roleNames);
-
-        return modelMapper.map(tokenPair, responseType);
+        return modelMapper.map(accountLoginResDTO, responseType);
     }
 
 }

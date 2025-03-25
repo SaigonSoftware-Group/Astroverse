@@ -1,21 +1,21 @@
 package com.mongodb.apigateway.config;
 
+import javax.crypto.SecretKey;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Primary;
 import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity;
 import org.springframework.security.config.web.server.ServerHttpSecurity;
+import org.springframework.security.oauth2.jwt.NimbusReactiveJwtDecoder;
 import org.springframework.security.oauth2.jwt.ReactiveJwtDecoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.oauth2.server.resource.authentication.ReactiveJwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.ReactiveJwtGrantedAuthoritiesConverterAdapter;
 import org.springframework.security.web.server.SecurityWebFilterChain;
-
-import com.mongodb.apigateway.components.GrpcJwtDecoder;
 import com.mongodb.apigateway.entrypoints.CustomAuthenticationEntryPoint;
+import com.mongodb.apigateway.utils.JwtUtil;
 
 @Configuration
 @EnableWebFluxSecurity
@@ -23,11 +23,11 @@ public class SecurityConfiguration {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(SecurityConfiguration.class);
 
-    private final GrpcJwtDecoder grpcJwtDecoder;
-
-    public SecurityConfiguration(GrpcJwtDecoder grpcJwtDecoder) {
-        LOGGER.info("Setting up security configuration");
-        this.grpcJwtDecoder = grpcJwtDecoder;
+    @Bean
+    public ReactiveJwtDecoder jwtDecoder() {
+        LOGGER.info("Setting up JWT decoder with signing key from JwtUtil");
+        return NimbusReactiveJwtDecoder.withSecretKey((SecretKey) JwtUtil.getSigningKey())
+                .build();
     }
 
     @Bean
@@ -52,7 +52,7 @@ public class SecurityConfiguration {
                         .anyExchange().authenticated())
                 .oauth2ResourceServer(oauth2 -> oauth2
                         .jwt(jwt -> jwt
-                                .jwtDecoder(grpcJwtDecoder)
+                                .jwtDecoder(jwtDecoder())
                                 .jwtAuthenticationConverter(jwtAuthenticationConverter())))
                 .exceptionHandling(exceptionHandling -> exceptionHandling.authenticationEntryPoint(authEntryPoint))
                 .build();
@@ -68,12 +68,5 @@ public class SecurityConfiguration {
         jwtAuthenticationConverter.setJwtGrantedAuthoritiesConverter(
                 new ReactiveJwtGrantedAuthoritiesConverterAdapter(grantedAuthoritiesConverter));
         return jwtAuthenticationConverter;
-    }
-
-    @Bean
-    @Primary
-    public ReactiveJwtDecoder reactiveJwtDecoder() {
-        LOGGER.info("Setting up JWT decoder");
-        return grpcJwtDecoder;
     }
 }
