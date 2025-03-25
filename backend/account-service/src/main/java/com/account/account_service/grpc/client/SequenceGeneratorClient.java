@@ -8,8 +8,8 @@ import com.astro.shared.grpc.SequenceRequest;
 import com.astro.shared.grpc.SequenceRegisterRequest;
 import com.astro.shared.grpc.SequenceResponse;
 
-public class Client {
-    private static final Logger LOGGER = LoggerFactory.getLogger(Client.class);
+public class SequenceGeneratorClient {
+    private static final Logger LOGGER = LoggerFactory.getLogger(SequenceGeneratorClient.class);
 
     public static String generateSequence(SequenceGeneratorServiceGrpc.SequenceGeneratorServiceBlockingStub stub,
             String sequenceName) {
@@ -32,4 +32,5 @@ public class Client {
         final SequenceResponse response = stub.registerSequence(request);
         return response.getPvalue();
     }
+    
 }

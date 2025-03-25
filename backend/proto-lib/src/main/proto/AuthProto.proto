@@ -6,16 +6,17 @@ option java_multiple_files = true;
 option java_package = "com.astro.shared.grpc";
 
 service AuthService{
-  rpc verifyAccessToken(VerifyAccessTokenRequest) returns (VerifyAccessTokenResponse) {};
+  rpc generateTokens(TokensRequest) returns (TokensResponse) {};
 }
 
-message VerifyAccessTokenRequest{
-  string accessToken = 1;
+message TokensRequest{
+  string accountId =1;
+  repeated string roles = 2;
 }
 
-message VerifyAccessTokenResponse{
-  bool valid = 1;
-  string accountId = 2;
-  repeated string roleName = 3;
-  int64 exp = 4;
+message TokensResponse{
+  string accessToken =1;
+  string refreshToken =2;
+  int64 accessTokenExpiry =3;
+  int64 refreshTokenExpiry=4;  
 }

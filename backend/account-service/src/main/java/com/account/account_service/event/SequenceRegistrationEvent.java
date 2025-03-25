@@ -5,7 +5,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-import com.account.account_service.grpc.client.Client;
+import com.account.account_service.grpc.client.SequenceGeneratorClient;
 import com.astro.shared.grpc.SequenceGeneratorServiceGrpc;
 
 import io.grpc.ManagedChannel;
@@ -39,8 +39,8 @@ public class SequenceRegistrationEvent {
             
             // Register account service sequences
             LOGGER.info("Registering account service sequences");
-            Client.registerSequence(stub, "account", "ACC", 7);
-            Client.registerSequence(stub, "role", "ROL", 4);
+            SequenceGeneratorClient.registerSequence(stub, "account", "ACC", 7);
+            SequenceGeneratorClient.registerSequence(stub, "role", "ROL", 4);
             
         } catch (Exception e) {
             LOGGER.error("Failed to register sequences", e);
