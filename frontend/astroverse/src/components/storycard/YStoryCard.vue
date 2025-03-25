@@ -51,10 +51,11 @@
     </div>
 </template>
 <script>
-import { getGenreById } from '../../services/contentService';
+import GenreMixin from '../../mixins/GenreMixin';
 
 
 export default {
+    mixins: [GenreMixin],
     props: {
         novel: {
             type: Object,
@@ -69,28 +70,10 @@ export default {
 
     methods: {
 
-        async fetchGenreById() {
-            try {
-
-                if (!this.novel || !this.novel.genreId || this.novel.genreList.length === 0) {
-                    console.log("No genre found")
-                }
-
-                const promises = this.novel.genreList.map(id => getGenreById(id));
-                const responses = await Promise.all(promises);
-
-                this.genres = responses.map(response => response.payload.name);
-
-                console.log("Fetch all genres by ID: ", response.data);
-
-            } catch (error) {
-                console.log("Get genre failed: ", error);
-            }
-        }
     },
 
     mounted() {
-        this.fetchGenreById();
+        this.fetchGenreById(this.novel.genreList);
 
         setInterval(() => {
             // this.fetchGenreById();

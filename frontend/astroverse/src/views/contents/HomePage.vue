@@ -95,6 +95,15 @@ export default {
             }
         },
 
+        updateNumberOfItemsInRecLst() {
+            if(window.innerWidth >= 1024 && window.innerWidth < 1280) {
+                this.numberOfItemsInRecLst = 8;
+            } else {
+                this.numberOfItemsInRecLst = 6;
+            }
+        },  
+
+
         storeNovel(novel) {
             this.$store.commit("setCurrentNovel", novel); // Lưu object novel vào Vuex
         },
@@ -157,11 +166,16 @@ export default {
     // Lifecycle hook
     mounted() {
         this.getNovels();
+        this.updateNumberOfItemsInRecLst();
+        window.addEventListener("resize", this.updateNumberOfItemsInRecLst);
 
         setInterval(() => {
             this.nextSlide();
             // this.getNovels();
         }, 5000);
+    },
+    beforeDestroy() {
+        window.removeEventListener("resize", this.updateNumberOfItemsInRecLst);
     },
 };
 </script>
@@ -222,7 +236,7 @@ export default {
                 </div>
             </div>
 
-            <!-- Recent Update Story Card -->
+            <!-- Cập nhật gần đây -->
             <section class="main-content py-10">
                 <div class="px-5 pb-2">
                     <h2 class="text-2xl mb-2 text-left font-semibold">Cập Nhật Gần Đây</h2>
@@ -251,8 +265,8 @@ export default {
                 <PagePagination :currentPage="this.curPageOfRecLst" :totalPages="this.totalPagesOfRecLst" @previousPage="previousPage('recList')" @nextPage="nextPage('recList')" />
             </section>
 
-            <!-- Recommend Story Card -->
-            <div class="max-sm:hidden">
+            <!-- Truyện đề xuất section -->
+            <div class="w-full max-sm:hidden">
                 <div class="px-5 pb-2">
                     <h2 class="text-2xl mb-2 text-left font-semibold">Truyện Đề Xuất</h2>
                     <div class="flex items-center">
@@ -262,7 +276,7 @@ export default {
                 </div>
 
                 
-                <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 px-4">
+                <div class="grid grid-cols-1 grid-cols-2-custom gap-6 px-4">
                     <XStoryCard v-for="novel in paginatedNovels(this.numberOfItemsInRecomLst, this.curPageOfRecomLst)" :key="novel.id" :novel="novel" />
                 </div>
                 <PagePagination :currentPage="this.curPageOfRecomLst" :totalPages="this.totalPagesOfRecomLst" @previousPage="previousPage('recomList')" @nextPage="nextPage('recomList')" />
@@ -344,4 +358,11 @@ export default {
     max-height: 320px;
     /* Giới hạn chiều cao của ảnh trong carousel */
 }
+
+@media screen and (min-width: 1170px) {
+    .grid-cols-2-custom {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
 </style>
