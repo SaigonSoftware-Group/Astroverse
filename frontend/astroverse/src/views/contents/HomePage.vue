@@ -363,11 +363,11 @@ export default {
         <Header />
 
         <!-- Content Page -->
-        <div class="relative -mt-24 left-0 right-0 mx-16 transform bg-white bg-opacity-99 px-10 py-5 rounded-lg shadow-lg z-20 text-center">
+        <div class="relative -mt-24 left-0 right-0 sm:mx-16 transform bg-white bg-opacity-99 px-2 sm:px-10 py-5 rounded-lg shadow-lg z-20 text-center">
             <!-- Carousel -->
-            <div class="w-full max-w-6xl mx-auto py-1">
+            <div class="w-full max-w-6xl sm:mx-auto py-1">
                 <!-- Carousel text -->
-                <div class="text-left mb-4">
+                <div class="text-left mb-4 max-sm:ml-2">
                     <h2 class="text-xl font-bold">Hi, DUY NGUYEN! 🐺</h2>
                     <p class="text-gray-500">Sẵn sàng bước vào thế giới truyện chưa?</p>
                 </div>
@@ -420,7 +420,7 @@ export default {
                 <!-- Card -->
                 <div class="container mx-auto px-2">
                     <!-- Grid layout cho các thẻ truyện -->
-                    <div class="grid grid-cols-1 md:grid-cols-6 gap-4">
+                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
                         <!-- BookCard -->
                         <router-link
                             v-for="book in paginatedBooks(this.numberOfItemsInRecLst, this.curPageOfRecLst)"
@@ -438,7 +438,7 @@ export default {
             </section>
 
             <!-- Recommend Story Card -->
-            <div class="">
+            <div class="max-sm:hidden">
                 <div class="px-5 pb-2">
                     <h2 class="text-2xl mb-2 text-left font-semibold">Truyện Đề Xuất</h2>
                     <div class="flex items-center">
@@ -448,7 +448,7 @@ export default {
                 </div>
 
                 <!-- List of Stories -->
-                <div class="grid grid-cols-2 gap-6 px-4">
+                <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 px-4">
                     <XStoryCard v-for="book in paginatedBooks(this.numberOfItemsInRecomLst, this.curPageOfRecomLst)" :key="book.id" :book="book" />
                 </div>
                 <PagePagination :currentPage="this.curPageOfRecomLst" :totalPages="this.totalPagesOfRecomLst" @previousPage="previousPage('recomList')" @nextPage="nextPage('recomList')" />
@@ -456,7 +456,7 @@ export default {
 
             <!-- Top lượt đọc -->
             <h2 class="text-2xl ml-4 text-left font-semibold">Xếp Hạng</h2>
-            <div class="grid grid-cols-2 gap-8 p-4 mx-auto">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 p-4 mx-auto">
                 <!-- Left column -->
                 <div>
                     <div class="px-0 pb-2">
@@ -470,16 +470,22 @@ export default {
                     </div>
 
                     <ul>
-                        <li v-for="(book, index) in ratingBooks.slice(0, 9)" :key="index" class="flex items-center py-2 border-b border-gray-200">
+                        <li v-for="(book, index) in ratingBooks.slice(0, 9)" :key="index" class="flex flex-row justify-start items-center py-2 border-b border-gray-200">
+                            <!-- Số thứ tự -->
                             <div class="pl-2 text-lg font-bold text-orange-500">{{ index + 1 }}</div>
 
-                            <!-- Sử dụng router-link để điều hướng khi click vào book.title -->
-                            <router-link :to="{ name: 'ReviewPage', params: { bookID: book.id } }" @click.native="storeBook(book)">
-                                <div class="cursor-pointer">
-                                    <h3 class="ml-4 font-semibold text-gray-600">{{ book.title }}</h3>
-                                </div>
-                            </router-link>
+                            <!-- Bọc router-link trong một div flex-grow -->
+                            <div class="mx-2 flex overflow-hidden">
+                                <router-link
+                                    :to="{ name: 'ReviewPage', params: { bookID: book.id } }"
+                                    @click.native="storeBook(book)"
+                                    class="block overflow-hidden overflow-ellipsis whitespace-nowrap"
+                                >
+                                    <h3 class="font-semibold text-gray-600">{{ book.title }}</h3>
+                                </router-link>
+                            </div>
 
+                            <!-- Số lượt xem -->
                             <div class="text-gray-600 ml-auto">{{ book.views }}</div>
                         </li>
                     </ul>
@@ -500,11 +506,16 @@ export default {
                     <ul>
                         <li v-for="(book, index) in ratingBooks.slice(0, 9)" :key="index" class="flex items-center py-2 border-b border-gray-200">
                             <div class="pl-2 text-lg font-bold text-orange-500">{{ index + 1 }}</div>
-                            <router-link :to="{ name: 'ReviewPage', params: { bookID: book.id } }" @click.native="storeBook(book)">
-                                <div class="cursor-pointer">
+
+                            <div class="mx-2 flex overflow-hidden overflow-ellipsis cursor-pointer">
+                                <router-link
+                                    class="block whitespace-nowrap"
+                                    :to="{ name: 'ReviewPage', params: { bookID: book.id } }"
+                                    @click.native="storeBook(book)"
+                                >
                                     <h3 class="ml-4 font-semibold text-gray-600">{{ book.title }}</h3>
-                                </div>
-                            </router-link>
+                                </router-link>
+                            </div>
 
                             <div class="text-gray-600 ml-auto">{{ book.views }}</div>
                         </li>

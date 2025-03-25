@@ -1,38 +1,70 @@
 import { createStore } from "vuex";
 
 const store = createStore({
-    state: {
-        currentBook: null, // Lưu thông tin sách hiện tại
-        user: null, // Lưu thông tin người dùng
+  state: {
+    isLoggedIn: false,
+    accessToken: null,
+    currentBook: null,
+    user: null,
+  },
+  mutations: {
+    SET_LOGIN_STATE(state, payload) {
+      state.isLoggedIn = payload.isLoggedIn;
+      state.user = payload.user;
     },
-    mutations: {
-        // Mutation để cập nhật trạng thái currentBook
-        setCurrentBook(state, book) {
-            state.currentBook = book;
-        },
 
-        // Mutation để cập nhật trạng thái user
-        setUser(state, user) {
-            state.user = user;
-        },
+    LOGOUT(state) {
+      state.isLoggedIn = false;
+      state.user = null;
+      state.token = null;
     },
-    actions: {
-        // Action để gọi mutation setCurrentBook
-        updateCurrentBook({ commit }, book) {
-            commit("setCurrentBook", book);
-        },
 
-        // Action để gọi mutation setUser
-        updateUser({ commit }, user) {
-            commit("setUser", user);
-        },
+    setCurrentBook(state, book) {
+      state.currentBook = book;
     },
-    getters: {
-        // Getter để lấy thông tin sách hiện tại
-        currentBook: (state) => state.currentBook,
-        // Getter để lấy thông tin người dùng
-        user: (state) => state.user,
+  },
+  actions: {
+    login({ commit }, payload) {
+      commit("SET_LOGIN_STATE", {
+        isLoggedIn: true,
+        user: payload.user,
+      });
     },
+
+    logout({ commit }) {
+      commit("LOGOUT");
+      localStorage.removeItem("accessToken");
+      localStorage.removeItem("accessTokenExpiry");
+    },
+
+    initializeLoginState({ commit, dispatch }) {
+        const accessToken = localStorage.getItem("accessToken");
+        const expiry = localStorage.getItem("accessTokenExpiry");
+        const now = new Date();
+
+        if(accessToken && expiry && new Date(expiry) > now) {
+            commit("SET_LOGIN_STATE", {
+                isLoggedIn: true,
+                accessToken: accessToken,
+                user: null,
+            });
+        }
+        else {
+          dispatch("logout");
+        }
+    },
+    updateCurrentBook({ commit }, book) {
+      commit("setCurrentBook", book);
+    },
+    updateUser({ commit }, user) {
+      commit("setUser", user);
+    },
+  },
+  getters: {
+    // This getter returns the current book object from the state
+    isLoggedIn: state => state.isLoggedIn,
+    currentBook: (state) => state.currentBook,
+  },
 });
 
 export default store;
