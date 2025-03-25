@@ -92,6 +92,7 @@ export default {
     },
     methods: {
         ...mapActions(["login", "initializeLoginState"]),
+        
         async handleLogin() {
             try {
                 const response = await login({
