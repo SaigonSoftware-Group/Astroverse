@@ -10,9 +10,9 @@
             <div class="lg:flex pt-2">
                 <div class="flex max-sm:flex-col flex-row">
                     <!-- novel Cover -->
-                    <div class="avar-width-custom avar-mobile-scale mr-3">
+                    <div class="rounded-xl avar-width-custom avar-mobile-scale mr-3 overflow-hidden">
                         <img :src="novel.coverArt" alt="novel Cover"
-                            class="rounded-xl shadow-md transition-transform hover:scale-105" />
+                            class="shadow-md transition-transform hover:scale-105" />
                     </div>
 
                     <!-- novel Information -->
@@ -36,7 +36,8 @@
 
                         <!-- Tags -->
                         <div class="flex flex-wrap text-sm mx-2 my-2">
-                            <span v-for="genre in genres" :key="genre" class="px-2 py-1 bg-gray-200 rounded-full mr-1">
+                            <span v-for="genre in genres" :key="genre"
+                                class="px-2 py-1 bg-gray-200 rounded-full mr-1 mb-1">
                                 <i class="fas fa-tag pr-1"></i>
                                 <span>{{ genre }}</span>
                             </span>
@@ -54,19 +55,19 @@
                             <div
                                 class="w-14 flex flex-col h-16 shadow-inner items-center justify-center p-4 stat-bg rounded-md">
                                 <i class="fas fa-star text-xl"></i>
-                                <span class="mt-1 text-sm">31</span>
+                                <span class="mt-1 text-sm">{{ novel.totalRating }} </span>
                             </div>
                             <!-- Stat Item -->
                             <div
                                 class="flex flex-col w-40 h-16 shadow-inner items-center justify-center p-4 stat-bg rounded-md">
                                 <i class="fas fa-eye text-xl"></i>
-                                <span class="mt-1 text-sm">431,767</span>
+                                <span class="mt-1 text-sm">{{ novel.totalViews }}</span>
                             </div>
                             <!-- Stat Item -->
                             <div
                                 class="w-14 flex flex-col h-16 shadow-inner items-center justify-center p-4 stat-bg rounded-md">
                                 <i class="fas fa-user text-xl"></i>
-                                <span class="mt-1 text-sm">2,081</span>
+                                <span class="mt-1 text-sm">{{ novel.totalComments }}</span>
                             </div>
                         </div>
 
@@ -79,15 +80,15 @@
                                 <i class="fas fa-star text-yellow-400 text-xl"></i>
                                 <i class="fas fa-star text-gray-400 text-xl"></i>
                             </div>
-                            <span class="ml-2 text-sm">5/5</span>
+                            <span class="ml-2 text-sm">{{ novel.ratingAverage }}/5</span>
                         </div>
 
                         <!-- Action Buttons Container -->
                         <div class="flex flex-col gap-2 w-full mt-4">
                             <!-- Action Buttons -->
-                            <div class="flex gap-2 w-full">
+                            <div class="flex gap-2 w-full whitespace-nowrap">
                                 <button
-                                    class="flex-1 flex items-center justify-center gap-2 px-1 py-2 bg-heart text-white rounded-md transition">
+                                    class=" flex-1 flex items-center justify-center gap-2 px-1 py-2 bg-heart text-white rounded-md transition">
                                     <i class="fas fa-heart text-white"></i>
                                     <span>Theo Dõi</span>
                                 </button>
@@ -99,7 +100,7 @@
                             </div>
 
                             <!-- Main Action Buttons -->
-                            <div class="flex gap-2 w-full my-2">
+                            <div class="flex gap-2 w-full my-2 whitespace-nowrap">
                                 <button
                                     class="flex-1 flex items-center justify-center gap-2 px-1 py-2 bg-orange-cus text-white rounded-md hover:bg-red-700 transition">
                                     <span>Đọc từ đầu</span>
@@ -121,7 +122,7 @@
 
                     <!-- Report Section -->
                     <div
-                        class="w-4/5 flex items-center gap-4 bg-gray-50 px-4 py-3 rounded-lg shadow-md text-black max-w-md">
+                        class="w-4/5 flex items-center whitespace-nowrap gap-4 bg-gray-50 px-4 py-3 rounded-lg shadow-md text-black max-w-md">
                         <i class="fas fa-flag text-red-500"></i>
                         <!-- Report Icon -->
                         <p class="">Báo cáo truyện này</p>
@@ -254,6 +255,7 @@ export default {
             novel: {},
             genres: [],
 
+            selectedFilter: "all",
             chapters: [
                 { id: 1, number: "Chương 101", time: "13 phút trước", name: "Chinh Phục Vương Triều Kiếm" },
                 { id: 2, number: "Chương 100", time: "13 phút trước", name: "Sức Mạnh Của Kẻ Sống Sót" },
@@ -430,10 +432,26 @@ export default {
                 this.novel = res.payload;
 
 
-            } catch(error) {
+            } catch (error) {
                 console.log("Get novel failed: ", error);
             }
-        }
+        },
+
+        async fetchAuthorOfNovel() {
+            try {
+                if(!this.novel || !this.novel.authorId) {
+                    console.log("No author found")
+                }
+
+                const res = await getAuthorById(this.novel.authorId);
+                this.author = res.payload.name;
+
+            } catch (error) {
+                console.log("Get author failed: ", error);
+            }
+        },
+
+
 
     },
 
@@ -479,6 +497,7 @@ export default {
 
 .avar-width-custom {
     width: 300px;
+    height: 400px;
 }
 
 @media screen and (max-width: 768px) {
