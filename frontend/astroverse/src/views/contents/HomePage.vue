@@ -8,6 +8,8 @@ import YStoryCard from "../../components/storycard/YStoryCard.vue";
 import XStoryCard from "../../components/storycard/XStoryCard.vue";
 import { mapGetters, mapActions } from "vuex";
 
+import { getNovels } from "../../services/contentService";
+
 export default {
     components: {
         Navbar,
@@ -19,6 +21,8 @@ export default {
     },
     data() {
         return {
+
+            // Images for Carousel
             images: [
                 "https://r4.wallpaperflare.com/wallpaper/1000/269/216/naruto-shippuuden-masashi-kishimoto-uzumaki-naruto-haruno-sakura-wallpaper-66cff36f670b3d59d36c1341853565ad.jpg",
                 "https://r4.wallpaperflare.com/wallpaper/337/871/597/naruto-shippuuden-anime-uzumaki-naruto-uchiha-sasuke-wallpaper-db96bc1db3214f591524cb392d6c0c70.jpg",
@@ -28,226 +32,10 @@ export default {
                 // new URL("../assets/images/slide/demo3.jfif", import.meta.url).href,
             ],
 
-            books: [
-                {
-                    id: 1,
-                    avatar: new URL("../../assets/images/bookImages/avatar1.jfif", import.meta.url).href,
-                    title: "Kẻ Sống Sót Vua Kiếm",
-                    views: "292,168",
-                    votes: "1,733",
-                    latestChapter: {
-                        number: "122",
-                        time: "39 phút trước",
-                    },
-                    secondLatestChapter: {
-                        number: "121",
-                        time: "3 giờ trước",
-                    },
-                    rating: "5",
-                    tags: ["Trinh thám", "Phiêu lưu"],
-                    description: "Hành trình sinh tồn của một chiến binh kiên cường trong thế giới kiếm hiệp, nơi những âm mưu và hiểm họa luôn rình rập.",
-                },
-                {
-                    id: 2,
-                    avatar: new URL("../../assets/images/bookImages/avatar2.jfif", import.meta.url).href,
-                    title: "Đường Tới Vương Vị",
-                    views: "100,200",
-                    votes: "900",
-                    latestChapter: {
-                        number: "80",
-                        time: "1 giờ trước",
-                    },
-                    secondLatestChapter: {
-                        number: "79",
-                        time: "5 giờ trước",
-                    },
-                    rating: "5",
-                    tags: ["Manhwa", "Học đường"],
-                    description: "Câu chuyện về một người trẻ tuổi đầy tham vọng chinh phục ngai vàng trong thế giới chính trị phức tạp.",
-                },
-                {
-                    id: 3,
-                    avatar: new URL("../../assets/images/bookImages/avatar3.jfif", import.meta.url).href,
-                    title: "Thế Giới Ma Thuật",
-                    views: "450,300",
-                    votes: "2,250",
-                    latestChapter: {
-                        number: "150",
-                        time: "30 phút trước",
-                    },
-                    secondLatestChapter: {
-                        number: "149",
-                        time: "2 giờ trước",
-                    },
-                    rating: "5",
-                    tags: ["Hành động", "Hài hước"],
-                    description: "Một hành trình đầy kỳ thú trong thế giới ma thuật, nơi nhân vật chính khám phá sức mạnh phi thường của mình.",
-                },
-                {
-                    id: 4,
-                    avatar: new URL("../../assets/images/bookImages/avatar4.jfif", import.meta.url).href,
-                    title: "Lửa Thiêng Trời Cao",
-                    views: "315,999",
-                    votes: "1,500",
-                    latestChapter: {
-                        number: "200",
-                        time: "10 phút trước",
-                    },
-                    secondLatestChapter: {
-                        number: "199",
-                        time: "1 giờ trước",
-                    },
-                    rating: "5",
-                    tags: ["Võ thuật", "Phiêu lưu"],
-                    description: "Ngọn lửa thiêng sẽ dẫn dắt nhân vật chính vượt qua mọi thử thách và khám phá những bí mật cổ xưa.",
-                },
-                {
-                    id: 5,
-                    avatar: new URL("../../assets/images/bookImages/avatar5.jfif", import.meta.url).href,
-                    title: "Thợ Săn Huyền Thoại",
-                    views: "220,110",
-                    votes: "1,030",
-                    latestChapter: {
-                        number: "98",
-                        time: "50 phút trước",
-                    },
-                    secondLatestChapter: {
-                        number: "97",
-                        time: "4 giờ trước",
-                    },
-                    rating: "5",
-                    tags: ["Drama", "Huyền bí"],
-                    description: "Câu chuyện về một thợ săn tài ba đi tìm kiếm những sinh vật huyền thoại trong truyền thuyết.",
-                },
-                {
-                    id: 6,
-                    avatar: new URL("../../assets/images/bookImages/avatar6.jfif", import.meta.url).href,
-                    title: "Người Hùng Bóng Tối",
-                    views: "180,450",
-                    votes: "870",
-                    latestChapter: {
-                        number: "75",
-                        time: "15 phút trước",
-                    },
-                    secondLatestChapter: {
-                        number: "74",
-                        time: "3 giờ trước",
-                    },
-                    rating: "5",
-                    tags: ["Tái sinh", "Vua chúa"],
-                    description: "Một người hùng bí ẩn đứng lên từ bóng tối để bảo vệ thế giới khỏi những thế lực ác quỷ.",
-                },
-                {
-                    id: 7,
-                    avatar: new URL("../../assets/images/bookImages/avatar7.jfif", import.meta.url).href,
-                    title: "Thợ Săn Tử Thần",
-                    views: "200,500",
-                    votes: "920",
-                    latestChapter: {
-                        number: "102",
-                        time: "10 phút trước",
-                    },
-                    secondLatestChapter: {
-                        number: "101",
-                        time: "1 giờ trước",
-                    },
-                    rating: "4.8",
-                    tags: ["Hành động", "Giả tưởng"],
-                    description: "Hành trình của một thợ săn đối đầu với những sinh vật tử thần trong thế giới bóng tối.",
-                },
-                {
-                    id: 8,
-                    avatar: new URL("../../assets/images/bookImages/avatar8.jfif", import.meta.url).href,
-                    title: "Hoàng Tử Học Đường",
-                    views: "150,320",
-                    votes: "790",
-                    latestChapter: {
-                        number: "55",
-                        time: "20 phút trước",
-                    },
-                    secondLatestChapter: {
-                        number: "54",
-                        time: "2 giờ trước",
-                    },
-                    rating: "4.5",
-                    tags: ["Lãng mạn", "Học đường"],
-                    description: "Một câu chuyện lãng mạn, nơi hoàng tử học đường tìm kiếm ý nghĩa của tình yêu và cuộc sống.",
-                },
-                {
-                    id: 9,
-                    avatar: new URL("../../assets/images/bookImages/avatar9.jfif", import.meta.url).href,
-                    title: "Vị Thần Báo Thù",
-                    views: "300,750",
-                    votes: "1,120",
-                    latestChapter: {
-                        number: "88",
-                        time: "30 phút trước",
-                    },
-                    secondLatestChapter: {
-                        number: "87",
-                        time: "4 giờ trước",
-                    },
-                    rating: "5",
-                    tags: ["Huyền bí", "Báo thù"],
-                    description: "Câu chuyện về một vị thần trở lại để trả thù những kẻ đã phản bội mình.",
-                },
-                {
-                    id: 10,
-                    avatar: new URL("../../assets/images/bookImages/avatar10.jfif", import.meta.url).href,
-                    title: "Cuộc Sống Tái Sinh",
-                    views: "275,300",
-                    votes: "950",
-                    latestChapter: {
-                        number: "43",
-                        time: "1 giờ trước",
-                    },
-                    secondLatestChapter: {
-                        number: "42",
-                        time: "6 giờ trước",
-                    },
-                    rating: "4.7",
-                    tags: ["Tái sinh", "Phiêu lưu"],
-                    description: "Một nhân vật tái sinh vào thế giới mới và phải tìm cách thích nghi với cuộc sống mới đầy nguy hiểm.",
-                },
-                {
-                    id: 11,
-                    avatar: new URL("../../assets/images/bookImages/avatar11.jfif", import.meta.url).href,
-                    title: "Kẻ Thống Trị Bóng Đêm",
-                    views: "220,800",
-                    votes: "880",
-                    latestChapter: {
-                        number: "60",
-                        time: "50 phút trước",
-                    },
-                    secondLatestChapter: {
-                        number: "59",
-                        time: "3 giờ trước",
-                    },
-                    rating: "4.9",
-                    tags: ["Kỳ ảo", "Thống trị"],
-                    description: "Một chiến binh cổ đại thức tỉnh để thống trị thế giới bóng tối và bảo vệ bí mật của mình.",
-                },
-                {
-                    id: 12,
-                    avatar: new URL("../../assets/images/bookImages/avatar12.jfif", import.meta.url).href,
-                    title: "Ký Ức Bất Tử",
-                    views: "198,600",
-                    votes: "870",
-                    latestChapter: {
-                        number: "74",
-                        time: "1 giờ trước",
-                    },
-                    secondLatestChapter: {
-                        number: "73",
-                        time: "5 giờ trước",
-                    },
-                    rating: "4.6",
-                    tags: ["Siêu nhiên", "Ký ức"],
-                    description: "Nhân vật chính bị ám ảnh bởi những ký ức bất tử và không thể thoát khỏi vòng xoáy của số phận.",
-                },
-            ],
+            novels: [],
+           
 
-            ratingBooks: [
+            ratingNovels: [
                 { id: 1, title: "Mạt Thế: Sinh Hoá Nguy Cơ", author: "Hàn Nhược Tuyết", views: 28841 },
                 { id: 2, title: "Thượng Thương Chi Hạ: Tuyển Cổ Đệ Nhất Tiên", author: "", views: 19759 },
                 { id: 3, title: "Thịnh Thế Diên Ninh", author: "", views: 18948 },
@@ -294,26 +82,39 @@ export default {
     },
 
     methods: {
-        storeBook(book) {
-            this.$store.commit("setCurrentBook", book); // Lưu object book vào Vuex
+
+        async getNovels() {
+            try {
+                const response = await getNovels();
+                console.log("Fetch all novels is successfully", response);
+                this.novels = response.payload;
+                console.log("novels:", this.novels);
+
+            } catch (error) {
+                console.error("Get list Novel failed:", error);
+            }
+        },
+
+        storeNovel(novel) {
+            this.$store.commit("setCurrentNovel", novel); // Lưu object novel vào Vuex
         },
 
         calculateTotalPages(rowsPerPage, numberOfItems) {
-            return Math.ceil(this.books.length / (rowsPerPage * numberOfItems));
+            return Math.ceil(this.novels.length / (rowsPerPage * numberOfItems));
         },
 
         paginatedList(currentPage, rowsPerPage, numberOfItems) {
             const start = (currentPage - 1) * rowsPerPage * numberOfItems;
             const end = start + rowsPerPage * numberOfItems;
-            return this.books.slice(start, end);
+            return this.novels.slice(start, end);
         },
 
-        paginatedBooks(num, currentPage) {
+        paginatedNovels(num, currentPage) {
             // console.log(num);
             const start = (currentPage - 1) * num; // Correct calculation
             const end = start + num;
-            // console.log({ start, end, books: this.books });
-            return this.books.slice(start, end);
+            // console.log({ start, end, novels: this.novels });
+            return this.novels.slice(start, end);
         },
 
         setCurrentIndex(index) {
@@ -353,9 +154,13 @@ export default {
             }
         },
     },
+    // Lifecycle hook
     mounted() {
+        this.getNovels();
+
         setInterval(() => {
             this.nextSlide();
+            // this.getNovels();
         }, 5000);
     },
 };
@@ -430,15 +235,15 @@ export default {
                 <div class="container mx-auto px-2">
                     <!-- Grid layout cho các thẻ truyện -->
                     <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
-                        <!-- BookCard -->
+                        <!-- novelCard -->
                         <router-link
-                            v-for="book in paginatedBooks(this.numberOfItemsInRecLst, this.curPageOfRecLst)"
-                            :key="book.id"
-                            :to="{ name: 'ReviewPage', params: { bookID: book.id } }"
-                            @click.native="storeBook(book)"
+                            v-for="novel in paginatedNovels(this.numberOfItemsInRecLst, this.curPageOfRecLst)"
+                            :key="novel.novelId"
+                            :to="{ name: 'ReviewPage', params: { novelID: novel.id } }"
+                            @click.native="storeNovel(novel)"
                             class="block"
                         >
-                            <YStoryCard :book="book" />
+                            <YStoryCard :novel="novel" />
                         </router-link>
                     </div>
                 </div>
@@ -456,9 +261,9 @@ export default {
                     </div>
                 </div>
 
-                <!-- List of Stories -->
+                
                 <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 px-4">
-                    <XStoryCard v-for="book in paginatedBooks(this.numberOfItemsInRecomLst, this.curPageOfRecomLst)" :key="book.id" :book="book" />
+                    <XStoryCard v-for="novel in paginatedNovels(this.numberOfItemsInRecomLst, this.curPageOfRecomLst)" :key="novel.id" :novel="novel" />
                 </div>
                 <PagePagination :currentPage="this.curPageOfRecomLst" :totalPages="this.totalPagesOfRecomLst" @previousPage="previousPage('recomList')" @nextPage="nextPage('recomList')" />
             </div>
@@ -479,23 +284,23 @@ export default {
                     </div>
 
                     <ul>
-                        <li v-for="(book, index) in ratingBooks.slice(0, 9)" :key="index" class="flex flex-row justify-start items-center py-2 border-b border-gray-200">
+                        <li v-for="(novel, index) in ratingNovels.slice(0, 9)" :key="index" class="flex flex-row justify-start items-center py-2 border-b border-gray-200">
                             <!-- Số thứ tự -->
                             <div class="pl-2 text-lg font-bold text-orange-500">{{ index + 1 }}</div>
 
                             <!-- Bọc router-link trong một div flex-grow -->
                             <div class="mx-2 flex overflow-hidden">
                                 <router-link
-                                    :to="{ name: 'ReviewPage', params: { bookID: book.id } }"
-                                    @click.native="storeBook(book)"
+                                    :to="{ name: 'ReviewPage', params: { novelID: novel.id } }"
+                                    @click.native="storeNovel(novel)"
                                     class="block overflow-hidden overflow-ellipsis whitespace-nowrap"
                                 >
-                                    <h3 class="font-semibold text-gray-600">{{ book.title }}</h3>
+                                    <h3 class="font-semibold text-gray-600">{{ novel.title }}</h3>
                                 </router-link>
                             </div>
 
                             <!-- Số lượt xem -->
-                            <div class="text-gray-600 ml-auto">{{ book.views }}</div>
+                            <div class="text-gray-600 ml-auto">{{ novel.views }}</div>
                         </li>
                     </ul>
                 </div>
@@ -513,20 +318,20 @@ export default {
                     </div>
 
                     <ul>
-                        <li v-for="(book, index) in ratingBooks.slice(0, 9)" :key="index" class="flex items-center py-2 border-b border-gray-200">
+                        <li v-for="(novel, index) in ratingNovels.slice(0, 9)" :key="index" class="flex items-center py-2 border-b border-gray-200">
                             <div class="pl-2 text-lg font-bold text-orange-500">{{ index + 1 }}</div>
 
                             <div class="mx-2 flex overflow-hidden overflow-ellipsis cursor-pointer">
                                 <router-link
                                     class="block whitespace-nowrap"
-                                    :to="{ name: 'ReviewPage', params: { bookID: book.id } }"
-                                    @click.native="storeBook(book)"
+                                    :to="{ name: 'ReviewPage', params: { novelID: novel.id } }"
+                                    @click.native="storeNovel(novel)"
                                 >
-                                    <h3 class="ml-4 font-semibold text-gray-600">{{ book.title }}</h3>
+                                    <h3 class="ml-4 font-semibold text-gray-600">{{ novel.title }}</h3>
                                 </router-link>
                             </div>
 
-                            <div class="text-gray-600 ml-auto">{{ book.views }}</div>
+                            <div class="text-gray-600 ml-auto">{{ novel.views }}</div>
                         </li>
                     </ul>
                 </div>

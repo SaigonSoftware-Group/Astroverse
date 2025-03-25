@@ -33,7 +33,7 @@ const routes = [
             { path: "history/:username", name: "history", component: HistoryPage },
             { path: "follow-novel/:username", name: "follow", component: FollowPage },
             { path: "reading/chapter/:chapterID", name: "chapter", component: ReadingPage },
-            { path: "review/:bookID", name: "ReviewPage", component: ReviewPage, props: true },
+            { path: "review/:novelID", name: "ReviewPage", component: ReviewPage, props: true },
             {
                 path: "rating",
                 component: RatingPage, // RatingPage đóng vai trò là template
