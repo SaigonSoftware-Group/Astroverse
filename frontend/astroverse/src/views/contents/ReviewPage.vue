@@ -10,9 +10,9 @@
             <div class="lg:flex pt-2">
                 <div class="flex max-sm:flex-col flex-row">
                     <!-- novel Cover -->
-                    <div class="rounded-xl avar-width-custom avar-mobile-scale mr-3 overflow-hidden">
+                    <div class="avar-width-custom avar-mobile-scale mr-3 rounded-lg">
                         <img :src="novel.coverArt" alt="novel Cover"
-                            class="shadow-md transition-transform hover:scale-105" />
+                            class="rounded-xl shadow-md transition-transform hover:scale-105 fixed-size" />
                     </div>
 
                     <!-- novel Information -->
@@ -499,6 +499,13 @@ export default {
     width: 300px;
     height: 400px;
 }
+
+.fixed-size {
+    width: 300px;
+    height: 400px;
+    object-fit: cover;
+}
+
 
 @media screen and (max-width: 768px) {
     .custom-size {

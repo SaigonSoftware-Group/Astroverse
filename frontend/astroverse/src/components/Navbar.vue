@@ -57,9 +57,12 @@
                                     <MenuItems
                                         class="absolute left-0 z-20 mt-2 w-52 origin-top-left rounded-md bg-white py-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
                                         <!-- Hiển thị các mục từ ranking -->
-                                        <MenuItem v-for="(item, index) in ranking" :key="index" v-slot="{ active }">
-                                        <router-link :to="{ name: 'RatingPage', params: { rankingType: item.type } }"
+                                        <MenuItem v-for="(item, index) in ranking" :key="index" v-slot="{ active }"
+                                            >
+                                        <router-link :to="{ name: 'RatingPage', 
+                                            params: { rankingType: item.type } }"
                                             :class="[active ? 'bg-gray-100' : '', 'flex items-center gap-2 px-4 py-2 text-sm  text-gray-700 hover:text-gray-900 transition']">
+
                                             <i :class="item.icon"></i>
                                             {{ item.name }}
                                         </router-link>
@@ -114,28 +117,28 @@
                 <div class="flex items-center space-x-2">
                     <Menu as="div" class="relative">
                         <div>
-                            
+
                             <MenuButton
                                 class="relative rounded-full bg-gray-100 p-1 text-gray-700 hover:text-black focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-gray-800">
                                 <span class="sr-only">View notifications</span>
                                 <BellIcon class="h-6 w-6" aria-hidden="true" />
-                                
+
                                 <span
                                     class="absolute top-0 right-0 inline-block w-2.5 h-2.5 bg-red-500 rounded-full ring-2 ring-white"></span>
                             </MenuButton>
                         </div>
 
-                        
+
                         <transition enter-active-class="transition ease-out duration-100"
                             enter-from-class="transform opacity-0 scale-95"
                             enter-to-class="transform opacity-100 scale-100"
                             leave-active-class="transition ease-in duration-75"
                             leave-from-class="transform opacity-100 scale-100"
                             leave-to-class="transform opacity-0 scale-95">
-                            
+
                             <MenuItems
                                 class="absolute right-0 z-10 mt-2 max-sm:w-64 lg:w-max w-nofi-custom origin-top-right rounded-md bg-white py-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
-                                
+
                                 <div class="mx-4 my-3 flex items-center">
                                     <h1 class="font-bold max-sm:text-lg text-2xl">Thông báo</h1>
                                     <button class="ml-auto text-xs text-blue-500 hover:underline self-end mt-2">Đánh dấu
@@ -151,20 +154,20 @@
                                         <i v-if="!item.read" class="fa-solid fa-paper-plane" style="font-size: 20px">
                                         </i>
                                         <i v-else class="fa-solid fa-check text-green-500" style="font-size: 20px"> </i>
-                                        
+
                                         <div>
                                             <span class="font-bold">{{ item.title }}</span>
                                             <p class="text-gray-500 text-sm mt-1">{{ item.content }}</p>
                                         </div>
                                     </div>
-                                    
+
                                     <button v-if="!item.read"
                                         class="text-xs text-blue-500 hover:underline self-end mt-2">Đánh dấu đã
                                         đọc</button>
                                 </a>
                                 </MenuItem>
 
-                                
+
                                 <div class="flex justify-center items-center my-2 mx-5">
                                     <button
                                         class="w-full rounded-lg text-center text-sm font-semibold text-blue-500 hover:underline p-2 border bg-slate-200">Xem

@@ -67,7 +67,7 @@
                 <!-- Card -->
                 <div class="container mx-auto px-2">
                     <!-- Grid layout cho các thẻ truyện -->
-                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
+                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3">
                         <!-- novelCard -->
                         <router-link v-for="novel in paginatedNovels(this.numberOfItemsInRecLst, this.curPageOfRecLst)"
                             :key="novel.novelId" :to="{ name: 'ReviewPage', params: { novelID: novel.id } }"
@@ -272,13 +272,12 @@ export default {
             console.log(`Sorted ${type}: `, sorted);
         },
 
-        async getNovels() {
+        async fetchNovels() {
             try {
                 const response = await getNovels();
                 console.log("Fetch all novels is successfully", response);
+                
                 this.novels = response.payload;
-                console.log("novels:", this.novels);
-
 
                 this.sortNovelsBy('views');
                 this.sortNovelsBy('likes');
@@ -356,7 +355,7 @@ export default {
     },
     // Lifecycle hook
     mounted() {
-        this.getNovels();
+        this.fetchNovels();
         this.updateNumberOfItemsInRecLst();
         window.addEventListener("resize", this.updateNumberOfItemsInRecLst);
 
