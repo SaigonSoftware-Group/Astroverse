@@ -2,7 +2,7 @@
     <div
         class="border-2 rounded-lg h-56 flex shadow-xl mb-1 transform transition-transform duration-300 hover:scale-105 hover:shadow-lg">
         <!-- Image -->
-        <img :src="novel.coverArt" alt="novel image" class="flex-shrink-0 w-28 h-full rounded-l-lg" />
+        <img :src="novel.coverArt" alt="novel image" class="flex-shrink-0 w-28 h-full rounded-l-lg object-cover" />
 
         <!-- Info -->
         <div class="p-2 flex flex-col">

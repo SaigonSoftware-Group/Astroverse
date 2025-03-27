@@ -1,7 +1,7 @@
 <template>
-    <div class="flex shadow-inner border rounded-lg mb-4">
+    <div class="flex shadow-inner border rounded-lg mb-4 h-48">
         <!-- Image -->
-        <img :src="novel.coverArt" alt="novel image" class="w-36 h-auto mr-4 rounded-l-lg" />
+        <img :src="novel.coverArt" alt="novel image" class="w-36 h-full object-cover flex-shrink-0 mr-4 rounded-l-lg" />
 
         <!-- Info -->
         <div class="flex flex-col p-2">
