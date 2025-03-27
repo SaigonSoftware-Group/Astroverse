@@ -1,4 +1,4 @@
-import axios from '../axios';
+import axios from '../config/axios';
 
 export const login = async (credentials) => {
     const response = await axios.post('/account/auth/login', credentials);
