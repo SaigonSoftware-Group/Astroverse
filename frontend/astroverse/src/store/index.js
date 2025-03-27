@@ -1,12 +1,26 @@
 import { createStore } from "vuex";
+import createPersistedState from "vuex-persistedstate";
 
 const store = createStore({
   state: {
     isLoggedIn: false,
     accessToken: null,
     user: null,
+
+    rankings: {
+      views: [], // totalViews
+      likes: [], // totalLikes
+      follows: [], // ...
+      recommends: [], // upVote
+    },
   },
   mutations: {
+    SET_RANKING(state, { type, novels }) {
+      if (state.rankings[type] != undefined) {
+        state.rankings[type] = novels;
+      }
+    },
+
     SET_LOGIN_STATE(state, payload) {
       state.isLoggedIn = payload.isLoggedIn;
       state.accessToken = payload.accessToken;
@@ -18,12 +32,12 @@ const store = createStore({
       state.user = null;
       state.token = null;
     },
-
-    setCurrentBook(state, book) {
-      state.currentBook = book;
-    },
   },
   actions: {
+    updateRanking({ commit }, { type, novels }) {
+      commit("SET_RANKING", { type, novels });
+    },
+
     login({ commit }, payload) {
       commit("SET_LOGIN_STATE", {
         isLoggedIn: payload.isLoggedIn,
@@ -38,37 +52,34 @@ const store = createStore({
     },
 
     initializeLoginState({ commit, dispatch }) {
-        const accessToken = localStorage.getItem("accessToken");
-        const expiry = localStorage.getItem("accessTokenExpiry");
-        const now = new Date();
+      const accessToken = localStorage.getItem("accessToken");
+      const expiry = localStorage.getItem("accessTokenExpiry");
+      const now = new Date();
 
-        const user = { username: "duynguyen38" };
+      const user = { username: "duynguyen38" };
 
-        if(accessToken && expiry && new Date(expiry) > now) {
-            commit("SET_LOGIN_STATE", {
-                isLoggedIn: true,
-                accessToken: accessToken,
-                user: user,
-            });
-        }
-        else {
-          dispatch("logout");
-        }
-    },
-
-    updateCurrentBook({ commit }, book) {
-      commit("setCurrentBook", book);
-    },
-    updateUser({ commit }, user) {
-      commit("setUser", user);
+      if (accessToken && expiry && new Date(expiry) > now) {
+        commit("SET_LOGIN_STATE", {
+          isLoggedIn: true,
+          accessToken: accessToken,
+          user: user,
+        });
+      } else {
+        dispatch("logout");
+      }
     },
   },
   getters: {
-    
-    isLoggedIn: state => state.isLoggedIn,
-    user: state => state.user,
+    isLoggedIn: (state) => state.isLoggedIn,
+    user: (state) => state.user,
     currentBook: (state) => state.currentBook,
+
+    getRanking: (state) => (type) => {
+      return state.rankings[type] || [];
+    }
   },
+
+  plugins: [createPersistedState()],
 });
 
 export default store;

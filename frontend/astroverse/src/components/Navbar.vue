@@ -58,7 +58,7 @@
                                         class="absolute left-0 z-20 mt-2 w-52 origin-top-left rounded-md bg-white py-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
                                         <!-- Hiển thị các mục từ ranking -->
                                         <MenuItem v-for="(item, index) in ranking" :key="index" v-slot="{ active }">
-                                        <router-link :to="item.href"
+                                        <router-link :to="{ name: 'RatingPage', params: { rankingType: item.type } }"
                                             :class="[active ? 'bg-gray-100' : '', 'flex items-center gap-2 px-4 py-2 text-sm  text-gray-700 hover:text-gray-900 transition']">
                                             <i :class="item.icon"></i>
                                             {{ item.name }}
@@ -287,10 +287,10 @@ export default {
                 { name: "LỊCH SỬ", action: "history", current: false },
             ],
             ranking: [
-                { name: "Top đề cử", icon: "fa-solid fa-thumbs-up mt-1", href: "/rating/de-cu" },
-                { name: "Top lượt đọc", icon: "fa-solid fa-eye mt-1", href: "/rating/luot-doc" },
-                { name: "Top lượt yêu thích", icon: "fa-solid fa-heart mt-1", href: "/rating/yeu-thich" },
-                { name: "Top lượt theo dõi", icon: "fa-solid fa-users mt-1", href: "/rating/theo-doi" },
+                { name: "Top đề cử", icon: "fa-solid fa-thumbs-up mt-1", type: "top-recommends" },
+                { name: "Top lượt đọc", icon: "fa-solid fa-eye mt-1", type: "top-views" },
+                { name: "Top lượt yêu thích", icon: "fa-solid fa-heart mt-1", type: "top-likes" },
+                { name: "Top lượt theo dõi", icon: "fa-solid fa-users mt-1", type: "top-follows" },
             ],
             categories: [
                 { name: "Tất cả", href: "#" },
