@@ -16,7 +16,12 @@
     "chart.js": "^4.4.4",
     "chartjs": "^0.3.24",
     "date-fns": "^4.1.0",
+    "class-variance-authority": "^0.7.1",
+    "lucide-vue-next": "^0.483.0",
     "quill": "^2.0.2",
+    "radix-vue": "^1.9.17",
+    "tailwind-merge": "^3.0.2",
+    "tailwindcss-animate": "^1.0.7",
     "vue": "^3.4.37",
     "vue-router": "^4.4.4",
     "vuex": "^4.1.0"
