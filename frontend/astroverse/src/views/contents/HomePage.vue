@@ -361,7 +361,7 @@ export default {
 
         setInterval(() => {
             this.nextSlide();
-            // this.getNovels();
+            this.fetchNovels();
         }, 5000);
     },
     beforeDestroy() {

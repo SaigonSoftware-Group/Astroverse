@@ -2,7 +2,6 @@ package com.mongodb.apigateway.config;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
@@ -14,8 +13,10 @@ import org.springframework.security.oauth2.server.resource.authentication.Reacti
 import org.springframework.security.oauth2.server.resource.authentication.ReactiveJwtGrantedAuthoritiesConverterAdapter;
 import org.springframework.security.web.server.SecurityWebFilterChain;
 
+
 import com.mongodb.apigateway.components.GrpcJwtDecoder;
 import com.mongodb.apigateway.entrypoints.CustomAuthenticationEntryPoint;
+
 
 @Configuration
 @EnableWebFluxSecurity
@@ -36,7 +37,6 @@ public class SecurityConfiguration {
         LOGGER.info("Setting up security web filter chain");
         return http
                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
-                .cors(ServerHttpSecurity.CorsSpec::disable)
                 .authorizeExchange(exchanges -> exchanges
                         // public endpoints
                         .pathMatchers("/actuator/**").permitAll()
@@ -51,13 +51,14 @@ public class SecurityConfiguration {
                         // .pathMatchers("/api/v1/author/**").hasRole("AUTHOR")
                         // private endpoints requiring authentication
                         .anyExchange().authenticated())
-                .oauth2ResourceServer(oauth2 -> oauth2
+                        .oauth2ResourceServer(oauth2 -> oauth2
                         .jwt(jwt -> jwt
                                 .jwtDecoder(grpcJwtDecoder)
                                 .jwtAuthenticationConverter(jwtAuthenticationConverter())))
                 .exceptionHandling(exceptionHandling -> exceptionHandling.authenticationEntryPoint(authEntryPoint))
                 .build();
     }
+
 
     @Bean
     public ReactiveJwtAuthenticationConverter jwtAuthenticationConverter() {

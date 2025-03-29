@@ -46,7 +46,7 @@
                 </div>
 
                 <!-- Control Center -->
-                <div class="w-full lg:w-2/6 max-lg:mt-4 flex flex-col items-center gap-4 sm:ml-auto mx-auto">
+                <div class="w-full min-w-80 lg:w-2/6 max-lg:mt-4 flex flex-col items-center gap-4 sm:ml-auto mx-auto">
                     <!-- Main Content Container -->
                     <div class="w-4/5 gap-4 bg-gray-50 py-4 px-3 rounded-lg shadow-md text-black sm:max-w-md">
                         <!-- Stats Section -->

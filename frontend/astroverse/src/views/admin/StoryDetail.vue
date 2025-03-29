@@ -1,5 +1,5 @@
-<script setup lang="ts">
-import { ref, computed, defineAsyncComponent } from 'vue';
+<script>
+import { defineAsyncComponent } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
@@ -20,22 +20,22 @@ import {
   TableRow,
 } from '../../components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/tabs';
-import { 
-  ArrowLeft, 
-  BookOpen, 
-  Calendar, 
-  Clock, 
-  Heart, 
-  MessageSquare, 
-  Eye, 
-  User, 
-  CheckCircle, 
+import {
+  ArrowLeft,
+  BookOpen,
+  Calendar,
+  Clock,
+  Heart,
+  MessageSquare,
+  Eye,
+  User,
+  CheckCircle,
   X,
-  Check, 
-  XCircle, 
-  FileText 
+  Check,
+  XCircle,
+  FileText,
 } from 'lucide-vue-next';
-import { 
+import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -54,171 +54,286 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '../../components/ui/alert';
-// Fix: Import only useToast, not both useToast and toast
 import { useToast } from '../../components/ui/toast';
 import { storiesData } from '../../data/storiesData';
+import { getNovelById, deleteNovelById } from '../../services/contentService';
 
-const StoryStatusBadge = defineAsyncComponent(() => 
+const StoryStatusBadge = defineAsyncComponent(() =>
   import('../../components/stories/StoryStatusBadge.vue')
 );
 
-const route = useRoute();
-const router = useRouter();
-// Fix: Get toast function from useToast()
-const { toast } = useToast();
+export default {
+  props: {
+    novelID: {
+      type: String,
+      required: true,
+    },
+  },
+  components: {
+    Badge,
+    Button,
+    Card,
+    CardContent,
+    CardDescription,
+    CardFooter,
+    CardHeader,
+    CardTitle,
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+    Tabs,
+    TabsContent,
+    TabsList,
+    TabsTrigger,
+    ArrowLeft,
+    BookOpen,
+    Calendar,
+    Clock,
+    Heart,
+    MessageSquare,
+    Eye,
+    User,
+    CheckCircle,
+    X,
+    Check,
+    XCircle,
+    FileText,
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogFooter,
+    DialogTitle,
+    DialogClose,
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+    StoryStatusBadge,
+  },
+  data() {
+    return {
+      activeTab: 'overview',
+      selectedChapter: null,
+      openDialog: false,
+      openApproveDialog: false,
+      openRejectDialog: false,
+      actionTarget: 'story',
+      selectedChapterId: null,
+      stories: storiesData,
+      toast: useToast().toast,
 
-// State management
-const activeTab = ref('overview');
-const selectedChapter = ref<number | null>(null);
-const openDialog = ref(false);
+      story: [],
 
-const openApproveDialog = ref(false);
-const openRejectDialog = ref(false);
-const actionTarget = ref<'story' | 'chapter'>('story');
-const selectedChapterId = ref<number | null>(null);
+      openDeleteDialog: false,
+    };
+  },
+  computed: {
+    id() {
+      const route = useRoute();
+      return route.params.id;
+    },
+    // story() {
+    //   return this.stories.find((s) => s.id === this.id);
+    // },
+    currentChapter() {
+      return this.story?.chapters?.find((c) => c.id === this.selectedChapter);
+    },
+  },
+  methods: {
+    async fetchNovelById() {
+      try {
+        if (!this.novelID) {
+          console.log('No novel found');
+          return;
+        }
 
-// Get story ID from route params and find the story
-const id = computed(() => route.params.id as string);
-const story = computed(() => storiesData.find(s => s.id === id.value));
-const currentChapter = computed(() => 
-  story.value?.chapters?.find(c => c.id === selectedChapter.value)
-);
+        console.log('Fetch novel by ID: ', this.novelID);
+        const res = await getNovelById(this.novelID);
+        console.log('Fetch novel by ID: ', res.payload);
+        this.story = res.payload;
+      } catch (error) {
+        console.log('Get novel failed: ', error);
+      }
+    },
 
-// Event handlers
-const handleViewChapter = (chapterId: number) => {
-  selectedChapter.value = chapterId;
-  openDialog.value = true;
+
+    async handleDeleteStory() {
+      try {
+        // Gọi API để xóa truyện
+        const response = await deleteNovelById(this.story.id); // Giả sử bạn có API `deleteNovelById`
+        
+        console.log('Delete story response:', response);
+
+
+        // Hiển thị thông báo thành công
+        this.toast({
+          title: 'Thành công',
+          description: `Truyện "${this.story.title}" đã được xóa.`,
+          variant: 'success',
+        });
+
+        // Đóng pop-up và chuyển hướng về danh sách truyện
+        this.openDeleteDialog = false;
+        this.$router.push('/admin/StoriesManagement');
+        
+      } catch (error) {
+        console.error('Error deleting story:', error);
+
+        // Hiển thị thông báo lỗi
+        this.toast({
+          title: 'Lỗi',
+          description: 'Không thể xóa truyện. Vui lòng thử lại sau.',
+          variant: 'destructive',
+        });
+      }
+    },
+
+
+
+    handleViewChapter(chapterId) {
+      this.selectedChapter = chapterId;
+      this.openDialog = true;
+    },
+    handleApproveRequest(target, chapterId) {
+      this.actionTarget = target;
+      if (target === 'chapter' && chapterId) {
+        this.selectedChapterId = chapterId;
+      }
+      this.openApproveDialog = true;
+    },
+    handleRejectRequest(target, chapterId) {
+      this.actionTarget = target;
+      if (target === 'chapter' && chapterId) {
+        this.selectedChapterId = chapterId;
+      }
+      this.openRejectDialog = true;
+    },
+    handleApproveStory() {
+      if (this.actionTarget === 'story') {
+        this.toast({
+          title: 'Đã duyệt truyện',
+          description: `Truyện "${this.story?.title}" đã được duyệt thành công.`,
+        });
+      } else {
+        const chapter = this.story?.chapters?.find((c) => c.id === this.selectedChapterId);
+        if (chapter) {
+          this.toast({
+            title: 'Đã duyệt chương',
+            description: `Chương "${chapter.title}" đã được duyệt thành công.`,
+          });
+        }
+      }
+      this.openApproveDialog = false;
+      if (this.openDialog && this.actionTarget === 'chapter') {
+        this.openDialog = false;
+      }
+    },
+    handleRejectStory() {
+      if (this.actionTarget === 'story') {
+        this.toast({
+          title: 'Đã từ chối truyện',
+          description: `Truyện "${this.story?.title}" đã bị từ chối.`,
+          variant: 'destructive',
+        });
+      } else {
+        const chapter = this.story?.chapters?.find((c) => c.id === this.selectedChapterId);
+        if (chapter) {
+          this.toast({
+            title: 'Đã từ chối chương',
+            description: `Chương "${chapter.title}" đã bị từ chối.`,
+            variant: 'destructive',
+          });
+        }
+      }
+      this.openRejectDialog = false;
+      if (this.openDialog && this.actionTarget === 'chapter') {
+        this.openDialog = false;
+      }
+    },
+    setOpenDialog(value) {
+      this.openDialog = value;
+    },
+    setOpenApproveDialog(value) {
+      this.openApproveDialog = value;
+    },
+    setOpenRejectDialog(value) {
+      this.openRejectDialog = value;
+    },
+    setActiveTab(tab) {
+      this.activeTab = tab;
+    },
+    getStatusLabel(status) {
+      switch (status) {
+        case 'Completed':
+          return 'Đã hoàn tất';
+        case 'Ongoing':
+          return 'Đang hoàn thiện';
+        case 'Hidden':
+          return 'Đã ẩn';
+        // default:
+        //   return status.charAt(0).toUpperCase() + status.slice(1);
+      }
+    },
+  },
+  mounted() {
+    this.fetchNovelById();
+  },
 };
-
-const handleApproveRequest = (target: 'story' | 'chapter', chapterId?: number) => {
-  actionTarget.value = target;
-  if (target === 'chapter' && chapterId) {
-    selectedChapterId.value = chapterId;
-  }
-  openApproveDialog.value = true;
-};
-
-const handleRejectRequest = (target: 'story' | 'chapter', chapterId?: number) => {
-  actionTarget.value = target;
-  if (target === 'chapter' && chapterId) {
-    selectedChapterId.value = chapterId;
-  }
-  openRejectDialog.value = true;
-};
-
-const handleApproveStory = () => {
-  if (actionTarget.value === 'story') {
-    toast({
-      title: "Đã duyệt truyện",
-      description: `Truyện "${story.value?.title}" đã được duyệt thành công.`,
-    });
-  } else {
-    const chapter = story.value?.chapters?.find(c => c.id === selectedChapterId.value);
-    if (chapter) {
-      toast({
-        title: "Đã duyệt chương",
-        description: `Chương "${chapter.title}" đã được duyệt thành công.`,
-      });
-    }
-  }
-  
-  openApproveDialog.value = false;
-  if (openDialog.value && actionTarget.value === 'chapter') {
-    openDialog.value = false;
-  }
-};
-
-const handleRejectStory = () => {
-  if (actionTarget.value === 'story') {
-    toast({
-      title: "Đã từ chối truyện",
-      description: `Truyện "${story.value?.title}" đã bị từ chối.`,
-      variant: "destructive",
-    });
-  } else {
-    const chapter = story.value?.chapters?.find(c => c.id === selectedChapterId.value);
-    if (chapter) {
-      toast({
-        title: "Đã từ chối chương",
-        description: `Chương "${chapter.title}" đã bị từ chối.`,
-        variant: "destructive",
-      });
-    }
-  }
-  
-  openRejectDialog.value = false;
-  if (openDialog.value && actionTarget.value === 'chapter') {
-    openDialog.value = false;
-  }
-};
-
-// Dialog control functions
-const setOpenDialog = (value: boolean) => {
-  openDialog.value = value;
-};
-
-const setOpenApproveDialog = (value: boolean) => {
-  openApproveDialog.value = value;
-};
-
-const setOpenRejectDialog = (value: boolean) => {
-  openRejectDialog.value = value;
-};
-
-// Fix: Add a test function for debugging toast
-const testToast = () => {
-  console.log("Testing toast");
-  toast({
-    title: "Test Toast",
-    description: "This is a test toast notification",
-    duration: 3000,
-  });
-};
-
-// Tab handling
-const setActiveTab = (tab: string) => {
-  activeTab.value = tab;
-};
-
-const getStatusLabel = (status: string) => {
-  switch (status) {
-    case 'completed':
-      return 'Đã hoàn tất';
-    case 'in progress':
-      return 'Đang hoàn thiện';
-    case 'hidden':
-      return 'Đã ẩn';
-    default:
-      // Nếu trạng thái khác, giữ nguyên trạng thái ban đầu (đầu chữ in hoa)
-      return status.charAt(0).toUpperCase() + status.slice(1);
-  }
-}
 </script>
-
 <template>
   <div v-if="!story" class="flex flex-col items-center justify-center h-[70vh]">
     <h2 class="text-2xl font-bold">Truyện không tồn tại</h2>
     <p class="text-muted-foreground mb-4">Truyện bạn đang tìm kiếm không tồn tại hoặc đã bị xóa</p>
-    <Button @click="router.push('/admin/StoriesManagement')">
+    <Button @click="this.$router.push('/admin/StoriesManagement')">
       Quay lại danh sách truyện
     </Button>
   </div>
 
   <div v-else class="space-y-6 animate-fadeIn">
     <div class="flex items-center gap-2">
-      <Button 
-        variant="outline" 
-        size="icon" 
-        @click="router.push('/admin/StoriesManagement')"
-      >
+      <Button variant="outline" size="icon" @click="this.$router.push('/admin/StoriesManagement')">
         <ArrowLeft class="h-4 w-4" />
       </Button>
       <h1 class="text-3xl font-bold tracking-tight">{{ story.title }}</h1>
-      <StoryStatusBadge 
-        :status="story.status" 
-        :label="getStatusLabel(story.status)"
-      />
+      <StoryStatusBadge :status="story.status" :label="getStatusLabel(story.status)" />
+
+      <!-- Delete button -->
+      <Button variant="outline"
+        class="text-red-500 hover:text-red-700 hover:bg-red-50 border-red-500 hover:border-red-700 ml-auto"
+        @click="openDeleteDialog = true">
+        Xóa truyện
+      </Button>
     </div>
+
+
+    <!-- Pop-up xác nhận xóa -->
+    <AlertDialog :open="openDeleteDialog" @update:open="openDeleteDialog = $event">
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Xác nhận xóa truyện</AlertDialogTitle>
+          <AlertDialogDescription>
+            Bạn có chắc chắn muốn xóa truyện "{{ story.title }}"? 
+            <br />
+            Hành động này không thể hoàn tác.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Hủy</AlertDialogCancel>
+          <AlertDialogAction class="bg-red-600 hover:bg-red-700" @click="handleDeleteStory">
+            <XCircle class="mr-2 h-4 w-4" />
+            Xác nhận xóa
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
 
     <!-- Added test button for debugging toast -->
     <!-- <Button @click="testToast" variant="outline" class="text-sm">Test Toast</Button> -->
@@ -231,22 +346,18 @@ const getStatusLabel = (status: string) => {
         </CardHeader>
         <CardContent class="space-y-4">
           <div class="flex justify-center">
-            <img 
-              :src="story.coverImage" 
-              :alt="story.title" 
-              class="rounded-md w-full max-w-xs object-cover shadow-md"
-            />
+            <img :src="story.coverArt" :alt="story.title" class="rounded-md w-full max-w-xs object-cover shadow-md" />
           </div>
-          
+
           <div class="space-y-2 pt-4">
             <div class="flex items-start gap-2">
               <User class="h-4 w-4 mt-1 text-muted-foreground" />
               <div>
                 <p class="text-xl font-bold">Tác giả</p>
-                <p class="text-base font-normal">{{ story.author }}</p>
+                <p class="text-base font-normal">{{ story.authors }}</p>
               </div>
             </div>
-            
+
             <div class="flex items-start gap-2">
               <BookOpen class="h-4 w-4 mt-1 text-muted-foreground" />
               <div>
@@ -254,7 +365,7 @@ const getStatusLabel = (status: string) => {
                 <p class="text-base font-normal">{{ story.genre }}</p>
               </div>
             </div>
-            
+
             <div class="flex items-start gap-2">
               <Calendar class="h-4 w-4 mt-1 text-muted-foreground" />
               <div>
@@ -262,7 +373,7 @@ const getStatusLabel = (status: string) => {
                 <p class="text-base font-normal">{{ story.createdAt }}</p>
               </div>
             </div>
-            
+
             <div class="flex items-start gap-2">
               <Clock class="h-4 w-4 mt-1 text-muted-foreground font-bold" />
               <div>
@@ -270,18 +381,14 @@ const getStatusLabel = (status: string) => {
                 <p class="text-base font-normal">{{ story.createdAt }}</p>
               </div>
             </div>
-            
+
             <div class="flex items-start gap-2">
               <BookOpen class="h-4 w-4 mt-1 text-muted-foreground" />
               <div>
                 <p class="text-xl font-bold">Thể loại</p>
                 <div class="flex flex-wrap gap-2 mt-1">
-                  <Badge 
-                    v-for="(tag, index) in story.genre.split(',')" 
-                    :key="index" 
-                    variant="secondary" 
-                    class="bg-blue-100 text-blue-800 hover:bg-blue-200 text-base"
-                  >
+                  <Badge v-for="(tag, index) in story.genres" :key="index" variant="secondary"
+                    class="bg-blue-100 text-blue-800 hover:bg-blue-200 text-base">
                     {{ tag.trim() }}
                   </Badge>
                 </div>
@@ -292,24 +399,24 @@ const getStatusLabel = (status: string) => {
         <CardFooter class="flex justify-center gap-4">
           <div class="flex flex-col items-center">
             <Eye class="h-5 w-5 text-muted-foreground" />
-            <p class="text-lg font-bold">{{ story.views.toLocaleString() }}</p>
+            <p class="text-lg font-bold">{{ story.totalViews }}</p>
             <p class="text-xs text-muted-foreground">Lượt xem</p>
           </div>
-          
+
           <div class="flex flex-col items-center">
             <Heart class="h-5 w-5 text-muted-foreground" />
-            <p class="text-lg font-bold">{{ story.likes ? story.likes.toLocaleString() : '0' }}</p>
+            <p class="text-lg font-bold">{{ story.totalLikes }}</p>
             <p class="text-xs text-muted-foreground">Lượt thích</p>
           </div>
-          
+
           <div class="flex flex-col items-center">
             <MessageSquare class="h-5 w-5 text-muted-foreground" />
-            <p class="text-lg font-bold">{{ story.comments ? story.comments.toLocaleString() : '0' }}</p>
+            <p class="text-lg font-bold">{{ story.totalComments }}</p>
             <p class="text-xs text-muted-foreground">Bình luận</p>
           </div>
         </CardFooter>
       </Card>
-      
+
       <!-- Tabs Card -->
       <Card class="md:col-span-2">
         <Tabs :default-value="activeTab" :value="activeTab" @update:value="setActiveTab">
@@ -326,7 +433,7 @@ const getStatusLabel = (status: string) => {
                 <h3 class="text-xl font-bold mb-2">Mô tả truyện</h3>
                 <p class="text-muted-foreground whitespace-pre-wrap">{{ story.description }}</p>
               </div>
-              
+
               <div>
                 <h3 class="text-xl font-bold mb-4">Thống kê chi tiết</h3>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -338,7 +445,7 @@ const getStatusLabel = (status: string) => {
                       <p class="text-3xl font-bold">{{ story.chapters?.length || 0 }}</p>
                     </CardContent>
                   </Card>
-                  
+
                   <Card>
                     <CardHeader class="py-4">
                       <CardTitle class="text-base">Tỉ lệ hoàn thành</CardTitle>
@@ -347,7 +454,7 @@ const getStatusLabel = (status: string) => {
                       <p class="text-3xl font-bold">{{ story.status === 'completed' ? '100%' : '75%' }}</p>
                     </CardContent>
                   </Card>
-                  
+
                   <Card>
                     <CardHeader class="py-4">
                       <CardTitle class="text-base">Đánh giá trung bình</CardTitle>
@@ -356,19 +463,19 @@ const getStatusLabel = (status: string) => {
                       <p class="text-3xl font-bold">4.7/5</p>
                     </CardContent>
                   </Card>
-                  
+
                   <Card>
                     <CardHeader class="py-4">
                       <CardTitle class="text-base">Số lần đọc</CardTitle>
                     </CardHeader>
                     <CardContent>
-                      <p class="text-3xl font-bold">{{ story.views.toLocaleString() }}</p>
+                      <p class="text-3xl font-bold">{{ story.totalViews }}</p>
                     </CardContent>
                   </Card>
                 </div>
               </div>
             </TabsContent>
-            
+
             <TabsContent value="chapters" class="space-y-4">
               <div class="flex justify-between items-center">
                 <h3 class="text-xl font-bold">Danh sách chương ({{ story.chapters?.length || 0 }})</h3>
@@ -391,7 +498,7 @@ const getStatusLabel = (status: string) => {
                   </Button>
                 </div> -->
               </div>
-              
+
               <div class="rounded-md border">
                 <Table>
                   <TableHeader>
@@ -446,7 +553,7 @@ const getStatusLabel = (status: string) => {
                 </Table>
               </div>
             </TabsContent>
-            
+
             <TabsContent value="comments" class="space-y-4">
               <h3 class="text-xl font-bold">Bình luận của độc giả</h3>
               <div class="space-y-4">
@@ -504,10 +611,7 @@ const getStatusLabel = (status: string) => {
     </div> -->
 
     <!-- Chapter Content Dialog -->
-    <Dialog 
-      :open="openDialog"
-      @update:open="setOpenDialog"
-    >
+    <Dialog :open="openDialog" @update:open="setOpenDialog">
       <DialogContent class="max-w-3xl max-h-[80vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{{ currentChapter?.title }}</DialogTitle>
@@ -519,23 +623,17 @@ const getStatusLabel = (status: string) => {
           {{ currentChapter?.content }}
         </div>
         <DialogFooter class="mt-6 flex justify-end gap-2">
-          <Button 
-            variant="outline" 
-            class="text-green-600 hover:text-green-700 hover:bg-green-50 border-green-600"
-            @click="handleApproveRequest('chapter', currentChapter?.id)"
-          >
-            <Check class="mr-2 h-4 w-4" /> 
+          <Button variant="outline" class="text-green-600 hover:text-green-700 hover:bg-green-50 border-green-600"
+            @click="handleApproveRequest('chapter', currentChapter?.id)">
+            <Check class="mr-2 h-4 w-4" />
             Duyệt truyện
           </Button>
-          <Button 
-            variant="outline" 
-            class="text-red-500 hover:text-red-700 hover:bg-red-50 border-red-500"
-            @click="handleRejectRequest('chapter', currentChapter?.id)"
-          >
-            <XCircle class="mr-2 h-4 w-4" /> 
+          <Button variant="outline" class="text-red-500 hover:text-red-700 hover:bg-red-50 border-red-500"
+            @click="handleRejectRequest('chapter', currentChapter?.id)">
+            <XCircle class="mr-2 h-4 w-4" />
             Từ chối truyện
           </Button>
-                    
+
           <DialogClose as-child>
             <Button variant="outline">Đóng</Button>
           </DialogClose>
@@ -550,16 +648,13 @@ const getStatusLabel = (status: string) => {
           <AlertDialogTitle>Xác nhận duyệt</AlertDialogTitle>
           <AlertDialogDescription>
             {{ actionTarget === 'story' ?
-               `Bạn có chắc chắn muốn duyệt truyện "${story.title}"?` :
-               `Bạn có chắc chắn muốn duyệt chương "${currentChapter?.title}" này?` }}
+            `Bạn có chắc chắn muốn duyệt truyện "${story.title}"?` :
+            `Bạn có chắc chắn muốn duyệt chương "${currentChapter?.title}" này?` }}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Hủy</AlertDialogCancel>
-          <AlertDialogAction
-            class="bg-green-600 hover:bg-green-700"
-            @click="handleApproveStory"
-          >
+          <AlertDialogAction class="bg-green-600 hover:bg-green-700" @click="handleApproveStory">
             <Check class="mr-2 h-4 w-4" />
             Xác nhận duyệt
           </AlertDialogAction>
@@ -573,16 +668,13 @@ const getStatusLabel = (status: string) => {
           <AlertDialogTitle>Xác nhận từ chối</AlertDialogTitle>
           <AlertDialogDescription>
             {{ actionTarget === 'story' ?
-               `Bạn có chắc chắn muốn từ chối truyện "${story.title}"?` :
-               `Bạn có chắc chắn muốn từ chối chương "${currentChapter?.title}" này?` }}
+            `Bạn có chắc chắn muốn từ chối truyện "${story.title}"?` :
+            `Bạn có chắc chắn muốn từ chối chương "${currentChapter?.title}" này?` }}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Hủy</AlertDialogCancel>
-          <AlertDialogAction
-            class="bg-red-600 hover:bg-red-700"
-            @click="handleRejectStory"
-          >
+          <AlertDialogAction class="bg-red-600 hover:bg-red-700" @click="handleRejectStory">
             <XCircle class="mr-2 h-4 w-4" />
             Xác nhận từ chối
           </AlertDialogAction>
@@ -599,7 +691,12 @@ const getStatusLabel = (status: string) => {
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 </style>
