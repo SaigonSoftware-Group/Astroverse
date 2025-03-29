@@ -20,11 +20,20 @@ spring:
   threads:
     virtual:
       enabled: true
-  security:
-    oauth2:
-      resourceserver:
-        jwt:
-          issuer-uri: http://gw:8080/auth/realms/your-realm
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: astro.verse.bku@gmail.com
+    password: xqyaecsstdpslkbm
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+app:
+  base-url: http://localhost:8080
 
 springdoc:
   api-docs:
@@ -55,7 +64,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: '*'
+        include: "*"
   info:
     env:
       enabled: true

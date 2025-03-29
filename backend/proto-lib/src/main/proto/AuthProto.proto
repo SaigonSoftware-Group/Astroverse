@@ -7,10 +7,18 @@ option java_package = "com.astro.shared.grpc";
 
 service AuthService{
   rpc generateTokens(TokensRequest) returns (TokensResponse) {};
+  rpc regainTokens(RegainRequest) returns (TokensResponse) {};
 }
 
 message TokensRequest{
   string accountId =1;
+  // roleNameList
+  repeated string roles = 2;
+}
+
+message RegainRequest{
+  string oldRefreshToken =1;
+  // roleNameList
   repeated string roles = 2;
 }
 

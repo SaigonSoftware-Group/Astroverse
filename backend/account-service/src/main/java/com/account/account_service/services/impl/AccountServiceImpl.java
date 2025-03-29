@@ -1,9 +1,11 @@
 package com.account.account_service.services.impl;
 
+import java.text.DateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.logging.Logger;
+import java.util.stream.Collectors;
 
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,6 +15,7 @@ import org.springframework.stereotype.Service;
 
 import com.account.account_service.dtos.request.AccountCreateReqDTO;
 import com.account.account_service.dtos.request.AccountLoginReqDTO;
+import com.account.account_service.dtos.request.RefreshATReqDTO;
 import com.account.account_service.dtos.response.AccountCreateResDTO;
 import com.account.account_service.dtos.response.AccountLoginResDTO;
 import com.account.account_service.dtos.response.AccountResDTO;
@@ -26,8 +29,6 @@ import com.account.account_service.services.AccountService;
 import com.account.account_service.services.JwtGeneratorService;
 import com.account.account_service.services.SequenceGeneratorServiceClient;
 import com.account.account_service.utils.HashUtil;
-import com.astro.shared.grpc.TokensResponse;
-import com.netflix.discovery.shared.Pair;
 
 @Service
 public class AccountServiceImpl implements AccountService {
@@ -151,24 +152,6 @@ public class AccountServiceImpl implements AccountService {
         throw new UnsupportedOperationException("Unimplemented method 'deleteAll'");
     }
 
-    @Override
-    public <T> T login(AccountLoginReqDTO accountDTO, Class<T> responseType) {
-        String username = accountDTO.getUsername();
-        String password = accountDTO.getPassword();
-
-        AccountEntity account = accountRepository.findOneByUsername(username)
-                .orElseThrow(() -> new ResourceNotFoundException("Account not found with username: " + username));
-
-        if (!HashUtil.verifyPassword(password, account.getPassword())) {
-            throw new ResourceNotFoundException("Invalid password for username: " + username);
-        }
-
-
-        // Generate tokens
-        List<String> roleIds = account.getRoleIdList();
-        AccountLoginResDTO accountLoginResDTO = jwtGeneratorService.generateTokens(account.getAccountId(), roleIds);
-
-        return modelMapper.map(accountLoginResDTO, responseType);
-    }
+    
 
 }

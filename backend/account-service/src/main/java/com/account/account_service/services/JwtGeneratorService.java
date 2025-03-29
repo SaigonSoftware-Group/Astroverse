@@ -20,9 +20,9 @@ public class JwtGeneratorService {
     @Autowired
     private AuthServiceGrpc.AuthServiceBlockingStub authServiceStub;
 
-    public AccountLoginResDTO generateTokens(String accountId, List<String> roleIds) {
+    public AccountLoginResDTO generateTokens(String accountId, List<String> roleNameList) {
         LOGGER.info("Generating tokens for account: {}", accountId);
-        TokensResponse tokensResponse = JwtGeneratorClient.generateTokens(authServiceStub, accountId, roleIds);
+        TokensResponse tokensResponse = JwtGeneratorClient.generateTokens(authServiceStub, accountId, roleNameList);
 
         return AccountLoginResDTO.builder()
                 .accessToken(tokensResponse.getAccessToken())
@@ -31,4 +31,17 @@ public class JwtGeneratorService {
                 .refreshTokenExpiry(new Date(tokensResponse.getRefreshTokenExpiry()))
                 .build();
     }
+
+    public AccountLoginResDTO regainTokens(String refreshToken, List<String> roleNameList) {
+        LOGGER.info("Regaining tokens with old RT: {}", refreshToken);
+        TokensResponse tokensResponse = JwtGeneratorClient.regainTokens(authServiceStub,refreshToken, roleNameList);
+
+        return AccountLoginResDTO.builder()
+                .accessToken(tokensResponse.getAccessToken())
+                .refreshToken(tokensResponse.getRefreshToken())
+                .accessTokenExpiry(new Date(tokensResponse.getAccessTokenExpiry()))
+                .refreshTokenExpiry(new Date(tokensResponse.getRefreshTokenExpiry()))
+                .build();
+    }
+
 }

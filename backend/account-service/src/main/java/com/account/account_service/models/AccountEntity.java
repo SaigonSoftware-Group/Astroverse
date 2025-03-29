@@ -106,6 +106,9 @@ public class AccountEntity {
     private List<String> draftList = new ArrayList<>();
 
     @Builder.Default
+    private List<String> refreshTokenList = new ArrayList<>();
+
+    @Builder.Default
     private List<String> oldRefreshTokenList = new ArrayList<>();
 
     @Builder.Default
