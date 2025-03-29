@@ -2,64 +2,75 @@ package com.mongodb.apigateway.utils;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
 
 import java.security.Key;
 import java.util.Date;
 import java.util.List;
 
+
 public class JwtUtil {
-    private static final Key SIGNING_KEY = Keys.secretKeyFor(SignatureAlgorithm.HS256);
 
-    // Access token validity (15 minutes)
-    // private static final long ACCESS_TOKEN_VALIDITY = 15 * 60 * 1000;
+    public static void initializeKeys(Key atKey, Key rtKey) {
+        AT_SIGNING_KEY = atKey;
+        RT_SIGNING_KEY = rtKey;
+    }
 
-    // Access token validity (24 hours)
-    private static final long ACCESS_TOKEN_VALIDITY = 24 * 60 * 60 * 1000;
+    // Static keys to be initialized in PostConstruct
+    private static Key AT_SIGNING_KEY;
+    private static Key RT_SIGNING_KEY;
 
-    // Refresh token validity (7 days)
-    private static final long REFRESH_TOKEN_VALIDITY = 7 * 24 * 60 * 60 * 1000;
 
-    private static final long NOW = System.currentTimeMillis();
+    // Token validity periods
+    private static final long ACCESS_TOKEN_VALIDITY = 15 * 60 * 1000; // 15 minutes
+    private static final long REFRESH_TOKEN_VALIDITY = 7 * 24 * 60 * 60 * 1000; // 7 days
 
-    private static final Date ACCESS_TOKEN_EXPIRY = new Date(NOW + ACCESS_TOKEN_VALIDITY);
-    private static final Date REFRESH_TOKEN_EXPIRY = new Date(NOW + REFRESH_TOKEN_VALIDITY);
-
-    public static String generateAccessToken(String accountId, List<String> roles) {
+    public static String generateAccessToken(String accountId, List<String> roles, long NOW) {
         return Jwts.builder()
                 .setSubject(accountId)
                 .claim("roles", roles)
                 .setIssuedAt(new Date(NOW))
-                .setExpiration(ACCESS_TOKEN_EXPIRY)
-                .signWith(SIGNING_KEY)
+                .setExpiration(new Date(NOW + ACCESS_TOKEN_VALIDITY))
+                .signWith(AT_SIGNING_KEY)
                 .compact();
     }
 
-    public static String generateRefreshToken(String accountId) {
+    public static String generateRefreshToken(String accountId, long NOW) {
         return Jwts.builder()
                 .setSubject(accountId)
                 .setIssuedAt(new Date(NOW))
-                .setExpiration(REFRESH_TOKEN_EXPIRY)
-                .signWith(SIGNING_KEY)
+                .setExpiration(new Date(NOW + REFRESH_TOKEN_VALIDITY))
+                .signWith(RT_SIGNING_KEY)
                 .compact();
     }
 
-    public static Key getSigningKey() {
-        return SIGNING_KEY;
+    public static Key getATSigningKey() {
+        return AT_SIGNING_KEY;
     }
 
-    public static long getAccessTokenExpiryMillis() {
-        return NOW + ACCESS_TOKEN_VALIDITY;
+    public static Key getRTSigningKey() {
+        return RT_SIGNING_KEY;
     }
 
-    public static long getRefreshTokenExpiryMillis() {
-        return NOW + REFRESH_TOKEN_VALIDITY;
+    public static long getAccessTokenValidityMillis() {
+        return ACCESS_TOKEN_VALIDITY;
     }
 
-    public static Claims parseToken(String token) {
+    public static long getRefreshTokenValidityMillis() {
+        return REFRESH_TOKEN_VALIDITY;
+    }
+
+    public static Claims parseRTToken(String token) {
         return Jwts.parserBuilder()
-                .setSigningKey(SIGNING_KEY)
+                .setSigningKey(RT_SIGNING_KEY)
+                .build()
+                .parseClaimsJws(token)
+                .getBody();
+    }
+
+    public static Claims parseATToken(String token) {
+        return Jwts.parserBuilder()
+                .setSigningKey(AT_SIGNING_KEY)
                 .build()
                 .parseClaimsJws(token)
                 .getBody();

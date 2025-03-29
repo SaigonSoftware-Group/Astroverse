@@ -6,6 +6,20 @@ spring:
     name: account-service
   config:
     import: optional:configserver:http://config-server:8888/
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: astro.verse.bku@gmail.com
+    password: Loc.Phuoc.0203@astromail
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+app:
+  base-url: http://localhost:8080
 
 management:
   endpoints:
