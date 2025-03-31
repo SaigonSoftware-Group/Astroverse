@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.CompoundIndex;
 import org.springframework.data.mongodb.core.index.Indexed;
@@ -35,9 +34,6 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @Builder
 public class AccountEntity {
-    @Id
-    private ObjectId id;
-
     @Indexed(unique = true)
     @Size(min = 10, max = 10)
     private String accountId;

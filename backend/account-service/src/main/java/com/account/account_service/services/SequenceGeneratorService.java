@@ -10,8 +10,8 @@ import com.account.account_service.grpc.client.SequenceGeneratorClient;
 import com.astro.shared.grpc.SequenceGeneratorServiceGrpc;
 
 @Service
-public class SequenceGeneratorServiceClient {
-    private static final Logger LOGGER = LoggerFactory.getLogger(SequenceGeneratorServiceClient.class);
+public class SequenceGeneratorService {
+    private static final Logger LOGGER = LoggerFactory.getLogger(SequenceGeneratorService.class);
 
     @Autowired
     private SequenceGeneratorServiceGrpc.SequenceGeneratorServiceBlockingStub sequenceGeneratorStub;

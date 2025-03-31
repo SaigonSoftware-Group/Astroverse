@@ -2,12 +2,10 @@ package com.mongodb.apigateway.utils;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.security.Keys;
 
 import java.security.Key;
 import java.util.Date;
 import java.util.List;
-
 
 public class JwtUtil {
 
@@ -20,9 +18,10 @@ public class JwtUtil {
     private static Key AT_SIGNING_KEY;
     private static Key RT_SIGNING_KEY;
 
-
     // Token validity periods
-    private static final long ACCESS_TOKEN_VALIDITY = 15 * 60 * 1000; // 15 minutes
+    // private static final long ACCESS_TOKEN_VALIDITY = 15 * 60 * 1000; // 15
+    // minutes
+    private static final long ACCESS_TOKEN_VALIDITY = 1 * 60 * 60 * 1000; // 15 minutes
     private static final long REFRESH_TOKEN_VALIDITY = 7 * 24 * 60 * 60 * 1000; // 7 days
 
     public static String generateAccessToken(String accountId, List<String> roles, long NOW) {

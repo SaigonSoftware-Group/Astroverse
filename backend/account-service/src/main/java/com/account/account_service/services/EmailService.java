@@ -101,7 +101,8 @@ public class EmailService {
             helper.setTo(email);
             helper.setSubject("AstroVerse - Reset Your Password");
 
-            String resetUrl = baseUrl + "/api/v1/auth/reset-password?token=" + token; //! this is the endpoint of frontend to reset the password
+            String resetUrl = baseUrl + "/api/v1/auth/reset-password?token=" + token; // ! this is the endpoint of
+                                                                                      // frontend to reset the password
             String htmlContent = "<!DOCTYPE html>" +
                     "<html>" +
                     "<head>" +
@@ -159,6 +160,77 @@ public class EmailService {
             return true;
         } catch (Exception e) {
             LOGGER.error("Failed to send password reset email: " + e.getMessage(), e);
+            return false;
+        }
+    }
+
+    public boolean sendPasswordEmail(String email, String username, String password) {
+        try {
+            LOGGER.info("Sending password email to: " + email);
+
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true);
+
+            helper.setTo(email);
+            helper.setSubject("AstroVerse - Your Account Password");
+
+            String loginUrl = baseUrl + "/login";
+            String htmlContent = "<!DOCTYPE html>" +
+                    "<html>" +
+                    "<head>" +
+                    "    <meta charset=\"UTF-8\">" +
+                    "    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">" +
+                    "    <style>" +
+                    "        body { font-family: Arial, sans-serif; margin: 0; padding: 0; color: #333; line-height: 1.6; }"
+                    +
+                    "        .container { max-width: 600px; margin: 0 auto; padding: 20px; }" +
+                    "        .header { background-color: #1a237e; padding: 20px; text-align: center; color: white; border-radius: 5px 5px 0 0; }"
+                    +
+                    "        .content { background-color: #f9f9f9; padding: 20px; border-left: 1px solid #ddd; border-right: 1px solid #ddd; }"
+                    +
+                    "        .button { display: inline-block; background-color:rgb(202, 183, 255); color: white; padding: 12px 24px; text-decoration: none; border-radius: 4px; margin: 20px 0; font-weight: bold; }"
+                    +
+                    "        .footer { background-color: #f1f1f1; padding: 15px; text-align: center; font-size: 12px; color: #777; border-radius: 0 0 5px 5px; border: 1px solid #ddd; }"
+                    +
+                    "        .password-box { background-color: #e8eaf6; border: 1px dashed #3f51b5; padding: 15px; border-radius: 5px; font-family: monospace; font-size: 18px; text-align: center; margin: 20px 0; }"
+                    +
+                    "        .alert { color: #721c24; background-color: #f8d7da; padding: 10px; border-radius: 4px; margin: 15px 0; }"
+                    +
+                    "    </style>" +
+                    "</head>" +
+                    "<body>" +
+                    "    <div class=\"container\">" +
+                    "        <div class=\"header\">" +
+                    "            <h1>🌌 AstroVerse</h1>" +
+                    "        </div>" +
+                    "        <div class=\"content\">" +
+                    "            <h2>Hello, " + username + "!</h2>" +
+                    "            <p>Your AstroVerse account has been created successfully.</p>" +
+                    "            <p>Here is your automatically generated password:</p>" +
+                    "            <div class=\"password-box\">" + password + "</div>" +
+                    "            <p class=\"alert\">For security reasons, please change this password immediately after your first login.</p>"
+                    +
+                    "            <p>Never share your password with anyone. AstroVerse support will never ask for your password.</p>"
+                    +
+                    "        </div>" +
+                    "        <div class=\"footer\">" +
+                    "            <p>© " + java.time.Year.now().getValue() + " AstroVerse. All rights reserved.</p>" +
+                    "            <p>If you have any questions, please contact our support team at <a href=\"mailto:support@astroverse.com\">support@astroverse.com</a></p>"
+                    +
+                    "            <p><small>This is an automated message, please do not reply to this email.</small></p>"
+                    +
+                    "        </div>" +
+                    "    </div>" +
+                    "</body>" +
+                    "</html>";
+
+            helper.setText(htmlContent, true);
+            mailSender.send(message);
+
+            LOGGER.info("Password email sent successfully");
+            return true;
+        } catch (Exception e) {
+            LOGGER.error("Failed to send password email: " + e.getMessage(), e);
             return false;
         }
     }

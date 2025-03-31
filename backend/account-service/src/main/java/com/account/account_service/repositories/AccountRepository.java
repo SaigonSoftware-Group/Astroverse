@@ -25,6 +25,7 @@ public interface AccountRepository extends MongoRepository<AccountEntity, Object
 
     Page<AccountEntity> findByEmailContaining(String keyword, Pageable pageable);
 
+    @Query(value = "{'created': {$gte: ?0, $lte: ?1}}")
     Page<AccountEntity> findByCreatedBetween(Date from, Date to, Pageable pageable);
 
     Page<AccountEntity> findByRoleIdListContaining(String roleId, Pageable pageable);
@@ -34,6 +35,8 @@ public interface AccountRepository extends MongoRepository<AccountEntity, Object
     Optional<AccountEntity> findOneByUsername(String username);
 
     Optional<AccountEntity> findOneByEmail(String email);
+
+    Page<AccountEntity> findAll(Pageable pageable);
 
     @Query(value = "{'accountId' : ?0}")
     void save(String accountId, AccountEntity accountEntity);

@@ -1,7 +1,6 @@
 db = connect("mongodb://root:12345@localhost:27017");
 
 db = db.getSiblingDB("accountServiceDatabase");
-// // Create a collection named 'ticket'
 db.createCollection("role");
 
 // Insert documents into the 'ticket' collection

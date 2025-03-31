@@ -18,7 +18,7 @@ import com.account.account_service.exceptions.technical.DatabaseException;
 import com.account.account_service.models.RoleEntity;
 import com.account.account_service.repositories.RoleRepository;
 import com.account.account_service.services.RoleService;
-import com.account.account_service.services.SequenceGeneratorServiceClient;
+import com.account.account_service.services.SequenceGeneratorService;
 
 @Service
 public class RoleServiceImpl implements RoleService {
@@ -28,7 +28,7 @@ public class RoleServiceImpl implements RoleService {
     private RoleRepository roleRepository;
 
     @Autowired
-    private SequenceGeneratorServiceClient sequenceGeneratorService;
+    private SequenceGeneratorService sequenceGeneratorService;
 
     @Autowired
     private ModelMapper modelMapper;
