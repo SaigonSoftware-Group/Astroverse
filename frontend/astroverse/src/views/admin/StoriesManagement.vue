@@ -128,6 +128,7 @@ export default {
     handleStoryClick(id) {
       this.$router.push(`/admin/StoriesManagement/${id}`);
     },
+    
     getStatusLabel(status) {
       switch (status) {
         case 'Completed':
@@ -203,10 +204,10 @@ export default {
                 </TableCell>
                 <TableCell>{{ novel.totalViews }}</TableCell>
                 <TableCell>
-                  <StoryStatusBadge :status="novel.status" :label="getStatusLabel(novel.status)" />
+                  <StoryStatusBadge class="whitespace-nowrap" :status="novel.status" :label="getStatusLabel(novel.status)" />
                 </TableCell>
                 <TableCell>
-                  <StoryApprovalBadge :status="novel.pendingApproval ? 'pending' : 'approved'"
+                  <StoryApprovalBadge class="whitespace-nowrap" :status="novel.pendingApproval ? 'pending' : 'approved'"
                     :label="novel.pendingApproval ? 'Đang chờ duyệt' : 'Đã duyệt'" />
                 </TableCell>
                 <TableCell class="text-right">
