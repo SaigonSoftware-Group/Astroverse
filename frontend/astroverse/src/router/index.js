@@ -55,8 +55,8 @@ const routes = [
       { path: "home", name: "home", component: HomePage },
       { path: "profile", name: "profile", component: UserProfile },
       { path: "history", name: "history", component: HistoryPage },
-      { path: "reading/chapter/:chapterID", name: "chapter", component: ReadingPage },
       { path: "review/:novelID", name: "ReviewPage", component: ReviewPage, props: true },
+      { path: ":novelTitle/chapter-:chapterNumber/:chapterID", name: "ReadingPage", component: ReadingPage, props: true },
       {
         path: "ranking/:rankingType",
         name: "RatingPage",
