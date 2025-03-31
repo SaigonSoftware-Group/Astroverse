@@ -1,3 +1,229 @@
+<script>
+import PagePagination from "../../components/PagePagination.vue";
+import { format } from 'date-fns';
+import { getNovelById, getGenreById } from '../../services/contentService';
+import DateFormatMixin  from '../../mixins/DateFormatMixin';
+import ChapterMixin from '../../mixins/ChapterMixin';
+
+export default {
+    mixins: [DateFormatMixin, ChapterMixin],
+    components: {
+        PagePagination,
+    },
+    props: {
+        novelID: {
+            type: String,
+            // required: true
+        }
+    },
+
+    data() {
+        return {
+            novel: {},
+            genres: [],
+
+            selectedFilter: "all",
+
+            comments: [
+                {
+                    username: "Hàm Ngư",
+                    avatar: "https://via.placeholder.com/50",
+                    timestamp: "2 năm trước",
+                    text: "sau khi tham khảo sách Tiền cổ *** và sách lịch sử vương quốc đàng ngoài và một số tài liệu khác trên mạng...",
+                    likes: 113,
+                    replies: 12,
+                },
+                {
+                    username: "Nguyễn Văn A",
+                    avatar: "https://via.placeholder.com/50",
+                    timestamp: "1 năm trước",
+                    text: "Theo lịch sử và những tài liệu cổ, tiền tệ thời đó được quy định rất khác so với bây giờ...",
+                    likes: 45,
+                    replies: 7,
+                },
+                {
+                    username: "Trần Bảo",
+                    avatar: "https://via.placeholder.com/50",
+                    timestamp: "3 tháng trước",
+                    text: "Những quy định về tiền tệ thời xưa luôn là chủ đề thú vị để nghiên cứu...",
+                    likes: 67,
+                    replies: 5,
+                },
+                {
+                    username: "Lê Huy",
+                    avatar: "https://via.placeholder.com/50",
+                    timestamp: "6 tháng trước",
+                    text: "Thời đó, việc đổi từ tiền đồng sang tiền bạc có nhiều biến động theo các triều đại...",
+                    likes: 29,
+                    replies: 3,
+                },
+            ],
+
+            stories: [
+                {
+                    title: "Thần Sấm Trở Lại",
+                    image: new URL("../../assets/images/ranking/top1.png", import.meta.url).href,
+                    longTitle: false,
+                },
+                {
+                    title: "Nơi Cuối Con Đường",
+                    image: new URL("../../assets/images/ranking/top2.png", import.meta.url).href,
+                    longTitle: false,
+                },
+                {
+                    title: "Cuộc Đời Kỳ Diệu của Cậu Bé Bé Bỏng",
+                    image: new URL("../../assets/images/ranking/top3s.png", import.meta.url).href,
+                    longTitle: true,
+                },
+                {
+                    title: "Hồi Sinh",
+                    image: new URL("../../assets/images/ranking/top4.png", import.meta.url).href,
+                    longTitle: false,
+                },
+                {
+                    title: "Bí Mật Thành Cổ",
+                    image: new URL("../../assets/images/ranking/top5.png", import.meta.url).href,
+                    longTitle: false,
+                },
+                {
+                    title: "Người Bạn Khác Giới",
+                    image: new URL("../../assets/images/ranking/top6.png", import.meta.url).href,
+                    longTitle: false,
+                },
+                {
+                    title: "Ký Ức Về Mùa Hè Năm Ấy",
+                    image: new URL("../../assets/images/ranking/top7.png", import.meta.url).href,
+                    longTitle: false,
+                },
+                {
+                    title: "Thành Phố Dưới Biển Sâu",
+                    image: new URL("../../assets/images/ranking/top8.png", import.meta.url).href,
+                    longTitle: false,
+                },
+                {
+                    title: "Hành Trình Của Người Hùng Nhỏ B",
+                    image: new URL("../../assets/images/ranking/top9.png", import.meta.url).href,
+                    longTitle: true,
+                },
+            ],
+        };
+    },
+
+    computed: {
+        filteredChapters() {
+            // Áp dụng bộ lọc
+            switch (this.selectedFilter) {
+                case "newest":
+                    return this.chapters.sort((a, b) => new Date(b.updated) - new Date(a.updated));
+                case "oldest":
+                    return this.chapters.sort((a, b) => new Date(a.updated) - new Date(b.updated));
+                case "most-viewed":
+                    return this.chapters.sort((a, b) => b.views - a.views);
+                case "all":
+                    console.log("Tất cả các chương");
+                    return this.chapters.sort((a, b) => a.chapterNumber - b.chapterNumber);
+            }
+        },
+
+
+    },
+
+    methods: {
+        applyFilter() {
+            console.log(`Đã chọn bộ lọc: ${this.selectedFilter}`);
+            this.filteredChapters;
+        },
+
+        removeVietnameseTones(str) {
+            return str
+                .normalize("NFD") // Tách các ký tự có dấu thành ký tự cơ bản và dấu
+                .replace(/[\u0300-\u036f]/g, "") // Loại bỏ các dấu
+                .replace(/đ/g, "d") // Thay thế chữ "đ" thường thành "d"
+                .replace(/Đ/g, "D") // Thay thế chữ "Đ" hoa thành "D"
+                .replace(/[^a-zA-Z0-9\s-]/g, "") // Loại bỏ các ký tự đặc biệt
+                .replace(/\s+/g, "-") // Thay khoảng trắng bằng dấu gạch ngang
+                .toLowerCase(); // Chuyển tất cả thành chữ thường
+        },
+
+
+        goToChapter(chapterNumber, chapterID) {
+            // Điều hướng đến trang đọc chương
+            // const chapNumberOnly = chapNumber.replace(/\D/g, "");
+            // const novelTitle = this.removeVietnameseTones(this.novel.title);
+            const novelTitle = this.novel.title;
+            // console.log("Novel Title: ", novelTitle);
+
+            this.$store.dispatch("updateChapters", this.chapters);
+
+            this.$router.push({ name: "ReadingPage", params: { novelTitle, chapterNumber, chapterID } });
+        },
+
+
+        async fetchGenreById() {
+            try {
+
+                if (!this.novel || !this.novel.genreId || this.novel.genreList.length === 0) {
+                    console.log("No genre found")
+                }
+
+                const promises = this.novel.genreList.map(id => getGenreById(id));
+                const responses = await Promise.all(promises);
+
+                this.genres = responses.map(response => response.payload.name);
+
+                // console.log("Fetch all genres by ID: ", response.payload);
+
+            } catch (error) {
+                console.log("Get genre failed: ", error);
+            }
+        },
+
+        async fetchNovelById() {
+            try {
+                if (!this.novelID) {
+                    console.log("No novel found")
+                }
+
+                console.log("Fetch novel by ID: ", this.novelID);
+                const res = await getNovelById(this.novelID);
+                console.log("Fetch novel by ID: ", res.payload);
+                this.novel = res.payload;
+
+
+            } catch (error) {
+                console.log("Get novel failed: ", error);
+            }
+        },
+
+        async fetchAuthorOfNovel() {
+            try {
+                if (!this.novel || !this.novel.authorId) {
+                    console.log("No author found")
+                }
+
+                const res = await getAuthorById(this.novel.authorId);
+                this.author = res.payload.name;
+
+            } catch (error) {
+                console.log("Get author failed: ", error);
+            }
+        },
+
+
+
+    },
+
+    async mounted() {
+
+        console.log("Novel ID: ", this.novelID);
+
+        await this.fetchNovelById();
+        this.fetchGenreById();
+        await this.fetchChapterById(this.novel.chapterList);
+        this.applyFilter();
+    },
+};
+</script>
 <template>
     <div class="background-img text-gray-800 px-16 max-md:px-0 py-10 min-h-screen border-b-4">
         <!-- Header Section -->
@@ -10,16 +236,16 @@
             <div class="lg:flex pt-2">
                 <div class="flex max-sm:flex-col flex-row">
                     <!-- novel Cover -->
-                    <div class="rounded-xl avar-width-custom avar-mobile-scale mr-3 overflow-hidden">
+                    <div class="avar-width-custom avar-mobile-scale mr-3 rounded-lg">
                         <img :src="novel.coverArt" alt="novel Cover"
-                            class="shadow-md transition-transform hover:scale-105" />
+                            class="rounded-xl shadow-md transition-transform hover:scale-105 fixed-size" />
                     </div>
 
                     <!-- novel Information -->
                     <div class="w-3/4 flex flex-col">
                         <div class="ml-3 max-md:hidden">
                             <h1 class="text-3xl title-mobile-scale font-bold text-blue-600">{{ novel.title }}</h1>
-                            <h2 class="italic update-mobile-scale text-black">[Cập nhật lúc: {{ formatedUpdateDate }} ]
+                            <h2 class="italic update-mobile-scale text-black">[Cập nhật lúc: {{ formatedDate(this.novel.updated) }}]
                             </h2>
                         </div>
                         <div class="w-full ml-3">
@@ -46,7 +272,7 @@
                 </div>
 
                 <!-- Control Center -->
-                <div class="w-full lg:w-2/6 max-lg:mt-4 flex flex-col items-center gap-4 sm:ml-auto mx-auto">
+                <div class="w-full min-w-80 lg:w-2/6 max-lg:mt-4 flex flex-col items-center gap-4 sm:ml-auto mx-auto">
                     <!-- Main Content Container -->
                     <div class="w-4/5 gap-4 bg-gray-50 py-4 px-3 rounded-lg shadow-md text-black sm:max-w-md">
                         <!-- Stats Section -->
@@ -155,17 +381,17 @@
 
                 <hr class="border-t-2 border-gray-300 my-4" />
 
-                <div class="md:grid md:grid-cols-2 gap-4">
-                    <div v-for="chapter in chapters" :key="chapter.id" @click="goToChapter(chapter.number)"
+                <div class="md:grid md:grid-cols-2 gap-4 h-fit">
+                    <div v-for="chapter in chapters" :key="chapter.id" @click="goToChapter(chapter.chapterNumber ,chapter.id)"
                         class="bg-gray-100 p-4 max-md:mb-3 rounded-lg shadow hover:bg-blue-50 transition-colors cursor-pointer">
                         <div class="flex flex-row">
-                            <div class="chap-text-color font-semibold sm:text-lg whitespace-nowrap">{{ chapter.number }}
+                            <div class="chap-text-color font-semibold sm:text-lg whitespace-nowrap">Chương {{ chapter.chapterNumber }}
                             </div>
                             <div
                                 class="text-black font-medium sm:text-lg overflow-hidden overflow-ellipsis whitespace-nowrap">
-                                : {{ chapter.name }}</div>
+                                : {{ chapter.title }}</div>
                         </div>
-                        <p class="text-sm text-gray-500">{{ chapter.time }}</p>
+                        <p class="text-sm text-gray-500">{{ formatedDate(chapter.updated) }}</p>
                     </div>
                 </div>
 
@@ -233,236 +459,6 @@
         </div>
     </div>
 </template>
-
-<script>
-import PagePagination from "../../components/PagePagination.vue";
-import { format } from 'date-fns';
-import { getNovelById, getGenreById } from '../../services/contentService';
-
-export default {
-    components: {
-        PagePagination,
-    },
-    props: {
-        novelID: {
-            type: String,
-            required: true
-        }
-    },
-
-    data() {
-        return {
-            novel: {},
-            genres: [],
-
-            selectedFilter: "all",
-            chapters: [
-                { id: 1, number: "Chương 101", time: "13 phút trước", name: "Chinh Phục Vương Triều Kiếm" },
-                { id: 2, number: "Chương 100", time: "13 phút trước", name: "Sức Mạnh Của Kẻ Sống Sót" },
-                { id: 3, number: "Chương 99", time: "13 phút trước", name: "Kiếm Sĩ Đơn Độc" },
-                { id: 4, number: "Chương 98", time: "14 phút trước", name: "Kẻ Sống Sót: Đường Tới Vương Quốc Kiếm" },
-                { id: 5, number: "Chương 97", time: "14 phút trước", name: "Đoạt Vương Quyền, Cầm Kiếm" },
-                { id: 6, number: "Chương 96", time: "14 phút trước", name: "Kiếm Và Máu: Đế Chế Hồi Sinh" },
-                { id: 7, number: "Chương 95", time: "15 phút trước", name: "Hành Trình Của Kẻ Sống Sót" },
-                { id: 8, number: "Chương 94", time: "15 phút trước", name: "Vương Quyền Kiếm Sĩ" },
-                { id: 9, number: "Chương 93", time: "16 phút trước", name: "Lãnh Địa Của Kẻ Sống Sót" },
-                { id: 10, number: "Chương 92", time: "17 phút trước", name: "Kiếm Thần: Sự Trở Lại Của Kẻ Sống Sót" },
-                { id: 11, number: "Chương 91", time: "17 phút trước", name: "Hồi Sinh Của Vị Vua Kiếm" },
-                { id: 12, number: "Chương 90", time: "17 phút trước", name: "Trận chiến không hồi kết" },
-            ],
-            comments: [
-                {
-                    username: "Hàm Ngư",
-                    avatar: "https://via.placeholder.com/50",
-                    timestamp: "2 năm trước",
-                    text: "sau khi tham khảo sách Tiền cổ *** và sách lịch sử vương quốc đàng ngoài và một số tài liệu khác trên mạng...",
-                    likes: 113,
-                    replies: 12,
-                },
-                {
-                    username: "Nguyễn Văn A",
-                    avatar: "https://via.placeholder.com/50",
-                    timestamp: "1 năm trước",
-                    text: "Theo lịch sử và những tài liệu cổ, tiền tệ thời đó được quy định rất khác so với bây giờ...",
-                    likes: 45,
-                    replies: 7,
-                },
-                {
-                    username: "Trần Bảo",
-                    avatar: "https://via.placeholder.com/50",
-                    timestamp: "3 tháng trước",
-                    text: "Những quy định về tiền tệ thời xưa luôn là chủ đề thú vị để nghiên cứu...",
-                    likes: 67,
-                    replies: 5,
-                },
-                {
-                    username: "Lê Huy",
-                    avatar: "https://via.placeholder.com/50",
-                    timestamp: "6 tháng trước",
-                    text: "Thời đó, việc đổi từ tiền đồng sang tiền bạc có nhiều biến động theo các triều đại...",
-                    likes: 29,
-                    replies: 3,
-                },
-            ],
-
-            tags: ["Action", "Adventure", "Comedy", "Drama"],
-
-            stories: [
-                {
-                    title: "Thần Sấm Trở Lại",
-                    image: new URL("../../assets/images/ranking/top1.png", import.meta.url).href,
-                    longTitle: false,
-                },
-                {
-                    title: "Nơi Cuối Con Đường",
-                    image: new URL("../../assets/images/ranking/top2.png", import.meta.url).href,
-                    longTitle: false,
-                },
-                {
-                    title: "Cuộc Đời Kỳ Diệu của Cậu Bé Bé Bỏng",
-                    image: new URL("../../assets/images/ranking/top3s.png", import.meta.url).href,
-                    longTitle: true,
-                },
-                {
-                    title: "Hồi Sinh",
-                    image: new URL("../../assets/images/ranking/top4.png", import.meta.url).href,
-                    longTitle: false,
-                },
-                {
-                    title: "Bí Mật Thành Cổ",
-                    image: new URL("../../assets/images/ranking/top5.png", import.meta.url).href,
-                    longTitle: false,
-                },
-                {
-                    title: "Người Bạn Khác Giới",
-                    image: new URL("../../assets/images/ranking/top6.png", import.meta.url).href,
-                    longTitle: false,
-                },
-                {
-                    title: "Ký Ức Về Mùa Hè Năm Ấy",
-                    image: new URL("../../assets/images/ranking/top7.png", import.meta.url).href,
-                    longTitle: false,
-                },
-                {
-                    title: "Thành Phố Dưới Biển Sâu",
-                    image: new URL("../../assets/images/ranking/top8.png", import.meta.url).href,
-                    longTitle: false,
-                },
-                {
-                    title: "Hành Trình Của Người Hùng Nhỏ B",
-                    image: new URL("../../assets/images/ranking/top9.png", import.meta.url).href,
-                    longTitle: true,
-                },
-            ],
-        };
-    },
-
-    computed: {
-        // novelID() {
-        //     return this.$route.params.novelID; // Truyền tham số 'novel' từ route.params
-        // },
-
-        // novel() {
-        //     return this.$store.state.currentNovel;
-        // },
-
-        formatedUpdateDate() {
-            if (!this.novel || !this.novel.updated) return "Not found novel";
-
-            const date = new Date(this.novel.updated);
-            if (isNaN(date.getTime())) return "Date is not valid";
-
-            return format(date, 'yyyy-MM-dd HH:mm');
-        },
-
-
-        filteredChapters() {
-            // Áp dụng bộ lọc
-            if (this.selectedFilter === "newest") {
-                return [...this.chapters].sort((a, b) => new Date(b.date) - new Date(a.date));
-            } else if (this.selectedFilter === "oldest") {
-                return [...this.chapters].sort((a, b) => new Date(a.date) - new Date(b.date));
-            } else if (this.selectedFilter === "most-viewed") {
-                return [...this.chapters].sort((a, b) => b.views - a.views);
-            }
-            return this.chapters; // Hiển thị tất cả
-        },
-    },
-
-    methods: {
-        applyFilter() {
-            console.log(`Đã chọn bộ lọc: ${this.selectedFilter}`);
-        },
-
-        goToChapter(chapNumber) {
-            // Điều hướng đến trang đọc chương
-            const chapNumberOnly = chapNumber.replace(/\D/g, "");
-            this.$router.push(`/reading/chapter/${chapNumberOnly}`);
-        },
-
-
-        async fetchGenreById() {
-            try {
-
-                if (!this.novel || !this.novel.genreId || this.novel.genreList.length === 0) {
-                    console.log("No genre found")
-                }
-
-                const promises = this.novel.genreList.map(id => getGenreById(id));
-                const responses = await Promise.all(promises);
-
-                this.genres = responses.map(response => response.payload.name);
-
-                // console.log("Fetch all genres by ID: ", response.payload);
-
-            } catch (error) {
-                console.log("Get genre failed: ", error);
-            }
-        },
-
-        async fetchNovelById() {
-            try {
-                if (!this.novelID) {
-                    console.log("No novel found")
-                }
-
-                console.log("Fetch novel by ID: ", this.novelID);
-                const res = await getNovelById(this.novelID);
-                console.log("Fetch novel by ID: ", res.payload);
-                this.novel = res.payload;
-
-
-            } catch (error) {
-                console.log("Get novel failed: ", error);
-            }
-        },
-
-        async fetchAuthorOfNovel() {
-            try {
-                if(!this.novel || !this.novel.authorId) {
-                    console.log("No author found")
-                }
-
-                const res = await getAuthorById(this.novel.authorId);
-                this.author = res.payload.name;
-
-            } catch (error) {
-                console.log("Get author failed: ", error);
-            }
-        },
-
-
-
-    },
-
-    async mounted() {
-        console.log("Novel ID: ", this.novelID);
-        await this.fetchNovelById();
-        this.fetchGenreById();
-    },
-};
-</script>
-
 <style scoped>
 /* Custom styles for further customization if needed */
 .bg-orange-cus {
@@ -499,6 +495,13 @@ export default {
     width: 300px;
     height: 400px;
 }
+
+.fixed-size {
+    width: 300px;
+    height: 400px;
+    object-fit: cover;
+}
+
 
 @media screen and (max-width: 768px) {
     .custom-size {
