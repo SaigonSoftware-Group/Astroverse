@@ -25,6 +25,7 @@ public class NovelBaseDTO {
     private String source;
     private Integer wordCount;
     private Integer chapterCount;
+    private List<String> chapterList;
     private List<String> genreList;
     private List<String> tagList;
     private String language;

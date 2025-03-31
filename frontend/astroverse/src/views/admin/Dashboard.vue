@@ -1,7 +1,7 @@
 <script lang="ts">
 import { defineComponent, ref } from 'vue';
 import DashboardLayout from '../../components/layout/DashboardLayout.vue';
-
+import { getNovels } from "../../services/contentService";
 export default defineComponent({
   name: 'DashboardView',
   components: {
@@ -15,7 +15,20 @@ export default defineComponent({
       recentActivities,
       recentReports
     };
-  }
+  },
+  data() {
+    return {
+      novels: [],
+    };
+  },
+  methods: {
+    // Define any methods you need here
+  },
+
+  mounted() {
+    // Fetch data or perform any setup when the component is mounted
+    
+  },
 });
 </script>
 
@@ -30,7 +43,7 @@ export default defineComponent({
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <div class="bg-white rounded-lg shadow p-6 flex flex-col">
           <div class="text-gray-500 mb-2">Tổng số truyện</div>
-          <div class="text-2xl font-bold">3,567</div>
+          <div class="text-2xl font-bold">{{ novels.length }}</div>
           <div class="mt-2 text-sm text-green-600">+2.5% so với tuần trước</div>
         </div>
         

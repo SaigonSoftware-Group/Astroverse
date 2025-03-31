@@ -67,7 +67,7 @@
                 <!-- Card -->
                 <div class="container mx-auto px-2">
                     <!-- Grid layout cho các thẻ truyện -->
-                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
+                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3">
                         <!-- novelCard -->
                         <router-link v-for="novel in paginatedNovels(this.numberOfItemsInRecLst, this.curPageOfRecLst)"
                             :key="novel.novelId" :to="{ name: 'ReviewPage', params: { novelID: novel.id } }"
@@ -181,9 +181,10 @@ import YStoryCard from "../../components/storycard/YStoryCard.vue";
 import XStoryCard from "../../components/storycard/XStoryCard.vue";
 import { mapGetters, mapActions } from "vuex";
 
-import { getNovels } from "../../services/contentService";
+import NovelMixin from "../../mixins/NovelMixin";
 
 export default {
+    mixins: [NovelMixin],
     components: {
         Navbar,
         Header,
@@ -203,8 +204,6 @@ export default {
                 "https://r4.wallpaperflare.com/wallpaper/337/871/597/naruto-shippuuden-anime-uzumaki-naruto-uchiha-sasuke-wallpaper-db96bc1db3214f591524cb392d6c0c70.jpg",
                 "https://r4.wallpaperflare.com/wallpaper/590/506/446/dragon-ball-son-goku-ultra-instict-multiple-display-wallpaper-e1b47abae09e9572a0f2c344deae50bd.jpg",
             ],
-
-            novels: [],
 
             viewRankingNovels: this.typeRankingNovels('views'),
             likeRankingNovels: this.typeRankingNovels('likes'),
@@ -272,25 +271,6 @@ export default {
             console.log(`Sorted ${type}: `, sorted);
         },
 
-        async getNovels() {
-            try {
-                const response = await getNovels();
-                console.log("Fetch all novels is successfully", response);
-                this.novels = response.payload;
-                console.log("novels:", this.novels);
-
-
-                this.sortNovelsBy('views');
-                this.sortNovelsBy('likes');
-                this.sortNovelsBy('follows');
-                this.sortNovelsBy('recommends');
-
-
-            } catch (error) {
-                console.error("Get list Novel failed:", error);
-            }
-        },
-
         updateNumberOfItemsInRecLst() {
             if (window.innerWidth >= 1024 && window.innerWidth < 1280) {
                 this.numberOfItemsInRecLst = 8;
@@ -356,13 +336,13 @@ export default {
     },
     // Lifecycle hook
     mounted() {
-        this.getNovels();
+        this.fetchNovels();
         this.updateNumberOfItemsInRecLst();
         window.addEventListener("resize", this.updateNumberOfItemsInRecLst);
 
         setInterval(() => {
             this.nextSlide();
-            // this.getNovels();
+            this.fetchNovels();
         }, 5000);
     },
     beforeDestroy() {

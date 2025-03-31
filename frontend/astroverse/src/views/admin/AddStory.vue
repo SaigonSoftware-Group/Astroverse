@@ -1,0 +1,529 @@
+<script>
+import { reactive } from 'vue';
+import { useRouter } from 'vue-router';
+import { Card, CardContent } from '../../components/ui/card';
+import { Button } from '../../components/ui/button';
+import { Input } from '../../components/ui/input';
+import { Label } from '../../components/ui/label';
+import { Textarea } from '../../components/ui/textarea';
+import { ArrowLeft, Save } from 'lucide-vue-next';
+import { createNovel, createGenre, getAllGenres, deleteGenreById } from '../../services/contentService';
+import { useToast } from '../../components/ui/toast/use-toast';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '../../components/ui/alert';
+export default {
+  components: {
+    Card,
+    CardContent,
+    Button,
+    Input,
+    Label,
+    Textarea,
+    ArrowLeft,
+    Save,
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+  },
+  data() {
+    return {
+      formData: reactive({
+        title: '',
+        altTitle: '',
+        description: '',
+        source: '',
+        wordCount: 0,
+        chapterCount: 0,
+        genreList: [],
+        tagList: [],
+        language: 'English',
+        status: '',
+        targetAudience: '',
+        publisher: '',
+        coverArt: '',
+        publicationDate: '',
+        authorId: '',
+      }),
+
+      genres: [],
+
+      // Modal & input genre
+      showAddGenreModal: false,
+      showEditGenreModal: false,
+      openDeleteGenreDialog: false,
+
+      newGenre: {
+        name: '',
+        description: '',
+      },
+
+      //
+
+
+      router: useRouter(),
+      toast: useToast().toast,
+
+
+    };
+  },
+  methods: {
+
+    async fetchGenres() {
+      try {
+        const response = await getAllGenres();
+        this.genres = response.payload;
+        console.log('Fetched genres:', this.genres); // Debugging line
+
+      } catch (error) {
+        console.error('Error fetching genres:', error);
+        this.toast({
+          title: 'Lỗi',
+          description: 'Không thể tải danh sách thể loại. Vui lòng thử lại sau.',
+          variant: 'destructive',
+        });
+      }
+    },
+
+    confirmDeleteGenre(genre) {
+      this.genreToDelete = genre;
+      this.openDeleteGenreDialog = true;
+    },
+    async deleteGenre() {
+      await deleteGenreById(this.genreToDelete.id);
+
+      this.toast({
+        title: 'Thành công',
+        description: `Đã xóa thể loại "${this.genreToDelete.name}"`,
+      });
+      // Cập nhật danh sách genres sau khi xóa
+      this.genres = this.genres.filter(g => g.id !== this.genreToDelete.id);
+      this.openDeleteGenreDialog = false;
+    },
+    startEditGenre(genre) {
+      this.editingGenreId = genre.id;
+      this.editedGenreName = genre.name;
+    },
+    async confirmEditGenre(genre) {
+      genre.name = this.editedGenreName;
+      await updateGenre(genre); // giả định bạn có API này
+      this.editingGenreId = null;
+    },
+    cancelEdit() {
+      this.editingGenreId = null;
+      this.editedGenreName = '';
+    },
+
+
+    handleGenreChange(genre) {
+      const index = this.formData.genreList.indexOf(genre);
+      if (index === -1) {
+        this.formData.genreList.push(genre); // Thêm thể loại nếu chưa có
+      } else {
+        this.formData.genreList.splice(index, 1); // Xóa thể loại nếu đã có
+      }
+    },
+
+    async submitNewGenre() {
+      if (this.newGenre.name.trim() === '') {
+        this.toast({
+          title: 'Lỗi',
+          description: 'Vui lòng nhập tên thể loại mới',
+          variant: 'destructive',
+        });
+        return;
+      }
+
+      try {
+        const genreData = {
+          name: this.newGenre.name,
+          description: this.newGenre.description,
+        };
+
+        const response = await createGenre(genreData); // Gọi API để tạo thể loại mới
+        if (response.status === 201) {
+          this.genres.push(response.data); // Thêm thể loại mới vào danh sách genres
+          this.toast({
+            title: 'Thành công',
+            description: 'Thể loại đã được thêm thành công',
+          });
+
+          await this.fetchGenres(); // Cập nhật danh sách thể loại sau khi thêm mới
+        } else {
+          this.toast({
+            title: 'Lỗi',
+            description: 'Không thể thêm thể loại. Vui lòng thử lại sau.',
+            variant: 'destructive',
+          });
+        }
+
+        // Reset
+        this.newGenre.name = '';
+        this.newGenre.description = '';
+        this.showAddGenreModal = false;
+
+      } catch (error) {
+        console.error('Error adding new genre:', error);
+        this.toast({
+          title: 'Lỗi',
+          description: 'Không thể thêm thể loại. Vui lòng thử lại sau.',
+          variant: 'destructive',
+        });
+
+      }
+    },
+
+
+    handleInputChange(event) {
+      const target = event.target;
+      this.formData[target.name] = target.value;
+    },
+    handleNumberInputChange(event) {
+      const target = event.target;
+      this.formData[target.name] = parseInt(target.value, 10) || 0;
+    },
+
+
+    async handleSubmit(event) {
+      event.preventDefault();
+
+      // Basic validation
+      if (!this.formData.title || !this.formData.description || !this.formData.authorId) {
+        this.toast({
+          title: 'Lỗi',
+          description: 'Vui lòng điền đầy đủ thông tin bắt buộc',
+          variant: 'destructive',
+        });
+        return;
+      }
+
+      try {
+        // Convert genreList and tagList to arrays
+        // this.formData.genreList = this.formData.genreList.split(',').map((item) => item.trim());
+        // this.formData.tagList = this.formData.tagList.split(',').map((item) => item.trim());
+
+        console.log('Form data before submission:', this.formData); // Debugging line
+
+
+        const response = await createNovel(this.formData); // Gọi API để tạo truyện
+
+        if (response.status === 201) {
+          this.toast({
+            title: 'Thành công',
+            description: 'Truyện đã được thêm thành công',
+          });
+
+          this.$router.push('/admin/StoriesManagement');
+        }
+
+      } catch (error) {
+        this.toast({
+          title: 'Lỗi',
+          description: 'Không thể thêm truyện. Vui lòng thử lại sau.',
+          variant: 'destructive',
+        });
+      }
+    },
+  },
+
+  mounted() {
+    this.fetchGenres(); // Fetch genres when the component is mounted
+  },
+};
+</script>
+
+<template>
+  <div class="space-y-6 animate-fadeIn">
+    <div class="flex items-center gap-4">
+      <Button variant="outline" size="icon" @click="router.push('/admin/StoriesManagement')">
+        <ArrowLeft :size="16" />
+      </Button>
+      <div>
+        <h1 class="text-3xl font-bold tracking-tight">Quản lý Truyện</h1>
+        <p class="text-muted-foreground">Thêm truyện mới</p>
+      </div>
+    </div>
+
+    <Card>
+      <CardContent class="p-6">
+        <form @submit="handleSubmit" class="space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-4">
+              <div>
+                <Label for="title">Tiêu đề</Label>
+                <Input id="title" name="title" placeholder="Nhập tiêu đề truyện" v-model="formData.title"
+                  @input="handleInputChange" required />
+              </div>
+
+              <div>
+                <Label for="altTitle">Tiêu đề thay thế</Label>
+                <Input id="altTitle" name="altTitle" placeholder="Nhập tiêu đề thay thế" v-model="formData.altTitle"
+                  @input="handleInputChange" />
+              </div>
+
+              <div>
+                <Label for="description">Mô tả</Label>
+                <Textarea id="description" name="description" placeholder="Nhập mô tả chi tiết về truyện"
+                  v-model="formData.description" @input="handleInputChange" rows="4" required />
+              </div>
+
+              <div>
+                <Label for="source">Nguồn</Label>
+                <Input id="source" name="source" placeholder="Nhập nguồn truyện" v-model="formData.source"
+                  @input="handleInputChange" />
+              </div>
+
+              <!-- <div>
+                <Label for="wordCount">Số từ</Label>
+                <Input id="wordCount" name="wordCount" type="number" placeholder="Nhập số từ"
+                  v-model="formData.wordCount" @input="handleNumberInputChange" />
+              </div> -->
+
+              <div>
+                <Label for="chapterCount">Số chương</Label>
+                <Input id="chapterCount" name="chapterCount" type="number" placeholder="Nhập số chương"
+                  v-model="formData.chapterCount" @input="handleNumberInputChange" />
+              </div>
+
+
+              <!-- Thể loại -->
+              <div class="mb-6">
+                <Label>Thể loại</Label>
+
+                <!-- Danh sách checkbox chọn thể loại -->
+                <div class="grid grid-cols-2 gap-2 mt-2">
+                  <label v-for="genre in genres" :key="genre.id" class="flex items-center gap-2">
+                    <input type="checkbox" :value="genre.name" v-model="formData.genreList"
+                      class="accent-blue-600 w-4 h-4" />
+                    <span class="text-sm">{{ genre.name }}</span>
+                  </label>
+                </div>
+
+                <!-- Nút Thêm và Chỉnh sửa -->
+                <div class="flex justify-end mt-4 gap-2">
+                  <button @click="showEditGenreModal = true"
+                    class="px-4 py-2 bg-yellow-500 text-white rounded-md hover:bg-yellow-600">
+                    Chỉnh sửa
+                  </button>
+                  <button @click="showAddGenreModal = true"
+                    class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
+                    + Thêm thể loại
+                  </button>
+                </div>
+
+                <!-- Modal Thêm Thể loại -->
+                <transition name="fade">
+                  <div v-if="showAddGenreModal"
+                    class="fixed inset-0 bg-black bg-opacity-40 z-40 flex items-center justify-center">
+                    <div class="bg-white rounded-lg shadow-xl w-full max-w-md p-6 z-50">
+                      <h3 class="text-xl font-semibold mb-4 text-center">Thêm thể loại mới</h3>
+
+                      <label class="block text-sm font-medium mb-1">Tên thể loại</label>
+                      <input v-model="newGenre.name" type="text" placeholder="Nhập tên thể loại"
+                        class="w-full p-2 border border-gray-300 rounded mb-3" />
+
+                      <label class="block text-sm font-medium mb-1">Mô tả</label>
+                      <textarea v-model="newGenre.description" rows="3" placeholder="Mô tả thể loại"
+                        class="w-full p-2 border border-gray-300 rounded mb-4"></textarea>
+
+                      <div class="flex justify-end gap-2">
+                        <button @click="showAddGenreModal = false"
+                          class="px-3 py-1 bg-gray-400 text-white rounded hover:bg-gray-500">
+                          Hủy
+                        </button>
+                        <button @click="submitNewGenre"
+                          class="px-3 py-1 bg-green-600 text-white rounded hover:bg-green-700">
+                          Lưu
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </transition>
+              </div>
+
+              <!-- Modal Chỉnh sửa Thể loại -->
+              <transition name="fade">
+                <div v-if="showEditGenreModal"
+                  class="fixed inset-0 bg-black bg-opacity-40 z-40 flex items-center justify-center">
+                  <div class="bg-white rounded-lg shadow-xl w-full max-w-md p-6 z-50">
+                    <h3 class="text-xl font-semibold mb-4 text-center">Chỉnh sửa thể loại</h3>
+
+                    <!-- Thêm cuộn dọc cho danh sách -->
+                    <div class="max-h-96 overflow-y-auto">
+                      <ul class="space-y-4">
+                        <li v-for="genre in genres" :key="genre.id" class="flex items-center justify-between">
+                          <input v-model="genre.name" type="text" class="w-2/3 p-2 border border-gray-300 rounded" />
+                          <div class="flex gap-2">
+                            <button @click="confirmDeleteGenre(genre)"
+                              class="px-3 py-1 bg-red-500 text-white rounded hover:bg-red-600">
+                              Xóa
+                            </button>
+                            <button @click="confirmEditGenre(genre)"
+                              class="px-3 py-1 mr-2 bg-green-500 text-white rounded hover:bg-green-600">
+                              Lưu
+                            </button>
+                          </div>
+                        </li>
+                      </ul>
+                    </div>
+
+                    <div class="flex justify-end mt-4">
+                      <button @click="showEditGenreModal = false"
+                        class="px-3 py-1 bg-gray-400 text-white rounded hover:bg-gray-500">
+                        Đóng
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </transition>
+
+              <!-- Pop-up xác nhận xóa -->
+              <AlertDialog :open="openDeleteGenreDialog" @update:open="openDeleteGenreDialog = $event">
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Xác nhận xóa thể loại</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Bạn có chắc chắn muốn xóa thể loại "{{ genreToDelete?.name }}"? Hành động này không thể hoàn tác.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel @click="openDeleteGenreDialog = false">Hủy</AlertDialogCancel>
+                    <AlertDialogAction class="bg-red-600 hover:bg-red-700" @click="deleteGenre">
+                      Xác nhận xóa
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+
+            </div>
+
+            <div class="space-y-4">
+
+
+              <!-- <div>
+                <Label for="tagList">Tags (phân cách bằng dấu phẩy)</Label>
+                <Input id="tagList" name="tagList" placeholder="Nhập danh sách tags" v-model="formData.tagList"
+                  @input="handleInputChange" />
+              </div> -->
+
+              <!-- <div>
+                <Label for="language">Ngôn ngữ</Label>
+                <Input id="language" name="language" placeholder="Nhập ngôn ngữ" v-model="formData.language"
+                  @input="handleInputChange" />
+              </div> -->
+
+              <div>
+                <Label for="status">Trạng thái</Label>
+                <select id="status" name="status" v-model="formData.status" @change="handleInputChange"
+                  class="border border-gray-300 rounded-md p-2 w-full focus:outline-none focus:ring focus:ring-blue-400">
+                  <option disabled value="">-- Chọn trạng thái --</option>
+                  <option value="Ongoing">Ongoing</option>
+                  <option value="Completed">Completed</option>
+                </select>
+              </div>
+
+
+              <div>
+                <Label for="targetAudience">Đối tượng</Label>
+                <select id="targetAudience" name="targetAudience" v-model="formData.targetAudience"
+                  @change="handleInputChange"
+                  class="border border-gray-300 rounded-md p-2 w-full focus:outline-none focus:ring focus:ring-blue-400">
+                  <option disabled value="">-- Chọn đối tượng --</option>
+                  <option value="18+">18+</option>
+                  <option value="16+">16+</option>
+                </select>
+              </div>
+
+              <div>
+                <Label for="publisher">Nhà xuất bản</Label>
+                <Input id="publisher" name="publisher" placeholder="Nhập nhà xuất bản" v-model="formData.publisher"
+                  @input="handleInputChange" />
+              </div>
+
+              <div>
+                <Label for="coverArt">Ảnh bìa (URL)</Label>
+                <Input id="coverArt" name="coverArt" placeholder="Nhập URL ảnh bìa" v-model="formData.coverArt"
+                  @input="handleInputChange" />
+              </div>
+
+              <div>
+                <Label for="publicationDate">Ngày xuất bản</Label>
+                <Input id="publicationDate" name="publicationDate" type="date" v-model="formData.publicationDate"
+                  @input="handleInputChange" />
+              </div>
+
+              <div>
+                <Label for="authorId">ID Tác giả</Label>
+                <Input id="authorId" name="authorId" placeholder="Nhập ID tác giả" v-model="formData.authorId"
+                  @input="handleInputChange" required />
+              </div>
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-4">
+            <Button type="button" variant="outline" @click="router.push('/admin/StoriesManagement')">
+              Hủy
+            </Button>
+            <Button type="submit" class="bg-green-500 hover:bg-green-600 gap-2">
+              <Save :size="16" />
+              Lưu
+            </Button>
+          </div>
+        </form>
+      </CardContent>
+    </Card>
+  </div>
+</template>
+
+<style scoped>
+.animate-fadeIn {
+  animation: fadeIn 0.5s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* Giới hạn chiều cao của modal */
+.max-h-96 {
+  max-height: 24rem;
+  /* Tương đương 384px */
+  overflow-y: auto;
+  /* Thêm cuộn dọc */
+}
+
+/* Tùy chỉnh thanh cuộn (nếu cần) */
+.max-h-96::-webkit-scrollbar {
+
+  width: 8px;
+}
+
+.max-h-96::-webkit-scrollbar-thumb {
+  background-color: #cbd5e0;
+  /* Màu thanh cuộn */
+  border-radius: 4px;
+}
+
+.max-h-96::-webkit-scrollbar-thumb:hover {
+  background-color: #a0aec0;
+  /* Màu khi hover */
+}
+</style>

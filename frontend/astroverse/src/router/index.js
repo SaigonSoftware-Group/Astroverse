@@ -16,6 +16,7 @@ import AccountPage from "../components/user/AccountPage.vue";
 import UserProfile from "../components/user/UserProfile.vue";
 import AdminDashboard from "../views/admin/Dashboard.vue";
 import StoriesManagement from "../views/admin/StoriesManagement.vue";
+import addStory from "../views/admin/AddStory.vue";
 import StoryDetail from "../views/admin/StoryDetail.vue";
 import AppAdmin from "../AppAdmin.vue"; // Import AppAdmin.vue
 import UserManagement from "../views/admin/UserManagement.vue";
@@ -32,64 +33,72 @@ import EditVoucher from "../views/admin/EditVoucher.vue";
 import NotificationManagement from "../views/admin/NotificationManagement.vue";
 import SystemSettings from "../views/admin/SystemSettings.vue";
 import NotFound from "../views/admin/NotFound.vue";
+import { add } from "date-fns";
 
 const routes = [
-    {
-        path: "/",
-        redirect: "/home",
-    },
-    {
-        path: "/login",
-        name: "login",
-        component: LoginPage,
-    },
-    {
-        path: "/",
-        component: ContentPageTemplate,
-        children: [
-            { path: "writing", name: "writing", component: WritingPage },
-            { path: "accountold", name: "accountold", component: ProfilePage },
-            { path: "account", name: "account", component: AccountPage },
-            { path: "home", name: "home", component: HomePage },
-            { path: "profile", name: "profile", component: UserProfile},
-            { path: "history", name: "history", component: HistoryPage },
-            { path: "reading/chapter/:chapterID", name: "chapter", component: ReadingPage },
-            { path: "review/:bookID", name: "ReviewPage", component: ReviewPage, props: true },
-            {
-              path: "ranking/:rankingType",
-              name: "RatingPage",
-              component: RatingPage, // RatingPage đóng vai trò là template
-              props: true,
-            },
-            // Remove admin routes from here
-        ],
-    },
-    // Add new admin route group
-    {
-        path: "/admin",
-        component: AppAdmin, // Use AppAdmin.vue as the parent component
-        children: [
-            { path: "Dashboard", name: "adminDashboard", component: AdminDashboard },
-            // { path: "reports", name: "adminReports", component: ReportsManagement },
-            { path: "StoriesManagement", name: "adminStories", component: StoriesManagement },
-            { path: "StoriesManagement/:id", name: "adminStoryDetail", component: StoryDetail, props: true },
-            { path: "UserManagement", name: "adminUsers", component: UserManagement },
-            { path: "UserManagement/:id", name: "adminUserDetail", component: UserDetail, props: true },
-            { path: "UserManagement/edit/:id", name: "adminEditUser", component: EditUser, props: true },
-            { path: "StoriesMod", name: "adminStoriesMod", component: StoriesMod },
-            { path: "StoriesMod/:id", name: "adminStoryModDetail", component: StoryModDetail, props: true },
-            { path: "StoriesMod/:id/:chapterId", name: "adminStoryChapterView", component: StoryChapterView, props: true },
-            { path: "TransactionManagement", name: "adminTransactions", component: TransactionManagement },
-            { path: "ReportsManagement", name: "adminReports", component: ReportsManagement },
-            { path: "VoucherManagement", name: "adminVouchers", component: VoucherManagement },
-            { path: "VoucherManagement/add", name: "adminAddVoucher", component: AddVoucher },
-            { path: "VoucherManagement/edit/:id", name: "adminEditVoucher", component: EditVoucher, props: true },
-            { path: "NotificationManagement", name: "adminNotifications", component: NotificationManagement },
-            { path: "SystemSettings", name: "adminSettings", component: SystemSettings },
-            { path: "/:pathMatch(.*)*", name: "adminNotFound", component: NotFound },
-            // Add other admin routes here
-        ],
-    },
+  {
+    path: "/",
+    redirect: "/home",
+  },
+  {
+    path: "/login",
+    name: "login",
+    component: LoginPage,
+  },
+  {
+    path: "/",
+    component: ContentPageTemplate,
+    children: [
+      { path: "writing", name: "writing", component: WritingPage },
+      { path: "accountold", name: "accountold", component: ProfilePage },
+      { path: "account", name: "account", component: AccountPage },
+      { path: "home", name: "home", component: HomePage },
+      { path: "profile", name: "profile", component: UserProfile },
+      { path: "history", name: "history", component: HistoryPage },
+      { path: "review/:novelID", name: "ReviewPage", component: ReviewPage, props: true },
+      { path: ":novelTitle/chapter-:chapterNumber/:chapterID", name: "ReadingPage", component: ReadingPage, props: true },
+      {
+        path: "ranking/:rankingType",
+        name: "RatingPage",
+        component: RatingPage, // RatingPage đóng vai trò là template
+        props: true,
+      },
+      // Remove admin routes from here
+    ],
+  },
+  // Add new admin route group
+  {
+    path: "/admin",
+    component: AppAdmin, // Use AppAdmin.vue as the parent component
+    children: [
+      { path: "Dashboard", name: "adminDashboard", component: AdminDashboard },
+      // { path: "reports", name: "adminReports", component: ReportsManagement },
+      { path: "StoriesManagement", name: "adminStories", component: StoriesManagement },
+      { path: "StoriesManagement/add", name: "adminAddStory", component: addStory },
+      { path: "StoriesManagement/:novelID", name: "adminStoryDetail", component: StoryDetail, props: true },
+
+      { path: "UserManagement", name: "adminUsers", component: UserManagement },
+      { path: "UserManagement/:id", name: "adminUserDetail", component: UserDetail, props: true },
+      { path: "UserManagement/edit/:id", name: "adminEditUser", component: EditUser, props: true },
+
+      { path: "StoriesMod", name: "adminStoriesMod", component: StoriesMod },
+      { path: "StoriesMod/:id", name: "adminStoryModDetail", component: StoryModDetail, props: true },
+      { path: "StoriesMod/:id/:chapterId", name: "adminStoryChapterView", component: StoryChapterView, props: true },
+
+      { path: "TransactionManagement", name: "adminTransactions", component: TransactionManagement },
+
+      { path: "ReportsManagement", name: "adminReports", component: ReportsManagement },
+
+      { path: "VoucherManagement", name: "adminVouchers", component: VoucherManagement },
+      { path: "VoucherManagement/add", name: "adminAddVoucher", component: AddVoucher },
+      { path: "VoucherManagement/edit/:id", name: "adminEditVoucher", component: EditVoucher, props: true },
+
+      { path: "NotificationManagement", name: "adminNotifications", component: NotificationManagement },
+      { path: "SystemSettings", name: "adminSettings", component: SystemSettings },
+      { path: "/:pathMatch(.*)*", name: "adminNotFound", component: NotFound },
+      // Add other admin routes here
+    ],
+  },
 ];
 
 const router = createRouter({

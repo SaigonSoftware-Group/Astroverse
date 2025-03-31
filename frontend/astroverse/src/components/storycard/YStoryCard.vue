@@ -40,7 +40,7 @@
             </svg>
             <span class="mr-2">{{ novel.totalViews }}</span>
 
-            <span class="mx-2">|</span>
+            <span class="">|</span>
 
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" class="size-5 m-1">
                 <path
@@ -77,7 +77,7 @@ export default {
 
         setInterval(() => {
             // this.fetchGenreById();
-        }, 5000) 
+        }, 5000)
     }
 };
 </script>
