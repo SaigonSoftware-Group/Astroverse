@@ -29,7 +29,9 @@ export const getGenreById = async (id) => {
 export const getChapterById = async (id) => {
   try {
     const response = await axios.get(`/chapter/${id}`);
-    console.log("Chapter response:", response.data); // Log the chapter response
+
+    // console.log("Chapter response:", response.data); // Log the chapter response
+    
     return response.data;
   } catch (error) {
     console.error("Error getting chapter by ID:", error);
