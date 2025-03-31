@@ -26,7 +26,7 @@ import jakarta.validation.Valid;
 @RestController
 @RequestMapping("/api/v1/auth")
 @SecurityRequirements
-@Tag(name = "Account Management", description = "API for managing Account")
+@Tag(name = "Authentication Operation", description = "API for Authentication Operation")
 public class AuthController {
 
         @Autowired

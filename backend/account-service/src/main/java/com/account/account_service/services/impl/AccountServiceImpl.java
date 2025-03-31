@@ -1,157 +1,264 @@
 package com.account.account_service.services.impl;
 
-import java.text.DateFormat;
-import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
-import java.util.logging.Logger;
-import java.util.stream.Collectors;
+import java.util.concurrent.CompletableFuture;
 
 import org.modelmapper.ModelMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import com.account.account_service.dtos.request.AccountCreateReqDTO;
-import com.account.account_service.dtos.request.AccountLoginReqDTO;
-import com.account.account_service.dtos.request.RefreshATReqDTO;
-import com.account.account_service.dtos.response.AccountCreateResDTO;
-import com.account.account_service.dtos.response.AccountLoginResDTO;
-import com.account.account_service.dtos.response.AccountResDTO;
+import com.account.account_service.dtos.request.AccountFullCreateReqDTO;
+import com.account.account_service.dtos.request.AccountFullUpdateReqDTO;
 import com.account.account_service.exceptions.business.DuplicateResourceException;
 import com.account.account_service.exceptions.business.ResourceNotFoundException;
-import com.account.account_service.grpc.client.JwtGeneratorClient;
 import com.account.account_service.models.AccountEntity;
 import com.account.account_service.repositories.AccountRepository;
-import com.account.account_service.repositories.RoleRepository;
 import com.account.account_service.services.AccountService;
-import com.account.account_service.services.JwtGeneratorService;
-import com.account.account_service.services.SequenceGeneratorServiceClient;
+import com.account.account_service.services.EmailService;
+import com.account.account_service.services.SequenceGeneratorService;
 import com.account.account_service.utils.HashUtil;
 
 @Service
 public class AccountServiceImpl implements AccountService {
-    private static final Logger LOGGER = Logger.getLogger(AccountServiceImpl.class.getName());
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(AccountServiceImpl.class);
 
     @Autowired
     private AccountRepository accountRepository;
 
     @Autowired
-    private RoleRepository roleRepository;
+    private SequenceGeneratorService sequenceGeneratorService;
 
     @Autowired
-    private SequenceGeneratorServiceClient sequenceGeneratorService;
-
-    @Autowired
-    private JwtGeneratorService jwtGeneratorService;
+    private EmailService emailService;
 
     @Autowired
     private ModelMapper modelMapper;
 
     @Override
-    public AccountCreateResDTO save(AccountCreateReqDTO accountDTO) {
-        LOGGER.info("Creating new account with username: " + accountDTO.getUsername());
-        AccountEntity accountEntity = accountDTO.toAccountEntity();
+    public <T> T save(AccountFullCreateReqDTO accountDTO, Class<T> responseType) {
+        LOGGER.info("Creating new account");
+
+        //
+        if (accountRepository.existsByUsername(accountDTO.getUsername())) {
+            throw new DuplicateResourceException(AccountEntity.class, "username", accountDTO.getUsername());
+        }
+        if (accountRepository.existsByEmail(accountDTO.getEmail())) {
+            throw new DuplicateResourceException(AccountEntity.class, "email", accountDTO.getEmail());
+        }
+        //
+        AccountEntity accountEntity = modelMapper.map(accountDTO, AccountEntity.class);
         accountEntity.setAccountId(sequenceGeneratorService.generateSequence("account"));
-        LOGGER.info("hashedPassword: " + accountEntity.getPassword());
+        // pwd will be generated randomly and send via email to user with email
+        accountEntity.setPassword(HashUtil.generateRandomPassword());
 
-        if (accountRepository.existsByUsername(accountEntity.getUsername())
-                || accountRepository.existsByEmail(accountEntity.getEmail())
-                || accountRepository.existsByAccountId(accountEntity.getAccountId())) {
-            throw new DuplicateResourceException(AccountEntity.class, "username", accountEntity.getUsername());
-        }
-
-        for (String roleId : accountEntity.getRoleIdList()) {
-            if (!roleRepository.existsByRoleId(roleId)) {
-                throw new ResourceNotFoundException("roleId not found: " + roleId);
+        // send email to user
+        CompletableFuture.runAsync(() -> {
+            try {
+                emailService.sendPasswordEmail(
+                        accountEntity.getEmail(),
+                        accountEntity.getUsername(),
+                        accountEntity.getPassword());
+            } catch (Exception e) {
+                LOGGER.error("Failed to send verification email: " + e.getMessage());
             }
+        });
+
+        //
+        AccountEntity accountRes = accountRepository.save(accountEntity);
+        return modelMapper.map(accountRes, responseType);
+    }
+
+    @Override
+    public <T> T update(AccountFullUpdateReqDTO accountDTO, Class<T> responseType) {
+        if (!accountRepository.existsByAccountId(accountDTO.getAccountId())) {
+            throw new ResourceNotFoundException("Account not found");
         }
+        if (!accountRepository.existsByUsername(accountDTO.getUsername())) {
+            throw new ResourceNotFoundException("Username not found");
+        }
+        if (!accountRepository.existsByEmail(accountDTO.getEmail())) {
+            throw new ResourceNotFoundException("Email not found");
+        }
+        // ! read the next red line
+        AccountEntity account = modelMapper.map(accountDTO, AccountEntity.class);
+        LOGGER.info("Updating account with ID: {}", account.getAccountId());
 
-        AccountEntity savedAccount = accountRepository.save(accountEntity);
-        return new AccountCreateResDTO(savedAccount);
+        AccountEntity accountRes = accountRepository.save(account);
+        return modelMapper.map(accountRes, responseType);
     }
 
     @Override
-    public AccountCreateResDTO update(String accountId, AccountCreateReqDTO accountDTO) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'update'");
+    public <T> Page<T> findAll(Pageable pageable, Class<T> responseType) {
+        LOGGER.info("Fetching all accounts");
+        try {
+            // ! iam pretty sure this will cause error because of modelMapper will not
+            // ! understand the context and how to convert btw DTO and Entity
+            Page<AccountEntity> accounts = accountRepository.findAll(pageable);
+
+            accounts.forEach(account -> {
+                LOGGER.info("Account before map: {}", account);
+            });
+
+            accounts.map(account -> modelMapper.map(account, responseType));
+
+            accounts.forEach(account -> {
+                LOGGER.info("Account after map: {}", account);
+            });
+
+            return accountRepository.findAll(pageable)
+                    .map(account -> modelMapper.map(account, responseType));
+        } catch (Exception e) {
+            LOGGER.error("Error fetching all accounts", e);
+            throw new ResourceNotFoundException("Failed to fetch all accounts");
+        }
     }
 
     @Override
-    public Page<AccountCreateResDTO> findAll(Pageable pageable) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'findAll'");
+    public <T> Page<T> findByUsernameContaining(String keyword, Pageable pageable, Class<T> responseType) {
+        LOGGER.info("Fetching accounts by username containing: {}", keyword);
+        try {
+            return accountRepository.findByUsernameContaining(keyword, pageable)
+                    .map(account -> modelMapper.map(account, responseType));
+        } catch (Exception e) {
+            LOGGER.error("Error fetching accounts by username containing: {}", keyword, e);
+            throw new ResourceNotFoundException("Failed to fetch accounts by username containing");
+        }
     }
 
     @Override
-    public Page<AccountCreateResDTO> findByUsernameContaining(String keyword, Pageable pageable) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'findByUsernameContaining'");
+    public <T> Page<T> findByEmailContaining(String keyword, Pageable pageable, Class<T> responseType) {
+        LOGGER.info("Fetching accounts by email containing: {}", keyword);
+        try {
+            return accountRepository.findByEmailContaining(keyword, pageable)
+                    .map(account -> modelMapper.map(account, responseType));
+        } catch (Exception e) {
+            LOGGER.error("Error fetching accounts by email containing: {}", keyword, e);
+            throw new ResourceNotFoundException("Failed to fetch accounts by email containing");
+        }
     }
 
     @Override
-    public Page<AccountCreateResDTO> findByEmailContaining(String keyword, Pageable pageable) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'findByEmailContaining'");
+    public <T> Page<T> findByCreatedBetween(java.sql.Date from, java.sql.Date to, Pageable pageable,
+            Class<T> responseType) {
+        LOGGER.info("Fetching accounts created between: {} and {}", from, to);
+        try {
+            return accountRepository.findByCreatedBetween(from, to, pageable)
+                    .map(account -> modelMapper.map(account, responseType));
+        } catch (Exception e) {
+            LOGGER.error("Error fetching accounts created between: {} and {}", from, to, e);
+            throw new ResourceNotFoundException("Failed to fetch accounts created between");
+        }
     }
 
     @Override
-    public Page<AccountCreateResDTO> findByCreatedBetween(String from, String to, Pageable pageable) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'findByCreatedBetween'");
+    public <T> Page<T> findByRoleIdListContaining(String roleId, Pageable pageable,
+            Class<T> responseType) {
+        LOGGER.info("Fetching accounts by role ID containing: {}", roleId);
+        try {
+            return accountRepository.findByRoleIdListContaining(roleId, pageable)
+                    .map(account -> modelMapper.map(account, responseType));
+        } catch (Exception e) {
+            LOGGER.error("Error fetching accounts by role ID containing: {}", roleId, e);
+            throw new ResourceNotFoundException("Failed to fetch accounts by role ID containing");
+        }
     }
 
     @Override
-    public Page<AccountCreateResDTO> findByRoleIdListContaining(String roleId, Pageable pageable) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'findByRoleIdListContaining'");
+    public <T> T findOneByAccountId(String accountId, Class<T> responseType) {
+        LOGGER.info("Fetching account by ID: {}", accountId);
+        try {
+            AccountEntity account = accountRepository.findOneByAccountId(accountId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Account not found"));
+            return modelMapper.map(account, responseType);
+        } catch (Exception e) {
+            LOGGER.error("Error fetching account by ID: {}", accountId, e);
+            throw new ResourceNotFoundException("Failed to fetch account by ID");
+        }
     }
 
     @Override
-    public AccountCreateResDTO findOneByAccountId(String accountId) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'findOneByAccountId'");
+    public <T> T findOneByUsername(String username, Class<T> responseType) {
+        LOGGER.info("Fetching account by username: {}", username);
+        try {
+            AccountEntity account = accountRepository.findOneByUsername(username)
+                    .orElseThrow(() -> new ResourceNotFoundException("Account not found"));
+            return modelMapper.map(account, responseType);
+        } catch (Exception e) {
+            LOGGER.error("Error fetching account by username: {}", username, e);
+            throw new ResourceNotFoundException("Failed to fetch account by username");
+        }
     }
 
     @Override
-    public <T> T findOneByUsername(String username, Class<T> responseTypeDTO) {
-        AccountEntity account = accountRepository.findOneByUsername(username)
-                .orElseThrow(() -> new ResourceNotFoundException("Account not found with username: " + username));
-
-        return modelMapper.map(account, responseTypeDTO);
-    }
-
-    @Override
-    public AccountCreateResDTO findOneByEmail(String email) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'findOneByEmail'");
+    public <T> T findOneByEmail(String email, Class<T> responseType) {
+        LOGGER.info("Fetching account by email: {}", email);
+        try {
+            AccountEntity account = accountRepository.findOneByEmail(email)
+                    .orElseThrow(() -> new ResourceNotFoundException("Account not found"));
+            return modelMapper.map(account, responseType);
+        } catch (Exception e) {
+            LOGGER.error("Error fetching account by email: {}", email, e);
+            throw new ResourceNotFoundException("Failed to fetch account by email");
+        }
     }
 
     @Override
     public boolean deleteByUsername(String username) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'deleteByUsername'");
+        LOGGER.info("Deleting account by username: {}", username);
+        try {
+            AccountEntity account = accountRepository.findOneByUsername(username)
+                    .orElseThrow(() -> new ResourceNotFoundException("Account not found"));
+            accountRepository.delete(account);
+            return true;
+        } catch (Exception e) {
+            LOGGER.error("Error deleting account by username: {}", username, e);
+            throw new ResourceNotFoundException("Failed to delete account by username");
+        }
     }
 
     @Override
     public boolean deleteByEmail(String email) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'deleteByEmail'");
+        LOGGER.info("Deleting account by email: {}", email);
+        try {
+            AccountEntity account = accountRepository.findOneByEmail(email)
+                    .orElseThrow(() -> new ResourceNotFoundException("Account not found"));
+            accountRepository.delete(account);
+            return true;
+        } catch (Exception e) {
+            LOGGER.error("Error deleting account by email: {}", email, e);
+            throw new ResourceNotFoundException("Failed to delete account by email");
+        }
     }
 
     @Override
     public boolean deleteByAccountId(String accountId) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'deleteByAccountId'");
+        LOGGER.info("Deleting account by ID: {}", accountId);
+        try {
+            AccountEntity account = accountRepository.findOneByAccountId(accountId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Account not found"));
+            accountRepository.delete(account);
+            return true;
+        } catch (Exception e) {
+            LOGGER.error("Error deleting account by ID: {}", accountId, e);
+            throw new ResourceNotFoundException("Failed to delete account by ID");
+        }
     }
 
     @Override
     public long deleteAll() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'deleteAll'");
+        LOGGER.info("Deleting all accounts");
+        try {
+            long current = accountRepository.count();
+            accountRepository.deleteAll();
+            return current - accountRepository.count();
+        } catch (Exception e) {
+            LOGGER.error("Error deleting all accounts", e);
+            throw new ResourceNotFoundException("Failed to delete all accounts");
+        }
     }
-
-    
-
 }

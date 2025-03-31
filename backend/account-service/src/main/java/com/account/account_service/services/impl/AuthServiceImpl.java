@@ -5,12 +5,12 @@ import java.util.Date;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.logging.Logger;
 
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import com.account.account_service.dtos.request.AccountCreateReqDTO;
 import com.account.account_service.dtos.request.AccountLoginReqDTO;
 import com.account.account_service.dtos.request.AccountLogoutReqDTO;
@@ -32,13 +32,13 @@ import com.account.account_service.repositories.RoleRepository;
 import com.account.account_service.services.AuthService;
 import com.account.account_service.services.EmailService;
 import com.account.account_service.services.JwtGeneratorService;
-import com.account.account_service.services.SequenceGeneratorServiceClient;
+import com.account.account_service.services.SequenceGeneratorService;
 import com.account.account_service.utils.HashUtil;
 
 @Service
 public class AuthServiceImpl implements AuthService {
 
-    private static final Logger LOGGER = Logger.getLogger(AccountServiceImpl.class.getName());
+    private static final Logger LOGGER = LoggerFactory.getLogger(AuthServiceImpl.class);
 
     @Autowired
     private AccountRepository accountRepository;
@@ -50,7 +50,7 @@ public class AuthServiceImpl implements AuthService {
     private TokenRepository tokenRepository;
 
     @Autowired
-    private SequenceGeneratorServiceClient sequenceGeneratorService;
+    private SequenceGeneratorService sequenceGeneratorService;
 
     @Autowired
     private JwtGeneratorService jwtGeneratorService;
@@ -98,7 +98,7 @@ public class AuthServiceImpl implements AuthService {
                         accountEntity.getUsername(),
                         verificationToken);
             } catch (Exception e) {
-                LOGGER.severe("Failed to send verification email: " + e.getMessage());
+                LOGGER.error("Failed to send verification email: " + e.getMessage());
             }
         });
 
@@ -269,7 +269,7 @@ public class AuthServiceImpl implements AuthService {
         try {
             emailService.sendPasswordResetEmail(email, email, verificationToken);
         } catch (Exception e) {
-            LOGGER.severe("Failed to send verification email: " + e.getMessage());
+            LOGGER.error("Failed to send verification email: " + e.getMessage());
             return false;
         }
         LOGGER.info("Sent reset password email to " + email);
