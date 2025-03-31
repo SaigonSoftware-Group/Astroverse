@@ -761,7 +761,7 @@ export default {
                       <TableCell class="font-medium">{{ chapter.title }}</TableCell>
                       <TableCell>{{ formatedDate(chapter.created) || 'N/A' }}</TableCell>
                       <TableCell>
-                        <Badge class="flex whitespace-nowrap" :variant="chapter.premium ? 'secondary' : 'default'">
+                        <Badge class="flex whitespace-nowrap w-fit" :variant="chapter.premium ? 'secondary' : 'default'">
                           {{ chapter.premium ? 'Premium' : 'Công khai' }}
                         </Badge>
                       </TableCell>
@@ -933,7 +933,7 @@ export default {
           <AlertDialogDescription>
             {{ actionTarget === 'story' ?
               `Bạn có chắc chắn muốn từ chối truyện "${story.title}"?` :
-              `Bạn có chắc chắn muốn từ chối chương "${currentChapter?.title}" này?` }}
+              `Bạn có chắc chắn muốn xoá chương "${currentChapter?.title}" này? Hành động này không thể hoàn tác.` }}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

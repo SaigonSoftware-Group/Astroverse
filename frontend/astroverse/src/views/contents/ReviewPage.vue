@@ -4,6 +4,7 @@ import { format } from 'date-fns';
 import { getNovelById, getGenreById } from '../../services/contentService';
 import DateFormatMixin  from '../../mixins/DateFormatMixin';
 import ChapterMixin from '../../mixins/ChapterMixin';
+
 export default {
     mixins: [DateFormatMixin, ChapterMixin],
     components: {
@@ -150,7 +151,10 @@ export default {
             // const chapNumberOnly = chapNumber.replace(/\D/g, "");
             // const novelTitle = this.removeVietnameseTones(this.novel.title);
             const novelTitle = this.novel.title;
-            console.log("Novel Title: ", novelTitle);
+            // console.log("Novel Title: ", novelTitle);
+
+            this.$store.dispatch("updateChapters", this.chapters);
+
             this.$router.push({ name: "ReadingPage", params: { novelTitle, chapterNumber, chapterID } });
         },
 
@@ -210,7 +214,9 @@ export default {
     },
 
     async mounted() {
+
         console.log("Novel ID: ", this.novelID);
+
         await this.fetchNovelById();
         this.fetchGenreById();
         await this.fetchChapterById(this.novel.chapterList);
