@@ -22,7 +22,7 @@ export default {
     },
     data() {
         return {
-            
+
             chapterData: {},
             chapterNumber: 0,
 
@@ -51,7 +51,7 @@ export default {
             return this.currentChapterIndex < this.chapters.length - 1 ? this.chapters[this.currentChapterIndex + 1].id : null;
         },
 
-    },  
+    },
 
     methods: {
         async fetchChapterById(chapterID) {
@@ -120,7 +120,8 @@ export default {
         <!-- Điều hướng chương -->
         <div class="flex m-auto w-4/5 items-center justify-between border border-black rounded-lg p-4">
             <!-- Nút "Trước" -->
-            <button v-show="chapterNumber !== 1" class="flex items-center space-x-2 text-black hover:text-blue-600"
+            <button :style="{ visibility: chapterNumber === 1 ? 'hidden' : 'visible' }"
+                class="flex items-center space-x-2 text-black hover:text-blue-600"
                 @click="$router.push({ name: 'ReadingPage', params: { novelTitle, chapterNumber: chapterNumber - 1, chapterID: previousChapterId } })">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
                     stroke="currentColor" class="w-6 h-6">
@@ -146,7 +147,7 @@ export default {
             </div>
 
             <!-- Nút "Sau" -->
-            <button v-show="chapterNumber < this.chapters.length"
+            <button :style="{ visibility: chapterNumber === this.chapters.length ? 'hidden' : 'visible' }"
                 class="flex items-center space-x-2 text-black hover:text-blue-600"
                 @click="$router.push({ name: 'ReadingPage', params: { novelTitle, chapterNumber: chapterNumber + 1, chapterID: nextChapterId } })">
                 <span class="font-semibold max-sm:hidden">CHƯƠNG SAU</span>
@@ -164,45 +165,6 @@ export default {
             </p>
         </div>
 
-        <!-- Điều hướng chương -->
-        <div class="flex m-auto w-4/5 items-center justify-between border border-black rounded-lg p-4">
-            <!-- Nút "Trước" -->
-            <button v-show="chapterNumber !== 1" class="flex items-center space-x-2 text-black hover:text-blue-600"
-                @click="$router.push({ name: 'ReadingPage', params: { novelTitle, chapterNumber: chapterNumber - 1,  chapterID: previousChapterId } })">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
-                    stroke="currentColor" class="w-6 h-6">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-                </svg>
-                <span class="font-semibold max-sm:hidden">CHƯƠNG TRƯỚC</span>
-            </button>
-
-            <!-- Báo cáo -->
-            <div class="flex flex-col items-center justify-center border-l border-r px-4 text-orange-500">
-                <i class="fa-sharp fa-solid fa-flag text-3xl mb-2"></i>
-                <p class="font-semibold max-lg:hidden">BÁO CÁO</p>
-            </div>
-            <!-- Yêu thích -->
-            <div class="flex flex-col items-center justify-center border-l border-r px-4 text-red-600">
-                <i class="fa-solid fa-heart text-3xl mb-2"></i>
-                <span class="font-semibold max-lg:hidden">YÊU THÍCH</span>
-            </div>
-            <!-- Ủng hộ -->
-            <div class="flex flex-col items-center justify-center border-l border-r px-4 text-amber-400">
-                <i class="fa-sharp fa-solid fa-circle-dollar-to-slot text-3xl mb-2"></i>
-                <span class="font-semibold max-lg:hidden">ỦNG HỘ</span>
-            </div>
-
-            <!-- Nút "Sau" -->
-            <button v-show="chapterNumber < this.chapters.length"
-                class="flex items-center space-x-2 text-black hover:text-blue-600"
-                @click="$router.push({ name: 'ReadingPage', params: { novelTitle, chapterNumber: chapterNumber + 1, chapterID: nextChapterId } })">
-                <span class="font-semibold max-sm:hidden">CHƯƠNG SAU</span>
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
-                    stroke="currentColor" class="w-6 h-6">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-                </svg>
-            </button>
-        </div>
 
         <!-- Recent Update Story Card -->
         <section class="main-content p-10">
