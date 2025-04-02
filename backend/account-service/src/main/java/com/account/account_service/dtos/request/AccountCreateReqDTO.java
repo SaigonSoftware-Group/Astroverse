@@ -40,17 +40,13 @@ public class AccountCreateReqDTO {
     @Schema(description = "Alias", example = "admin", required = true)
     private String alias;
 
-    @Schema(description = "Role ID list", example = "[\"ROL0001\"]", required = true)
-    @NotEmpty(message = "Role ID list is required")
-    private List<String> roleIdList;
-
     public AccountEntity toAccountEntity() {
         return AccountEntity.builder()
                 .username(username)
                 .password(HashUtil.hashPassword(password))
                 .email(email)
                 .alias(alias)
-                .roleIdList(roleIdList)
+                .roleIdList(List.of("ROL0002"))
                 .build();
     }
 }

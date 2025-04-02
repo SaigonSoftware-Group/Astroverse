@@ -12,6 +12,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 
 import com.account.account_service.enums.AccountLevel;
 import com.account.account_service.enums.AccountStatus;
+import com.account.account_service.enums.Gender;
 import com.account.account_service.models.dependence.BasicInfoEntity;
 import com.account.account_service.models.dependence.SettingEntity;
 import com.account.account_service.models.dependence.WalletEntity;
@@ -34,6 +35,9 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @Builder
 public class AccountEntity {
+    @Id
+    private String _id;
+
     @Indexed(unique = true)
     @Size(min = 10, max = 10)
     private String accountId;
@@ -52,6 +56,9 @@ public class AccountEntity {
     @NotNull
     @NotEmpty
     private String email;
+
+    @Builder.Default
+    private Gender gender = Gender.UNIDENTIFIED;
 
     @NotNull
     @NotEmpty

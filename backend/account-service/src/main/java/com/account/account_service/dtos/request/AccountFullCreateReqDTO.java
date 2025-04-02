@@ -4,6 +4,9 @@ import java.util.Date;
 import java.util.List;
 
 import com.account.account_service.annotations.Password;
+import com.account.account_service.enums.AccountLevel;
+import com.account.account_service.enums.AccountStatus;
+import com.account.account_service.enums.Gender;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -33,6 +36,12 @@ public class AccountFullCreateReqDTO {
     private Date birthDate;
     @NotNull(message = "Role ID list is required")
     private List<String> roleIdList;
+
+    private Gender gender;
+    @Builder.Default
+    private AccountStatus status = AccountStatus.ACTIVE;
+    @Builder.Default
+    private AccountLevel level = AccountLevel.VENUS;
 
     // basic info
     private String avatarPath;

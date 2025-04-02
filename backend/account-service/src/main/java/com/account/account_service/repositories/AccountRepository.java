@@ -39,9 +39,6 @@ public interface AccountRepository extends MongoRepository<AccountEntity, Object
     Page<AccountEntity> findAll(Pageable pageable);
 
     @Query(value = "{'accountId' : ?0}")
-    void save(String accountId, AccountEntity accountEntity);
-
-    @Query(value = "{'accountId' : ?0}")
     @Update("{ $push: { 'refreshTokenList': { $each: [?1], $slice: -5 } } }")
     void addRefreshToken(String accountId, String refreshToken);
 

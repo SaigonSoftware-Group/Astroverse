@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.account.account_service.enums.AccountLevel;
 import com.account.account_service.enums.AccountStatus;
+import com.account.account_service.enums.Gender;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -32,6 +33,8 @@ public class AccountFullCreateResDTO {
     private AccountStatus status;
     private AccountLevel level;
     private List<String> oldPasswordList;
+
+    private Gender gender;
 
     // basic info
     private String avatarPath;
