@@ -1,6 +1,8 @@
 package com.account.account_service.services.impl;
 
+import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
 import org.modelmapper.ModelMapper;
@@ -54,7 +56,8 @@ public class AccountServiceImpl implements AccountService {
         AccountEntity accountEntity = modelMapper.map(accountDTO, AccountEntity.class);
         accountEntity.setAccountId(sequenceGeneratorService.generateSequence("account"));
         // pwd will be generated randomly and send via email to user with email
-        accountEntity.setPassword(HashUtil.generateRandomPassword());
+        String rawPassword = HashUtil.generateRandomPassword();
+        accountEntity.setPassword(HashUtil.hashPassword(rawPassword));
 
         // send email to user
         CompletableFuture.runAsync(() -> {
@@ -62,7 +65,7 @@ public class AccountServiceImpl implements AccountService {
                 emailService.sendPasswordEmail(
                         accountEntity.getEmail(),
                         accountEntity.getUsername(),
-                        accountEntity.getPassword());
+                        rawPassword);
             } catch (Exception e) {
                 LOGGER.error("Failed to send verification email: " + e.getMessage());
             }
@@ -75,21 +78,33 @@ public class AccountServiceImpl implements AccountService {
 
     @Override
     public <T> T update(AccountFullUpdateReqDTO accountDTO, Class<T> responseType) {
-        if (!accountRepository.existsByAccountId(accountDTO.getAccountId())) {
-            throw new ResourceNotFoundException("Account not found");
-        }
-        if (!accountRepository.existsByUsername(accountDTO.getUsername())) {
-            throw new ResourceNotFoundException("Username not found");
-        }
-        if (!accountRepository.existsByEmail(accountDTO.getEmail())) {
-            throw new ResourceNotFoundException("Email not found");
-        }
-        // ! read the next red line
-        AccountEntity account = modelMapper.map(accountDTO, AccountEntity.class);
-        LOGGER.info("Updating account with ID: {}", account.getAccountId());
+        LOGGER.info("Updating account with ID: {}", accountDTO.getAccountId());
 
-        AccountEntity accountRes = accountRepository.save(account);
-        return modelMapper.map(accountRes, responseType);
+        // Get existing account
+        AccountEntity existingAccount = accountRepository.findOneByAccountId(accountDTO.getAccountId())
+                .orElseThrow(() -> new ResourceNotFoundException("Account not found"));
+
+        // Check uniqueness constraints, but only if values have changed
+        if (!existingAccount.getUsername().equals(accountDTO.getUsername()) &&
+                accountRepository.existsByUsername(accountDTO.getUsername())) {
+            throw new DuplicateResourceException(AccountEntity.class, "username", accountDTO.getUsername());
+        }
+
+        if (!existingAccount.getEmail().equals(accountDTO.getEmail()) &&
+                accountRepository.existsByEmail(accountDTO.getEmail())) {
+            throw new DuplicateResourceException(AccountEntity.class, "email", accountDTO.getEmail());
+        }
+
+        // Use ModelMapper to map properties from DTO to entity
+        modelMapper.map(accountDTO, existingAccount);
+
+        // Always update the timestamp
+        existingAccount.setUpdated(new Date());
+        existingAccount.setPassword(HashUtil.hashPassword(accountDTO.getPassword()));
+
+        // Save and return
+        AccountEntity saved = accountRepository.save(existingAccount);
+        return modelMapper.map(saved, responseType);
     }
 
     @Override

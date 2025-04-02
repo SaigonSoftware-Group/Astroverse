@@ -74,11 +74,6 @@ public class AuthServiceImpl implements AuthService {
             throw new DuplicateResourceException(AccountEntity.class, "username or email", accountDTO.toString());
         }
 
-        for (String roleId : accountEntity.getRoleIdList()) {
-            if (!roleRepository.existsByRoleId(roleId)) {
-                throw new ResourceNotFoundException("roleId not found: " + roleId);
-            }
-        }
         final long NOW = System.currentTimeMillis();
         final String verificationToken = UUID.randomUUID().toString().replace("-", "");
         tokenRepository.save(
@@ -144,7 +139,6 @@ public class AuthServiceImpl implements AuthService {
         if (account.getStatus() != AccountStatus.ACTIVE) {
             throw new AuthenticationException("Account is not active");
         }
-
         // Generate tokens
         List<String> roleIds = account.getRoleIdList();
         List<String> roleNameList = new ArrayList<String>();
