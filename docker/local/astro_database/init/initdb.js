@@ -1,7 +1,6 @@
 db = connect("mongodb://root:12345@localhost:27017");
 
 db = db.getSiblingDB("accountServiceDatabase");
-// // Create a collection named 'ticket'
 db.createCollection("role");
 
 // Insert documents into the 'ticket' collection
@@ -31,6 +30,16 @@ db.role.insertMany([
     _class: "com.account.account_service.models.RoleEntity",
   },
 ]);
+
+db.account.insertOne({
+  accountId: "ACC0000000",
+  email: "locle1907@gmail.com",
+  username: "locle1907",
+  password: "10000:6MrmruK0aRuwbkHBqv3p8w==:bs2v4zDF5+V7Ip+syyHqFkYQu/4M+Ry7VZTZJRFJDAwoKu+0YQj52n9CXeFlnMc77BU3UhcX6xbvdgEJq9s1Qg==",
+  alias: "Admin",
+  roleIdList: ["ROL0001"],
+  status: "ACTIVE",
+});
 
 db = db.getSiblingDB("ManagementDatabase");
 

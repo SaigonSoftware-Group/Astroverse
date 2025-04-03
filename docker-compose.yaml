@@ -33,7 +33,7 @@ services:
     env_file:
       - ./docker/${ENVIRONMENT}/${PROJECT_NAME}_database/.env
     ports:
-      - 28017:27017
+      - 27017:27017
     volumes:
       - mongodb_data:/data/db
       - ./docker/${ENVIRONMENT}/${PROJECT_NAME}_database/init/initdb.js:/docker-entrypoint-initdb.d/initdb.js
@@ -58,6 +58,9 @@ services:
       asv:
         condition: service_healthy
         restart: true
+      asv:
+        condition: service_healthy
+        restart: true
       # bsv:
       #   condition: service_healthy
       #   restart: true
@@ -65,6 +68,9 @@ services:
         condition: service_healthy
         restart: true
       # rsv:
+      #   condition: service_healthy
+      #   restart: true
+      # tsv:
       #   condition: service_healthy
       #   restart: true
       # tsv:
