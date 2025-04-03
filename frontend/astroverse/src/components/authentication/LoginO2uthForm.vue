@@ -11,7 +11,7 @@
         <!-- Centered content container -->
         <div class="w-11/12 mx-auto flex flex-col justify-center gap-4">
             <!-- Title -->
-            <h1 class="text-2xl font-bold mb-6">Đăng nhập vào YourApp</h1>
+            <h1 class="text-2xl font-bold mb-6">Đăng nhập vào AstroVerse</h1>
             <!-- Email Login -->
             <button @click="switchToNormalLogin" class="w-full py-3 bg-black text-white rounded-full hover:bg-gray-800">
                 Đăng nhập

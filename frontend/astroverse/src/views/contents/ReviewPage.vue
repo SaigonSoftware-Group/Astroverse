@@ -1,27 +1,29 @@
 <script>
 import PagePagination from "../../components/PagePagination.vue";
+import { format } from 'date-fns';
+import { getNovelById, getGenreById } from '../../services/contentService';
+import DateFormatMixin  from '../../mixins/DateFormatMixin';
+import ChapterMixin from '../../mixins/ChapterMixin';
 
 export default {
+    mixins: [DateFormatMixin, ChapterMixin],
     components: {
         PagePagination,
+    },
+    props: {
+        novelID: {
+            type: String,
+            // required: true
+        }
     },
 
     data() {
         return {
-            chapters: [
-                { id: 1, number: "Chương 101", time: "13 phút trước", name: "Chinh Phục Vương Triều Kiếm" },
-                { id: 2, number: "Chương 100", time: "13 phút trước", name: "Sức Mạnh Của Kẻ Sống Sót" },
-                { id: 3, number: "Chương 99", time: "13 phút trước", name: "Kiếm Sĩ Đơn Độc" },
-                { id: 4, number: "Chương 98", time: "14 phút trước", name: "Kẻ Sống Sót: Đường Tới Vương Quốc Kiếm" },
-                { id: 5, number: "Chương 97", time: "14 phút trước", name: "Đoạt Vương Quyền, Cầm Kiếm" },
-                { id: 6, number: "Chương 96", time: "14 phút trước", name: "Kiếm Và Máu: Đế Chế Hồi Sinh" },
-                { id: 7, number: "Chương 95", time: "15 phút trước", name: "Hành Trình Của Kẻ Sống Sót" },
-                { id: 8, number: "Chương 94", time: "15 phút trước", name: "Vương Quyền Kiếm Sĩ" },
-                { id: 9, number: "Chương 93", time: "16 phút trước", name: "Lãnh Địa Của Kẻ Sống Sót" },
-                { id: 10, number: "Chương 92", time: "17 phút trước", name: "Kiếm Thần: Sự Trở Lại Của Kẻ Sống Sót" },
-                { id: 11, number: "Chương 91", time: "17 phút trước", name: "Hồi Sinh Của Vị Vua Kiếm" },
-                { id: 12, number: "Chương 90", time: "17 phút trước", name: "Trận chiến không hồi kết" },
-            ],
+            novel: {},
+            genres: [],
+
+            selectedFilter: "all",
+
             comments: [
                 {
                     username: "Hàm Ngư",
@@ -56,8 +58,6 @@ export default {
                     replies: 3,
                 },
             ],
-
-            tags: ["Action", "Adventure", "Comedy", "Drama"],
 
             stories: [
                 {
@@ -110,161 +110,267 @@ export default {
     },
 
     computed: {
-        bookID() {
-            return this.$route.params.bookID; // Truyền tham số 'book' từ route.params
-        },
-
-        book() {
-            return this.$store.state.currentBook;
-        },
-
         filteredChapters() {
             // Áp dụng bộ lọc
-            if (this.selectedFilter === "newest") {
-                return [...this.chapters].sort((a, b) => new Date(b.date) - new Date(a.date));
-            } else if (this.selectedFilter === "oldest") {
-                return [...this.chapters].sort((a, b) => new Date(a.date) - new Date(b.date));
-            } else if (this.selectedFilter === "most-viewed") {
-                return [...this.chapters].sort((a, b) => b.views - a.views);
+            switch (this.selectedFilter) {
+                case "newest":
+                    return this.chapters.sort((a, b) => new Date(b.updated) - new Date(a.updated));
+                case "oldest":
+                    return this.chapters.sort((a, b) => new Date(a.updated) - new Date(b.updated));
+                case "most-viewed":
+                    return this.chapters.sort((a, b) => b.views - a.views);
+                case "all":
+                    console.log("Tất cả các chương");
+                    return this.chapters.sort((a, b) => a.chapterNumber - b.chapterNumber);
             }
-            return this.chapters; // Hiển thị tất cả
         },
+
+
     },
 
     methods: {
         applyFilter() {
             console.log(`Đã chọn bộ lọc: ${this.selectedFilter}`);
+            this.filteredChapters;
         },
 
-        goToChapter(chapNumber) {
-            // Điều hướng đến trang đọc chương
-            const chapNumberOnly = chapNumber.replace(/\D/g, '');
-            this.$router.push(`/reading/chapter/${chapNumberOnly}`);
+        removeVietnameseTones(str) {
+            return str
+                .normalize("NFD") // Tách các ký tự có dấu thành ký tự cơ bản và dấu
+                .replace(/[\u0300-\u036f]/g, "") // Loại bỏ các dấu
+                .replace(/đ/g, "d") // Thay thế chữ "đ" thường thành "d"
+                .replace(/Đ/g, "D") // Thay thế chữ "Đ" hoa thành "D"
+                .replace(/[^a-zA-Z0-9\s-]/g, "") // Loại bỏ các ký tự đặc biệt
+                .replace(/\s+/g, "-") // Thay khoảng trắng bằng dấu gạch ngang
+                .toLowerCase(); // Chuyển tất cả thành chữ thường
         },
+
+
+        goToChapter(chapterNumber, chapterID) {
+            // Điều hướng đến trang đọc chương
+            // const chapNumberOnly = chapNumber.replace(/\D/g, "");
+            // const novelTitle = this.removeVietnameseTones(this.novel.title);
+            const novelTitle = this.novel.title;
+            // console.log("Novel Title: ", novelTitle);
+
+            this.$store.dispatch("updateChapters", this.chapters);
+
+            this.$router.push({ name: "ReadingPage", params: { novelTitle, chapterNumber, chapterID } });
+        },
+
+
+        async fetchGenreById() {
+            try {
+
+                if (!this.novel || !this.novel.genreId || this.novel.genreList.length === 0) {
+                    console.log("No genre found")
+                }
+
+                const promises = this.novel.genreList.map(id => getGenreById(id));
+                const responses = await Promise.all(promises);
+
+                this.genres = responses.map(response => response.payload.name);
+
+                // console.log("Fetch all genres by ID: ", response.payload);
+
+            } catch (error) {
+                console.log("Get genre failed: ", error);
+            }
+        },
+
+        async fetchNovelById() {
+            try {
+                if (!this.novelID) {
+                    console.log("No novel found")
+                }
+
+                console.log("Fetch novel by ID: ", this.novelID);
+                const res = await getNovelById(this.novelID);
+                console.log("Fetch novel by ID: ", res.payload);
+                this.novel = res.payload;
+
+
+            } catch (error) {
+                console.log("Get novel failed: ", error);
+            }
+        },
+
+        async fetchAuthorOfNovel() {
+            try {
+                if (!this.novel || !this.novel.authorId) {
+                    console.log("No author found")
+                }
+
+                const res = await getAuthorById(this.novel.authorId);
+                this.author = res.payload.name;
+
+            } catch (error) {
+                console.log("Get author failed: ", error);
+            }
+        },
+
+
+
+    },
+
+    async mounted() {
+
+        console.log("Novel ID: ", this.novelID);
+
+        await this.fetchNovelById();
+        this.fetchGenreById();
+        await this.fetchChapterById(this.novel.chapterList);
+        this.applyFilter();
     },
 };
 </script>
-
 <template>
-    <div class="background-img text-gray-800 px-20 py-10 min-h-screen border-b-4">
+    <div class="background-img text-gray-800 px-16 max-md:px-0 py-10 min-h-screen border-b-4">
         <!-- Header Section -->
-        <div class="mt-16 flex h-full items-start p-8 bg-white rounded-lg shadow-lg">
-            <!-- Book Cover -->
-            <div class="w-1/4">
-                <img :src="book.avatar" alt="Book Cover" class="w-full rounded-xl shadow-md transition-transform hover:scale-105" />
-            </div>
-            <!-- Book Information -->
-            <div class="ml-8 w-2/4">
-                <h1 class="text-3xl font-bold text-blue-600">{{ book.title }}</h1>
-
-                <!-- Tags -->
-                <div class="text-sm my-3 flex">
-                    <span v-for="tag in book.tags" :key="tag" class="px-2 py-1 bg-gray-200 rounded-full mr-1">
-                        <i class="fas fa-tag pr-1"></i>
-                        <span>{{ tag }}</span>
-                    </span>
-                </div>
-                <p class="mt-6 text-gray-600 leading-relaxed">{{ book.description }}</p>
-                <div class="mt-6">
-                    <h2 class="text-lg font-semibold text-blue-600">Thông Tin</h2>
-                    <p class="mt-2"><strong class="text-gray-800">Tên khác:</strong> Be The Actor</p>
-                    <p><strong class="text-gray-800">Tác giả:</strong> Gogwang, Kim Haema</p>
-                    <p><strong class="text-gray-800">Trạng thái:</strong> Đang Thực Hiện</p>
-                </div>
+        <div class="mt-16 flex max-md:flex-col h-full items-start pt-4 p-8 max-md:p-2 bg-white rounded-lg shadow-lg">
+            <div class="mx-auto text-center md:hidden">
+                <h1 class="text-3xl title-mobile-scale font-bold text-blue-600">{{ novel.title }}</h1>
+                <h2 class="italic update-mobile-scale text-black">{{ "[Cập nhật lúc: 2025-02-22 20:00]" }}</h2>
             </div>
 
-            <!-- Control Center -->
-            <div class="w-1/4 flex flex-col items-center gap-4 ml-auto">
-                <!-- Main Content Container -->
-                <div class="w-5/6 gap-4 bg-gray-50 py-6 px-3 rounded-lg shadow-md text-black max-w-md">
-                    <!-- Stats Section -->
-                    <div class="flex gap-4 justify-center">
-                        <!-- Stat Item -->
-                        <div class="w-14 flex flex-col h-16 shadow-inner items-center justify-center p-4 stat-bg rounded-md">
-                            <i class="fas fa-star text-xl"></i>
-                            <span class="mt-1 text-sm">31</span>
-                        </div>
-                        <!-- Stat Item -->
-                        <div class="flex flex-col w-40 h-16 shadow-inner items-center justify-center p-4 stat-bg rounded-md">
-                            <i class="fas fa-eye text-xl"></i>
-                            <span class="mt-1 text-sm">431,767</span>
-                        </div>
-                        <!-- Stat Item -->
-                        <div class="w-14 flex flex-col h-16 shadow-inner items-center justify-center p-4 stat-bg rounded-md">
-                            <i class="fas fa-user text-xl"></i>
-                            <span class="mt-1 text-sm">2,081</span>
-                        </div>
+            <div class="lg:flex pt-2">
+                <div class="flex max-sm:flex-col flex-row">
+                    <!-- novel Cover -->
+                    <div class="avar-width-custom avar-mobile-scale mr-3 rounded-lg">
+                        <img :src="novel.coverArt" alt="novel Cover"
+                            class="rounded-xl shadow-md transition-transform hover:scale-105 fixed-size" />
                     </div>
 
-                    <!-- Rating Section -->
-                    <div class="flex items-center gap-2 justify-center mt-4">
-                        <div class="flex">
-                            <i class="fas fa-star text-yellow-400 text-xl"></i>
-                            <i class="fas fa-star text-yellow-400 text-xl"></i>
-                            <i class="fas fa-star text-yellow-400 text-xl"></i>
-                            <i class="fas fa-star text-yellow-400 text-xl"></i>
-                            <i class="fas fa-star text-gray-400 text-xl"></i>
+                    <!-- novel Information -->
+                    <div class="w-3/4 flex flex-col">
+                        <div class="ml-3 max-md:hidden">
+                            <h1 class="text-3xl title-mobile-scale font-bold text-blue-600">{{ novel.title }}</h1>
+                            <h2 class="italic update-mobile-scale text-black">[Cập nhật lúc: {{ formatedDate(this.novel.updated) }}]
+                            </h2>
                         </div>
-                        <span class="ml-2 text-sm">5/5</span>
-                    </div>
-
-                    <!-- Action Buttons Container -->
-                    <div class="flex flex-col gap-2 w-full mt-4">
-                        <!-- Action Buttons -->
-                        <div class="flex gap-2 w-full">
-                            <button class="flex-1 flex items-center justify-center gap-2 px-1 py-2 bg-heart text-white rounded-md transition">
-                                <i class="fas fa-heart text-white"></i>
-                                <span>Theo Dõi</span>
-                            </button>
-                            <button class="flex-1 flex items-center justify-center gap-2 px-1 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition">
-                                <i class="fas fa-bell text-white"></i>
-                                <span>Thông Báo</span>
-                            </button>
+                        <div class="w-full ml-3">
+                            <div class="">
+                                <h2 class="text-lg font-semibold text-blue-600">Thông Tin</h2>
+                                <p class="my-2"><strong class="text-gray-800">Tên khác: </strong>{{ novel.altTitle }}
+                                </p>
+                                <p class="my-2"><strong class="text-gray-800">Tác giả: </strong>{{ }}</p>
+                                <p class="my-2"><strong class="text-gray-800">Trạng thái: </strong>{{ novel.status }}
+                                </p>
+                            </div>
                         </div>
+                        <p class="block mx-3 text-gray-600 leading-relaxed">{{ novel.description }}</p>
 
-                        <!-- Main Action Buttons -->
-                        <div class="flex gap-2 w-full my-2">
-                            <button class="flex-1 flex items-center justify-center gap-2 px-1 py-2 bg-orange-cus text-white rounded-md hover:bg-red-700 transition">
-                                <span>Đọc từ đầu</span>
-                            </button>
-                            <button class="flex-1 flex items-center justify-center gap-2 px-1 py-2 bg-orange-cus text-white rounded-md hover:bg-blue-600 transition">
-                                <span>Đọc mới nhất</span>
-                            </button>
+                        <!-- Tags -->
+                        <div class="flex flex-wrap text-sm mx-2 my-2">
+                            <span v-for="genre in genres" :key="genre"
+                                class="px-2 py-1 bg-gray-200 rounded-full mr-1 mb-1">
+                                <i class="fas fa-tag pr-1"></i>
+                                <span>{{ genre }}</span>
+                            </span>
                         </div>
-
-                        <!-- Comment button -->
-                        <button class="flex-1 flex items-center justify-center gap-2 px-1 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition">
-                            <i class="fas fa-comment text-white"></i>
-                            <span>Bình Luận</span>
-                        </button>
                     </div>
                 </div>
 
-                <!-- Report Section -->
-                <div class="mt-1 flex items-center gap-4 bg-gray-50 p-4 rounded-lg shadow-md text-black w-5/6 max-w-md">
-                    <i class="fas fa-flag text-red-500"></i>
-                    <!-- Report Icon -->
-                    <p class="">Báo cáo truyện này</p>
-                    <i class="fa-solid fa-arrow-right ml-auto"></i>
+                <!-- Control Center -->
+                <div class="w-full min-w-80 lg:w-2/6 max-lg:mt-4 flex flex-col items-center gap-4 sm:ml-auto mx-auto">
+                    <!-- Main Content Container -->
+                    <div class="w-4/5 gap-4 bg-gray-50 py-4 px-3 rounded-lg shadow-md text-black sm:max-w-md">
+                        <!-- Stats Section -->
+                        <div class="flex gap-4 justify-center">
+                            <!-- Stat Item -->
+                            <div
+                                class="w-14 flex flex-col h-16 shadow-inner items-center justify-center p-4 stat-bg rounded-md">
+                                <i class="fas fa-star text-xl"></i>
+                                <span class="mt-1 text-sm">{{ novel.totalRating }} </span>
+                            </div>
+                            <!-- Stat Item -->
+                            <div
+                                class="flex flex-col w-40 h-16 shadow-inner items-center justify-center p-4 stat-bg rounded-md">
+                                <i class="fas fa-eye text-xl"></i>
+                                <span class="mt-1 text-sm">{{ novel.totalViews }}</span>
+                            </div>
+                            <!-- Stat Item -->
+                            <div
+                                class="w-14 flex flex-col h-16 shadow-inner items-center justify-center p-4 stat-bg rounded-md">
+                                <i class="fas fa-user text-xl"></i>
+                                <span class="mt-1 text-sm">{{ novel.totalComments }}</span>
+                            </div>
+                        </div>
+
+                        <!-- Rating Section -->
+                        <div class="flex items-center gap-2 justify-center mt-4">
+                            <div class="flex">
+                                <i class="fas fa-star text-yellow-400 text-xl"></i>
+                                <i class="fas fa-star text-yellow-400 text-xl"></i>
+                                <i class="fas fa-star text-yellow-400 text-xl"></i>
+                                <i class="fas fa-star text-yellow-400 text-xl"></i>
+                                <i class="fas fa-star text-gray-400 text-xl"></i>
+                            </div>
+                            <span class="ml-2 text-sm">{{ novel.ratingAverage }}/5</span>
+                        </div>
+
+                        <!-- Action Buttons Container -->
+                        <div class="flex flex-col gap-2 w-full mt-4">
+                            <!-- Action Buttons -->
+                            <div class="flex gap-2 w-full whitespace-nowrap">
+                                <button
+                                    class=" flex-1 flex items-center justify-center gap-2 px-1 py-2 bg-heart text-white rounded-md transition">
+                                    <i class="fas fa-heart text-white"></i>
+                                    <span>Theo Dõi</span>
+                                </button>
+                                <button
+                                    class="flex-1 flex items-center justify-center gap-2 px-1 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition">
+                                    <i class="fas fa-bell text-white"></i>
+                                    <span>Thông Báo</span>
+                                </button>
+                            </div>
+
+                            <!-- Main Action Buttons -->
+                            <div class="flex gap-2 w-full my-2 whitespace-nowrap">
+                                <button
+                                    class="flex-1 flex items-center justify-center gap-2 px-1 py-2 bg-orange-cus text-white rounded-md hover:bg-red-700 transition">
+                                    <span>Đọc từ đầu</span>
+                                </button>
+                                <button
+                                    class="flex-1 flex items-center justify-center gap-2 px-1 py-2 bg-orange-cus text-white rounded-md hover:bg-blue-600 transition">
+                                    <span>Đọc mới nhất</span>
+                                </button>
+                            </div>
+
+                            <!-- Comment button -->
+                            <button
+                                class="flex-1 flex items-center justify-center gap-2 px-1 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition">
+                                <i class="fas fa-comment text-white"></i>
+                                <span>Bình Luận</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Report Section -->
+                    <div
+                        class="w-4/5 flex items-center whitespace-nowrap gap-4 bg-gray-50 px-4 py-3 rounded-lg shadow-md text-black max-w-md">
+                        <i class="fas fa-flag text-red-500"></i>
+                        <!-- Report Icon -->
+                        <p class="">Báo cáo truyện này</p>
+                        <i class="fa-solid fa-arrow-right ml-auto"></i>
+                    </div>
                 </div>
             </div>
         </div>
 
         <!-- Chapter List -->
-        <div class="flex flex-row gap-4">
-            <div class="w-4/6 mt-5 px-8 py-4 bg-white rounded-xl border-2 border-slate-600">
-                <div class="flex items-center justify-center">
-                    <h2 class="w-1/2 text-2xl font-bold text-blue-600 mb-4">DANH SÁCH CÁC CHƯƠNG</h2>
+        <div class="flex flex-col sm:flex-row gap-4">
+            <div class="sm:w-4/6 mt-5 px-8 py-4 bg-white rounded-xl border-2 border-slate-600">
+                <div class="flex max-sm:flex-col sm:items-center justify-center">
+                    <h2 class="sm:w-1/2 text-2xl max-sm:text-xl font-bold text-blue-600 mb-4">DANH SÁCH CÁC CHƯƠNG</h2>
 
                     <!-- Bộ lọc -->
-                    <div class="w-1/2 flex items-center justify-between mb-4">
-                        <label for="filter" class="ml-auto mr-2 text-lg font-medium text-gray-700">Lọc theo:</label>
-                        <select
-                            id="filter"
+                    <div class="sm:w-1/2 flex items-center sm:justify-between mb-4">
+                        <label for="filter"
+                            class="sm:ml-auto mr-2 text-lg max-sm:text-base font-medium text-gray-700">Lọc theo:</label>
+                        <select id="filter"
                             class="block w-2/5 px-3 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                            v-model="selectedFilter"
-                            @change="applyFilter"
-                        >
+                            v-model="selectedFilter" @change="applyFilter">
                             <option value="all">Tất cả</option>
                             <option value="newest">Mới nhất</option>
                             <option value="oldest">Cũ nhất</option>
@@ -275,28 +381,36 @@ export default {
 
                 <hr class="border-t-2 border-gray-300 my-4" />
 
-                <div class="grid grid-cols-2 gap-4">
-                    <div v-for="chapter in chapters" :key="chapter.id" @click="goToChapter(chapter.number)" class="bg-gray-100 p-4 rounded-lg shadow hover:bg-blue-50 transition-colors cursor-pointer">
+                <div class="md:grid md:grid-cols-2 gap-4 h-fit">
+                    <div v-for="chapter in chapters" :key="chapter.id" @click="goToChapter(chapter.chapterNumber ,chapter.id)"
+                        class="bg-gray-100 p-4 max-md:mb-3 rounded-lg shadow hover:bg-blue-50 transition-colors cursor-pointer">
                         <div class="flex flex-row">
-                            <div class="w-max chap-text-color font-semibold text-lg whitespace-nowrap">{{ chapter.number }}</div>
-                            <div class="text-black font-medium text-lg overflow-hidden overflow-ellipsis whitespace-nowrap">: {{ chapter.name }}</div>
+                            <div class="chap-text-color font-semibold sm:text-lg whitespace-nowrap">Chương {{ chapter.chapterNumber }}
+                            </div>
+                            <div
+                                class="text-black font-medium sm:text-lg overflow-hidden overflow-ellipsis whitespace-nowrap">
+                                : {{ chapter.title }}</div>
                         </div>
-                        <p class="text-sm text-gray-500">{{ chapter.time }}</p>
+                        <p class="text-sm text-gray-500">{{ formatedDate(chapter.updated) }}</p>
                     </div>
                 </div>
 
-                <PagePagination :currentPage="1" :totalPages="20" @previousPage="previousPage('recomList')" @nextPage="nextPage('recomList')" />
+                <PagePagination :currentPage="1" :totalPages="20" @previousPage="previousPage('recomList')"
+                    @nextPage="nextPage('recomList')" />
             </div>
 
             <!-- RecommendedStories -->
-            <div class="w-2/6 mt-5 px-8 py-4 bg-white rounded-xl border-2 border-slate-600">
+            <div class="sm:w-2/6 mt-5 px-8 py-4 bg-white rounded-xl border-2 border-slate-600">
                 <h2 class="text-2xl font-bold text-blue-600 mb-4">Truyện bạn có thể thích</h2>
 
                 <hr class="border-t-2 border-gray-300 my-4" />
 
-                <div v-for="(story, index) in stories" :key="index" class="flex gap-3 py-2 border-b" :class="{ 'mt-6': index === 0 }">
-                    <img :src="story.image" :alt="story.title" loading="lazy" class="object-contain shrink-0 aspect-[1.09] w-[47px]" />
-                    <div class="self-start mt-2 text-lg overflow-hidden overflow-ellipsis whitespace-nowrap" :class="{ 'flex-auto': story.longTitle, 'basis-auto': !story.longTitle }">
+                <div v-for="(story, index) in stories" :key="index" class="flex gap-3 py-2 border-b"
+                    :class="{ 'mt-6': index === 0 }">
+                    <img :src="story.image" :alt="story.title" loading="lazy"
+                        class="object-contain shrink-0 aspect-[1.09] w-[47px]" />
+                    <div class="self-start mt-2 text-lg overflow-hidden overflow-ellipsis whitespace-nowrap"
+                        :class="{ 'flex-auto': story.longTitle, 'basis-auto': !story.longTitle }">
                         {{ story.title }}
                     </div>
                 </div>
@@ -308,14 +422,18 @@ export default {
             <!-- Centered Div -->
             <h2 class="text-2xl font-bold text-blue-600 mb-6">Bình luận</h2>
 
-            <div class="mb-6 flex items-center border border-gray-300 rounded-lg bg-gray-50 focus-within:ring-2 focus-within:ring-blue-500">
-                <input type="text" placeholder="Hãy bình luận ý kiến của bạn..." class="flex-1 p-4 text-gray-900 bg-transparent border-none focus:outline-none" />
-                <button class="w-16 p-3 m-4 text-white bg-blue-500 rounded-lg hover:bg-blue-600 focus:outline-none">Gửi</button>
+            <div
+                class="mb-6 flex items-center border border-gray-300 rounded-lg bg-gray-50 focus-within:ring-2 focus-within:ring-blue-500">
+                <input type="text" placeholder="Hãy bình luận ý kiến của bạn..."
+                    class="flex-1 p-4 text-gray-900 bg-transparent border-none focus:outline-none" />
+                <button
+                    class="w-16 p-3 m-4 text-white bg-blue-500 rounded-lg hover:bg-blue-600 focus:outline-none">Gửi</button>
             </div>
 
             <div class="space-y-6">
                 <!-- Comment Section using v-for -->
-                <div v-for="(comment, index) in comments" :key="index" class="flex items-start space-x-4 p-4 bg-gray-50 rounded-lg border border-gray-200">
+                <div v-for="(comment, index) in comments" :key="index"
+                    class="flex items-start space-x-4 p-4 bg-gray-50 rounded-lg border border-gray-200">
                     <img :src="comment.avatar" alt="User Avatar" class="w-12 h-12 rounded-full" />
                     <div class="flex-1">
                         <div class="flex items-center justify-between">
@@ -341,7 +459,6 @@ export default {
         </div>
     </div>
 </template>
-
 <style scoped>
 /* Custom styles for further customization if needed */
 .bg-orange-cus {
@@ -372,5 +489,41 @@ export default {
 
 .chap-text-color {
     color: #f97316;
+}
+
+.avar-width-custom {
+    width: 300px;
+    height: 400px;
+}
+
+.fixed-size {
+    width: 300px;
+    height: 400px;
+    object-fit: cover;
+}
+
+
+@media screen and (max-width: 768px) {
+    .custom-size {
+        width: 250px;
+        padding: 3px;
+    }
+}
+
+@media screen and (max-width: 640px) {
+    .title-mobile-scale {
+        font-size: 1.5rem;
+        text-transform: uppercase;
+    }
+
+    .update-mobile-scale {
+        font-size: 0.9rem;
+    }
+
+    .avar-mobile-scale {
+        width: 70%;
+        margin: 1rem auto 1rem auto;
+        display: block;
+    }
 }
 </style>
