@@ -6,7 +6,7 @@ Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
-  "title": "The Chronicles of Astroverse 5",
+  "title": "The Chronicles of Astroverse Saga ",
   "altTitle": "Astroverse Chronicles",
   "description": "A sprawling space epic that spans galaxies and millennia, following the journey of humanity as it reaches for the stars.",
   "source": "Original Work",
@@ -41,6 +41,7 @@ GET http://localhost:8080/api/v1/novel/NOV0000010
 
 ### Get paginated novels (20 per page, first page)
 GET http://localhost:8080/api/v1/novel/paginated?page=0&size=20
+Authorization: Bearer {{token}}
 
 ### Search novels by keyword
 GET http://localhost:8080/api/v1/novel/search?keyword=space%20epic
