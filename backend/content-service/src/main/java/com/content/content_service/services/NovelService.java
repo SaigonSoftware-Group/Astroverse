@@ -1,5 +1,6 @@
 package com.content.content_service.services;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
@@ -67,8 +68,8 @@ public class NovelService {
     novel.setViewsThisWeek(0);
     novel.setViewsThisMonth(0);
     novel.setViewsThisYear(0);
-
-    // Process tags and genres if they exist in the DTO
+    novel.setChapterList(new ArrayList<>());
+    // Process chapters if they exist in the DTO
     if (dto.getTagList() != null && !dto.getTagList().isEmpty()) {
       novel.setTagList(createFromTagList(dto.getTagList()));
     }

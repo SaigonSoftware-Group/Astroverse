@@ -22,7 +22,7 @@
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
       <module name="account-service" options="" />
       <module name="blockchain-service" options="" />
-      <module name="content-service" options="" />
+      <module name="content-service" options="-parameters" />
       <module name="recommendation-service" options="" />
       <module name="transaction-service" options="" />
     </option>

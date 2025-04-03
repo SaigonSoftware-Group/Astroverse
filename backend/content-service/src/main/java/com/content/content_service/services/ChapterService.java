@@ -15,6 +15,7 @@ import com.content.content_service.exceptions.ResourceNotFoundException;
 import com.content.content_service.exceptions.ValidationException;
 import com.content.content_service.mappers.ChapterMapper;
 import com.content.content_service.models.ChapterEntity;
+import com.content.content_service.models.NovelEntity;
 import com.content.content_service.repositories.ChapterRepository;
 import com.content.content_service.repositories.NovelRepository;
 
@@ -118,7 +119,18 @@ public class ChapterService {
     ChapterEntity chapter = chapterRepository.findById(new ObjectId(id))
         .orElseThrow(() -> new ResourceNotFoundException("Chapter", "id", id));
         
+    NovelEntity novel = novelRepository.findById(chapter.getNovelId())
+        .orElseThrow(() -> new ResourceNotFoundException("Novel", "id", chapter.getNovelId().toString()));
+
+    // Remove chapter ID from the novel's chapter list
+    log.info("Novel was founded: ", novel);
+
+    novel.getChapterList().removeIf(chapterId -> chapterId.equals(new ObjectId(id)));
+    novel.setUpdated(new Date());
+    novelRepository.save(novel);
+
     chapterRepository.delete(chapter);
+
     log.info("Deleted chapter with ID: {}", id);
   }
 

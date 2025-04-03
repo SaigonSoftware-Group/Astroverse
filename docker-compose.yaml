@@ -58,16 +58,19 @@ services:
       asv:
         condition: service_healthy
         restart: true
+      asv:
+        condition: service_healthy
+        restart: true
       # bsv:
       #   condition: service_healthy
       #   restart: true
-      # ctsv:
-      #   condition: service_healthy
-      #   restart: true
-      # ctsv:
-      #   condition: service_healthy
-      #   restart: true
+      ctsv:
+        condition: service_healthy
+        restart: true
       # rsv:
+      #   condition: service_healthy
+      #   restart: true
+      # tsv:
       #   condition: service_healthy
       #   restart: true
       # tsv:
