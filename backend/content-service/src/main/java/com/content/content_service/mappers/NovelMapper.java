@@ -117,6 +117,7 @@ public class NovelMapper {
                 .totalComments(entity.getTotalComments())
                 .totalUpvotes(entity.getTotalUpvotes())
                 .language(entity.getLanguage())
+                .approved(entity.getApproved())
                 .status(entity.getStatus())
                 .targetAudience(entity.getTargetAudience())
                 .publisher(entity.getPublisher())

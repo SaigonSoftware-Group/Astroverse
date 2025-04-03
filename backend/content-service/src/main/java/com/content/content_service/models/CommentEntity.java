@@ -30,7 +30,7 @@ public class CommentEntity {
 
   // For nested comments/replies
   private String parentCommentId;
-
+  
   private int likesCount;
   private boolean isEdited;
   private String status; // ACTIVE, DELETED, FLAGGED, etc.
