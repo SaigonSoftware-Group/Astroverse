@@ -230,7 +230,19 @@ public Page<NovelResponseDTO> getNewbieRecommendations(int limit) {
         new PageImpl<>(randomSelection, PageRequest.of(0, limit), randomSelection.size())
     );
 }
+  // Approved and reject novels: Set approve to true
+  public NovelResponseDTO approveNovel(String id) {
+    if (id == null || id.trim().isEmpty()) {
+      throw new ValidationException("Novel ID cannot be empty");
+    }
 
+    NovelEntity novel = novelRepository.findOneByNovelId(id)
+        .orElseThrow(() -> new ResourceNotFoundException("Novel", "id", id));
+
+    novel.setApproved(true);
+    log.info("Approving novel: {}", id);
+    return convertToResponseDTO(novelRepository.save(novel));
+  }
   // Method to increment view count and update time-based counters
   public NovelResponseDTO incrementViewCount(String id) {
     if (id == null || id.trim().isEmpty()) {
@@ -432,7 +444,7 @@ public Page<NovelResponseDTO> getNewbieRecommendations(int limit) {
         if (novel.getGenreList() != null && !novel.getGenreList().isEmpty()) {
             List<String> genreNames = novel.getGenreList().stream()
                 .map(genreId -> {
-                    Optional<GenreEntity> genre = genreRepository.findById(genreId);
+                    Optional<GenreEntity> genre = genreRepository.findByGenreId(genreId);
                     return genre.map(GenreEntity::getName).orElse("Unknown Genre");
                 })
                 .collect(Collectors.toList());
@@ -445,7 +457,7 @@ public Page<NovelResponseDTO> getNewbieRecommendations(int limit) {
         if (novel.getTagList() != null && !novel.getTagList().isEmpty()) {
             List<String> tagNames = novel.getTagList().stream()
                 .map(tagId -> {
-                    Optional<TagEntity> tag = tagRepository.findById(tagId);
+                    Optional<TagEntity> tag = tagRepository.findByTagId(tagId);
                     return tag.map(TagEntity::getName).orElse("Unknown Tag");
                 })
                 .collect(Collectors.toList());

@@ -36,7 +36,7 @@ public class NovelEntity {
   private String source;
   private int wordCount;
   private int chapterCount;
-  private List<ObjectId> chapterList;
+  private List<String> chapterList;
   private int ratingAverage;
   private int totalRating;
   private int totalLikes;
