@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.CompoundIndex;
 import org.springframework.data.mongodb.core.index.Indexed;
@@ -13,6 +12,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 
 import com.account.account_service.enums.AccountLevel;
 import com.account.account_service.enums.AccountStatus;
+import com.account.account_service.enums.Gender;
 import com.account.account_service.models.dependence.BasicInfoEntity;
 import com.account.account_service.models.dependence.SettingEntity;
 import com.account.account_service.models.dependence.WalletEntity;
@@ -36,7 +36,7 @@ import lombok.NoArgsConstructor;
 @Builder
 public class AccountEntity {
     @Id
-    private ObjectId id;
+    private String _id;
 
     @Indexed(unique = true)
     @Size(min = 10, max = 10)
@@ -56,6 +56,9 @@ public class AccountEntity {
     @NotNull
     @NotEmpty
     private String email;
+
+    @Builder.Default
+    private Gender gender = Gender.UNIDENTIFIED;
 
     @NotNull
     @NotEmpty
@@ -104,6 +107,9 @@ public class AccountEntity {
 
     @Builder.Default
     private List<String> draftList = new ArrayList<>();
+
+    @Builder.Default
+    private List<String> refreshTokenList = new ArrayList<>();
 
     @Builder.Default
     private List<String> oldRefreshTokenList = new ArrayList<>();
