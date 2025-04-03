@@ -11,6 +11,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import com.account.account_service.dtos.OAuthUserInfo;
 import com.account.account_service.dtos.request.AccountCreateReqDTO;
 import com.account.account_service.dtos.request.AccountLoginReqDTO;
 import com.account.account_service.dtos.request.AccountLogoutReqDTO;
@@ -26,11 +28,13 @@ import com.account.account_service.exceptions.business.MalformedActionException;
 import com.account.account_service.exceptions.business.ResourceNotFoundException;
 import com.account.account_service.models.AccountEntity;
 import com.account.account_service.models.VerificationTokenEntity;
+import com.account.account_service.models.dependence.BasicInfoEntity;
 import com.account.account_service.repositories.AccountRepository;
 import com.account.account_service.repositories.TokenRepository;
 import com.account.account_service.repositories.RoleRepository;
 import com.account.account_service.services.AuthService;
 import com.account.account_service.services.EmailService;
+import com.account.account_service.services.GoogleService;
 import com.account.account_service.services.JwtGeneratorService;
 import com.account.account_service.services.SequenceGeneratorService;
 import com.account.account_service.utils.HashUtil;
@@ -57,6 +61,9 @@ public class AuthServiceImpl implements AuthService {
 
     @Autowired
     private EmailService emailService;
+
+    @Autowired
+    private GoogleService googleService;
 
     @Autowired
     private ModelMapper modelMapper;
@@ -269,6 +276,89 @@ public class AuthServiceImpl implements AuthService {
         LOGGER.info("Sent reset password email to " + email);
 
         return true;
+    }
+
+    @Override
+    public <T> T loginOAuth(String authorizationCode, Class<T> responseType) {
+        LOGGER.info("Processing OAuth login with authorization code");
+
+        try {
+            // 1. Exchange authorization code for OAuth provider tokens
+            OAuthUserInfo userInfo = googleService.exchangeCodeForUserInfo(authorizationCode);
+
+            LOGGER.info("OAuth user info: {}", userInfo.toString());
+
+            // 2. Find existing user or create new one
+            AccountEntity account = accountRepository.findOneByEmail(userInfo.getEmail())
+                    .orElseGet(() -> createOAuthAccount(userInfo));
+
+            // 3. Handle account status
+            if (account.getStatus() != AccountStatus.ACTIVE) {
+                // Activate account if it was pending (OAuth accounts are pre-verified)
+                accountRepository.setStatusByAccountId(account.getAccountId(), AccountStatus.ACTIVE);
+                account.setStatus(AccountStatus.ACTIVE);
+            }
+
+            // 4. Generate application tokens
+            List<String> roleNameList = new ArrayList<>();
+            for (String roleId : account.getRoleIdList()) {
+                roleNameList.add(roleRepository.getRoleNameByRoleId(roleId));
+            }
+
+            AccountLoginResDTO loginResponse = jwtGeneratorService.generateTokens(
+                    account.getAccountId(), roleNameList);
+
+            // 5. Store refresh token in database
+            accountRepository.addRefreshToken(account.getAccountId(), loginResponse.getRefreshToken());
+
+            // 6. Return response with tokens
+            return modelMapper.map(loginResponse, responseType);
+        } catch (Exception e) {
+            LOGGER.error("OAuth login failed: " + e.getMessage(), e);
+            throw new AuthenticationException("OAuth authentication failed: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Creates a new account for an OAuth user
+     */
+    private AccountEntity createOAuthAccount(OAuthUserInfo userInfo) {
+        LOGGER.info("Creating new OAuth account for: {}", userInfo.getEmail());
+
+        // Generate a username based on email or name
+        String username = userInfo.getEmail().split("@")[0];
+        if (accountRepository.existsByUsername(username)) {
+            username = username + "_" + UUID.randomUUID().toString().substring(0, 5);
+        }
+
+        AccountEntity account = new AccountEntity();
+        account.setAccountId(sequenceGeneratorService.generateSequence("account"));
+        account.setEmail(userInfo.getEmail());
+        account.setUsername(username);
+        account.setAlias(userInfo.getName() != null ? userInfo.getName() : username);
+
+        // Generate random secure password
+        String randomPassword = HashUtil.generateRandomPassword();
+        account.setPassword(HashUtil.hashPassword(randomPassword));
+
+        // Set default role (USER)
+        List<String> defaultRoles = new ArrayList<>();
+        defaultRoles.add("ROL0002"); // Assuming ROL0002 is USER role
+        account.setRoleIdList(defaultRoles);
+
+        // OAuth accounts are pre-verified
+        account.setStatus(AccountStatus.ACTIVE);
+
+        // Save basic profile info if available
+        if (userInfo.getPictureUrl() != null || userInfo.getLocale() != null) {
+            BasicInfoEntity basicInfo = new BasicInfoEntity();
+            if (userInfo.getPictureUrl() != null) {
+                basicInfo.setAvatarPath(userInfo.getPictureUrl());
+            }
+            account.setBasicInfo(basicInfo);
+        }
+
+        return accountRepository.save(account);
     }
 
 }

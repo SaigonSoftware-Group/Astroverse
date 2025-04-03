@@ -60,6 +60,20 @@ public class AuthController {
                                                 request.getRequest().getRequestURI()));
         }
 
+        @GetMapping("/authorize")
+        @ResponseStatus(HttpStatus.OK)
+        public ResponseEntity<ApiResponse<Object>> loginOAuth(
+                        @Parameter(description = "Authorization code to exchange RT and AT with OAuth", required = true) @RequestParam(name = "code", required = true) String authorizationCode,
+                        ServletWebRequest request) {
+                LOGGER.info("GET /login-oauth with authCode {}", authorizationCode);
+
+                return ResponseEntity
+                                .status(HttpStatus.OK)
+                                .body(ApiResponse.success(
+                                                authService.loginOAuth(authorizationCode, AccountLoginResDTO.class),
+                                                request.getRequest().getRequestURI()));
+        }
+
         @PostMapping("/refreshAT")
         @ResponseStatus(HttpStatus.OK)
         public ResponseEntity<ApiResponse<Object>> refreshAccessToken(

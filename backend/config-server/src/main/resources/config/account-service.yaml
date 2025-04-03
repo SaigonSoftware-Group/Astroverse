@@ -12,6 +12,14 @@ info:
       version: 21
     type: Spring Boot
 
+oauth:
+  google:
+    client-id: 211929149183-4vdgrcm5vg6k5raa61e7q23itaa7b2j7.apps.googleusercontent.com
+    client-secret: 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
+    redirect-uri: http://localhost:8080
+    token-uri: https://oauth2.googleapis.com/token
+    userinfo-uri: https://www.googleapis.com/oauth2/v3/userinfo
+
 spring:
   data:
     mongodb:
