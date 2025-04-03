@@ -21,6 +21,8 @@ public interface AuthService {
 
     <T> T login(AccountLoginReqDTO accountDTO, Class<T> responseType);
 
+    <T> T loginOAuth(String authorizationCode, Class<T> responseType);
+
     <T> T refreshAccessToken(RefreshATReqDTO reqDTO, Class<T> responseType);
 
     boolean logout(AccountLogoutReqDTO reqDTO);
