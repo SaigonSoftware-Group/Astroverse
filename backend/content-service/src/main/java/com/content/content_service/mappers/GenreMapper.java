@@ -35,6 +35,7 @@ public class GenreMapper {
     public GenreResponseDTO toResponseDTO(GenreEntity entity) {
         return GenreResponseDTO.builder()
                 .id(entity.getId().toString())
+                .genreId(entity.getGenreId())
                 .name(entity.getName())
                 .description(entity.getDescription())
                 .slug(entity.getSlug())

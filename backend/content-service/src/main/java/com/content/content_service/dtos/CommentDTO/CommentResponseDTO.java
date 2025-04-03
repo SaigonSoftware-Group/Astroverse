@@ -13,6 +13,7 @@ import java.util.Date;
 @Builder
 public class CommentResponseDTO {
     private String id;
+    private String commentId;
     private String content;
     private String authorId;
     private String targetId;

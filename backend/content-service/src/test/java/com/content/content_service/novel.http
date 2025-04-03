@@ -4,13 +4,14 @@ POST http://localhost:8080/api/v1/novel
 Content-Type: application/json
 
 {
-  "title": "The Chronicles of Astroverse 1000",
+  "title": "The Chronicles of Astroverse 11",
   "altTitle": "Astroverse Chronicles",
   "description": "A sprawling space epic that spans galaxies and millennia, following the journey of humanity as it reaches for the stars.",
   "source": "Original Work",
+  "wordCount": 120000,
   "chapterCount": 42,
   "genreList": ["Meomeo", "Meo"],
-  "tagList": ["Guro", "Tragedy", "Space Battles", "Aliens", "Space Travel"],
+  "tagList": ["space", "epic", "science fiction"],
   "language": "English",
   "status": "Ongoing",
   "targetAudience": "Adult",
@@ -19,69 +20,22 @@ Content-Type: application/json
   "publicationDate": "2025-01-15T00:00:00.000Z",
   "authorId": "65f45a7812c123456789abcd"  
 }
-
-###
-POST http://localhost:8080/api/v1/novel
-Content-Type: application/json
-
-{
-  "title": "The Chronicles of Astroverse 8",
-  "altTitle": "Astroverse Chronicles: The Rebellion",
-  "description": "In the wake of a devastating defeat, the last remnants of humanity's space fleet must unite with alien races to mount a desperate rebellion against a tyrannical galactic empire.",
-  "source": "Original Work",
-  "wordCount": 135000,
-  "chapterCount": 48,
-  "genreList": ["Science Fiction", "Space Opera", "Action", "Adventure"],
-  "tagList": ["Rebellion", "Galactic Empire", "Space War", "Aliens", "Survival"],
-  "language": "English",
-  "status": "Ongoing",
-  "targetAudience": "Adult",
-  "publisher": "Astroverse Publishing",
-  "coverArt": "https://example.com/covers/astroverse8.jpg",
-  "publicationDate": "2025-02-20T00:00:00.000Z",
-  "authorId": "65f45a7812c123456789abcd"
-}
-
-####
-POST http://localhost:8080/api/v1/novel
-Content-Type: application/json
-
-{
-  "title": "Stars Beyond the Horizon",
-  "altTitle": "Journey to the Edge",
-  "description": "A crew of explorers embarks on a voyage to the farthest reaches of the galaxy, discovering ancient civilizations, dark secrets, and the true meaning of space exploration.",
-  "source": "Original Work",
-  "wordCount": 95000,
-  "chapterCount": 25,
-  "genreList": ["Science Fiction", "Adventure", "Mystery", "Exploration"],
-  "tagList": ["Space Exploration", "Ancient Civilizations", "Mystery", "Discovery", "Adventure"],
-  "language": "English",
-  "status": "Completed",
-  "targetAudience": "Young Adult",
-  "publisher": "Stellar Publishing",
-  "coverArt": "https://example.com/covers/starsbeyond.jpg",
-  "publicationDate": "2025-03-10T00:00:00.000Z",
-  "authorId": "a93b87c5f631234567890d23"
-}
-
-
-
-
 ### Update novel
-PATCH http://localhost:8080/api/v1/novel/67e7b85f41561820c17a4795
+PATCH http://localhost:8080/api/v1/novel/NOV0000010
 Content-Type: application/json
 
 {
-  "title": "The Chronicles of Astroverse 7",
-  "chapterList": []
+  "title": "The Astral Chronicles: Revised Edition 5",
+  "description": "An epic journey through distant galaxies and beyond",
+  "status": "PUBLISHED"
 }
 
 ### Delete novel
-DELETE http://localhost:8080/api/v1/novel/67c7cb522bd11e29b3ad050b
+DELETE http://localhost:8080/api/v1/novel/NOV0000010
 
 ### USER
 ### Get novel by ID
-GET http://localhost:8080/api/v1/novel/67c86f2472619318133db902
+GET http://localhost:8080/api/v1/novel/NOV0000010
 
 ### Get paginated novels (20 per page, first page)
 GET http://localhost:8080/api/v1/novel/paginated?page=0&size=20
@@ -108,7 +62,7 @@ GET http://localhost:8080/api/v1/novel/hot/weekly?limit=10
 GET http://localhost:8080/api/v1/novel/hot/yearly?limit=10
 
 ### Increment view count
-POST http://localhost:8080/api/v1/novel/67c7cb182bd11e29b3ad0507/view
+POST http://localhost:8080/api/v1/novel/NOV0000010/view
 
 ### Get all novels
 GET http://localhost:8080/api/v1/novel

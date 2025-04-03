@@ -14,6 +14,8 @@ public interface TagRepository extends MongoRepository<TagEntity, String> {
 
   Optional<TagEntity> findById(ObjectId id);
 
+  Optional<TagEntity> findByTagId(String tagId);
+
   Optional<TagEntity> findByNameIgnoreCase(String name);
 
   Optional<TagEntity> findBySlug(String slug);

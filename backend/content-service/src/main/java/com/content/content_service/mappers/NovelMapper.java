@@ -56,22 +56,14 @@ public class NovelMapper {
         if (dto.getChapterCount() != null) {
             entity.setChapterCount(dto.getChapterCount());
         }
-
-        if (dto.getChapterList() != null) {
-            entity.setChapterList(dto.getChapterList().stream()
-                    .map(ObjectId::new)
-                    .collect(Collectors.toList()));
-        }
         
         if (dto.getGenreList() != null) {
             entity.setGenreList(dto.getGenreList().stream()
-                    .map(ObjectId::new)
                     .collect(Collectors.toList()));
         }
         
         if (dto.getTagList() != null) {
             entity.setTagList(dto.getTagList().stream()
-                    .map(ObjectId::new)
                     .collect(Collectors.toList()));
         }
         
@@ -110,12 +102,10 @@ public class NovelMapper {
                 .altTitle(entity.getAltTitle())
                 .slug(entity.getSlug())
                 .authorId(entity.getAuthorId().toString())
-                .chapterList(entity.getChapterList() != null ? entity.getChapterList().stream()
-                        .map(ObjectId::toString).collect(Collectors.toList()) : null)
                 .genreList(entity.getGenreList() != null ? entity.getGenreList().stream()
-                        .map(ObjectId::toString).collect(Collectors.toList()) : null)
+                        .collect(Collectors.toList()) : null)
                 .tagList(entity.getTagList() != null ? entity.getTagList().stream()
-                        .map(ObjectId::toString).collect(Collectors.toList()) : null)
+                        .collect(Collectors.toList()) : null)
                 .description(entity.getDescription())
                 .source(entity.getSource())
                 .wordCount(entity.getWordCount())
