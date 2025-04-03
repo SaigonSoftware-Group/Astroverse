@@ -41,6 +41,9 @@ public class SequenceRegistrationEvent {
             LOGGER.info("Registering account service sequences");
             Client.registerSequence(stub, "novel", "NOV", 7);
             Client.registerSequence(stub, "chapter", "CHA", 7);
+            Client.registerSequence(stub, "tag", "TAG", 7);
+            Client.registerSequence(stub, "genre", "GEN", 7);
+            Client.registerSequence(stub, "comment", "COM", 7);
             
         } catch (Exception e) {
             LOGGER.error("Failed to register sequences", e);

@@ -4,7 +4,6 @@ import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import org.bson.types.ObjectId;
 import org.springframework.stereotype.Service;
 
 import com.content.content_service.dtos.ChapterDTO.ChapterBaseDTO;
@@ -15,7 +14,6 @@ import com.content.content_service.exceptions.ResourceNotFoundException;
 import com.content.content_service.exceptions.ValidationException;
 import com.content.content_service.mappers.ChapterMapper;
 import com.content.content_service.models.ChapterEntity;
-import com.content.content_service.models.NovelEntity;
 import com.content.content_service.repositories.ChapterRepository;
 import com.content.content_service.repositories.NovelRepository;
 
@@ -33,7 +31,7 @@ public class ChapterService {
 
   public ChapterResponseDTO createChapter(ChapterCreateDTO dto) {
     // Validate required fields - already handled by @NotBlank annotations
-    novelRepository.findOneById(dto.getNovelId())
+    novelRepository.findOneByNovelId(dto.getNovelId())
         .orElseThrow(() -> new ResourceNotFoundException("Novel", "id", dto.getNovelId()));
 
     ChapterEntity chapter = chapterMapper.toEntity(dto);
@@ -67,7 +65,8 @@ public class ChapterService {
       throw new ValidationException("Chapter ID cannot be empty");
     }
     
-    ChapterEntity chapter = chapterRepository.findById(new ObjectId(id))
+    // ChapterEntity chapter = chapterRepository.findById(new ObjectId(id))
+    ChapterEntity chapter = chapterRepository.findByChapterId(id)
         .orElseThrow(() -> new ResourceNotFoundException("Chapter", "id", id));
     
     return chapterMapper.toResponseDTO(chapter);
@@ -79,7 +78,7 @@ public class ChapterService {
       throw new ValidationException("Story ID cannot be empty");
     }
     
-    List<ChapterEntity> chapters = chapterRepository.findByNovelIdOrderByChapterNumberAsc(new ObjectId(novelId));
+    List<ChapterEntity> chapters = chapterRepository.findByNovelIdOrderByChapterNumberAsc(novelId);
     return chapters.stream()
         .map(chapterMapper::toSummaryDTO)
         .collect(Collectors.toList());
@@ -91,7 +90,8 @@ public class ChapterService {
       throw new ValidationException("Chapter ID cannot be empty");
     }
 
-    ChapterEntity existingChapter = chapterRepository.findById(new ObjectId(id))
+    // ChapterEntity existingChapter = chapterRepository.findById(new ObjectId(id))
+    ChapterEntity existingChapter = chapterRepository.findByChapterId(id)
         .orElseThrow(() -> new ResourceNotFoundException("Chapter", "id", id));
 
     // Update entity from DTO (only non-null fields)
@@ -116,21 +116,11 @@ public class ChapterService {
       throw new ValidationException("Chapter ID cannot be empty");
     }
 
-    ChapterEntity chapter = chapterRepository.findById(new ObjectId(id))
+    // ChapterEntity chapter = chapterRepository.findById(new ObjectId(id))
+    ChapterEntity chapter = chapterRepository.findByChapterId(id)
         .orElseThrow(() -> new ResourceNotFoundException("Chapter", "id", id));
         
-    NovelEntity novel = novelRepository.findById(chapter.getNovelId())
-        .orElseThrow(() -> new ResourceNotFoundException("Novel", "id", chapter.getNovelId().toString()));
-
-    // Remove chapter ID from the novel's chapter list
-    log.info("Novel was founded: ", novel);
-
-    novel.getChapterList().removeIf(chapterId -> chapterId.equals(new ObjectId(id)));
-    novel.setUpdated(new Date());
-    novelRepository.save(novel);
-
     chapterRepository.delete(chapter);
-
     log.info("Deleted chapter with ID: {}", id);
   }
 
@@ -140,7 +130,8 @@ public class ChapterService {
       throw new ValidationException("Chapter ID cannot be empty");
     }
 
-    ChapterEntity chapter = chapterRepository.findById(new ObjectId(id))
+    // ChapterEntity chapter = chapterRepository.findById(new ObjectId(id))
+    ChapterEntity chapter = chapterRepository.findByChapterId(id)
         .orElseThrow(() -> new ResourceNotFoundException("Chapter", "id", id));
         
     chapter.setStatus("PUBLISHED");
@@ -157,7 +148,8 @@ public class ChapterService {
       throw new ValidationException("Chapter ID cannot be empty");
     }
 
-    ChapterEntity chapter = chapterRepository.findById(new ObjectId(id))
+    // ChapterEntity chapter = chapterRepository.findById(new ObjectId(id))
+    ChapterEntity chapter = chapterRepository.findByChapterId(id)
         .orElseThrow(() -> new ResourceNotFoundException("Chapter", "id", id));
         
     chapter.setViewCount(chapter.getViewCount() + 1);
@@ -176,7 +168,7 @@ public class ChapterService {
     }
 
     List<ChapterEntity> chapters = chapterRepository.findByNovelIdAndStatusOrderByChapterNumberAsc(
-        new ObjectId(novelId), status);
+        novelId, status);
     return chapters.stream()
         .map(chapterMapper::toResponseDTO)
         .collect(Collectors.toList());
@@ -188,7 +180,8 @@ public class ChapterService {
       throw new ValidationException("Chapter ID cannot be empty");
     }
 
-    ChapterEntity chapter = chapterRepository.findById(new ObjectId(id))
+    // ChapterEntity chapter = chapterRepository.findById(new ObjectId(id))
+    ChapterEntity chapter = chapterRepository.findByChapterId(id)
         .orElseThrow(() -> new ResourceNotFoundException("Chapter", "id", id));
         
     chapter.setPremium(isPremium);
@@ -233,7 +226,8 @@ public class ChapterService {
 
     for (int i = 0; i < chapterIds.size(); i++) {
       final String chapterId = chapterIds.get(i);
-      ChapterEntity chapter = chapterRepository.findById(new ObjectId(chapterId))
+      // ChapterEntity chapter = chapterRepository.findById(new ObjectId(chapterId))
+      ChapterEntity chapter = chapterRepository.findByChapterId(chapterId)
           .orElseThrow(() -> new ResourceNotFoundException("Chapter", "id", chapterId));
           
       chapter.setChapterNumber(i + 1);
@@ -249,7 +243,7 @@ public class ChapterService {
       throw new ValidationException("Story ID cannot be empty");
     }
 
-    ChapterEntity chapter = chapterRepository.findFirstByNovelIdOrderByChapterNumberDesc(new ObjectId(novelId));
+    ChapterEntity chapter = chapterRepository.findFirstByNovelIdOrderByChapterNumberDesc(novelId);
     if (chapter == null) {
       throw new ResourceNotFoundException("Chapter", "novelId", novelId);
     }
@@ -262,7 +256,7 @@ public class ChapterService {
       throw new ValidationException("Story ID cannot be empty");
     }
 
-    ChapterEntity chapter = chapterRepository.findFirstByNovelIdOrderByChapterNumberAsc(new ObjectId(novelId));
+    ChapterEntity chapter = chapterRepository.findFirstByNovelIdOrderByChapterNumberAsc(novelId);
     if (chapter == null) {
       throw new ResourceNotFoundException("Chapter", "novelId", novelId);
     }
