@@ -10,7 +10,6 @@ import org.springframework.stereotype.Repository;
 
 import com.account.account_service.enums.AccountStatus;
 import com.account.account_service.models.AccountEntity;
-import com.account.account_service.models.dependence.WalletEntity;
 
 import java.sql.Date;
 import java.util.List;
@@ -77,8 +76,6 @@ public interface AccountRepository extends MongoRepository<AccountEntity, Object
     boolean existsByEmail(String email);
 
     boolean existsByAccountId(String accountId);
-
-
 
     List<AccountEntity> findByRoleIdListContaining(ObjectId roleId);
 

@@ -1,38 +1,103 @@
 import { createStore } from "vuex";
+import createPersistedState from "vuex-persistedstate";
 
 const store = createStore({
-    state: {
-        currentBook: null, // Lưu thông tin sách hiện tại
-        user: null, // Lưu thông tin người dùng
-    },
-    mutations: {
-        // Mutation để cập nhật trạng thái currentBook
-        setCurrentBook(state, book) {
-            state.currentBook = book;
-        },
+  state: {
+    isLoggedIn: false,
+    accessToken: null,
+    user: null,
 
-        // Mutation để cập nhật trạng thái user
-        setUser(state, user) {
-            state.user = user;
-        },
+    rankings: {
+      views: [], // totalViews
+      likes: [], // totalLikes
+      follows: [], // ...
+      recommends: [], // upVote
     },
-    actions: {
-        // Action để gọi mutation setCurrentBook
-        updateCurrentBook({ commit }, book) {
-            commit("setCurrentBook", book);
-        },
 
-        // Action để gọi mutation setUser
-        updateUser({ commit }, user) {
-            commit("setUser", user);
-        },
+
+    chapters: [],
+
+  },
+  mutations: {
+
+    SET_CHAPTERS(state, chapters) {
+      state.chapters = chapters;
     },
-    getters: {
-        // Getter để lấy thông tin sách hiện tại
-        currentBook: (state) => state.currentBook,
-        // Getter để lấy thông tin người dùng
-        user: (state) => state.user,
+
+    SET_RANKING(state, { type, novels }) {
+      if (state.rankings[type] != undefined) {
+        state.rankings[type] = novels;
+      }
     },
+
+    SET_LOGIN_STATE(state, payload) {
+      state.isLoggedIn = payload.isLoggedIn;
+      state.accessToken = payload.accessToken;
+      state.user = payload.user;
+    },
+
+    LOGOUT(state) {
+      state.isLoggedIn = false;
+      state.user = null;
+      state.token = null;
+    },
+  },
+  actions: {
+
+    updateChapters({ commit }, chapters) {
+      commit("SET_CHAPTERS", chapters);
+    },
+
+    updateRanking({ commit }, { type, novels }) {
+      commit("SET_RANKING", { type, novels });
+    },
+
+    login({ commit }, payload) {
+      commit("SET_LOGIN_STATE", {
+        isLoggedIn: payload.isLoggedIn,
+        user: payload.user,
+      });
+    },
+
+    logout({ commit }) {
+      commit("LOGOUT");
+      localStorage.removeItem("accessToken");
+      localStorage.removeItem("accessTokenExpiry");
+    },
+
+    initializeLoginState({ commit, dispatch }) {
+      const accessToken = localStorage.getItem("accessToken");
+      const expiry = localStorage.getItem("accessTokenExpiry");
+      const now = new Date();
+
+      const user = { username: "duynguyen38" };
+
+      if (accessToken && expiry && new Date(expiry) > now) {
+        commit("SET_LOGIN_STATE", {
+          isLoggedIn: true,
+          accessToken: accessToken,
+          user: user,
+        });
+      } else {
+        dispatch("logout");
+      }
+    },
+  },
+
+  getters: {
+    isLoggedIn: (state) => state.isLoggedIn,
+    user: (state) => state.user,
+    currentBook: (state) => state.currentBook,
+
+    getRanking: (state) => (type) => {
+      return state.rankings[type] || [];
+    },
+
+    chapters: (state) => state.chapters,
+
+  },
+
+  plugins: [createPersistedState()],
 });
 
 export default store;

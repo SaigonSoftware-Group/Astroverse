@@ -1,0 +1,35 @@
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes zoomIn {
+  from { transform: translate(-50%, -50%) scale(0.95); }
+  to { transform: translate(-50%, -50%) scale(1); }
+}
+
+@keyframes zoomOut {
+  from { transform: translate(-50%, -50%) scale(1); }
+  to { transform: translate(-50%, -50%) scale(0.95); }
+}
+
+[data-state=open]:not(.overlay) {
+  animation: fadeIn 150ms ease-out, zoomIn 0ms ease-out;
+}
+
+[data-state=closed]:not(.overlay) {
+  animation: fadeOut 150ms ease-in, zoomOut 0ms ease-in;
+}
+
+[data-state=open].overlay {
+  animation: fadeIn 150ms ease;
+}
+
+[data-state=closed].overlay {
+  animation: fadeOut 150ms ease-in;
+}
