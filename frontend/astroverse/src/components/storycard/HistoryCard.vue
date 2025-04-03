@@ -1,20 +1,18 @@
 <template>
-    <div class="flex shadow-inner border rounded-lg mb-4">
+    <div class="flex flex-col items-center justify-center sm:flex-row shadow-inner border rounded-lg p-1">
         <!-- Image -->
-        <img :src="book.avatar" alt="Book image" class="w-36 h-auto mr-4 rounded-lg" />
+        <img :src="book.avatar" alt="Book image" class="max-sm:w-full max-sm:h-48 w-36 h-auto sm:mr-4 rounded-lg" />
 
         <!-- Info -->
-        <div class="flex-grow p-2">
-            <div class="flex">
-                <!-- Rank -->
-
-                <!-- Rank Icon -->
-                <div class="flex items-center justify-center">
-                    <h3 class="text-left font-semibold text-lg">{{ book.title }}</h3>
+        <div class="flex flex-col flex-grow p-2 h-auto">
+            <div class="flex flex-col sm:flex-row">
+                <!-- Title -->
+                <div class="flex items-center">
+                    <h3 class="text-left font-semibold sm:text-lg">{{ book.title }}</h3>
                 </div>
 
-                <span class="ml-auto text-sm text-gray-400 flex items-center">
-                    <!-- Icon mắt và lượt xem -->
+                <div class="max-sm:hidden sm:ml-auto flex items-center text-sm text-gray-400">
+                    <!-- Views Icon -->
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" class="w-5 h-5 m-1 pt-0.5">
                         <path d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z" />
                         <path
@@ -25,43 +23,41 @@
                     </svg>
                     <span class="mr-4">{{ book.views.toLocaleString() }}</span>
 
-                    <!-- Icon trái tim và bình chọn -->
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" class="size-5 m-1">
+                    <!-- Votes Icon -->
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" class="w-5 h-5 m-1">
                         <path
                             d="M2 6.342a3.375 3.375 0 0 1 6-2.088 3.375 3.375 0 0 1 5.997 2.26c-.063 2.134-1.618 3.76-2.955 4.784a14.437 14.437 0 0 1-2.676 1.61c-.02.01-.038.017-.05.022l-.014.006-.004.002h-.002a.75.75 0 0 1-.592.001h-.002l-.004-.003-.015-.006a5.528 5.528 0 0 1-.232-.107 14.395 14.395 0 0 1-2.535-1.557C3.564 10.22 1.999 8.558 1.999 6.38L2 6.342Z"
                         />
                     </svg>
                     <span>{{ book.votes.toLocaleString() }}</span>
-                </span>
+                </div>
             </div>
 
-            <div class="flex items-center mb-2"></div>
-
             <!-- Tags -->
-            <div class="text-sm mb-2 flex items-center">
+            <div class="hidden sm:flex text-sm my-2 items-center">
                 <span v-for="tag in book.tags" :key="tag" class="px-2 py-1 bg-gray-200 rounded-full mr-1">
                     <i class="fas fa-tag pr-1"></i>
                     <span>{{ tag }}</span>
                 </span>
-
-                <!-- Chương -->
-                <span class="ml-auto text-sm font-semibold mb-3">{{ book.latestChapter.number }} Chương</span>
+                <span class="ml-auto text-sm font-semibold">{{ book.latestChapter.number }} Chương</span>
             </div>
 
-            <!-- Description -->
-            <p class="text-left text-sm text-gray-400 h-16 overflow-hidden">{{ book.description }}</p>
+            <p class="max-sm:hidden line-clamp-2 text-left text-sm text-gray-400">
+                {{ book.description }}
+            </p>
 
-            <p class="text-right">Ngày đọc: 10/1/2024 - Chapter 10</p>
+            <!-- Footer (Ngày đọc + Buttons) -->
+            <div class="mt-auto text-sm sm:text-right">
+                <p class="mb-1">Ngày đọc: 10/1/2024 - Chapter 10</p>
 
-            <!-- ReadBook Button -->
-            <div class="text-right">
-                <router-link :to="{ name: 'ReviewPage', params: { bookID: book.id } }" @click.native="storeBook(book)" class="text-blue-500 text-xs inline-block mt-2"> CHI TIẾT TRUYỆN </router-link>
-                <span class="mx-2">|</span>
-                <router-link :to="{ name: 'ReviewPage', params: { bookID: book.id } }" @click.native="storeBook(book)" class="text-blue-600 inline-block mt-2"> ĐỌC TIẾP TRUYỆN </router-link>
+                <router-link :to="{ name: 'ReviewPage', params: { bookID: book.id } }" @click.native="storeBook(book)" class="text-blue-500 text-sm inline-block my-2"> CHI TIẾT TRUYỆN </router-link>
+                <span class="max-sm:hidden mx-2">|</span>
+                <router-link :to="{ name: 'ReviewPage', params: { bookID: book.id } }" @click.native="storeBook(book)" class="text-blue-600 text-lg inline-block"> ĐỌC TIẾP</router-link>
             </div>
         </div>
     </div>
 </template>
+
 <script>
 export default {
     props: {
@@ -76,10 +72,9 @@ export default {
     },
 
     methods: {
-        storeBook(book){
+        storeBook(book) {
             this.$store.commit("setCurrentBook", book);
-        }
-
+        },
     },
 };
 </script>
