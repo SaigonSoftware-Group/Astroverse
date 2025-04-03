@@ -4,6 +4,7 @@ import org.bson.types.ObjectId;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import jakarta.validation.constraints.Size;
+import jakarta.ws.rs.DefaultValue;
 
 import java.util.Date;
 import java.util.List;
@@ -12,6 +13,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.Builder.Default;
 
 @Data
 @Document(collection = "novel")
@@ -43,20 +45,28 @@ public class NovelEntity {
   private int totalUpvotes;
 
   // For tracking views
-  private int viewsToday;
-  private int viewsThisWeek;
-  private int viewsThisMonth;
-  private int viewsThisYear;
+  @Builder.Default
+  private int viewsToday = 0;
+  @Builder.Default
+  private int viewsThisWeek = 0;
+  @Builder.Default
+  private int viewsThisMonth = 0;
+  @Builder.Default
+  private int viewsThisYear = 0;
   private Date lastViewCountReset;
 
   // Metadata
   private Date publicationDate;
   private String language;
   private String status;
+  @Builder.Default
+  private Boolean approved = false;
   private String targetAudience;
   private String publisher;
   private String coverArt;
   // Timer
-  private Date created;
-  private Date updated;
+  @Builder.Default
+  private Date created = new Date();
+  @Builder.Default
+  private Date updated = new Date();
 }

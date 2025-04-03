@@ -15,11 +15,7 @@ GET http://localhost:8080/api/v1/chapter/CHA0000002
 ### Get all chapters by story ID
 GET http://localhost:8080/api/v1/chapter/novel/NOV0000010
 ### Update chapter
-<<<<<<< HEAD
 PUT http://localhost:8080/api/v1/chapter/CHA0000002
-=======
-PUT http://localhost:8080/api/v1/chapter/67e91aca145b4c2c3ddee14d
->>>>>>> fc536b2507f79e861ff753cbf6de5047d1b4c8ea
 Content-Type: application/json
 
 {

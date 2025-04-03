@@ -14,6 +14,7 @@ import com.content.content_service.exceptions.ResourceNotFoundException;
 import com.content.content_service.exceptions.ValidationException;
 import com.content.content_service.mappers.ChapterMapper;
 import com.content.content_service.models.ChapterEntity;
+import com.content.content_service.models.NovelEntity;
 import com.content.content_service.repositories.ChapterRepository;
 import com.content.content_service.repositories.NovelRepository;
 
@@ -41,11 +42,11 @@ public class ChapterService {
     chapter.setUpdated(new Date());
     chapter.setWordCount(calculateWordCount(chapter.getContent()));
     chapter.setViewCount(0);
-    
+    chapter.setApproved(false);
+  
     // If status not specified, default to DRAFT
-    if (chapter.getStatus() == null) {
-      chapter.setStatus("DRAFT");
-    }
+    chapter.setStatus("DRAFT");
+  
 
     log.info("Creating new chapter: {}", chapter.getTitle());
     ChapterEntity savedChapter = chapterRepository.save(chapter);
@@ -101,9 +102,7 @@ public class ChapterService {
     existingChapter.setUpdated(new Date());
     
     // Recalculate word count if content was updated
-    if (dto.getContent() != null) {
-      existingChapter.setWordCount(calculateWordCount(existingChapter.getContent()));
-    }
+    existingChapter.setWordCount(calculateWordCount(existingChapter.getContent()));
 
     log.info("Updating chapter with ID: {}", id);
     ChapterEntity updatedChapter = chapterRepository.save(existingChapter);
@@ -154,6 +153,11 @@ public class ChapterService {
         
     chapter.setViewCount(chapter.getViewCount() + 1);
     ChapterEntity updatedChapter = chapterRepository.save(chapter);
+
+    NovelEntity novel = novelRepository.findOneByNovelId(chapter.getNovelId())
+        .orElseThrow(() -> new ResourceNotFoundException("Novel", "id", chapter.getNovelId()));
+    novel.setTotalViews(novel.getTotalViews() + 1);
+    novelRepository.save(novel);
     return chapterMapper.toResponseDTO(updatedChapter);
   }
 

@@ -2,6 +2,8 @@ package com.content.content_service.services;
 
 import com.content.content_service.dtos.RecommendationDTO;
 import com.content.content_service.kafka.RecommendationKafkaClient;
+import com.content.content_service.repositories.NovelRepository;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;

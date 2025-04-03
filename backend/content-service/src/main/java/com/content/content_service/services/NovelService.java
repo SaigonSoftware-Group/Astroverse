@@ -1,5 +1,6 @@
 package com.content.content_service.services;
 
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
@@ -7,6 +8,7 @@ import java.util.stream.Collectors;
 
 import org.bson.types.ObjectId;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -60,13 +62,6 @@ public class NovelService {
 
     // Set default values
     novel.setSlug(generateSlug(novel.getTitle()));
-    novel.setCreated(new Date());
-    novel.setUpdated(new Date());
-    novel.setTotalViews(0);
-    novel.setViewsToday(0);
-    novel.setViewsThisWeek(0);
-    novel.setViewsThisMonth(0);
-    novel.setViewsThisYear(0);
 
     // Process tags and genres if they exist in the DTO
     if (dto.getTagList() != null && !dto.getTagList().isEmpty()) {
@@ -214,6 +209,27 @@ public class NovelService {
   public Page<NovelResponseDTO> getTopNovelsByUpvotes(int limit) {
     return convertToResponseDTOPage(novelRepository.findTopByOrderByTotalUpvotesDesc(PageRequest.of(0, limit)));
   }
+  // Get newbie recommendations
+public Page<NovelResponseDTO> getNewbieRecommendations(int limit) {
+    // First, get the top 100 novels by total views
+    List<NovelEntity> topViewedNovels = novelRepository.findTop100ByOrderByTotalViewsDesc(PageRequest.of(0, 100));
+    
+    // If we have fewer than 'limit' novels, return all we have
+    if (topViewedNovels.size() <= limit) {
+        return convertToResponseDTOPage(
+            new PageImpl<>(topViewedNovels, PageRequest.of(0, limit), topViewedNovels.size())
+        );
+    }
+    
+    // Otherwise, select 'limit' random novels from the top 100
+    Collections.shuffle(topViewedNovels);
+    List<NovelEntity> randomSelection = topViewedNovels.subList(0, limit);
+    
+    // Convert to Page object and return
+    return convertToResponseDTOPage(
+        new PageImpl<>(randomSelection, PageRequest.of(0, limit), randomSelection.size())
+    );
+}
 
   // Method to increment view count and update time-based counters
   public NovelResponseDTO incrementViewCount(String id) {
