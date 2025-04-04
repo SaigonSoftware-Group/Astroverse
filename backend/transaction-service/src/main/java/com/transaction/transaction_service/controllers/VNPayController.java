@@ -53,14 +53,14 @@ public class VNPayController {
                               @RequestParam("orderInfo") String orderInfo,
                               HttpServletRequest request){
         String baseUrl = request.getScheme() + "://" + request.getServerName() + ":" + request.getServerPort();
-        String vnpayUrl = vnPayService.createOrder(orderTotal, orderInfo, baseUrl);
+        String vnpayUrl = vnPayService.createOrder(request ,orderTotal, orderInfo, baseUrl);
         return "redirect:" + vnpayUrl;
     }
 
     @PostMapping("/createOrder")
     public VnPayResponseDTO createPaymentTransaction(@RequestBody TransactionRequestDTO requestDTO, HttpServletRequest webRequest){
         String baseUrl = webRequest.getScheme() + "://" + webRequest.getServerName() + ":" + webRequest.getServerPort();
-        String vnpayUrl = vnPayService.createOrder(requestDTO.getAmount(), requestDTO.getDescription(), baseUrl);
+        String vnpayUrl = vnPayService.createOrder(webRequest, requestDTO.getAmount(), requestDTO.getDescription(), baseUrl);
 
         // check url from VNPAY service
         if (vnpayUrl == null || vnpayUrl.isEmpty()) {
