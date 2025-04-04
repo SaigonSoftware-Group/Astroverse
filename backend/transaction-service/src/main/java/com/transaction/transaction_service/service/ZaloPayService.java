@@ -62,6 +62,8 @@ public class ZaloPayService {
 
         ResponseEntity<String> response = restTemplate.exchange(apiUrl, HttpMethod.POST, entity, String.class);
         
+        System.out.println("Response: " + response);
+
         return response.getBody();
     }
 
