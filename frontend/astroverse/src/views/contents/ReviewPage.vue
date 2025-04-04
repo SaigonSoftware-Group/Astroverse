@@ -1,12 +1,14 @@
 <script>
-import PagePagination from "../../components/PagePagination.vue";
-import { format } from 'date-fns';
 import { getNovelById, getGenreById } from '../../services/contentService';
-import DateFormatMixin  from '../../mixins/DateFormatMixin';
+import PagePagination from "../../components/PagePagination.vue";
+
+import DateFormatMixin from '../../mixins/DateFormatMixin';
 import ChapterMixin from '../../mixins/ChapterMixin';
+import PaginationMixin from '../../mixins/PaginationMixin';
+
 
 export default {
-    mixins: [DateFormatMixin, ChapterMixin],
+    mixins: [DateFormatMixin, ChapterMixin, PaginationMixin],
     components: {
         PagePagination,
     },
@@ -245,7 +247,8 @@ export default {
                     <div class="w-3/4 flex flex-col">
                         <div class="ml-3 max-md:hidden">
                             <h1 class="text-3xl title-mobile-scale font-bold text-blue-600">{{ novel.title }}</h1>
-                            <h2 class="italic update-mobile-scale text-black">[Cập nhật lúc: {{ formatedDate(this.novel.updated) }}]
+                            <h2 class="italic update-mobile-scale text-black">[Cập nhật lúc: {{
+                                formatedDate(this.novel.updated) }}]
                             </h2>
                         </div>
                         <div class="w-full ml-3">
@@ -365,7 +368,7 @@ export default {
                     <h2 class="sm:w-1/2 text-2xl max-sm:text-xl font-bold text-blue-600 mb-4">DANH SÁCH CÁC CHƯƠNG</h2>
 
                     <!-- Bộ lọc -->
-                    <div class="sm:w-1/2 flex items-center sm:justify-between mb-4">
+                    <div class="sm:w-1/2 flex items-center sm:justify-between">
                         <label for="filter"
                             class="sm:ml-auto mr-2 text-lg max-sm:text-base font-medium text-gray-700">Lọc theo:</label>
                         <select id="filter"
@@ -381,22 +384,32 @@ export default {
 
                 <hr class="border-t-2 border-gray-300 my-4" />
 
-                <div class="md:grid md:grid-cols-2 gap-4 h-fit">
-                    <div v-for="chapter in chapters" :key="chapter.id" @click="goToChapter(chapter.chapterNumber ,chapter.id)"
-                        class="bg-gray-100 p-4 max-md:mb-3 rounded-lg shadow hover:bg-blue-50 transition-colors cursor-pointer">
-                        <div class="flex flex-row">
-                            <div class="chap-text-color font-semibold sm:text-lg whitespace-nowrap">Chương {{ chapter.chapterNumber }}
+                <div class="flex flex-col h-85c">
+                    <!-- Danh sách chapter -->
+                    <div class="md:grid md:grid-cols-2 gap-4 h-fit">
+                        <div v-for="chapter in paginatedList('chapterList')" :key="chapter.id"
+                            @click="goToChapter(chapter.chapterNumber, chapter.id)"
+                            class="bg-gray-100 p-4 max-md:mb-3 rounded-lg shadow hover:bg-blue-50 transition-colors cursor-pointer">
+                            <div class="flex flex-row">
+                                <div class="chap-text-color font-semibold sm:text-lg whitespace-nowrap">
+                                    Chương {{ chapter.chapterNumber }}
+                                </div>
+                                <div
+                                    class="text-black font-medium sm:text-lg overflow-hidden overflow-ellipsis whitespace-nowrap">
+                                    : {{ chapter.title }}
+                                </div>
                             </div>
-                            <div
-                                class="text-black font-medium sm:text-lg overflow-hidden overflow-ellipsis whitespace-nowrap">
-                                : {{ chapter.title }}</div>
+                            <p class="text-sm text-gray-500">{{ formatedDate(chapter.updated) }}</p>
                         </div>
-                        <p class="text-sm text-gray-500">{{ formatedDate(chapter.updated) }}</p>
+                    </div>
+
+                    <!-- Pagination -->
+                    <div class="mt-auto">
+                        <PagePagination :currentPage="this.pagination.chapterList.currentPage"
+                            :totalPages="calculateTotalPages('chapterList')" @previousPage="previousPage('chapterList')"
+                            @nextPage="nextPage('chapterList')" />
                     </div>
                 </div>
-
-                <PagePagination :currentPage="1" :totalPages="20" @previousPage="previousPage('recomList')"
-                    @nextPage="nextPage('recomList')" />
             </div>
 
             <!-- RecommendedStories -->
@@ -500,6 +513,10 @@ export default {
     width: 300px;
     height: 400px;
     object-fit: cover;
+}
+
+.h-85c {
+    height: 86%;
 }
 
 

@@ -1,3 +1,114 @@
+<script>
+// import { ref } from "vue";
+import Navbar from "../../components/Navbar.vue";
+import Header from "../../components/Header.vue";
+import Footer from "../../components/Footer.vue";
+import PagePagination from "../../components/PagePagination.vue";
+import YStoryCard from "../../components/storycard/YStoryCard.vue";
+import XStoryCard from "../../components/storycard/XStoryCard.vue";
+import { mapGetters } from "vuex";
+
+import NovelMixin from "../../mixins/NovelMixin";
+import PaginationMixin from "../../mixins/PaginationMixin";
+
+export default {
+    mixins: [NovelMixin, PaginationMixin],
+    components: {
+        Navbar,
+        Header,
+        Footer,
+        PagePagination,
+        YStoryCard,
+        XStoryCard,
+    },
+    data() {
+        return {
+            // Images for Carousel
+            images: [
+                "https://r4.wallpaperflare.com/wallpaper/365/244/884/uchiha-itachi-naruto-shippuuden-anbu-silhouette-wallpaper-798098ed01dacd1ba697c8bfe011d61d.jpg",
+                "https://c4.wallpaperflare.com/wallpaper/295/163/719/anime-anime-boys-picture-in-picture-kimetsu-no-yaiba-kamado-tanjir%C5%8D-hd-wallpaper-preview.jpg",
+                "https://r4.wallpaperflare.com/wallpaper/1000/269/216/naruto-shippuuden-masashi-kishimoto-uzumaki-naruto-haruno-sakura-wallpaper-66cff36f670b3d59d36c1341853565ad.jpg",
+                "https://r4.wallpaperflare.com/wallpaper/337/871/597/naruto-shippuuden-anime-uzumaki-naruto-uchiha-sasuke-wallpaper-db96bc1db3214f591524cb392d6c0c70.jpg",
+                "https://r4.wallpaperflare.com/wallpaper/590/506/446/dragon-ball-son-goku-ultra-instict-multiple-display-wallpaper-e1b47abae09e9572a0f2c344deae50bd.jpg",
+            ],
+
+            viewRankingNovels: this.typeRankingNovels("views"),
+            likeRankingNovels: this.typeRankingNovels("likes"),
+
+            currentIndex: 0,
+
+        };
+    },
+
+    computed: {
+        ...mapGetters(["isLoggedIn"]),
+    },
+    methods: {
+        typeRankingNovels(type) {
+            return this.$store.getters.getRanking(type);
+        },
+
+        sortNovelsBy(type) {
+            const fieldMap = {
+                views: "totalViews",
+                likes: "totalLikes",
+                follows: "totalUpvotes",
+                recommends: "totalUpvotes",
+            };
+
+            const sortKey = fieldMap[type];
+            if (!sortKey) return;
+
+            const sorted = [...this.novels].sort((a, b) => b[sortKey] - a[sortKey]);
+
+            this.$store.dispatch("updateRanking", {
+                type,
+                novels: sorted,
+            });
+
+            console.log(`Sorted ${type}: `, sorted);
+        },
+
+        updateRecentList() {
+            if (window.innerWidth >= 1024 && window.innerWidth < 1280) {
+                this.pagination.recentList.numberOfItems = 8;
+            } else {
+                this.pagination.recentList.numberOfItems = 6;
+            }
+        },
+
+
+        setCurrentIndex(index) {
+            this.currentIndex = index;
+        },
+        nextSlide() {
+            this.currentIndex = (this.currentIndex + 1) % this.images.length;
+        },
+        prevSlide() {
+            this.currentIndex =
+                (this.currentIndex - 1 + this.images.length) % this.images.length;
+        },
+    },
+    
+    // Lifecycle hook
+    mounted() {
+        this.fetchNovels();
+
+        // update items per page based on screen size
+        this.updateRecentList();
+        window.addEventListener("resize", this.updateRecentList);
+
+        setInterval(() => {
+            this.nextSlide();
+            this.fetchNovels();
+        }, 5000);
+    },
+    beforeDestroy() {
+        window.removeEventListener("resize", this.updateRecentList);
+    },
+};
+</script>
+
 <template>
     <div class="bg-slate-100">
         <!-- Header -->
@@ -16,7 +127,9 @@
 
                 <div v-else class="text-left mb-4 max-sm:ml-2">
                     <h2 class="text-xl font-bold">Chào mừng bạn!</h2>
-                    <p class="text-gray-500">Đăng nhập để có thế giới truyện của riêng bạn!</p>
+                    <p class="text-gray-500">
+                        Đăng nhập để có thế giới truyện của riêng bạn!
+                    </p>
                 </div>
 
                 <!-- Carousel container -->
@@ -58,7 +171,9 @@
             <!-- Cập nhật gần đây -->
             <section class="main-content py-10">
                 <div class="px-5 pb-2">
-                    <h2 class="text-2xl mb-2 text-left font-semibold">Cập Nhật Gần Đây</h2>
+                    <h2 class="text-2xl mb-2 text-left font-semibold">
+                        Cập Nhật Gần Đây
+                    </h2>
                     <div class="flex items-center">
                         <span class="text-red-600 font-bold">TẤT CẢ</span>
                         <hr class="flex-grow border-t border-gray-600 ml-4" />
@@ -69,16 +184,16 @@
                     <!-- Grid layout cho các thẻ truyện -->
                     <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3">
                         <!-- novelCard -->
-                        <router-link v-for="novel in paginatedNovels(this.numberOfItemsInRecLst, this.curPageOfRecLst)"
-                            :key="novel.novelId" :to="{ name: 'ReviewPage', params: { novelID: novel.id } }"
-                            class="block">
+                        <router-link v-for="novel in paginatedList('recentList')" :key="novel.novelId"
+                            :to="{ name: 'ReviewPage', params: { novelID: novel.id } }" class="block">
                             <YStoryCard :novel="novel" />
                         </router-link>
                     </div>
                 </div>
 
-                <PagePagination :currentPage="this.curPageOfRecLst" :totalPages="this.totalPagesOfRecLst"
-                    @previousPage="previousPage('recList')" @nextPage="nextPage('recList')" />
+                <PagePagination :currentPage="pagination.recentList.currentPage"
+                    :totalPages="calculateTotalPages('recentList')" @previousPage="previousPage('recentList')"
+                    @nextPage="nextPage('recentList')" />
             </section>
 
             <!-- Truyện đề xuất section -->
@@ -91,13 +206,13 @@
                     </div>
                 </div>
 
-
                 <div class="grid grid-cols-1 grid-cols-2-custom gap-6 px-4">
-                    <XStoryCard v-for="novel in paginatedNovels(this.numberOfItemsInRecomLst, this.curPageOfRecomLst)"
-                        :key="novel.id" :novel="novel" />
+                    <XStoryCard v-for="novel in paginatedList('recommendList')" :key="novel.id" :novel="novel" />
                 </div>
-                <PagePagination :currentPage="this.curPageOfRecomLst" :totalPages="this.totalPagesOfRecomLst"
-                    @previousPage="previousPage('recomList')" @nextPage="nextPage('recomList')" />
+                <PagePagination 
+                    :currentPage="pagination.recommendList.currentPage" 
+                    :totalPages="calculateTotalPages('recommendList')"
+                    @previousPage="previousPage('recommendList')" @nextPage="nextPage('recommendList')" />
             </div>
 
             <!-- Top lượt đọc -->
@@ -110,7 +225,8 @@
                             <span class="text-red-700 font-bold">TOP LƯỢT ĐỌC</span>
                             <hr class="flex-grow border-t border-gray-600 ml-4" />
                             <router-link :to="{
-                                name: 'RatingPage', params: { rankingType: 'top-views' }
+                                name: 'RatingPage',
+                                params: { rankingType: 'top-views' },
                             }">
                                 <i class="fas fa-angle-double-right text-red-700 ml-2"></i>
                             </router-link>
@@ -121,7 +237,9 @@
                         <li v-for="(novel, index) in viewRankingNovels.slice(0, 9)" :key="index"
                             class="flex flex-row justify-start items-center py-2 border-b border-gray-200">
                             <!-- Số thứ tự -->
-                            <div class="pl-2 text-lg font-bold text-orange-500">{{ index + 1 }}</div>
+                            <div class="pl-2 text-lg font-bold text-orange-500">
+                                {{ index + 1 }}
+                            </div>
 
                             <!-- Bọc router-link trong một div flex-grow -->
                             <div class="mx-2 flex overflow-hidden">
@@ -144,7 +262,8 @@
                             <span class="text-red-700 font-bold">TOP LƯỢT YÊU THÍCH</span>
                             <hr class="flex-grow border-t border-gray-600 ml-4" />
                             <router-link :to="{
-                                name: 'RatingPage', params: { rankingType: 'top-likes' }
+                                name: 'RatingPage',
+                                params: { rankingType: 'top-likes' },
                             }">
                                 <i class="fas fa-angle-double-right text-red-700 ml-2"></i>
                             </router-link>
@@ -154,12 +273,16 @@
                     <ul>
                         <li v-for="(novel, index) in likeRankingNovels.slice(0, 9)" :key="index"
                             class="flex items-center py-2 border-b border-gray-200">
-                            <div class="pl-2 text-lg font-bold text-orange-500">{{ index + 1 }}</div>
+                            <div class="pl-2 text-lg font-bold text-orange-500">
+                                {{ index + 1 }}
+                            </div>
 
                             <div class="mx-2 flex overflow-hidden overflow-ellipsis cursor-pointer">
                                 <router-link class="block whitespace-nowrap"
                                     :to="{ name: 'ReviewPage', params: { novelID: novel.id } }">
-                                    <h3 class="ml-4 font-semibold text-gray-600">{{ novel.title }}</h3>
+                                    <h3 class="ml-4 font-semibold text-gray-600">
+                                        {{ novel.title }}
+                                    </h3>
                                 </router-link>
                             </div>
 
@@ -171,185 +294,6 @@
         </div>
     </div>
 </template>
-<script>
-// import { ref } from "vue";
-import Navbar from "../../components/Navbar.vue";
-import Header from "../../components/Header.vue";
-import Footer from "../../components/Footer.vue";
-import PagePagination from "../../components/PagePagination.vue";
-import YStoryCard from "../../components/storycard/YStoryCard.vue";
-import XStoryCard from "../../components/storycard/XStoryCard.vue";
-import { mapGetters, mapActions } from "vuex";
-
-import NovelMixin from "../../mixins/NovelMixin";
-
-export default {
-    mixins: [NovelMixin],
-    components: {
-        Navbar,
-        Header,
-        Footer,
-        PagePagination,
-        YStoryCard,
-        XStoryCard,
-    },
-    data() {
-        return {
-
-            // Images for Carousel
-            images: [
-                "https://r4.wallpaperflare.com/wallpaper/365/244/884/uchiha-itachi-naruto-shippuuden-anbu-silhouette-wallpaper-798098ed01dacd1ba697c8bfe011d61d.jpg",
-                "https://c4.wallpaperflare.com/wallpaper/295/163/719/anime-anime-boys-picture-in-picture-kimetsu-no-yaiba-kamado-tanjir%C5%8D-hd-wallpaper-preview.jpg",
-                "https://r4.wallpaperflare.com/wallpaper/1000/269/216/naruto-shippuuden-masashi-kishimoto-uzumaki-naruto-haruno-sakura-wallpaper-66cff36f670b3d59d36c1341853565ad.jpg",
-                "https://r4.wallpaperflare.com/wallpaper/337/871/597/naruto-shippuuden-anime-uzumaki-naruto-uchiha-sasuke-wallpaper-db96bc1db3214f591524cb392d6c0c70.jpg",
-                "https://r4.wallpaperflare.com/wallpaper/590/506/446/dragon-ball-son-goku-ultra-instict-multiple-display-wallpaper-e1b47abae09e9572a0f2c344deae50bd.jpg",
-            ],
-
-            viewRankingNovels: this.typeRankingNovels('views'),
-            likeRankingNovels: this.typeRankingNovels('likes'),
-
-            currentIndex: 0,
-
-            curPageOfRecLst: 1, // Recent List
-            rowsPerPageOfRecLst: 1,
-            numberOfItemsInRecLst: 6,
-
-            curPageOfRecomLst: 1, // Recommended List
-            rowsPerPageOfRecomLst: 1,
-            numberOfItemsInRecomLst: 4,
-        };
-    },
-
-    computed: {
-
-        ...mapGetters(["isLoggedIn"]),
-
-        // Recent List Pagination
-        totalPagesOfRecLst() {
-            return this.calculateTotalPages(this.rowsPerPageOfRecLst, this.numberOfItemsInRecLst);
-        },
-        paginatedRecList() {
-            return this.paginateList(this.curPageOfRecLst, this.rowsPerPageOfRecLst, this.numberOfItemsInRecLst);
-        },
-
-        // Recommended List Pagination
-        totalPagesOfRecomLst() {
-            return this.calculateTotalPages(this.rowsPerPageOfRecomLst, this.numberOfItemsInRecomLst);
-        },
-        paginatedRecomList() {
-            return this.paginateList(this.curPageOfRecomLst, this.rowsPerPageOfRecomLst, this.numberOfItemsInRecomLst);
-        },
-
-
-
-    },
-
-    methods: {
-
-        typeRankingNovels(type) {
-            return this.$store.getters.getRanking(type);
-        },
-
-        sortNovelsBy(type) {
-            const fieldMap = {
-                views: "totalViews",
-                likes: "totalLikes",
-                follows: "totalUpvotes",
-                recommends: "totalUpvotes"
-            };
-
-            const sortKey = fieldMap[type];
-            if (!sortKey) return;
-
-            const sorted = [...this.novels].sort((a, b) => b[sortKey] - a[sortKey]);
-
-            this.$store.dispatch("updateRanking", {
-                type,
-                novels: sorted
-            });
-
-            console.log(`Sorted ${type}: `, sorted);
-        },
-
-        updateNumberOfItemsInRecLst() {
-            if (window.innerWidth >= 1024 && window.innerWidth < 1280) {
-                this.numberOfItemsInRecLst = 8;
-            } else {
-                this.numberOfItemsInRecLst = 6;
-            }
-        },
-
-        calculateTotalPages(rowsPerPage, numberOfItems) {
-            return Math.ceil(this.novels.length / (rowsPerPage * numberOfItems));
-        },
-
-        paginatedList(currentPage, rowsPerPage, numberOfItems) {
-            const start = (currentPage - 1) * rowsPerPage * numberOfItems;
-            const end = start + rowsPerPage * numberOfItems;
-            return this.novels.slice(start, end);
-        },
-
-        paginatedNovels(num, currentPage) {
-            // console.log(num);
-            const start = (currentPage - 1) * num; // Correct calculation
-            const end = start + num;
-            // console.log({ start, end, novels: this.novels });
-            return this.novels.slice(start, end);
-        },
-
-        setCurrentIndex(index) {
-            this.currentIndex = index;
-        },
-        nextSlide() {
-            this.currentIndex = (this.currentIndex + 1) % this.images.length;
-        },
-        prevSlide() {
-            this.currentIndex = (this.currentIndex - 1 + this.images.length) % this.images.length;
-        },
-
-        nextPage(listType) {
-            if (listType === "recList") {
-                // Handle Recent List Pagination
-                if (this.curPageOfRecLst < this.totalPagesOfRecLst) {
-                    this.curPageOfRecLst++;
-                }
-            } else if (listType === "recomList") {
-                // Handle Recommended List Pagination
-                if (this.curPageOfRecomLst < this.totalPagesOfRecomLst) {
-                    this.curPageOfRecomLst++;
-                }
-            }
-        },
-        previousPage(listType) {
-            if (listType === "recList") {
-                // Handle Recent List Pagination
-                if (this.curPageOfRecLst > 1) {
-                    this.curPageOfRecLst--;
-                }
-            } else if (listType === "recomList") {
-                // Handle Recommended List Pagination
-                if (this.curPageOfRecomLst > 1) {
-                    this.curPageOfRecomLst--;
-                }
-            }
-        },
-    },
-    // Lifecycle hook
-    mounted() {
-        this.fetchNovels();
-        this.updateNumberOfItemsInRecLst();
-        window.addEventListener("resize", this.updateNumberOfItemsInRecLst);
-
-        setInterval(() => {
-            this.nextSlide();
-            this.fetchNovels();
-        }, 5000);
-    },
-    beforeDestroy() {
-        window.removeEventListener("resize", this.updateNumberOfItemsInRecLst);
-    },
-};
-</script>
 <style scoped>
 .carousel-images img {
     max-height: 320px;
