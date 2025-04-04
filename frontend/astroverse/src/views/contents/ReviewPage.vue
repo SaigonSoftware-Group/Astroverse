@@ -160,6 +160,19 @@ export default {
             this.$router.push({ name: "ReadingPage", params: { novelTitle, chapterNumber, chapterID } });
         },
 
+        scrollToComment() {
+            const commentSection = this.$refs.commentSection;
+            const commentInput = this.$refs.commentInput;
+
+            if (commentSection) {
+                commentSection.scrollIntoView({ behavior: "smooth" });
+            }
+
+            if (commentInput) {
+                commentInput.focus();
+            }
+        },
+
 
         async fetchGenreById() {
             try {
@@ -303,13 +316,19 @@ export default {
                         <!-- Rating Section -->
                         <div class="flex items-center gap-2 justify-center mt-4">
                             <div class="flex">
-                                <i class="fas fa-star text-yellow-400 text-xl"></i>
-                                <i class="fas fa-star text-yellow-400 text-xl"></i>
-                                <i class="fas fa-star text-yellow-400 text-xl"></i>
-                                <i class="fas fa-star text-yellow-400 text-xl"></i>
-                                <i class="fas fa-star text-gray-400 text-xl"></i>
+                                <!-- Hiển thị sao đầy -->
+                                <i v-for="n in Math.floor(novel.ratingAverage || 0)" :key="'full-' + n"
+                                    class="fas fa-star text-yellow-400 text-xl"></i>
+
+                                <!-- Hiển thị sao nửa nếu cần -->
+                                <i v-if="z"
+                                    class="fas fa-star-half-alt text-yellow-400 text-xl"></i>
+
+                                <!-- Hiển thị sao rỗng -->
+                                <i v-for="n in 5 - Math.ceil(novel.ratingAverage || 0)" :key="'empty-' + n"
+                                    class="fas fa-star text-gray-400 text-xl"></i>
                             </div>
-                            <span class="ml-2 text-sm">{{ novel.ratingAverage }}/5</span>
+                            <span class="ml-2 text-sm">{{ novel.ratingAverage || 0 }}/5</span>
                         </div>
 
                         <!-- Action Buttons Container -->
@@ -331,18 +350,21 @@ export default {
                             <!-- Main Action Buttons -->
                             <div class="flex gap-2 w-full my-2 whitespace-nowrap">
                                 <button
-                                    class="flex-1 flex items-center justify-center gap-2 px-1 py-2 bg-orange-cus text-white rounded-md hover:bg-red-700 transition">
+                                    class="flex-1 flex items-center justify-center gap-2 px-1 py-2 bg-orange-cus text-white rounded-md hover:bg-red-700 transition"
+                                    @click="goToChapter(1, chapters[0]?.id)">
                                     <span>Đọc từ đầu</span>
                                 </button>
                                 <button
-                                    class="flex-1 flex items-center justify-center gap-2 px-1 py-2 bg-orange-cus text-white rounded-md hover:bg-blue-600 transition">
+                                    class="flex-1 flex items-center justify-center gap-2 px-1 py-2 bg-orange-cus text-white rounded-md hover:bg-blue-600 transition"
+                                    @click="goToChapter(chapters[chapters.length - 1]?.chapterNumber, chapters[chapters.length - 1]?.id)">
                                     <span>Đọc mới nhất</span>
                                 </button>
                             </div>
 
                             <!-- Comment button -->
                             <button
-                                class="flex-1 flex items-center justify-center gap-2 px-1 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition">
+                                class="flex-1 flex items-center justify-center gap-2 px-1 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition"
+                                @click="scrollToComment">
                                 <i class="fas fa-comment text-white"></i>
                                 <span>Bình Luận</span>
                             </button>
@@ -431,13 +453,14 @@ export default {
         </div>
 
         <!-- Comment section -->
-        <div class="mt-6 p-8 justify-center items-center bg-white rounded-lg border-2 border-black">
+        <div ref="commentSection"
+            class="mt-6 p-8 justify-center items-center bg-white rounded-lg border-2 border-black">
             <!-- Centered Div -->
             <h2 class="text-2xl font-bold text-blue-600 mb-6">Bình luận</h2>
 
             <div
                 class="mb-6 flex items-center border border-gray-300 rounded-lg bg-gray-50 focus-within:ring-2 focus-within:ring-blue-500">
-                <input type="text" placeholder="Hãy bình luận ý kiến của bạn..."
+                <input ref="commentInput" type="text" placeholder="Hãy bình luận ý kiến của bạn..."
                     class="flex-1 p-4 text-gray-900 bg-transparent border-none focus:outline-none" />
                 <button
                     class="w-16 p-3 m-4 text-white bg-blue-500 rounded-lg hover:bg-blue-600 focus:outline-none">Gửi</button>
