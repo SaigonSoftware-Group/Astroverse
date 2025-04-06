@@ -19,7 +19,7 @@ public class NovelResponseDTO extends NovelBaseDTO {
     private boolean approved;
     private String authorId;
     private String slug;
-    private int ratingAverage;
+    private float ratingAverage;
     private int totalRating;
     private int totalLikes;
     private int totalViews;

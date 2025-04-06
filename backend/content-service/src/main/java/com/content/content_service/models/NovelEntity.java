@@ -4,16 +4,15 @@ import org.bson.types.ObjectId;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import jakarta.validation.constraints.Size;
-import jakarta.ws.rs.DefaultValue;
 
 import java.util.Date;
 import java.util.List;
+import java.util.ArrayList;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.Builder.Default;
 
 @Data
 @Document(collection = "novel")
@@ -36,8 +35,11 @@ public class NovelEntity {
   private String source;
   private int wordCount;
   private int chapterCount;
-  private List<String> chapterList;
-  private int ratingAverage;
+
+  @Builder.Default
+  private List<String> chapterList = new ArrayList<>();
+
+  private float ratingAverage;
   private int totalRating;
   private int totalLikes;
   private int totalViews;
