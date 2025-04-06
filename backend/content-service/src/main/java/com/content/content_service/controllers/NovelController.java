@@ -164,16 +164,6 @@ public class NovelController {
                                 .ok(ApiResponse.success(novels, request.getRequest().getRequestURI()));
         }
 
-        @GetMapping("/recommendNewbie")
-        public ResponseEntity<ApiResponse<Page<NovelResponseDTO>>> getNewbieRecommendations(
-                        @Parameter(description = "Maximum number of results", required = false) @RequestParam(defaultValue = "10") int limit,
-                        ServletWebRequest request) {
-                log.info("GET /api/v1/novel/recommendNewbie?limit={}", limit);
-                Page<NovelResponseDTO> novels = novelService.getNewbieRecommendations(limit);
-                return ResponseEntity
-                                .ok(ApiResponse.success(novels, request.getRequest().getRequestURI()));
-        }
-
         // User interaction
         @PatchMapping("/{id}/view")
         public ResponseEntity<ApiResponse<NovelResponseDTO>> incrementViewCount(

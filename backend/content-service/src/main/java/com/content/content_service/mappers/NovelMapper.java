@@ -2,6 +2,7 @@ package com.content.content_service.mappers;
 
 import com.content.content_service.dtos.NovelDTO.NovelCreateDTO;
 import com.content.content_service.dtos.NovelDTO.NovelResponseDTO;
+import com.content.content_service.dtos.RecommendationDTO;
 import com.content.content_service.dtos.NovelDTO.NovelBaseDTO;
 import com.content.content_service.models.NovelEntity;
 import org.bson.types.ObjectId;
@@ -131,6 +132,11 @@ public class NovelMapper {
     public List<NovelResponseDTO> toResponseDTOList(List<NovelEntity> entities) {
         return entities.stream()
                 .map(this::toResponseDTO)
+                .collect(Collectors.toList());
+    }
+    public List<RecommendationDTO> toRecommendationDTOList(List<NovelEntity> entities) {
+        return entities.stream()
+                .map(entity -> new RecommendationDTO(entity.getNovelId(), entity.getTitle(), entity.getRatingAverage()))
                 .collect(Collectors.toList());
     }
 }
