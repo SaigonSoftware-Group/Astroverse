@@ -2,6 +2,9 @@ package com.content.content_service.services;
 
 import org.springframework.stereotype.Service;
 
+import com.content.content_service.dtos.RatingDTO.RatingCreateDTO;
+import com.content.content_service.dtos.RatingDTO.RatingResponseDTO;
+import com.content.content_service.mappers.RatingMapper;
 import com.content.content_service.models.NovelEntity;
 import com.content.content_service.models.RatingEntity;
 import com.content.content_service.repositories.NovelRepository;
@@ -17,30 +20,38 @@ public class RatingService {
     private final RatingRepository ratingRepository;
     private final NovelRepository novelRepository;
     private final SequenceGeneratorServiceClient sequenceGeneratorService;
+    private final ContentToAccountServiceClient contentToAccountService;
+    private final RatingMapper ratingMapper;
 
-    public void rateNovel(String accountId, String novelId, int rating) {
+    public RatingResponseDTO rateNovel(RatingCreateDTO ratingCreateDTO) {
         // Check if the user has already rated the novel
-        RatingEntity existingRating = ratingRepository.findByAccountIdAndNovelId(accountId, novelId)
+        RatingEntity existingRating = ratingRepository.findByAccountIdAndNovelId(ratingCreateDTO.getAccountId(), ratingCreateDTO.getNovelId())
                 .orElse(null);
 
         if (existingRating != null) {
             // Update the existing rating
-            existingRating.setRating(rating);
+            existingRating.setRating(ratingCreateDTO.getRating());
             ratingRepository.save(existingRating);
         } else {
             // Create a new rating
             RatingEntity newRating = new RatingEntity();
             newRating.setRatingId(sequenceGeneratorService.generateSequence("rating"));
-            newRating.setAccountId(accountId);
-            newRating.setNovelId(novelId);
-            newRating.setRating(rating);
+            newRating.setAccountId(ratingCreateDTO.getAccountId());
+            newRating.setNovelId(ratingCreateDTO.getNovelId());
+            newRating.setRating(ratingCreateDTO.getRating());
             ratingRepository.save(newRating);
 
             // Update Account Rating List
+            Boolean success = contentToAccountService.addRatingToAccount(ratingCreateDTO.getAccountId(), newRating.getRatingId());
+            log.info("Added rating {} for account {}", newRating.getRatingId(), ratingCreateDTO.getAccountId());
 
         }
         // Update the average rating of the novel
-        updateAverageRating(novelId);
+        updateAverageRating(ratingCreateDTO.getNovelId());
+        // Return the response
+        return ratingMapper.toResponseDTO(ratingRepository.findByAccountIdAndNovelId(ratingCreateDTO.getAccountId(), ratingCreateDTO.getNovelId())
+                .orElseThrow(() -> new RuntimeException("Rating not found")));
+
     }
     private void updateAverageRating(String novelId) {
         NovelEntity novel = novelRepository.findOneByNovelId(novelId)
@@ -58,20 +69,19 @@ public class RatingService {
         novel.setTotalRating(ratingCount);
         novelRepository.save(novel);
     }
-    public void deleteRating(String accountId, String novelId) {
+    public void deleteRating(RatingCreateDTO ratingCreateDTO) {
         // Check if the user has rated the novel
-        RatingEntity existingRating = ratingRepository.findByAccountIdAndNovelId(accountId, novelId)
+        RatingEntity existingRating = ratingRepository.findByAccountIdAndNovelId(ratingCreateDTO.getAccountId(), ratingCreateDTO.getNovelId())
                 .orElse(null);
 
         if (existingRating != null) {
             // Delete the rating
             ratingRepository.delete(existingRating);
             // Update the average rating of the novel
-            updateAverageRating(novelId);
+            updateAverageRating(ratingCreateDTO.getNovelId());
             // Delete from Account Rating List
-            
-        } else {
-            log.warn("No rating found for account {} and novel {}", accountId, novelId);
-        }
+            Boolean success = contentToAccountService.deleteRatingFromAccount(ratingCreateDTO.getAccountId(), existingRating.getRatingId());
+            log.info("Deleted rating {} for account {}", existingRating.getRatingId(), ratingCreateDTO.getAccountId());
+        } 
     }
 }
