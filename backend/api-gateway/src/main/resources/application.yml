@@ -38,7 +38,7 @@ spring:
         - id: content-service
           uri: lb://content-service
           predicates:
-            - Path=/api/v1/novel/**, /api/v1/chapter/**, /api/v1/genre/**, /api/v1/tag/**, /api/v1/comment/**,/api/v1/service/content/**, /api/v1/recommendations/**
+            - Path=/api/v1/novel/**, /api/v1/chapter/**, /api/v1/genre/**, /api/v1/tag/**, /api/v1/comment/**,/api/v1/service/content/**, /api/v1/recommendations/**, /api/v1/rating/**
           filters:
             - name: RewritePath
               args:

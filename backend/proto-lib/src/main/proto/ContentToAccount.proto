@@ -11,7 +11,8 @@ service ContentToAccountService{
 }
 
 message RatingRequest{
-  string ratingId = 1;
+  string accountId = 1;
+  string ratingId = 2;
 }
 
 message RatingResponse{
