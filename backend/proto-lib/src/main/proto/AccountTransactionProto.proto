@@ -10,10 +10,35 @@ service InfoService{
 }
 
 service TransactionService{
-    // naptien
-    // thanhtoan
-    // chuyentien
-    // ruttien
+    rpc deposit(DepositRequest) returns (DepositResponse) {};
+    rpc withdraw(WithdrawRequest) returns (WithdrawResponse) {};
+    rpc transfer(TransferRequest) returns (TransferResponse) {};
+}
+
+message DepositRequest{
+    string accountId = 1;
+    uint32 amount = 2;
+}
+message DepositResponse{
+    bool status = 1;
+}
+
+message WithdrawRequest{
+    string accountId = 1;
+    uint32 amount = 2;
+}
+message WithdrawResponse{
+    bool status = 1;
+}
+
+message TransferRequest{
+    string fromAccountId = 1;
+    string toAccountId = 2;
+    uint32 amount = 3;
+}
+
+message TransferResponse{
+    bool status = 1;
 }
 
 message AccountBalanceRequest{
@@ -22,7 +47,6 @@ message AccountBalanceRequest{
 
 message AccountBalanceResponse{
     bool status = 1;
-    uint32 meteorBalance = 2;
-    uint32 moleculeBalance = 3;
+    uint32 balance = 2;
 }
 

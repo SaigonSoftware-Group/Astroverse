@@ -5,11 +5,12 @@ import java.time.LocalDateTime;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
+import com.transaction.transaction_service.enums.TransactionType;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
 
 // This model represents a transaction in the system.
 
@@ -19,11 +20,12 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Builder
 public class Transaction {
-    
+
     @Id
     private String id; // object id
     private String transactionId; // id from vnpay
     private String userId; // User who made the purchase
+    private String toAccoountId; // Account id of the user receiving the money
     private String productId; // Product id
     private int amount;
     private String status;
@@ -31,7 +33,7 @@ public class Transaction {
     private LocalDateTime createAt; // Time of transaction occurred
     private LocalDateTime updateAt; // Time of transaction updated
 
-    //    private String transactionType; // Type of transaction (purchase, refund) {enum}
-    //    private String status; // state of transaction (pending, paid, failed)
-    //    private String paymentStatus; // (processing, success, failed)
+    private TransactionType transactionType; // Type of transaction (transfer, purchase, etc.)
+    // private String status; // state of transaction (pending, paid, failed)
+    // private String paymentStatus; // (processing, success, failed)
 }
