@@ -14,6 +14,8 @@ import com.content.content_service.models.NovelEntity;
 public interface NovelRepository extends MongoRepository<NovelEntity, ObjectId> {
   Optional<NovelEntity> findOneById(String id);
 
+  Optional<NovelEntity> findOneByNovelId(String novelId);
+
   List<NovelEntity> findAll();
 
   // Find novel methods

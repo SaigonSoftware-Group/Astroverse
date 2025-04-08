@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import org.bson.types.ObjectId;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -29,6 +28,7 @@ import lombok.extern.slf4j.Slf4j;
 public class GenreService {
   private final GenreRepository genreRepository;
   private final GenreMapper genreMapper;
+  private final SequenceGeneratorServiceClient sequenceGeneratorService;
 
   public GenreResponseDTO createGenre(GenreCreateDTO dto) {
     if (dto == null) {
@@ -48,6 +48,7 @@ public class GenreService {
     
     // Generate slug
     genre.setSlug(generateSlug(genre.getName()));
+    genre.setGenreId(sequenceGeneratorService.generateSequence("genre"));
     
     // Set metadata
     genre.setCreated(new Date());
@@ -64,7 +65,8 @@ public class GenreService {
       throw new ValidationException("Genre ID cannot be empty");
     }
 
-    GenreEntity genre = genreRepository.findById(new ObjectId(id))
+    // GenreEntity genre = genreRepository.findById(new ObjectId(id))
+    GenreEntity genre = genreRepository.findByGenreId(id)
         .orElseThrow(() -> new ResourceNotFoundException("Genre", "id", id));
 
     return genreMapper.toResponseDTO(genre);
@@ -129,7 +131,7 @@ public class GenreService {
       throw new ValidationException("Genre details cannot be null");
     }
 
-    GenreEntity genre = genreRepository.findById(new ObjectId(id))
+    GenreEntity genre = genreRepository.findByGenreId(id)
         .orElseThrow(() -> new ResourceNotFoundException("Genre", "id", id));
 
     // Check if name is being changed and if new name already exists
@@ -160,7 +162,7 @@ public class GenreService {
       throw new ValidationException("Genre ID cannot be empty");
     }
 
-    GenreEntity genre = genreRepository.findById(new ObjectId(id))
+    GenreEntity genre = genreRepository.findByGenreId(id)
         .orElseThrow(() -> new ResourceNotFoundException("Genre", "id", id));
         
     genreRepository.delete(genre);
@@ -172,7 +174,7 @@ public class GenreService {
       throw new ValidationException("Genre ID cannot be empty");
     }
 
-    GenreEntity genre = genreRepository.findById(new ObjectId(id))
+    GenreEntity genre = genreRepository.findByGenreId(id)
         .orElseThrow(() -> new ResourceNotFoundException("Genre", "id", id));
 
     genre.setActive(isActive);
@@ -216,6 +218,7 @@ public class GenreService {
           } else {
             GenreEntity newGenre = GenreEntity.builder()
                 .name(name)
+                .genreId(sequenceGeneratorService.generateSequence("genre"))
                 .slug(generateSlug(name))
                 .isActive(true)
                 .created(new Date())
