@@ -17,7 +17,7 @@ import java.util.*;
 public class VNPayService {
 
     public String createOrder(HttpServletRequest request, int total, String orderInfor, String urlReturn){
-        String vnp_Version = "2.1.0";
+        String vnp_Version = "2.1.1";
         String vnp_Command = "pay";
         String vnp_TxnRef = VNPayConfig.getRandomNumber(8);
         String vnp_IpAddr = VNPayConfig.getIpAddress(request);
