@@ -13,16 +13,15 @@ export default {
     props: {
         novelTitle: {
             type: String,
-            required: true
+            required: true,
         },
         chapterID: {
             type: String,
-            required: true
-        }
+            required: true,
+        },
     },
     data() {
         return {
-            
             chapterData: {},
             chapterNumber: 0,
 
@@ -34,24 +33,28 @@ export default {
         };
     },
     computed: {
-
         ...mapGetters(["chapters"]),
 
         currentChapterIndex() {
             // console.log("Chapter ID:", this.chapterID);
             console.log("Chapters:", this.chapters);
-            return this.chapters.findIndex((chapter) => chapter.id === this.chapterID);
+            return this.chapters.findIndex(
+                (chapter) => chapter.id === this.chapterID
+            );
         },
 
         previousChapterId() {
-            return this.currentChapterIndex > 0 ? this.chapters[this.currentChapterIndex - 1].id : null;
+            return this.currentChapterIndex > 0
+                ? this.chapters[this.currentChapterIndex - 1].id
+                : null;
         },
 
         nextChapterId() {
-            return this.currentChapterIndex < this.chapters.length - 1 ? this.chapters[this.currentChapterIndex + 1].id : null;
+            return this.currentChapterIndex < this.chapters.length - 1
+                ? this.chapters[this.currentChapterIndex + 1].id
+                : null;
         },
-
-    },  
+    },
 
     methods: {
         async fetchChapterById(chapterID) {
@@ -60,7 +63,6 @@ export default {
 
                 this.chapterData = response.payload;
                 this.chapterNumber = response.payload.chapterNumber;
-
             } catch (error) {
                 console.error("Error fetching chapter data:", error);
             }
@@ -78,11 +80,11 @@ export default {
         },
     },
     watch: {
-        '$route.params.chapterID': {
+        "$route.params.chapterID": {
             immediate: true,
             handler(newChapterID) {
                 this.fetchChapterById(newChapterID);
-            }
+            },
         },
     },
     mounted() {
@@ -90,7 +92,7 @@ export default {
         this.fetchChapterById(this.chapterID);
         this.fetchNovels();
         // this.fetchBookData(this.bookID);
-    }
+    },
 };
 </script>
 
@@ -102,17 +104,23 @@ export default {
 
         <div class="flex justify-center header mt-4 py-4 px-6 whitespace-nowrap">
             <div class="xl:w-4/12 text-center rounded-lg border-2 border-black p-5">
-                <h2 class="text-gray-500 text-xl font-semibold">Tác giả: duynguyen38</h2>
+                <h2 class="text-gray-500 text-xl font-semibold">
+                    Tác giả: duynguyen38
+                </h2>
                 <h1 class="text-3xl font-bold">{{ novelTitle }}</h1>
-                <p class="text-gray-700 text-xl mt-1">Chương {{ chapterData.chapterNumber }}: {{ chapterData.title }}
+                <p class="text-gray-700 text-xl mt-1">
+                    Chương {{ chapterData.chapterNumber }}: {{ chapterData.title }}
                 </p>
                 <div class="flex gap-4 mt-3 whitespace-nowrap">
-                    <button class="w-1/3 flex items-center border-2 border-black px-4 py-1 rounded"><i
-                            class="fas fa-cog mr-2"></i> CÀI ĐẶT</button>
-                    <button class="w-1/3 flex items-center border-2 border-black px-4 py-1 rounded"><i
-                            class="fas fa-list mr-2"></i> MỤC LỤC</button>
-                    <button class="w-1/3 flex items-center border-2 border-black px-4 py-1 rounded"><i
-                            class="fa-regular fa-bookmark mr-2"></i> LƯU</button>
+                    <button class="w-1/3 flex items-center border-2 border-black px-4 py-1 rounded">
+                        <i class="fas fa-cog mr-2"></i> CÀI ĐẶT
+                    </button>
+                    <button class="w-1/3 flex items-center border-2 border-black px-4 py-1 rounded">
+                        <i class="fas fa-list mr-2"></i> MỤC LỤC
+                    </button>
+                    <button class="w-1/3 flex items-center border-2 border-black px-4 py-1 rounded">
+                        <i class="fa-regular fa-bookmark mr-2"></i> LƯU
+                    </button>
                 </div>
             </div>
         </div>
@@ -120,8 +128,17 @@ export default {
         <!-- Điều hướng chương -->
         <div class="flex m-auto w-4/5 items-center justify-between border border-black rounded-lg p-4">
             <!-- Nút "Trước" -->
-            <button v-show="chapterNumber !== 1" class="flex items-center space-x-2 text-black hover:text-blue-600"
-                @click="$router.push({ name: 'ReadingPage', params: { novelTitle, chapterNumber: chapterNumber - 1, chapterID: previousChapterId } })">
+            <button :style="{ visibility: chapterNumber === 1 ? 'hidden' : 'visible' }"
+                class="flex items-center space-x-2 text-black hover:text-blue-600" @click="
+                    $router.push({
+                        name: 'ReadingPage',
+                        params: {
+                            novelTitle,
+                            chapterNumber: chapterNumber - 1,
+                            chapterID: previousChapterId,
+                        },
+                    })
+                    ">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
                     stroke="currentColor" class="w-6 h-6">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
@@ -146,9 +163,19 @@ export default {
             </div>
 
             <!-- Nút "Sau" -->
-            <button v-show="chapterNumber < this.chapters.length"
-                class="flex items-center space-x-2 text-black hover:text-blue-600"
-                @click="$router.push({ name: 'ReadingPage', params: { novelTitle, chapterNumber: chapterNumber + 1, chapterID: nextChapterId } })">
+            <button :style="{
+                visibility:
+                    chapterNumber === this.chapters.length ? 'hidden' : 'visible',
+            }" class="flex items-center space-x-2 text-black hover:text-blue-600" @click="
+                $router.push({
+                    name: 'ReadingPage',
+                    params: {
+                        novelTitle,
+                        chapterNumber: chapterNumber + 1,
+                        chapterID: nextChapterId,
+                    },
+                })
+                ">
                 <span class="font-semibold max-sm:hidden">CHƯƠNG SAU</span>
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
                     stroke="currentColor" class="w-6 h-6">
@@ -156,58 +183,20 @@ export default {
                 </svg>
             </button>
         </div>
-
 
         <!-- Nội dung chương -->
         <div class="content p-6 md:mx-20 lg:mx-40 border-t-2">
-            <p class="text-gray-800 leading-relaxed whitespace-pre-line text-xl text-justify">{{ chapterData.content }}
+            <p class="text-gray-800 leading-relaxed whitespace-pre-line text-xl text-justify">
+                {{ chapterData.content }}
             </p>
-        </div>
-
-        <!-- Điều hướng chương -->
-        <div class="flex m-auto w-4/5 items-center justify-between border border-black rounded-lg p-4">
-            <!-- Nút "Trước" -->
-            <button v-show="chapterNumber !== 1" class="flex items-center space-x-2 text-black hover:text-blue-600"
-                @click="$router.push({ name: 'ReadingPage', params: { novelTitle, chapterNumber: chapterNumber - 1,  chapterID: previousChapterId } })">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
-                    stroke="currentColor" class="w-6 h-6">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-                </svg>
-                <span class="font-semibold max-sm:hidden">CHƯƠNG TRƯỚC</span>
-            </button>
-
-            <!-- Báo cáo -->
-            <div class="flex flex-col items-center justify-center border-l border-r px-4 text-orange-500">
-                <i class="fa-sharp fa-solid fa-flag text-3xl mb-2"></i>
-                <p class="font-semibold max-lg:hidden">BÁO CÁO</p>
-            </div>
-            <!-- Yêu thích -->
-            <div class="flex flex-col items-center justify-center border-l border-r px-4 text-red-600">
-                <i class="fa-solid fa-heart text-3xl mb-2"></i>
-                <span class="font-semibold max-lg:hidden">YÊU THÍCH</span>
-            </div>
-            <!-- Ủng hộ -->
-            <div class="flex flex-col items-center justify-center border-l border-r px-4 text-amber-400">
-                <i class="fa-sharp fa-solid fa-circle-dollar-to-slot text-3xl mb-2"></i>
-                <span class="font-semibold max-lg:hidden">ỦNG HỘ</span>
-            </div>
-
-            <!-- Nút "Sau" -->
-            <button v-show="chapterNumber < this.chapters.length"
-                class="flex items-center space-x-2 text-black hover:text-blue-600"
-                @click="$router.push({ name: 'ReadingPage', params: { novelTitle, chapterNumber: chapterNumber + 1, chapterID: nextChapterId } })">
-                <span class="font-semibold max-sm:hidden">CHƯƠNG SAU</span>
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
-                    stroke="currentColor" class="w-6 h-6">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-                </svg>
-            </button>
         </div>
 
         <!-- Recent Update Story Card -->
         <section class="main-content p-10">
             <div class="px-5 pb-2">
-                <h2 class="text-2xl mb-2 text-left font-semibold">Có thể bạn sẽ thích</h2>
+                <h2 class="text-2xl mb-2 text-left font-semibold">
+                    Có thể bạn sẽ thích
+                </h2>
                 <div class="flex items-center">
                     <span class="text-red-600 font-bold">TẤT CẢ</span>
                     <hr class="flex-grow border-t border-gray-600 ml-4" />
@@ -272,8 +261,12 @@ export default {
                                         </svg>
                                     </button>
                                 </div>
-                                <p class="text-gray-600 mt-1">Truyện dở lắm đừng bấm vào phí cả thời gian.</p>
-                                <p class="text-gray-400 text-sm mt-2">Chương 1: Kẻ mà ai cũng biết là ai</p>
+                                <p class="text-gray-600 mt-1">
+                                    Truyện dở lắm đừng bấm vào phí cả thời gian.
+                                </p>
+                                <p class="text-gray-400 text-sm mt-2">
+                                    Chương 1: Kẻ mà ai cũng biết là ai
+                                </p>
                                 <!-- Hành động -->
                                 <div class="flex items-center mt-3 text-gray-500 space-x-4">
                                     <div class="flex items-center space-x-1">
@@ -319,8 +312,12 @@ export default {
                                         </svg>
                                     </button>
                                 </div>
-                                <p class="text-gray-600 mt-1">Truyện dở lắm đừng bấm vào phí cả thời gian.</p>
-                                <p class="text-gray-400 text-sm mt-2">Chương 1: Kẻ mà ai cũng biết là ai</p>
+                                <p class="text-gray-600 mt-1">
+                                    Truyện dở lắm đừng bấm vào phí cả thời gian.
+                                </p>
+                                <p class="text-gray-400 text-sm mt-2">
+                                    Chương 1: Kẻ mà ai cũng biết là ai
+                                </p>
                                 <!-- Hành động -->
                                 <div class="flex items-center mt-3 text-gray-500 space-x-4">
                                     <div class="flex items-center space-x-1">
@@ -352,8 +349,12 @@ export default {
                                         </svg>
                                     </button>
                                 </div>
-                                <p class="text-gray-600 mt-1">Truyện dở lắm đừng bấm vào phí cả thời gian.</p>
-                                <p class="text-gray-400 text-sm mt-2">Chương 1: Kẻ mà ai cũng biết là ai</p>
+                                <p class="text-gray-600 mt-1">
+                                    Truyện dở lắm đừng bấm vào phí cả thời gian.
+                                </p>
+                                <p class="text-gray-400 text-sm mt-2">
+                                    Chương 1: Kẻ mà ai cũng biết là ai
+                                </p>
                                 <!-- Hành động -->
                                 <div class="flex items-center mt-3 text-gray-500 space-x-4">
                                     <div class="flex items-center space-x-1">
