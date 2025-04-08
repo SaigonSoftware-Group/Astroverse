@@ -34,13 +34,17 @@ public class ZaloPayService {
         this.restTemplate = restTemplate;
     }
 
+    @Autowired
+    private SequenceGeneratorService sequenceGeneratorService;
+
     public String createOrder(int amount, String description) {
 
         // Gen Transaction ID random, you will need to change gen auto id
         ZonedDateTime now = ZonedDateTime.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh"));
-        String dateFormatted = now.format(DateTimeFormatter.ofPattern("yyMMdd"));
+        // String dateFormatted = now.format(DateTimeFormatter.ofPattern("yyMMdd"));
         Long app_time = System.currentTimeMillis();
-        String appTransId = dateFormatted + "_" + app_time;
+        // String appTransId = dateFormatted + "_" + app_time;
+        String appTransId = sequenceGeneratorService.generateSequence("transaction");
 
         // Create Request body        
         Map<String,Object> requestBody = new HashMap<>();

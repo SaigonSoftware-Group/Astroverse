@@ -26,10 +26,10 @@ services:
       - astro-network
     healthcheck:
       test: echo 'db.runCommand("ping").ok' | mongosh "mongodb://root:12345@localhost:27017/admin" --quiet
-      interval: 10s
+      interval: 5s
       timeout: 10s
-      retries: 5
-      start_period: 15s
+      retries: 10
+      start_period: 10s
     env_file:
       - ./docker/${ENVIRONMENT}/${PROJECT_NAME}_database/.env
     ports:
@@ -37,6 +37,14 @@ services:
     volumes:
       - mongodb_data:/data/db
       - ./docker/${ENVIRONMENT}/${PROJECT_NAME}_database/init/initdb.js:/docker-entrypoint-initdb.d/initdb.js
+    # deploy:
+    #   resources:
+    #     limits:
+    #       cpus: '0.25'
+    #       memory: 512M
+    #     reservations:
+    #       cpus: '0.25'
+    #       memory: 512M
   gw:
     build:
       context: ./
@@ -46,10 +54,10 @@ services:
     restart: always
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
-      interval: 10s
+      interval: 5s
       timeout: 10s
-      retries: 5
-      start_period: 15s
+      retries: 10
+      start_period: 10s
     networks:
       - astro-network
     ports:
@@ -61,15 +69,23 @@ services:
       # bsv:
       #   condition: service_healthy
       #   restart: true
-      ctsv:
-        condition: service_healthy
-        restart: true
+      # ctsv:
+      #   condition: service_healthy
+      #   restart: true
       # rsv:
       #   condition: service_healthy
       #   restart: true
-      # tsv:
-      #   condition: service_healthy
-      #   restart: true
+      tsv:
+        condition: service_healthy
+        restart: true
+    # deploy:
+    #   resources:
+    #     limits:
+    #       cpus: '0.25'
+    #       memory: 512M
+    #     reservations:
+    #       cpus: '0.25'
+    #       memory: 512M
   cs:
     build:
       context: ./
@@ -79,16 +95,24 @@ services:
     restart: always
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8888/actuator/health"]
-      interval: 10s
+      interval: 5s
       timeout: 10s
-      retries: 5
-      start_period: 15s
+      retries: 10
+      start_period: 10s
     networks:
       - astro-network
     depends_on:
       db:
         condition: service_healthy
         restart: true
+    # deploy:
+    #   resources:
+    #     limits:
+    #       cpus: '0.25'
+    #       memory: 512M
+    #     reservations:
+    #       cpus: '0.25'
+    #       memory: 512M
   sr:
     build:
       context: ./
@@ -98,10 +122,10 @@ services:
     restart: always
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8761/actuator/health"]
-      interval: 10s
+      interval: 5s
       timeout: 10s
-      retries: 5
-      start_period: 15s
+      retries: 10
+      start_period: 10s
     networks:
       - astro-network
     ports:
@@ -110,6 +134,14 @@ services:
       cs:
         condition: service_healthy
         restart: true
+    # deploy:
+    #   resources:
+    #     limits:
+    #       cpus: '0.25'
+    #       memory: 512M
+    #     reservations:
+    #       cpus: '0.25'
+    #       memory: 512M
   asv:
     build:
       context: ./
@@ -129,10 +161,10 @@ services:
           "-f",
           "http://service-registry:8761/eureka/apps/account-service",
         ]
-      interval: 10s
+      interval: 5s
       timeout: 10s
-      retries: 5
-      start_period: 15s
+      retries: 10
+      start_period: 10s
     networks:
       - astro-network
     depends_on:
@@ -141,6 +173,14 @@ services:
         restart: true
     ports:
       - 8081:8081
+    # deploy:
+    #   resources:
+    #     limits:
+    #       cpus: '0.25'
+    #       memory: 512M
+    #     reservations:
+    #       cpus: '0.25'
+    #       memory: 512M
   bsv:
     build:
       context: ./
@@ -150,16 +190,24 @@ services:
     restart: always
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8082/actuator/health"]
-      interval: 10s
+      interval: 5s
       timeout: 10s
-      retries: 5
-      start_period: 15s
+      retries: 10
+      start_period: 10s
     networks:
       - astro-network
     depends_on:
       sr:
         condition: service_healthy
         restart: true
+    # deploy:
+    #   resources:
+    #     limits:
+    #       cpus: '0.25'
+    #       memory: 512M
+    #     reservations:
+    #       cpus: '0.25'
+    #       memory: 512M
   ctsv:
     build:
       context: ./
@@ -179,10 +227,10 @@ services:
           "-f",
           "http://service-registry:8761/eureka/apps/content-service",
         ]
-      interval: 10s
+      interval: 5s
       timeout: 10s
-      retries: 5
-      start_period: 15s
+      retries: 10
+      start_period: 10s
     networks:
       - astro-network
     depends_on:
@@ -194,6 +242,14 @@ services:
         restart: true
     ports:
       - 8083:8083
+    # deploy:
+    #   resources:
+    #     limits:
+    #       cpus: '0.25'
+    #       memory: 512M
+    #     reservations:
+    #       cpus: '0.25'
+    #       memory: 512M
   rsv:
     build:
       context: ./
@@ -224,10 +280,18 @@ services:
     healthcheck:
       # Always return true (0 exit code) for health checks
       test: ["CMD", "true"]
-      interval: 10s
+      interval: 5s
       timeout: 10s
-      retries: 5
-      start_period: 15s
+      retries: 10
+      start_period: 10s
+    # deploy:
+    #   resources:
+    #     limits:
+    #       cpus: '0.25'
+    #       memory: 512M
+    #     reservations:
+    #       cpus: '0.25'
+    #       memory: 512M
   tsv:
     build:
       context: ./
@@ -247,10 +311,10 @@ services:
           "-f",
           "http://service-registry:8761/eureka/apps/transaction-service",
         ]
-      interval: 10s
+      interval: 5s
       timeout: 10s
-      retries: 5
-      start_period: 15s
+      retries: 10
+      start_period: 10s
     networks:
       - astro-network
     depends_on:
@@ -264,6 +328,14 @@ services:
     volumes:
       - /etc/localtime:/etc/localtime:ro
       - /etc/timezone:/etc/timezone:ro
+    # deploy:
+    #   resources:
+    #     limits:
+    #       cpus: '0.25'
+    #       memory: 512M
+    #     reservations:
+    #       cpus: '0.25'
+    #       memory: 512M
   px:
     build:
       context: ./
@@ -282,6 +354,14 @@ services:
       gw:
         condition: service_healthy
         restart: true
+    # deploy:
+    #   resources:
+    #     limits:
+    #       cpus: '0.25'
+    #       memory: 512M
+    #     reservations:
+    #       cpus: '0.25'
+    #       memory: 512M
   fe:
     build:
       context: ./
@@ -308,12 +388,18 @@ services:
       - zookeeper_data:/data
     healthcheck:
       test: echo stat | nc localhost 2181
-      interval: 10s
+      interval: 5s
       timeout: 10s
       retries: 3
-      start_period: 15s
-
-  # Adding Kafka service
+      start_period: 10s
+    # deploy:
+    #   resources:
+    #     limits:
+    #       cpus: '0.25'
+    #       memory: 512M
+    #     reservations:
+    #       cpus: '0.25'
+    #       memory: 512M
   kafka:
     image: wurstmeister/kafka
     container_name: kafka
@@ -340,18 +426,69 @@ services:
       timeout: 10s
       retries: 3
       start_period: 30s
+    # deploy:
+    #   resources:
+    #     limits:
+    #       cpus: '0.25'
+    #       memory: 512M
+    #     reservations:
+    #       cpus: '0.25'
+    #       memory: 512M
   redis:
-      image: redis:alpine
-      ports:
-        - "6379:6379"
-      volumes:
-        - redis-data:/data
-      command: redis-server --appendonly yes
-      healthcheck:
-        test: ["CMD", "redis-cli", "ping"]
-        interval: 5s
-        timeout: 3s
-        retries: 5
-        start_period: 10s
-      networks:
-        - astro-network
+    image: redis:alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    networks:
+      - astro-network
+    # deploy:
+    #   resources:
+    #     limits:
+    #       cpus: '0.25'
+    #       memory: 512M
+    #     reservations:
+    #       cpus: '0.25'
+    #       memory: 512M
+  localstack:
+    image: localstack/localstack:stable
+    container_name: localstack
+    restart: always
+    networks:
+      - astro-network
+    ports:
+      - "4566:4566"            # LocalStack edge endpoint
+      - "4510-4559:4510-4559"  # Dynamic port range for services
+    environment:
+      - DEBUG=1
+      - SERVICES=s3,sqs
+      - PERSISTENCE=1
+      - DATA_DIR=/tmp/localstack/data
+      - DOCKER_HOST=unix:///var/run/docker.sock
+      - AWS_DEFAULT_REGION=ap-southeast-1
+      - AWS_ACCESS_KEY_ID=test
+      - AWS_SECRET_ACCESS_KEY=test
+    volumes:
+      - "${LOCALSTACK_VOLUME_DIR:-./docker/localstack}:/var/lib/localstack"
+      - "/var/run/docker.sock:/var/run/docker.sock"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4566/_localstack/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 1G
+        reservations:
+          cpus: '0.25'
+          memory: 512M
