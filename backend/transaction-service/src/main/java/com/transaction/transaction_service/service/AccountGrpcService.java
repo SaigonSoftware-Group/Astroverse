@@ -3,11 +3,11 @@ package com.transaction.transaction_service.service;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Service;
 
 import com.astro.shared.grpc.InfoServiceGrpc;
-import com.transaction.transaction_service.grpc.client.AccountProtoClient;
+import com.astro.shared.grpc.TransactionServiceGrpc;
+import com.transaction.transaction_service.grpc.client.AccountGrpcClient;
 
 @Service
 public class AccountGrpcService {
@@ -16,8 +16,27 @@ public class AccountGrpcService {
     @Autowired
     private InfoServiceGrpc.InfoServiceBlockingStub infoServiceStub;
 
-    public Pair<Integer, Integer> getAccountBalance(String accountId) {
+    @Autowired
+    private TransactionServiceGrpc.TransactionServiceBlockingStub transactionServiceStub;
+
+    public Long getAccountBalance(String accountId) {
         LOGGER.info("Calling getAccountBalance for accountId: {}", accountId);
-        return AccountProtoClient.getAccountBalance(infoServiceStub, accountId);
+        return AccountGrpcClient.getAccountBalance(infoServiceStub, accountId);
+    }
+
+    public boolean deposit(String accountId, Long amount) {
+        LOGGER.info("Calling deposit for accountId: {}, amount: {}", accountId, amount);
+        return AccountGrpcClient.deposit(transactionServiceStub, accountId, amount);
+    }
+
+    public boolean withdraw(String accountId, Long amount) {
+        LOGGER.info("Calling withdraw for accountId: {}, amount: {}", accountId, amount);
+        return AccountGrpcClient.withdraw(transactionServiceStub, accountId, amount);
+    }
+
+    public boolean transfer(String fromAccountId, String toAccountId, Long amount) {
+        LOGGER.info("Calling transfer from accountId: {} to accountId: {}, amount: {}", fromAccountId, toAccountId,
+                amount);
+        return AccountGrpcClient.transfer(transactionServiceStub, fromAccountId, toAccountId, amount);
     }
 }
