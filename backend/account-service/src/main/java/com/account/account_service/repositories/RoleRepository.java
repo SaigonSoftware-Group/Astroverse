@@ -35,4 +35,6 @@ public interface RoleRepository extends MongoRepository<RoleEntity, ObjectId> {
     
     boolean existsByRoleName(String roleName);   
     boolean existsByRoleId(String roleId); 
+
+    String getRoleNameByRoleId(String roleId);
 }

@@ -1,6 +1,10 @@
 server:
   port: 8080
 
+grpc:
+  server:
+    port: 6565
+
 spring:
   application:
     name: api-gateway
@@ -19,7 +23,7 @@ spring:
         - id: account-service
           uri: lb://account-service
           predicates:
-            - Path=/api/v1/account/**, /api/v1/role/** , /api/v1/service/account/**
+            - Path=/api/v1/auth/**, /api/v1/role/** , /api/v1/service/account/**, /api/v1/account/**
           filters:
             - name: RewritePath
               args:
@@ -40,10 +44,6 @@ spring:
               args:
                 regexp: /api/v1/service/content/(?<path>.*)
                 replacement: /v1/$\{path}
-        - id: interaction-service
-          uri: lb://interaction-service
-          predicates:
-            - Path=/api/interaction/**
 
         - id: recommendation-service
           uri: lb://recommendation-service
@@ -87,6 +87,10 @@ eureka:
   instance:
     hostname: gw
     preferIpAddress: true
+
+jwt:
+  rt-secret: YmFzZTY0OlVsUkJjM1J5YjNabGNuTmxRREl3TWpVSwo=
+  at-secret: YmFzZTY0OlFWUkJjMVJ5YjFabGNsTmxRREl3TWpRSwo=
 
 management:
   endpoints:

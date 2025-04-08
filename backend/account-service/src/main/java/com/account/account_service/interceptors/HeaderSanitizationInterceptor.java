@@ -25,12 +25,14 @@ public class HeaderSanitizationInterceptor implements ServerInterceptor {
                     // Remove problematic headers or sanitize them
                     Metadata sanitized = new Metadata();
                     // Only copy essential headers
-                    Metadata.Key<String> statusCodeKey = Metadata.Key.of("status-code", Metadata.ASCII_STRING_MARSHALLER);
+                    Metadata.Key<String> statusCodeKey = Metadata.Key.of("status-code",
+                            Metadata.ASCII_STRING_MARSHALLER);
                     if (headers.containsKey(statusCodeKey)) {
                         sanitized.put(statusCodeKey, headers.get(statusCodeKey));
                     }
                     if (headers.containsKey(Metadata.Key.of("status-code", Metadata.ASCII_STRING_MARSHALLER))) {
-                        sanitized.put(Metadata.Key.of("status-code", Metadata.ASCII_STRING_MARSHALLER), headers.get(Metadata.Key.of("status-code", Metadata.ASCII_STRING_MARSHALLER)));
+                        sanitized.put(Metadata.Key.of("status-code", Metadata.ASCII_STRING_MARSHALLER),
+                                headers.get(Metadata.Key.of("status-code", Metadata.ASCII_STRING_MARSHALLER)));
                     }
 
                     super.sendHeaders(sanitized);
