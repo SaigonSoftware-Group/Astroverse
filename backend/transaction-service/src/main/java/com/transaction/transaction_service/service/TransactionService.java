@@ -44,17 +44,15 @@ public class TransactionService {
 
     public TransactionResponseDTO createTransaction(TransactionRequestDTO request) {
         Transaction transaction = Transaction.builder()
-                .productId(request.getProductId())
                 .userId(request.getUserId())
                 .amount(request.getAmount())
                 .status("PENDING")
-                .transactionId(request.getTransactionId())
                 .paymentMethod(request.getPaymentMethod())
                 .createAt(LocalDateTime.now())
                 .build();
 
         Transaction savedTransaction = transactionRepository.save(transaction);
-        return new TransactionResponseDTO(savedTransaction.getId(), savedTransaction.getUserId(), savedTransaction.getStatus());
+        return new TransactionResponseDTO(savedTransaction.getUserId(), savedTransaction.getStatus());
     }
 
     @EventListener
@@ -70,10 +68,6 @@ public class TransactionService {
 
     public ResponseEntity<ApiResponse<TransactionResponseDTO>> processVnPayPayment(
             TransactionRequestDTO requestDTO, ServletWebRequest webRequest) {
-
-        // Create Trans id
-        String transactionId = "TRANS" + LocalDateTime.now(); // will be changed by GRPC
-        requestDTO.setTransactionId(transactionId);
 
         // create record into database
         TransactionResponseDTO transactionResponseDTO  = this.createTransaction(requestDTO);
@@ -97,10 +91,6 @@ public class TransactionService {
 
     public ResponseEntity<ApiResponse<TransactionResponseDTO>> processZaloPayPayment(
             TransactionRequestDTO requestDTO, ServletWebRequest webRequest ) {
-
-        // Create Trans id
-        String transactionId = "TRANS" + LocalDateTime.now(); // will be changed by GRPC
-        requestDTO.setTransactionId(transactionId);
 
         // create record into database
         TransactionResponseDTO transactionResponseDTO  = this.createTransaction(requestDTO);
