@@ -2,6 +2,9 @@ package com.transaction.transaction_service.service;
 
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.transaction.transaction_service.configs.ZaloPayConfig;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,7 +14,6 @@ import java.nio.charset.StandardCharsets;
 import java.security.NoSuchAlgorithmException;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.Base64;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -25,13 +27,6 @@ public class ZaloPayService {
     int appId = ZaloPayConfig.appId;
     String apiUrl = ZaloPayConfig.apiUrl;
 
-    ZonedDateTime now = ZonedDateTime.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh"));
-    String dateFormatted = now.format(DateTimeFormatter.ofPattern("yyMMdd"));
-    
-    Long app_time = System.currentTimeMillis();
-
-    String appTransId = dateFormatted + "_" + app_time;
-
     private RestTemplate restTemplate;
 
     @Autowired
@@ -40,6 +35,12 @@ public class ZaloPayService {
     }
 
     public String createOrder(int amount, String description) {
+
+        // Gen Transaction ID random, you will need to change gen auto id
+        ZonedDateTime now = ZonedDateTime.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh"));
+        String dateFormatted = now.format(DateTimeFormatter.ofPattern("yyMMdd"));
+        Long app_time = System.currentTimeMillis();
+        String appTransId = dateFormatted + "_" + app_time;
 
         // Create Request body        
         Map<String,Object> requestBody = new HashMap<>();
@@ -52,6 +53,7 @@ public class ZaloPayService {
         requestBody.put("description", description);
         requestBody.put("embed_data", "{}");
         requestBody.put("bank_code", "");
+        // requestBody.put("redirecturl", "https://localhost:8090/api/v1/payment/zalopay/callback");
         requestBody.put("mac", generateMac(requestBody));
 
         System.out.println("Request Body: " + requestBody);
@@ -67,8 +69,59 @@ public class ZaloPayService {
         return response.getBody();
     }
 
-
     String key1 = ZaloPayConfig.key1; // Key from ZaloPay
+    String key2 = ZaloPayConfig.key2; // Key from ZaloPay
+
+    // public ResponseEntity<?> processCallback(Map<String, Object> payload) {
+    //     Map<String, Object> result = new HashMap<>();
+
+    //     try {
+    //         // Lấy dữ liệu từ payload
+    //         String dataStr = (String) payload.get("data");
+    //         String reqMac = (String) payload.get("mac");
+
+    //         // Tạo MAC từ dataStr
+    //         String mac = generateMac(dataStr, ZaloPayConfig.key2);
+    //         System.out.println("Generated MAC: " + mac);
+
+    //         // Kiểm tra tính hợp lệ của callback
+    //         if (!mac.equals(reqMac)) {
+    //             // Callback không hợp lệ
+    //             result.put("return_code", -1);
+    //             result.put("return_message", "mac not equal");
+    //         } else {
+    //             // Callback hợp lệ, xử lý trạng thái giao dịch
+    //             ObjectMapper objectMapper = new ObjectMapper();
+    //             JsonNode dataJson = objectMapper.readTree(dataStr);
+
+    //             String appTransId = dataJson.get("app_trans_id").asText();
+    //             System.out.println("Update order's status = success where app_trans_id = " + appTransId);
+
+    //             // Trả về thành công
+    //             result.put("return_code", 1);
+    //             result.put("return_message", "success");
+    //         }
+    //     } catch (Exception ex) {
+    //         // Lỗi trong quá trình xử lý callback
+    //         result.put("return_code", 0); // ZaloPay sẽ callback lại (tối đa 3 lần)
+    //         result.put("return_message", ex.getMessage());
+    //     }
+
+    //     // Trả về kết quả cho ZaloPay
+    //     return ResponseEntity.ok(result);
+    // } 
+
+    // private String generateMac(String data, String key) {
+    //     try {
+    //         SecretKeySpec secretKey = new SecretKeySpec(key.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
+    //         Mac mac = Mac.getInstance("HmacSHA256");
+    //         mac.init(secretKey);
+    //         byte[] hmacBytes = mac.doFinal(data.getBytes(StandardCharsets.UTF_8));
+    //         return bytesToHex(hmacBytes);
+    //     } catch (Exception e) {
+    //         throw new RuntimeException("Error generating MAC", e);
+    //     }
+    // }
 
     public String generateMac(Map<String, Object> requestBody) {
         try {
