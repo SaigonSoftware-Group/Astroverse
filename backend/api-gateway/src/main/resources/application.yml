@@ -53,8 +53,12 @@ spring:
         - id: transaction-service
           uri: lb://transaction-service
           predicates:
-            - Path=/api/v1/v1/transaction/**, /api/v1/payment/**, /api/v1/premium/**
-
+            - Path=/api/v1/v1/transaction/**, /api/v1/payment/**, /api/v1/premium/**, /api/v1/service/transaction/**
+          filters:
+            - name: RewritePath
+              args:
+                regexp: /api/v1/service/transaction/(?<path>.*)
+                replacement: /v1/$\{path}
 springdoc:
   api-docs:
     path: /v1/api-docs
@@ -70,6 +74,8 @@ springdoc:
         url: /api/v1/service/account/api-docs
       - name: content-service
         url: /api/v1/service/content/api-docs
+      - name: transaction-service
+        url: /api/v1/service/transaction/api-docs
 
 logging:
   level:

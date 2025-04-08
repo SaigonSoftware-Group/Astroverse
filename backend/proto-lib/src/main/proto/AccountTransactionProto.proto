@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+package com.astro.shared.grpc;
+
+option java_multiple_files = true;
+option java_package = "com.astro.shared.grpc";
+
+service InfoService{
+    rpc getAccountBalance(AccountBalanceRequest) returns (AccountBalanceResponse) {};
+}
+
+service TransactionService{
+    // naptien
+    // thanhtoan
+    // chuyentien
+    // ruttien
+}
+
+message AccountBalanceRequest{
+    string accountId = 1;
+}
+
+message AccountBalanceResponse{
+    bool status = 1;
+    uint32 meteorBalance = 2;
+    uint32 moleculeBalance = 3;
+}
+
