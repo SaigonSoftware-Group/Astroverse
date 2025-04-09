@@ -1,16 +1,17 @@
 ### AUTHOR
-### Create new novel
+@token = eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJBQ0MwMDAwMDAwIiwicm9sZXMiOlsie1wiX2lkXCI6IHtcIiRvaWRcIjogXCI2N2VlOGY4MmQ5MGY3YTc3ZjU2YjE0MGJcIn0sIFwicm9sZUlkXCI6IFwiUk9MMDAwMVwiLCBcInJvbGVOYW1lXCI6IFwiQURNSU5cIiwgXCJkZXNjcmlwdGlvblwiOiBcIkFkbWluIHJvbGUgd2l0aCBmdWxsIHBlcm1pc3Npb25zXCIsIFwiY3JlYXRlZFwiOiB7XCIkZGF0ZVwiOiBcIjIwMjUtMDMtMTBUMDQ6MzQ6MDcuNTQ3WlwifSwgXCJ1cGRhdGVkXCI6IHtcIiRkYXRlXCI6IFwiMjAyNS0wMy0xMFQwNDozNDowNy41NDdaXCJ9LCBcIl9jbGFzc1wiOiBcImNvbS5hY2NvdW50LmFjY291bnRfc2VydmljZS5tb2RlbHMuUm9sZUVudGl0eVwifSJdLCJpYXQiOjE3NDM5NjE5MzcsImV4cCI6MTc0Mzk2NTUzN30.IQxhFVMWWJdv5m6L2Bloxd9kRHRep4GAV7gUwOe6zvE
 POST http://localhost:8080/api/v1/novel
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
-  "title": "The Chronicles of Astroverse 11",
+  "title": "The Chronicles of Astroverse Saga ",
   "altTitle": "Astroverse Chronicles",
   "description": "A sprawling space epic that spans galaxies and millennia, following the journey of humanity as it reaches for the stars.",
   "source": "Original Work",
   "wordCount": 120000,
   "chapterCount": 42,
-  "genreList": ["Meomeo", "Meo"],
+  "genreList": ["meo"],
   "tagList": ["space", "epic", "science fiction"],
   "language": "English",
   "status": "Ongoing",
@@ -39,6 +40,7 @@ GET http://localhost:8080/api/v1/novel/NOV0000010
 
 ### Get paginated novels (20 per page, first page)
 GET http://localhost:8080/api/v1/novel/paginated?page=0&size=20
+Authorization: Bearer {{token}}
 
 ### Search novels by keyword
 GET http://localhost:8080/api/v1/novel/search?keyword=space%20epic

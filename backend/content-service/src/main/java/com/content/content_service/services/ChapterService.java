@@ -1,5 +1,6 @@
 package com.content.content_service.services;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -14,6 +15,7 @@ import com.content.content_service.exceptions.ResourceNotFoundException;
 import com.content.content_service.exceptions.ValidationException;
 import com.content.content_service.mappers.ChapterMapper;
 import com.content.content_service.models.ChapterEntity;
+import com.content.content_service.models.NovelEntity;
 import com.content.content_service.repositories.ChapterRepository;
 import com.content.content_service.repositories.NovelRepository;
 
@@ -33,7 +35,6 @@ public class ChapterService {
     // Validate required fields - already handled by @NotBlank annotations
     novelRepository.findOneByNovelId(dto.getNovelId())
         .orElseThrow(() -> new ResourceNotFoundException("Novel", "id", dto.getNovelId()));
-
     ChapterEntity chapter = chapterMapper.toEntity(dto);
     chapter.setChapterId(sequenceGeneratorService.generateSequence("chapter"));
     // Set initial values
@@ -41,14 +42,21 @@ public class ChapterService {
     chapter.setUpdated(new Date());
     chapter.setWordCount(calculateWordCount(chapter.getContent()));
     chapter.setViewCount(0);
-    
+    chapter.setApproved(false);
     // If status not specified, default to DRAFT
-    if (chapter.getStatus() == null) {
-      chapter.setStatus("DRAFT");
-    }
+    chapter.setStatus("DRAFT");
 
     log.info("Creating new chapter: {}", chapter.getTitle());
     ChapterEntity savedChapter = chapterRepository.save(chapter);
+    // Update the novel's ChapterList, the chapter count and word count will recalculate
+    // when the chapter is approved or disapproved
+    NovelEntity novel = novelRepository.findOneByNovelId(chapter.getNovelId())
+        .orElseThrow(() -> new ResourceNotFoundException("Novel", "id", chapter.getNovelId()));
+    if(novel.getChapterList() == null) {
+      novel.setChapterList(new ArrayList<>());
+    }
+    novel.getChapterList().add(savedChapter.getChapterId());
+    novelRepository.save(novel);
     return chapterMapper.toResponseDTO(savedChapter);
   }
 
@@ -64,11 +72,11 @@ public class ChapterService {
     if (id == null || id.trim().isEmpty()) {
       throw new ValidationException("Chapter ID cannot be empty");
     }
-    
+
     // ChapterEntity chapter = chapterRepository.findById(new ObjectId(id))
     ChapterEntity chapter = chapterRepository.findByChapterId(id)
         .orElseThrow(() -> new ResourceNotFoundException("Chapter", "id", id));
-    
+
     return chapterMapper.toResponseDTO(chapter);
   }
 
@@ -77,7 +85,7 @@ public class ChapterService {
     if (novelId == null || novelId.trim().isEmpty()) {
       throw new ValidationException("Story ID cannot be empty");
     }
-    
+
     List<ChapterEntity> chapters = chapterRepository.findByNovelIdOrderByChapterNumberAsc(novelId);
     return chapters.stream()
         .map(chapterMapper::toSummaryDTO)
@@ -99,11 +107,9 @@ public class ChapterService {
 
     // Update metadata
     existingChapter.setUpdated(new Date());
-    
+
     // Recalculate word count if content was updated
-    if (dto.getContent() != null) {
-      existingChapter.setWordCount(calculateWordCount(existingChapter.getContent()));
-    }
+    existingChapter.setWordCount(calculateWordCount(existingChapter.getContent()));
 
     log.info("Updating chapter with ID: {}", id);
     ChapterEntity updatedChapter = chapterRepository.save(existingChapter);
@@ -119,7 +125,7 @@ public class ChapterService {
     // ChapterEntity chapter = chapterRepository.findById(new ObjectId(id))
     ChapterEntity chapter = chapterRepository.findByChapterId(id)
         .orElseThrow(() -> new ResourceNotFoundException("Chapter", "id", id));
-        
+
     chapterRepository.delete(chapter);
     log.info("Deleted chapter with ID: {}", id);
   }
@@ -133,7 +139,7 @@ public class ChapterService {
     // ChapterEntity chapter = chapterRepository.findById(new ObjectId(id))
     ChapterEntity chapter = chapterRepository.findByChapterId(id)
         .orElseThrow(() -> new ResourceNotFoundException("Chapter", "id", id));
-        
+
     chapter.setStatus("PUBLISHED");
     chapter.setUpdated(new Date());
 
@@ -151,9 +157,14 @@ public class ChapterService {
     // ChapterEntity chapter = chapterRepository.findById(new ObjectId(id))
     ChapterEntity chapter = chapterRepository.findByChapterId(id)
         .orElseThrow(() -> new ResourceNotFoundException("Chapter", "id", id));
-        
+
     chapter.setViewCount(chapter.getViewCount() + 1);
     ChapterEntity updatedChapter = chapterRepository.save(chapter);
+
+    NovelEntity novel = novelRepository.findOneByNovelId(chapter.getNovelId())
+        .orElseThrow(() -> new ResourceNotFoundException("Novel", "id", chapter.getNovelId()));
+    novel.setTotalViews(novel.getTotalViews() + 1);
+    novelRepository.save(novel);
     return chapterMapper.toResponseDTO(updatedChapter);
   }
 
@@ -183,12 +194,57 @@ public class ChapterService {
     // ChapterEntity chapter = chapterRepository.findById(new ObjectId(id))
     ChapterEntity chapter = chapterRepository.findByChapterId(id)
         .orElseThrow(() -> new ResourceNotFoundException("Chapter", "id", id));
-        
+
     chapter.setPremium(isPremium);
     chapter.setUpdated(new Date());
 
     log.info("Setting premium status to {} for chapter with ID: {}", isPremium, id);
     ChapterEntity updatedChapter = chapterRepository.save(chapter);
+    return chapterMapper.toResponseDTO(updatedChapter);
+  }
+
+  // Approved chapters to true
+  public ChapterResponseDTO approveChapter(String id) {
+    if (id == null || id.trim().isEmpty()) {
+      throw new ValidationException("Chapter ID cannot be empty");
+    }
+
+    // ChapterEntity chapter = chapterRepository.findById(new ObjectId(id))
+    ChapterEntity chapter = chapterRepository.findByChapterId(id)
+        .orElseThrow(() -> new ResourceNotFoundException("Chapter", "id", id));
+
+    chapter.setApproved(true);
+    chapter.setUpdated(new Date());
+    log.info("Setting approved status to true for chapter with ID: {}", id);
+    ChapterEntity updatedChapter = chapterRepository.save(chapter);
+    // Update novel's chapter list and chapter count
+    NovelEntity novel = novelRepository.findOneByNovelId(chapter.getNovelId())
+        .orElseThrow(() -> new ResourceNotFoundException("Novel", "id", chapter.getNovelId()));
+    refreshChapterCount(novel.getNovelId());
+
+    return chapterMapper.toResponseDTO(updatedChapter);
+  }
+    // Approved chapters to false
+  public ChapterResponseDTO disapproveChapter(String id) {
+    if (id == null || id.trim().isEmpty()) {
+      throw new ValidationException("Chapter ID cannot be empty");
+    }
+
+    // ChapterEntity chapter = chapterRepository.findById(new ObjectId(id))
+    ChapterEntity chapter = chapterRepository.findByChapterId(id)
+        .orElseThrow(() -> new ResourceNotFoundException("Chapter", "id", id));
+
+    chapter.setApproved(false);
+    chapter.setUpdated(new Date());
+    log.info("Setting approved status to false for chapter with ID: {}", id);
+    ChapterEntity updatedChapter = chapterRepository.save(chapter);
+    // Update novel's chapter list and chapter count
+    NovelEntity novel = novelRepository.findOneByNovelId(chapter.getNovelId())
+        .orElseThrow(() -> new ResourceNotFoundException("Novel", "id", chapter.getNovelId()));
+    novel.setChapterCount(novel.getChapterCount() - 1);
+    novel.setWordCount(novel.getWordCount() - chapter.getWordCount());
+    novelRepository.save(novel);
+
     return chapterMapper.toResponseDTO(updatedChapter);
   }
 
@@ -229,7 +285,7 @@ public class ChapterService {
       // ChapterEntity chapter = chapterRepository.findById(new ObjectId(chapterId))
       ChapterEntity chapter = chapterRepository.findByChapterId(chapterId)
           .orElseThrow(() -> new ResourceNotFoundException("Chapter", "id", chapterId));
-          
+
       chapter.setChapterNumber(i + 1);
       chapter.setUpdated(new Date());
       chapterRepository.save(chapter);
@@ -262,4 +318,22 @@ public class ChapterService {
     }
     return chapterMapper.toResponseDTO(chapter);
   }
+  public void refreshChapterCount(String novelId) {
+    if (novelId == null || novelId.trim().isEmpty()) {
+      throw new ValidationException("Story ID cannot be empty");
+    }
+
+    List<ChapterEntity> chapters = chapterRepository.findByNovelIdOrderByChapterNumberAsc(novelId);
+    int totalWordCount = 0;
+    for (ChapterEntity chapter : chapters) {
+      totalWordCount += chapter.getWordCount();
+    }
+
+    NovelEntity novel = novelRepository.findOneByNovelId(novelId)
+        .orElseThrow(() -> new ResourceNotFoundException("Novel", "id", novelId));
+    novel.setWordCount(totalWordCount);
+    novel.setChapterCount(chapters.size());
+    novelRepository.save(novel);
+    log.info("Updated chapter count for novel with ID: {}", novelId);
+}
 }

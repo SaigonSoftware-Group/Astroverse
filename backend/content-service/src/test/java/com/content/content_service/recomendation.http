@@ -1,18 +1,26 @@
 @host = http://localhost:8083
+@token = eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJBQ0MwMDAwMDAwIiwicm9sZXMiOlsie1wiX2lkXCI6IHtcIiRvaWRcIjogXCI2N2VlOGY4MmQ5MGY3YTc3ZjU2YjE0MGJcIn0sIFwicm9sZUlkXCI6IFwiUk9MMDAwMVwiLCBcInJvbGVOYW1lXCI6IFwiQURNSU5cIiwgXCJkZXNjcmlwdGlvblwiOiBcIkFkbWluIHJvbGUgd2l0aCBmdWxsIHBlcm1pc3Npb25zXCIsIFwiY3JlYXRlZFwiOiB7XCIkZGF0ZVwiOiBcIjIwMjUtMDMtMTBUMDQ6MzQ6MDcuNTQ3WlwifSwgXCJ1cGRhdGVkXCI6IHtcIiRkYXRlXCI6IFwiMjAyNS0wMy0xMFQwNDozNDowNy41NDdaXCJ9LCBcIl9jbGFzc1wiOiBcImNvbS5hY2NvdW50LmFjY291bnRfc2VydmljZS5tb2RlbHMuUm9sZUVudGl0eVwifSJdLCJpYXQiOjE3NDM5NDg2NzIsImV4cCI6MTc0Mzk1MjI3Mn0.e9QqNQyzCnu-uQNvYZ5_zpUhGZr-NtrDE6qrTIiPhJg
 @contentType = application/json
 
 ### Get Hybrid Recommendations
 GET http://localhost:8080/api/v1/recommendations/hybrid?userId=100&novelTitle=Nghịch%20Duyên
 Accept: {{contentType}}
+Authorization: Bearer {{token}}
 
 ### Get Similar Novels
 GET http://localhost:8080/api/v1/recommendations/similar?novelTitle=Xuyên%20Không
 Accept: {{contentType}}
+Authorization: Bearer {{token}}
 
 ### Get User Recommendations
 GET http://localhost:8080/api/v1/recommendations/user?userId=100
 Accept: {{contentType}}
+Authorization: Bearer {{token}}
 
+### Get User Recommendations
+GET http://localhost:8080/api/v1/recommendations/newbie
+Accept: {{contentType}}
+Authorization: Bearer {{token}}
 
 ### Test with Invalid Novel ID
 GET {{host}}/api/v1/recommendations/similar/invalid_id

@@ -1,25 +1,24 @@
+@token = eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJBQ0MwMDAwMDAwIiwicm9sZXMiOlsie1wiX2lkXCI6IHtcIiRvaWRcIjogXCI2N2VlOGY4MmQ5MGY3YTc3ZjU2YjE0MGJcIn0sIFwicm9sZUlkXCI6IFwiUk9MMDAwMVwiLCBcInJvbGVOYW1lXCI6IFwiQURNSU5cIiwgXCJkZXNjcmlwdGlvblwiOiBcIkFkbWluIHJvbGUgd2l0aCBmdWxsIHBlcm1pc3Npb25zXCIsIFwiY3JlYXRlZFwiOiB7XCIkZGF0ZVwiOiBcIjIwMjUtMDMtMTBUMDQ6MzQ6MDcuNTQ3WlwifSwgXCJ1cGRhdGVkXCI6IHtcIiRkYXRlXCI6IFwiMjAyNS0wMy0xMFQwNDozNDowNy41NDdaXCJ9LCBcIl9jbGFzc1wiOiBcImNvbS5hY2NvdW50LmFjY291bnRfc2VydmljZS5tb2RlbHMuUm9sZUVudGl0eVwifSJdLCJpYXQiOjE3NDM2OTA2NDksImV4cCI6MTc0MzY5NDI0OX0.-borwxVoFAmN-rA1srCZ-b5r1E9xymygtLl97anZDfs
 ### Create a new chapter
 POST http://localhost:8080/api/v1/chapter
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
   "title": "Chapter 1: The Beginning",
-  "novelId": "NOV0000010",
+  "novelId": "NOV0000012",
   "content": "Once upon a time in a galaxy far, far away...",
   "chapterNumber": 1,
   "status": "DRAFT",
   "isPremium": false
 }
+
 ### Get chapter by ID
 GET http://localhost:8080/api/v1/chapter/CHA0000002
 ### Get all chapters by story ID
 GET http://localhost:8080/api/v1/chapter/novel/NOV0000010
 ### Update chapter
-<<<<<<< HEAD
 PUT http://localhost:8080/api/v1/chapter/CHA0000002
-=======
-PUT http://localhost:8080/api/v1/chapter/67e91aca145b4c2c3ddee14d
->>>>>>> fc536b2507f79e861ff753cbf6de5047d1b4c8ea
 Content-Type: application/json
 
 {
