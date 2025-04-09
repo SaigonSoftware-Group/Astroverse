@@ -1,23 +1,19 @@
 package com.transaction.transaction_service.controllers;
 
-import java.util.Map;
-
 import com.transaction.transaction_service.dtos.requests.TransactionRequestDTO;
 import com.transaction.transaction_service.dtos.responses.VnPayResponseDTO;
 import com.transaction.transaction_service.events.TransactionStatusEvent;
-import com.transaction.transaction_service.service.TransactionService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import com.transaction.transaction_service.service.VNPayService;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -43,36 +39,22 @@ public class VNPayController {
         return "index";
     }
 
-    @PostMapping("/submitOrder")
-    @Operation(summary = "Create order for VNPay payment",
-    parameters = {
-            @Parameter(name = "amount", description = "Amount to be paid", required = true),
-            @Parameter(name = "orderInfo", description = "Name of order", required = true)
-    })
-    public String submidOrder(@RequestParam("amount") int orderTotal,
-                              @RequestParam("orderInfo") String orderInfo,
-                              HttpServletRequest request){
-        String baseUrl = request.getScheme() + "://" + request.getServerName() + ":" + request.getServerPort();
-        String vnpayUrl = vnPayService.createOrder(orderTotal, orderInfo, baseUrl);
-        return "redirect:" + vnpayUrl;
-    }
-
     @PostMapping("/createOrder")
+    @ResponseStatus(HttpStatus.CREATED)
     public VnPayResponseDTO createPaymentTransaction(@RequestBody TransactionRequestDTO requestDTO, HttpServletRequest webRequest){
         String baseUrl = webRequest.getScheme() + "://" + webRequest.getServerName() + ":" + webRequest.getServerPort();
-        String vnpayUrl = vnPayService.createOrder(requestDTO.getAmount(), requestDTO.getDescription(), baseUrl);
+        String vnpayUrl = vnPayService.createOrder(webRequest, requestDTO.getAmount(), requestDTO.getDescription(), baseUrl);
 
         // check url from VNPAY service
         if (vnpayUrl == null || vnpayUrl.isEmpty()) {
-            return new VnPayResponseDTO(requestDTO.getTransactionId() ,"ERROR", "Failed to create VNPAY order. Please try again.");
+            return new VnPayResponseDTO("ERROR", "Failed to create VNPAY order. Please try again.");
         }
-
-        transactionId = requestDTO.getTransactionId();
         // will be redirected by FE
-        return new VnPayResponseDTO(requestDTO.getTransactionId(),"SUCCESS", vnpayUrl);
+        return new VnPayResponseDTO("SUCCESS", vnpayUrl);
     }
 
     @GetMapping("/payment-status")
+    @ResponseStatus(HttpStatus.OK)
     public String GetMapping(HttpServletRequest request, Model model){
         int paymentStatus = vnPayService.orderReturn(request);
 
@@ -94,7 +76,19 @@ public class VNPayController {
     }
 
 
-
-
+    
+    // @PostMapping("/submitOrder")
+    // @Operation(summary = "Create order for VNPay payment",
+    // parameters = {
+    //         @Parameter(name = "amount", description = "Amount to be paid", required = true),
+    //         @Parameter(name = "orderInfo", description = "Name of order", required = true)
+    // })
+    // public String submidOrder(@RequestParam("amount") int orderTotal,
+    //                           @RequestParam("orderInfo") String orderInfo,
+    //                           HttpServletRequest request){
+    //     String baseUrl = request.getScheme() + "://" + request.getServerName() + ":" + request.getServerPort();
+    //     String vnpayUrl = vnPayService.createOrder(request ,orderTotal, orderInfo, baseUrl);
+    //     return "redirect:" + vnpayUrl;
+    // }
 }
 

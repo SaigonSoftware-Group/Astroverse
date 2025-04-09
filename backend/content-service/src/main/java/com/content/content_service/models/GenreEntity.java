@@ -20,6 +20,7 @@ import lombok.NoArgsConstructor;
 public class GenreEntity {
   @Id
   private ObjectId id;
+  private String genreId;
   @Indexed(unique = true)
   private String name;
   private String description;

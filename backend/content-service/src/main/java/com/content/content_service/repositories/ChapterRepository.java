@@ -11,18 +11,20 @@ import com.content.content_service.models.ChapterEntity;
 public interface ChapterRepository extends MongoRepository<ChapterEntity, String> {
     Optional<ChapterEntity> findById(ObjectId id);
 
-    List<ChapterEntity> findByNovelIdOrderByChapterNumberAsc(ObjectId novelId);
+    Optional<ChapterEntity> findByChapterId(String chapterId);
 
-    List<ChapterEntity> findByNovelIdAndStatusOrderByChapterNumberAsc(ObjectId novelId, String status);
+    List<ChapterEntity> findByNovelIdOrderByChapterNumberAsc(String novelId);
+
+    List<ChapterEntity> findByNovelIdAndStatusOrderByChapterNumberAsc(String novelId, String status);
 
     List<ChapterEntity> findByTitleContainingIgnoreCase(String title);
 
     List<ChapterEntity> findByStatusOrderByViewCountDesc(String status);
 
     // Get the latest chapter for a novel
-    ChapterEntity findFirstByNovelIdOrderByChapterNumberDesc(ObjectId novelId);
+    ChapterEntity findFirstByNovelIdOrderByChapterNumberDesc(String novelId);
 
     // Get the first chapter for a novel
-    ChapterEntity findFirstByNovelIdOrderByChapterNumberAsc(ObjectId novelId);
-    Void deleteByNovelId(ObjectId novelId);
+    ChapterEntity findFirstByNovelIdOrderByChapterNumberAsc(String novelId);
+    Void deleteByNovelId(String novelId);
 }

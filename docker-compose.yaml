@@ -67,9 +67,9 @@ services:
       # rsv:
       #   condition: service_healthy
       #   restart: true
-      tsv:
-        condition: service_healthy
-        restart: true
+      # tsv:
+      #   condition: service_healthy
+      #   restart: true
   cs:
     build:
       context: ./

@@ -10,7 +10,6 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @Builder
 public class ZaloPayResponseDTO {
-    private String transactionId;
     private String status;
     private String url;
 }
