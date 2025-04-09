@@ -2,7 +2,6 @@ package com.content.content_service.controllers;
 
 import java.util.List;
 
-import org.bson.types.ObjectId;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -52,7 +51,7 @@ public class TagController {
             @PathVariable String id,
             ServletWebRequest request) {
         log.info("GET /api/v1/tag/{}", id);
-        TagResponseDTO tag = tagService.getTagById(new ObjectId(id));
+        TagResponseDTO tag = tagService.getTagById(id);
         return ResponseEntity
                 .ok(ApiResponse.success(tag, request.getRequest().getRequestURI()));
     }

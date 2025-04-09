@@ -22,7 +22,7 @@ public class ChapterEntity {
   private ObjectId id;
   @Size(min = 8, max = 8)
   private String chapterId;
-  private ObjectId novelId;
+  private String novelId;
 
   private String title;
   private String altTitle;

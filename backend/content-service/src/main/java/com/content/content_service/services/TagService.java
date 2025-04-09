@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import org.bson.types.ObjectId;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -29,6 +28,7 @@ import lombok.extern.slf4j.Slf4j;
 public class TagService {
     private final TagRepository tagRepository;
     private final TagMapper tagMapper;
+    private final SequenceGeneratorServiceClient sequenceGeneratorService;
 
     public TagResponseDTO createTag(TagCreateDTO dto) {
         if (dto == null) {
@@ -45,6 +45,7 @@ public class TagService {
         }
 
         TagEntity tag = tagMapper.toEntity(dto);
+        tag.setTagId(sequenceGeneratorService.generateSequence("tag"));
         
         // Generate slug
         tag.setSlug(generateSlug(tag.getName()));
@@ -60,12 +61,12 @@ public class TagService {
         return tagMapper.toResponseDTO(savedTag);
     }
 
-    public TagResponseDTO getTagById(ObjectId id) {
+    public TagResponseDTO getTagById(String id) {
             if (id == null) {
                 throw new ValidationException("Tag ID cannot be empty");
             }
     
-            TagEntity tag = tagRepository.findById(id)
+            TagEntity tag = tagRepository.findByTagId(id)
                     .orElseThrow(() -> new ResourceNotFoundException("Tag", "id", id));
 
         return tagMapper.toResponseDTO(tag);
@@ -130,7 +131,7 @@ public class TagService {
             throw new ValidationException("Tag details cannot be null");
         }
     
-        TagEntity tag = tagRepository.findById(new ObjectId(id))
+        TagEntity tag = tagRepository.findByTagId(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Tag", "id", id));
     
         // Check if name is being changed and if new name already exists
@@ -161,7 +162,7 @@ public class TagService {
             throw new ValidationException("Tag ID cannot be null");
         }
 
-        TagEntity tag = tagRepository.findById(id)
+        TagEntity tag = tagRepository.findByTagId(id)
                     .orElseThrow(() -> new ResourceNotFoundException("Tag", "id", id));
         tag.setActive(false);
         tag.setUpdated(new Date());
@@ -175,7 +176,7 @@ public class TagService {
             throw new ValidationException("Tag ID cannot be empty");
         }
 
-        TagEntity tag = tagRepository.findById(new ObjectId(id))
+        TagEntity tag = tagRepository.findByTagId(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Tag", "id", id));
 
         log.info("Deleting tag: {}", id);
@@ -187,7 +188,7 @@ public class TagService {
         if (id == null) {
             throw new ValidationException("Tag ID cannot be null");
         }
-        TagEntity tag = tagRepository.findById(id)
+        TagEntity tag = tagRepository.findByTagId(id)
                     .orElseThrow(() -> new ResourceNotFoundException("Tag", "id", id));
         tag.setUsageCount(tag.getUsageCount() + 1);
 
@@ -199,7 +200,7 @@ public class TagService {
         if (id == null) {
             throw new ValidationException("Tag ID cannot be null");
         }
-        TagEntity tag = tagRepository.findById(id)
+        TagEntity tag = tagRepository.findByTagId(id)
                     .orElseThrow(() -> new ResourceNotFoundException("Tag", "id", id));
         if (tag.getUsageCount() > 0) {
             tag.setUsageCount(tag.getUsageCount() - 1);
@@ -256,6 +257,7 @@ public class TagService {
                     } else {
                         TagEntity newTag = TagEntity.builder()
                                 .name(name)
+                                .tagId(sequenceGeneratorService.generateSequence("tag"))
                                 .slug(generateSlug(name))
                                 .usageCount(1)
                                 .isActive(true)

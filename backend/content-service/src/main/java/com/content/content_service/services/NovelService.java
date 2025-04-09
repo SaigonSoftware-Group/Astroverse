@@ -88,7 +88,8 @@ public class NovelService {
       throw new ValidationException("Novel ID cannot be empty");
     }
 
-    NovelEntity existing = novelRepository.findOneById(id)
+    // NovelEntity existing = novelRepository.findOneById(id)
+    NovelEntity existing = novelRepository.findOneByNovelId(id)
         .orElseThrow(() -> new ResourceNotFoundException("Novel", "id", id));
 
     // Check for title duplication if title changed
@@ -118,7 +119,8 @@ public class NovelService {
     if (id == null || id.trim().isEmpty()) {
       throw new ValidationException("Novel ID cannot be empty");
     }
-    NovelEntity novel = novelRepository.findOneById(id)
+    // NovelEntity novel = novelRepository.findOneById(id)
+    NovelEntity novel = novelRepository.findOneByNovelId(id)    
         .orElseThrow(() -> new ResourceNotFoundException("Novel", "id", id));
     return convertToResponseDTO(novel);
   }
@@ -258,10 +260,11 @@ public class NovelService {
       throw new ValidationException("Novel ID cannot be empty");
     }
 
-    NovelEntity novel = novelRepository.findOneById(id)
+    // NovelEntity novel = novelRepository.findOneById(id)
+    NovelEntity novel = novelRepository.findOneByNovelId(id)
         .orElseThrow(() -> new ResourceNotFoundException("Novel", "id", id));
     novelRepository.delete(novel);
-    chapterRepository.deleteByNovelId(new ObjectId(id));
+    chapterRepository.deleteByNovelId(id);
     log.info("Novel deleted: {}", id);
     return true;
   }
@@ -291,7 +294,7 @@ public class NovelService {
     return novelPage.map(novelMapper::toResponseDTO);
   }
 
-  private List<ObjectId> createFromTagList(List<String> tagNames) {
+  private List<String> createFromTagList(List<String> tagNames) {
     if (tagNames == null || tagNames.isEmpty()) {
       return List.of();
     }
@@ -310,6 +313,7 @@ public class NovelService {
           } else {
             TagEntity newTag = TagEntity.builder()
                 .name(name)
+                .tagId(sequenceGeneratorService.generateSequence("tag"))
                 .slug(generateSlug(name))
                 .usageCount(1)
                 .isActive(true)
@@ -325,11 +329,11 @@ public class NovelService {
 
     // Extract just the IDs for the novel
     return savedTags.stream()
-        .map(TagEntity::getId)
+        .map(TagEntity::getTagId)
         .collect(Collectors.toList());
   }
 
-  private List<ObjectId> createFromGenreList(List<String> genreNames) {
+  private List<String> createFromGenreList(List<String> genreNames) {
     if (genreNames == null || genreNames.isEmpty()) {
       return List.of();
     }
@@ -346,6 +350,7 @@ public class NovelService {
           } else {
             GenreEntity newGenre = GenreEntity.builder()
                 .name(name)
+                .genreId(sequenceGeneratorService.generateSequence("genre"))
                 .slug(generateSlug(name))
                 .isActive(true)
                 .created(new Date())
@@ -359,7 +364,7 @@ public class NovelService {
 
     // Extract just the IDs for the novel
     return genres.stream()
-        .map(genre -> genre.getId())
+        .map(genre -> genre.getGenreId())
         .collect(Collectors.toList());
   }
 

@@ -55,7 +55,7 @@ process_args "$@"
 # Export project name
 export PROJECT_NAME=$PROJECT_NAME
 export ENVIRONMENT=$ENVIRONMENT
-
+export MAIL_PWD="Loc.Phuoc.0203@astromail"
 # Check OS type
 OS_TYPE=$(uname)
 
