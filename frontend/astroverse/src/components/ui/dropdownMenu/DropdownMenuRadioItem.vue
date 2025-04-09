@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { cn } from '@/lib/utils';
+import { cn } from '../../../lib/utils';
 import { DropdownMenuRadioItem as DropdownMenuPrimitiveRadioItem } from 'radix-vue';
 import { Circle } from 'lucide-vue-next';
 

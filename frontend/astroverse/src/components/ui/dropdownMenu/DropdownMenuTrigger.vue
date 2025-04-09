@@ -1,5 +1,5 @@
 <!-- <script setup lang="ts">
-import { cn } from '@/lib/utils';
+import { cn } from '../../../lib/utils';
 import { DropdownMenuTrigger as DropdownMenuPrimitiveTrigger } from 'radix-vue';
 
 defineProps<{
@@ -20,7 +20,7 @@ defineProps<{
 </template> -->
 
 <script setup lang="ts">
-import { cn } from '@/lib/utils';
+import { cn } from '../../../lib/utils';
 import { DropdownMenuTrigger as DropdownMenuPrimitiveTrigger } from 'radix-vue';
 
 defineProps<{

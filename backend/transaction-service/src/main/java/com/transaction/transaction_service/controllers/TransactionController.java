@@ -35,7 +35,7 @@ public class TransactionController {
     @Autowired // used to automatically inject dependencies into a Spring bean
     private final TransactionService transactionService;
 
-    @PostMapping("/checkout")
+    @PostMapping("/deposit")
     @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<ApiResponse<TransactionResponseDTO>> createTransaction(
             @Parameter(description = "Transaction details to create", required = true, schema = @Schema(implementation = TransactionRequestDTO.class))
