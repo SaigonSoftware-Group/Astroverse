@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup>
 import DashboardLayout from './components/layout/DashboardLayout.vue';
 import Toaster from './components/ui/toast/Toaster.vue';
 </script>
