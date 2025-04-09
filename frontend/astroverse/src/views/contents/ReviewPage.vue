@@ -1,12 +1,14 @@
 <script>
-import PagePagination from "../../components/PagePagination.vue";
-import { format } from 'date-fns';
 import { getNovelById, getGenreById } from '../../services/contentService';
-import DateFormatMixin  from '../../mixins/DateFormatMixin';
+import PagePagination from "../../components/PagePagination.vue";
+
+import DateFormatMixin from '../../mixins/DateFormatMixin';
 import ChapterMixin from '../../mixins/ChapterMixin';
+import PaginationMixin from '../../mixins/PaginationMixin';
+
 
 export default {
-    mixins: [DateFormatMixin, ChapterMixin],
+    mixins: [DateFormatMixin, ChapterMixin, PaginationMixin],
     components: {
         PagePagination,
     },
@@ -158,6 +160,19 @@ export default {
             this.$router.push({ name: "ReadingPage", params: { novelTitle, chapterNumber, chapterID } });
         },
 
+        scrollToComment() {
+            const commentSection = this.$refs.commentSection;
+            const commentInput = this.$refs.commentInput;
+
+            if (commentSection) {
+                commentSection.scrollIntoView({ behavior: "smooth" });
+            }
+
+            if (commentInput) {
+                commentInput.focus();
+            }
+        },
+
 
         async fetchGenreById() {
             try {
@@ -245,7 +260,8 @@ export default {
                     <div class="w-3/4 flex flex-col">
                         <div class="ml-3 max-md:hidden">
                             <h1 class="text-3xl title-mobile-scale font-bold text-blue-600">{{ novel.title }}</h1>
-                            <h2 class="italic update-mobile-scale text-black">[Cập nhật lúc: {{ formatedDate(this.novel.updated) }}]
+                            <h2 class="italic update-mobile-scale text-black">[Cập nhật lúc: {{
+                                formatedDate(this.novel.updated) }}]
                             </h2>
                         </div>
                         <div class="w-full ml-3">
@@ -300,13 +316,19 @@ export default {
                         <!-- Rating Section -->
                         <div class="flex items-center gap-2 justify-center mt-4">
                             <div class="flex">
-                                <i class="fas fa-star text-yellow-400 text-xl"></i>
-                                <i class="fas fa-star text-yellow-400 text-xl"></i>
-                                <i class="fas fa-star text-yellow-400 text-xl"></i>
-                                <i class="fas fa-star text-yellow-400 text-xl"></i>
-                                <i class="fas fa-star text-gray-400 text-xl"></i>
+                                <!-- Hiển thị sao đầy -->
+                                <i v-for="n in Math.floor(novel.ratingAverage || 0)" :key="'full-' + n"
+                                    class="fas fa-star text-yellow-400 text-xl"></i>
+
+                                <!-- Hiển thị sao nửa nếu cần -->
+                                <i v-if="z"
+                                    class="fas fa-star-half-alt text-yellow-400 text-xl"></i>
+
+                                <!-- Hiển thị sao rỗng -->
+                                <i v-for="n in 5 - Math.ceil(novel.ratingAverage || 0)" :key="'empty-' + n"
+                                    class="fas fa-star text-gray-400 text-xl"></i>
                             </div>
-                            <span class="ml-2 text-sm">{{ novel.ratingAverage }}/5</span>
+                            <span class="ml-2 text-sm">{{ novel.ratingAverage || 0 }}/5</span>
                         </div>
 
                         <!-- Action Buttons Container -->
@@ -328,18 +350,21 @@ export default {
                             <!-- Main Action Buttons -->
                             <div class="flex gap-2 w-full my-2 whitespace-nowrap">
                                 <button
-                                    class="flex-1 flex items-center justify-center gap-2 px-1 py-2 bg-orange-cus text-white rounded-md hover:bg-red-700 transition">
+                                    class="flex-1 flex items-center justify-center gap-2 px-1 py-2 bg-orange-cus text-white rounded-md hover:bg-red-700 transition"
+                                    @click="goToChapter(1, chapters[0]?.id)">
                                     <span>Đọc từ đầu</span>
                                 </button>
                                 <button
-                                    class="flex-1 flex items-center justify-center gap-2 px-1 py-2 bg-orange-cus text-white rounded-md hover:bg-blue-600 transition">
+                                    class="flex-1 flex items-center justify-center gap-2 px-1 py-2 bg-orange-cus text-white rounded-md hover:bg-blue-600 transition"
+                                    @click="goToChapter(chapters[chapters.length - 1]?.chapterNumber, chapters[chapters.length - 1]?.id)">
                                     <span>Đọc mới nhất</span>
                                 </button>
                             </div>
 
                             <!-- Comment button -->
                             <button
-                                class="flex-1 flex items-center justify-center gap-2 px-1 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition">
+                                class="flex-1 flex items-center justify-center gap-2 px-1 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition"
+                                @click="scrollToComment">
                                 <i class="fas fa-comment text-white"></i>
                                 <span>Bình Luận</span>
                             </button>
@@ -365,7 +390,7 @@ export default {
                     <h2 class="sm:w-1/2 text-2xl max-sm:text-xl font-bold text-blue-600 mb-4">DANH SÁCH CÁC CHƯƠNG</h2>
 
                     <!-- Bộ lọc -->
-                    <div class="sm:w-1/2 flex items-center sm:justify-between mb-4">
+                    <div class="sm:w-1/2 flex items-center sm:justify-between">
                         <label for="filter"
                             class="sm:ml-auto mr-2 text-lg max-sm:text-base font-medium text-gray-700">Lọc theo:</label>
                         <select id="filter"
@@ -381,22 +406,32 @@ export default {
 
                 <hr class="border-t-2 border-gray-300 my-4" />
 
-                <div class="md:grid md:grid-cols-2 gap-4 h-fit">
-                    <div v-for="chapter in chapters" :key="chapter.id" @click="goToChapter(chapter.chapterNumber ,chapter.id)"
-                        class="bg-gray-100 p-4 max-md:mb-3 rounded-lg shadow hover:bg-blue-50 transition-colors cursor-pointer">
-                        <div class="flex flex-row">
-                            <div class="chap-text-color font-semibold sm:text-lg whitespace-nowrap">Chương {{ chapter.chapterNumber }}
+                <div class="flex flex-col h-85c">
+                    <!-- Danh sách chapter -->
+                    <div class="md:grid md:grid-cols-2 gap-4 h-fit">
+                        <div v-for="chapter in paginatedList('chapterList')" :key="chapter.id"
+                            @click="goToChapter(chapter.chapterNumber, chapter.id)"
+                            class="bg-gray-100 p-4 max-md:mb-3 rounded-lg shadow hover:bg-blue-50 transition-colors cursor-pointer">
+                            <div class="flex flex-row">
+                                <div class="chap-text-color font-semibold sm:text-lg whitespace-nowrap">
+                                    Chương {{ chapter.chapterNumber }}
+                                </div>
+                                <div
+                                    class="text-black font-medium sm:text-lg overflow-hidden overflow-ellipsis whitespace-nowrap">
+                                    : {{ chapter.title }}
+                                </div>
                             </div>
-                            <div
-                                class="text-black font-medium sm:text-lg overflow-hidden overflow-ellipsis whitespace-nowrap">
-                                : {{ chapter.title }}</div>
+                            <p class="text-sm text-gray-500">{{ formatedDate(chapter.updated) }}</p>
                         </div>
-                        <p class="text-sm text-gray-500">{{ formatedDate(chapter.updated) }}</p>
+                    </div>
+
+                    <!-- Pagination -->
+                    <div class="mt-auto">
+                        <PagePagination :currentPage="this.pagination.chapterList.currentPage"
+                            :totalPages="calculateTotalPages('chapterList')" @previousPage="previousPage('chapterList')"
+                            @nextPage="nextPage('chapterList')" />
                     </div>
                 </div>
-
-                <PagePagination :currentPage="1" :totalPages="20" @previousPage="previousPage('recomList')"
-                    @nextPage="nextPage('recomList')" />
             </div>
 
             <!-- RecommendedStories -->
@@ -418,13 +453,14 @@ export default {
         </div>
 
         <!-- Comment section -->
-        <div class="mt-6 p-8 justify-center items-center bg-white rounded-lg border-2 border-black">
+        <div ref="commentSection"
+            class="mt-6 p-8 justify-center items-center bg-white rounded-lg border-2 border-black">
             <!-- Centered Div -->
             <h2 class="text-2xl font-bold text-blue-600 mb-6">Bình luận</h2>
 
             <div
                 class="mb-6 flex items-center border border-gray-300 rounded-lg bg-gray-50 focus-within:ring-2 focus-within:ring-blue-500">
-                <input type="text" placeholder="Hãy bình luận ý kiến của bạn..."
+                <input ref="commentInput" type="text" placeholder="Hãy bình luận ý kiến của bạn..."
                     class="flex-1 p-4 text-gray-900 bg-transparent border-none focus:outline-none" />
                 <button
                     class="w-16 p-3 m-4 text-white bg-blue-500 rounded-lg hover:bg-blue-600 focus:outline-none">Gửi</button>
@@ -500,6 +536,10 @@ export default {
     width: 300px;
     height: 400px;
     object-fit: cover;
+}
+
+.h-85c {
+    height: 86%;
 }
 
 

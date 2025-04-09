@@ -9,7 +9,6 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor @AllArgsConstructor @Builder
 public class VnPayResponseDTO {
-    private String transactionId;
     private String status;
     private String url;
 }

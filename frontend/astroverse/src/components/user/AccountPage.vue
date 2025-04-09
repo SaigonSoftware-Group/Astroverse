@@ -72,33 +72,7 @@
             </div>
         </div>
     </div>
-    <div @click="showModal = null" v-if="showModal" class="fixed inset-0 flex items-center justify-center bg-gray-500 bg-opacity-50 z-50">
-        <div @click.stop class="bg-white rounded-lg shadow-md w-1/3 p-6 relative">
-            <!-- Close Button -->
-            <button @click="showModal = null" class="absolute top-2 right-2 text-gray-500 hover:text-gray-800">X</button>
-
-            <!-- Modal Content -->
-            <h2 class="text-2xl font-bold text-center mb-4">Quản lí Tài Khoản</h2>
-            <p v-if="showModal === 'resetPassword'" class="mb-4 text-center text-gray-600">Nhập email của bạn để đặt lại mật khẩu.</p>
-            <!-- <p v-if="showModal === 'forgotPassword'" class="mb-4 text-center text-gray-600">Nhập email của bạn để khôi phục mật khẩu.</p> -->
-            <p v-if="showModal === 'otp'" class="mb-4 text-center text-gray-600">Chúng tôi vừa gửi mã OTP cho bạn, hãy nhập vào đây</p>
-
-            <input
-                v-if="showModal === 'resetPassword'"
-                type="email"
-                placeholder="Nhập vào email của bạn"
-                class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none mb-4"
-            />
-            <input
-                v-if="showModal === 'otp'"
-                type="email"
-                placeholder="Nhập vào OTP chúng tôi vừa gửi cho bạn"
-                class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none mb-4"
-            />
-
-            <button @click="handleSubmit" class="w-full py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600">Xác nhận</button>
-        </div>
-    </div>
+    
 </template>
 
 <script>
