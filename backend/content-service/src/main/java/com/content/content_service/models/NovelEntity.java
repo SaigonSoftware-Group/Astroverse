@@ -7,6 +7,7 @@ import jakarta.validation.constraints.Size;
 
 import java.util.Date;
 import java.util.List;
+import java.util.ArrayList;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -34,8 +35,11 @@ public class NovelEntity {
   private String source;
   private int wordCount;
   private int chapterCount;
-  private List<ObjectId> chapterList;
-  private int ratingAverage;
+
+  @Builder.Default
+  private List<String> chapterList = new ArrayList<>();
+
+  private float ratingAverage;
   private int totalRating;
   private int totalLikes;
   private int totalViews;
@@ -43,20 +47,28 @@ public class NovelEntity {
   private int totalUpvotes;
 
   // For tracking views
-  private int viewsToday;
-  private int viewsThisWeek;
-  private int viewsThisMonth;
-  private int viewsThisYear;
+  @Builder.Default
+  private int viewsToday = 0;
+  @Builder.Default
+  private int viewsThisWeek = 0;
+  @Builder.Default
+  private int viewsThisMonth = 0;
+  @Builder.Default
+  private int viewsThisYear = 0;
   private Date lastViewCountReset;
 
   // Metadata
   private Date publicationDate;
   private String language;
   private String status;
+  @Builder.Default
+  private Boolean approved = false;
   private String targetAudience;
   private String publisher;
   private String coverArt;
   // Timer
-  private Date created;
-  private Date updated;
+  @Builder.Default
+  private Date created = new Date();
+  @Builder.Default
+  private Date updated = new Date();
 }
