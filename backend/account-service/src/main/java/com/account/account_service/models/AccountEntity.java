@@ -94,6 +94,9 @@ public class AccountEntity {
     private AccountLevel level = AccountLevel.VENUS;
 
     @Builder.Default
+    private Boolean isPremium = false;
+
+    @Builder.Default
     private List<String> roleIdList = new ArrayList<>();
 
     @Builder.Default

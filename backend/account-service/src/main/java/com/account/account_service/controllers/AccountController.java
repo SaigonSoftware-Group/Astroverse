@@ -101,4 +101,20 @@ public class AccountController {
                                 .status(HttpStatus.OK)
                                 .body(ApiResponse.success(results, request.getRequest().getRequestURI()));
         }
+
+        @GetMapping("/searchById")
+        public ResponseEntity<ApiResponse<AccountFullCreateResDTO>> searchById(
+                        @Parameter(description = "Search by accountId", name = "accountId") 
+                        @RequestParam(required = true, name = "accountId") @NotNull @NotBlank String accountId,
+                        ServletWebRequest request) {
+
+                LOGGER.info("GET /search with accountId: {}", accountId);
+
+                // Call the service to find the account by accountId
+                AccountFullCreateResDTO result = accountService.findOneByAccountId(accountId, AccountFullCreateResDTO.class);
+
+                return ResponseEntity
+                        .status(HttpStatus.OK)
+                        .body(ApiResponse.success(result, request.getRequest().getRequestURI()));
+                }
 }

@@ -32,6 +32,7 @@ public class AccountFullCreateResDTO {
     private Long exp;
     private AccountStatus status;
     private AccountLevel level;
+    private Boolean isPremium;
     private List<String> oldPasswordList;
 
     private Gender gender;
