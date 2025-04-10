@@ -8,7 +8,7 @@ import ReviewPage from "../views/contents/ReviewPage.vue";
 import HistoryPage from "../views/contents/HistoryPage.vue";
 import ContentPageTemplate from "../views/ContentPageTemplate.vue";
 import RatingPage from "../views/contents/RatingPage.vue";
-import FollowPage from "../views/contents/FollowPage.vue";
+import VerifyEmailState from "../components/authentication/VerifyEmailState.vue";
 
 import WritingPage from "../views/contents/WritingPage.vue";
 import ProfilePage from "../components/user/old/Profile.vue";
@@ -33,7 +33,8 @@ import EditVoucher from "../views/admin/EditVoucher.vue";
 import NotificationManagement from "../views/admin/NotificationManagement.vue";
 import SystemSettings from "../views/admin/SystemSettings.vue";
 import NotFound from "../views/admin/NotFound.vue";
-import { add } from "date-fns";
+import OAuthCallback from "../components/authentication/OAuthCallback.vue";
+
 
 const routes = [
   {
@@ -46,16 +47,28 @@ const routes = [
     component: LoginPage,
   },
   {
+    path: "/verify-email",
+    name: "verify-email",
+    component: VerifyEmailState,
+    props: (route) => ({ state: route.query.state }),
+  }, 
+  {
+    path: "/oauth-callback",
+    name: "oauth-callback",
+    component: OAuthCallback,
+  },
+
+  {
     path: "/",
     component: ContentPageTemplate,
     children: [
       { path: "writing", name: "writing", component: WritingPage },
       { path: "accountold", name: "accountold", component: ProfilePage },
-      { path: "account", name: "account", component: AccountPage },
+      { path: "accountProfile", name: "accountProfile", component: AccountPage },
       { path: "home", name: "home", component: HomePage },
       { path: "profile", name: "profile", component: UserProfile },
       { path: "history", name: "history", component: HistoryPage },
-      { path: "review/:novelID", name: "ReviewPage", component: ReviewPage, props: true },
+      { path: "review/:novelId", name: "ReviewPage", component: ReviewPage, props: true },
       { path: ":novelTitle/chapter-:chapterNumber/:chapterID", name: "ReadingPage", component: ReadingPage, props: true },
       {
         path: "ranking/:rankingType",
@@ -75,7 +88,7 @@ const routes = [
       // { path: "reports", name: "adminReports", component: ReportsManagement },
       { path: "StoriesManagement", name: "adminStories", component: StoriesManagement },
       { path: "StoriesManagement/add", name: "adminAddStory", component: addStory },
-      { path: "StoriesManagement/:novelID", name: "adminStoryDetail", component: StoryDetail, props: true },
+      { path: "StoriesManagement/:novelId", name: "adminStoryDetail", component: StoryDetail, props: true },
 
       { path: "UserManagement", name: "adminUsers", component: UserManagement },
       { path: "UserManagement/:id", name: "adminUserDetail", component: UserDetail, props: true },

@@ -20,8 +20,8 @@ public class VNPayService {
         String vnp_Version = "2.1.1";
         String vnp_Command = "pay";
         String vnp_TxnRef = VNPayConfig.getRandomNumber(8);
-        String vnp_IpAddr = VNPayConfig.getIpAddress(request);
-        // String vnp_IpAddr = "14.191.215.129;";
+        // String vnp_IpAddr = VNPayConfig.getIpAddress(request);
+        String vnp_IpAddr = "127.0.0.1";
         String vnp_TmnCode = VNPayConfig.vnp_TmnCode;
         String orderType = "order-type";
         

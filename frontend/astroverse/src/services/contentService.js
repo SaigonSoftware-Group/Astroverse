@@ -2,7 +2,9 @@ import axios from "../config/axios";
 
 // Get all novels
 export const getNovels = async () => {
-  const response = await axios.get("/novel");
+  const response = await axios.get("/novel", {
+    withCredentials: true,
+  });
   return response.data;
 };
 

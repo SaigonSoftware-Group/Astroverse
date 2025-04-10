@@ -1,3 +1,198 @@
+<script>
+import MenuDropDown from "./MenuDropDown.vue";
+import { Disclosure, DisclosureButton, DisclosurePanel, Menu, MenuButton, MenuItem, MenuItems } from "@headlessui/vue";
+import { Bars3Icon, BellIcon, XMarkIcon } from "@heroicons/vue/24/outline";
+import { mapGetters, mapActions } from "vuex";
+
+
+export default {
+    components: {
+        MenuDropDown,
+        Disclosure,
+        DisclosureButton,
+        DisclosurePanel,
+        Menu,
+        MenuButton,
+        MenuItem,
+        MenuItems,
+        Bars3Icon,
+        BellIcon,
+        XMarkIcon,
+    },
+    data() {
+        return {
+
+            showMenu: null,
+
+            lassScrollY: 0,
+            isVisible: true,
+
+            avatarDefault: 'https://i.pinimg.com/736x/64/86/4a/64864aa02c87b309d484171413a5b3bd.jpg',
+
+            navigation: [
+                { name: "THEO DÕI", action: "follow", current: false },
+                { name: "LỊCH SỬ", action: "history", current: false },
+            ],
+            ranking: [
+                { name: "Top đề cử", icon: "fa-solid fa-thumbs-up mt-1", type: "top-recommends" },
+                { name: "Top lượt đọc", icon: "fa-solid fa-eye mt-1", type: "top-views" },
+                { name: "Top lượt yêu thích", icon: "fa-solid fa-heart mt-1", type: "top-likes" },
+                { name: "Top lượt theo dõi", icon: "fa-solid fa-users mt-1", type: "top-follows" },
+            ],
+            categories: [
+                { name: "Tất cả", href: "#" },
+                { name: "Action", href: "#" },
+                { name: "Adventure", href: "#" },
+                { name: "Anime", href: "#" },
+                { name: "Chuyển Sinh", href: "#" },
+                { name: "Comedy", href: "#" },
+                { name: "Comic", href: "#" },
+                { name: "Cooking", href: "#" },
+                { name: "Cổ Đại", href: "#" },
+                { name: "Doujinshi", href: "#" },
+                { name: "Drama", href: "#" },
+                { name: "Đam Mỹ", href: "#" },
+                { name: "Fantasy", href: "#" },
+                { name: "Gender Bender", href: "#" },
+                { name: "Harem", href: "#" },
+                { name: "Historical", href: "#" },
+                { name: "Horror", href: "#" },
+                { name: "Josei", href: "#" },
+                { name: "Live action", href: "#" },
+                { name: "Manga", href: "#" },
+                { name: "Manhua", href: "#" },
+                { name: "Manhwa", href: "#" },
+                { name: "Martial Arts", href: "#" },
+                { name: "Mature", href: "#" },
+                { name: "Mecha", href: "#" },
+                { name: "Mystery", href: "#" },
+                { name: "Ngôn Tình", href: "#" },
+                { name: "Psychological", href: "#" },
+                { name: "Romance", href: "#" },
+                { name: "School Life", href: "#" },
+                { name: "Sci-fi", href: "#" },
+                { name: "Seinen", href: "#" },
+                { name: "Shoujo", href: "#" },
+                { name: "Shoujo Ai", href: "#" },
+                { name: "Shounen", href: "#" },
+                { name: "Shounen Ai", href: "#" },
+                { name: "Slice of Life", href: "#" },
+                { name: "Soft Yaoi", href: "#" },
+                { name: "Soft Yuri", href: "#" },
+                { name: "Sports", href: "#" },
+                { name: "Supernatural", href: "#" },
+                { name: "Thiếu Nhi", href: "#" },
+                { name: "Tragedy", href: "#" },
+                { name: "Trinh Thám", href: "#" },
+                { name: "Truyện scan", href: "#" },
+                { name: "Truyện Màu", href: "#" },
+                { name: "Webtoon", href: "#" },
+                { name: "Xuyên Không", href: "#" },
+                // Add more types as needed
+            ],
+            notifications: [
+                {
+                    title: "Thông Báo: Cập Nhật Quyền Lợi Thành Viên VIP",
+                    content: "Quý độc giả thân yêu, giờ đây bạn có thể đọc truyện mà không cần phải bỏ qua các...",
+                    read: false,
+                },
+                {
+                    title: "Thông Báo: Truyện 'Chàng Trai Mới Lớn' Sắp Có Phần 2",
+                    content: "Đúng như lời hứa, phần 2 của 'Chàng Trai Mới Lớn' sẽ chính thức ra mắt vào ngày...",
+                    read: false,
+                },
+                {
+                    title: "Tạm Dừng Cập Nhật Truyện 'Ma Quái Đại Não'",
+                    content: "Chúng tôi xin thông báo, vì lý do nhân vật chính đang trong kỳ nghỉ dài để tinh...",
+                    read: true,
+                },
+                {
+                    title: "Thông Báo: Tính Năng Mới 'Dự Đoán Kết Thúc Truyện'",
+                    content: "Bạn có bao giờ tự hỏi kết thúc của truyện sẽ như thế nào? Hãy thử tính năng...",
+                    read: true,
+                },
+            ],
+            profileMenus: [
+                { menu: "Thông tin tài khoản", icon: "fa-solid fa-user", action: "accountProfile" },
+                { menu: "Quản trị viên", icon: "fa-solid fa-user-tie", action: "admin/dashboard" },
+                { menu: "Thông tin tác giả", icon: "fa-solid fa-feather-pointed", action: "accountold" },
+                { menu: "Tủ truyện của tôi", icon: "fa-solid fa-book", action: "account" },
+                { menu: "Lịch sử giao dịch", icon: "fa-solid fa-receipt", action: "account" },
+                { menu: "Đăng truyện", icon: "fa-solid fa-upload", action: "writing" },
+                { menu: "Hỗ trợ", icon: "fa-solid fa-headset", action: "account" },
+                { menu: "Đăng xuất", icon: "fa-solid fa-sign-out-alt", action: "logout" },
+            ],
+        };
+    },
+    computed: {
+        ...mapGetters(["isLoggedIn", "user"]),
+
+    },
+    methods: {
+        ...mapActions(['logout']),
+
+        showLogin() {
+            this.$emit('open', 'login');
+        },
+
+        toggleMenu(name) {
+            console.log("Toggling:", name);
+            this.showMenu = this.showMenu === name ? null : name;
+            console.log(this.showMenu);
+        },
+
+        handleLogout() {
+            this.logout();
+            console.log("User has logged out.");
+        },
+
+        navigateTo(path) {
+            window.location.href = path; // Điều hướng đến URL
+        },
+
+        navigateToHistory(event) {
+            if (this.isLoggedIn) {
+                console.log("Navigating to history page...");
+                const username = this.user.username;
+                this.$router.push(`/history/${username}`);
+            }
+            else {
+                event.preventDefault();
+                this.showLogin();
+            }
+        },
+
+        navigateToFollow(event) {
+            if (this.isLoggedIn) {
+                console.log("Navigating to follow page...");
+                const username = this.user.username;
+                this.$router.push(`/follow-novel/${username}`);
+            }
+            else {
+                event.preventDefault();
+                this.showLogin();
+            }
+        },
+
+
+        handleScroll() {
+            const currentScrollY = window.scrollY;
+            if (currentScrollY > this.lastScrollY && currentScrollY > 600) {
+                this.isVisible = false;
+            } else {
+                this.isVisible = true;
+            }
+            this.lastScrollY = currentScrollY;
+        },
+    },
+    mounted() {
+        window.addEventListener("scroll", this.handleScroll);
+    },
+    beforeUnmount() {
+        window.removeEventListener("scroll", this.handleScroll);
+    },
+};
+</script>
 <template>
     <Disclosure as="nav" :class="{ '-translate-y-full': !isVisible, 'translate-y-0 sm:mt-5': isVisible }"
         class="fixed max-sm:w-full sm:mx-16 sm:top-0 sm:left-0 sm:right-0 z-30 shadow-lg sm:rounded-lg backdrop-blur-xl backdrop-brightness-150 bg-white/45"
@@ -57,10 +252,11 @@
                                     <MenuItems
                                         class="absolute left-0 z-20 mt-2 w-52 origin-top-left rounded-md bg-white py-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
                                         <!-- Hiển thị các mục từ ranking -->
-                                        <MenuItem v-for="(item, index) in ranking" :key="index" v-slot="{ active }"
-                                            >
-                                        <router-link :to="{ name: 'RatingPage', 
-                                            params: { rankingType: item.type } }"
+                                        <MenuItem v-for="(item, index) in ranking" :key="index" v-slot="{ active }">
+                                        <router-link :to="{
+                                            name: 'RatingPage',
+                                            params: { rankingType: item.type }
+                                        }"
                                             :class="[active ? 'bg-gray-100' : '', 'flex items-center gap-2 px-4 py-2 text-sm  text-gray-700 hover:text-gray-900 transition']">
 
                                             <i :class="item.icon"></i>
@@ -185,7 +381,8 @@
                                 <MenuButton
                                     class="flex rounded-full bg-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-gray-800">
                                     <span class="sr-only">Open user menu</span>
-                                    <img class="h-8 w-8 rounded-full" src="../assets/images/logo.jpg" alt="" />
+                                    <img class="h-8 w-8 rounded-full"
+                                        :src="user.avatarPath ? user.avatarPath : avatarDefault" alt="User Avatar" />
                                 </MenuButton>
                             </div>
                             <transition enter-active-class="transition ease-out duration-100"
@@ -198,13 +395,19 @@
                                     class="absolute right-0 z-10 mt-2 w-56 origin-top-right rounded-md bg-white py-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
                                     <!-- Profile Section -->
                                     <div class="flex items-center gap-1 mb-2 p-3">
-                                        <i class="fa-solid fa-crown fa-2x m-3 text-yellow-500"></i>
+                                        <i v-if="user.isPremium"
+                                            class="fa-solid fa-crown fa-2x m-3 text-yellow-500"></i>
+                                        <i v-else class="fa-solid fa-circle-user fa-2x m-3 text-gray-500"></i>
+
                                         <div>
-                                            <h2 @click="navigateTo('/profile')" class="font-bold text-lg">DUY NGUYỄN
+                                            <h2 @click="navigateTo('/profile')" class="font-bold text-lg">
+                                                {{ user.alias ? user.alias.toUpperCase() : null }}
                                             </h2>
-                                            <div class="flex items-center gap-1 font-semibold text-yellow-600">Premium
+                                            <div class="flex items-center gap-1 font-semibold"
+                                                :class="user.isPremium ? 'text-yellow-600' : 'text-cyan-500'">
+                                                {{ user.isPremium ? "Premium" : "Standard" }}
                                             </div>
-                                            <p class="text-sm text-gray-500">Level: 120</p>
+                                            <p class="text-sm text-gray-500">Level: {{ user.level || null }}</p>
                                         </div>
                                     </div>
 
@@ -256,199 +459,6 @@
         </DisclosurePanel>
     </Disclosure>
 </template>
-
-<script>
-import MenuDropDown from "./MenuDropDown.vue";
-import { Disclosure, DisclosureButton, DisclosurePanel, Menu, MenuButton, MenuItem, MenuItems } from "@headlessui/vue";
-import { Bars3Icon, BellIcon, XMarkIcon } from "@heroicons/vue/24/outline";
-import { mapGetters, mapActions } from "vuex";
-
-
-export default {
-    components: {
-        MenuDropDown,
-        Disclosure,
-        DisclosureButton,
-        DisclosurePanel,
-        Menu,
-        MenuButton,
-        MenuItem,
-        MenuItems,
-        Bars3Icon,
-        BellIcon,
-        XMarkIcon,
-    },
-    data() {
-        return {
-            showMenu: null,
-
-            lassScrollY: 0,
-            isVisible: true,
-
-            navigation: [
-                { name: "THEO DÕI", action: "follow", current: false },
-                { name: "LỊCH SỬ", action: "history", current: false },
-            ],
-            ranking: [
-                { name: "Top đề cử", icon: "fa-solid fa-thumbs-up mt-1", type: "top-recommends" },
-                { name: "Top lượt đọc", icon: "fa-solid fa-eye mt-1", type: "top-views" },
-                { name: "Top lượt yêu thích", icon: "fa-solid fa-heart mt-1", type: "top-likes" },
-                { name: "Top lượt theo dõi", icon: "fa-solid fa-users mt-1", type: "top-follows" },
-            ],
-            categories: [
-                { name: "Tất cả", href: "#" },
-                { name: "Action", href: "#" },
-                { name: "Adventure", href: "#" },
-                { name: "Anime", href: "#" },
-                { name: "Chuyển Sinh", href: "#" },
-                { name: "Comedy", href: "#" },
-                { name: "Comic", href: "#" },
-                { name: "Cooking", href: "#" },
-                { name: "Cổ Đại", href: "#" },
-                { name: "Doujinshi", href: "#" },
-                { name: "Drama", href: "#" },
-                { name: "Đam Mỹ", href: "#" },
-                { name: "Fantasy", href: "#" },
-                { name: "Gender Bender", href: "#" },
-                { name: "Harem", href: "#" },
-                { name: "Historical", href: "#" },
-                { name: "Horror", href: "#" },
-                { name: "Josei", href: "#" },
-                { name: "Live action", href: "#" },
-                { name: "Manga", href: "#" },
-                { name: "Manhua", href: "#" },
-                { name: "Manhwa", href: "#" },
-                { name: "Martial Arts", href: "#" },
-                { name: "Mature", href: "#" },
-                { name: "Mecha", href: "#" },
-                { name: "Mystery", href: "#" },
-                { name: "Ngôn Tình", href: "#" },
-                { name: "Psychological", href: "#" },
-                { name: "Romance", href: "#" },
-                { name: "School Life", href: "#" },
-                { name: "Sci-fi", href: "#" },
-                { name: "Seinen", href: "#" },
-                { name: "Shoujo", href: "#" },
-                { name: "Shoujo Ai", href: "#" },
-                { name: "Shounen", href: "#" },
-                { name: "Shounen Ai", href: "#" },
-                { name: "Slice of Life", href: "#" },
-                { name: "Soft Yaoi", href: "#" },
-                { name: "Soft Yuri", href: "#" },
-                { name: "Sports", href: "#" },
-                { name: "Supernatural", href: "#" },
-                { name: "Thiếu Nhi", href: "#" },
-                { name: "Tragedy", href: "#" },
-                { name: "Trinh Thám", href: "#" },
-                { name: "Truyện scan", href: "#" },
-                { name: "Truyện Màu", href: "#" },
-                { name: "Webtoon", href: "#" },
-                { name: "Xuyên Không", href: "#" },
-                // Add more types as needed
-            ],
-            notifications: [
-                {
-                    title: "Thông Báo: Cập Nhật Quyền Lợi Thành Viên VIP",
-                    content: "Quý độc giả thân yêu, giờ đây bạn có thể đọc truyện mà không cần phải bỏ qua các...",
-                    read: false,
-                },
-                {
-                    title: "Thông Báo: Truyện 'Chàng Trai Mới Lớn' Sắp Có Phần 2",
-                    content: "Đúng như lời hứa, phần 2 của 'Chàng Trai Mới Lớn' sẽ chính thức ra mắt vào ngày...",
-                    read: false,
-                },
-                {
-                    title: "Tạm Dừng Cập Nhật Truyện 'Ma Quái Đại Não'",
-                    content: "Chúng tôi xin thông báo, vì lý do nhân vật chính đang trong kỳ nghỉ dài để tinh...",
-                    read: true,
-                },
-                {
-                    title: "Thông Báo: Tính Năng Mới 'Dự Đoán Kết Thúc Truyện'",
-                    content: "Bạn có bao giờ tự hỏi kết thúc của truyện sẽ như thế nào? Hãy thử tính năng...",
-                    read: true,
-                },
-            ],
-            profileMenus: [
-                { menu: "Thông tin tài khoản", icon: "fa-solid fa-user", action: "account" },
-                { menu: "Quản trị viên", icon: "fa-solid fa-user-tie", action: "admin/dashboard" },
-                { menu: "Thông tin tác giả", icon: "fa-solid fa-feather-pointed", action: "accountold" },
-                { menu: "Tủ truyện của tôi", icon: "fa-solid fa-book", action: "account" },
-                { menu: "Lịch sử giao dịch", icon: "fa-solid fa-receipt", action: "account" },
-                { menu: "Đăng truyện", icon: "fa-solid fa-upload", action: "writing" },
-                { menu: "Hỗ trợ", icon: "fa-solid fa-headset", action: "account" },
-                { menu: "Đăng xuất", icon: "fa-solid fa-sign-out-alt", action: "logout" },
-            ],
-        };
-    },
-    computed: {
-        ...mapGetters(["isLoggedIn", "user"]),
-    },
-    methods: {
-        ...mapActions(['logout']),
-
-        showLogin() {
-            this.$emit('open', 'login');
-        },
-
-        toggleMenu(name) {
-            console.log("Toggling:", name);
-            this.showMenu = this.showMenu === name ? null : name;
-            console.log(this.showMenu);
-        },
-
-        handleLogout() {
-            this.logout();
-            console.log("User has logged out.");
-        },
-
-        navigateTo(path) {
-            window.location.href = path; // Điều hướng đến URL
-        },
-
-        navigateToHistory(event) {
-            if (this.isLoggedIn) {
-                console.log("Navigating to history page...");
-                const username = this.user.username;
-                this.$router.push(`/history/${username}`);
-            }
-            else {
-                event.preventDefault();
-                this.showLogin();
-            }
-        },
-
-        navigateToFollow(event) {
-            if (this.isLoggedIn) {
-                console.log("Navigating to follow page...");
-                const username = this.user.username;
-                this.$router.push(`/follow-novel/${username}`);
-            }
-            else {
-                event.preventDefault();
-                this.showLogin();
-            }
-        },
-
-
-        handleScroll() {
-            const currentScrollY = window.scrollY;
-            if (currentScrollY > this.lastScrollY && currentScrollY > 600) {
-                this.isVisible = false;
-            } else {
-                this.isVisible = true;
-            }
-            this.lastScrollY = currentScrollY;
-        },
-    },
-    mounted() {
-        window.addEventListener("scroll", this.handleScroll);
-    },
-    beforeUnmount() {
-        window.removeEventListener("scroll", this.handleScroll);
-    },
-};
-</script>
-
 <style scoped>
 /* Add any specific styles here */
 .w-category-custom {

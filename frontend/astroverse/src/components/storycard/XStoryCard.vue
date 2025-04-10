@@ -61,7 +61,7 @@
             <p class="text-left text-sm text-gray-400 description">{{ novel.description }}</p>
 
             <!-- ReadNovel Button -->
-            <router-link :to="{ name: 'ReviewPage', params: { novelID: novel.id } }"
+            <router-link :to="{ name: 'ReviewPage', params: { novelId: novel.novelId } }"
                 class="text-blue-600 flex mt-auto justify-center"> ĐỌC TRUYỆN </router-link>
         </div>
     </div>

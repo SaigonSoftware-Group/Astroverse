@@ -14,9 +14,9 @@ info:
 
 oauth:
   google:
-    client-id: 211929149183-4vdgrcm5vg6k5raa61e7q23itaa7b2j7.apps.googleusercontent.com
-    client-secret: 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
-    redirect-uri: http://localhost:8080
+    client-id: 148077091226-kre8m92kiblq3s3krpkhls87jnc15udl.apps.googleusercontent.com
+    client-secret: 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
+    redirect-uri: http://localhost:5173/oauth-callback
     token-uri: https://oauth2.googleapis.com/token
     userinfo-uri: https://www.googleapis.com/oauth2/v3/userinfo
 

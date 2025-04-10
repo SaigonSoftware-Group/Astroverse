@@ -25,8 +25,6 @@ export default {
         return {
             // Images for Carousel
             images: [
-                "https://r4.wallpaperflare.com/wallpaper/365/244/884/uchiha-itachi-naruto-shippuuden-anbu-silhouette-wallpaper-798098ed01dacd1ba697c8bfe011d61d.jpg",
-                "https://c4.wallpaperflare.com/wallpaper/295/163/719/anime-anime-boys-picture-in-picture-kimetsu-no-yaiba-kamado-tanjir%C5%8D-hd-wallpaper-preview.jpg",
                 "https://r4.wallpaperflare.com/wallpaper/1000/269/216/naruto-shippuuden-masashi-kishimoto-uzumaki-naruto-haruno-sakura-wallpaper-66cff36f670b3d59d36c1341853565ad.jpg",
                 "https://r4.wallpaperflare.com/wallpaper/337/871/597/naruto-shippuuden-anime-uzumaki-naruto-uchiha-sasuke-wallpaper-db96bc1db3214f591524cb392d6c0c70.jpg",
                 "https://r4.wallpaperflare.com/wallpaper/590/506/446/dragon-ball-son-goku-ultra-instict-multiple-display-wallpaper-e1b47abae09e9572a0f2c344deae50bd.jpg",
@@ -41,7 +39,7 @@ export default {
     },
 
     computed: {
-        ...mapGetters(["isLoggedIn"]),
+        ...mapGetters(["isLoggedIn", "user"]),
     },
     methods: {
         typeRankingNovels(type) {
@@ -100,7 +98,7 @@ export default {
 
         setInterval(() => {
             this.nextSlide();
-            this.fetchNovels();
+            // this.fetchNovels();
         }, 5000);
     },
     beforeDestroy() {
@@ -121,7 +119,7 @@ export default {
             <div class="w-full max-w-6xl sm:mx-auto py-1">
                 <!-- Carousel text -->
                 <div v-if="isLoggedIn" class="text-left mb-4 max-sm:ml-2">
-                    <h2 class="text-xl font-bold">Hi, DUY NGUYEN! 🐺</h2>
+                    <h2 class="text-xl font-bold">Hi, {{ user.alias.toUpperCase() }}</h2>
                     <p class="text-gray-500">Sẵn sàng bước vào thế giới truyện chưa?</p>
                 </div>
 
@@ -185,7 +183,7 @@ export default {
                     <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3">
                         <!-- novelCard -->
                         <router-link v-for="novel in paginatedList('recentList')" :key="novel.novelId"
-                            :to="{ name: 'ReviewPage', params: { novelID: novel.id } }" class="block">
+                            :to="{ name: 'ReviewPage', params: { novelId: novel.novelId } }" class="block">
                             <YStoryCard :novel="novel" />
                         </router-link>
                     </div>
@@ -243,9 +241,9 @@ export default {
 
                             <!-- Bọc router-link trong một div flex-grow -->
                             <div class="mx-2 flex overflow-hidden">
-                                <router-link :to="{ name: 'ReviewPage', params: { novelID: novel.id } }"
+                                <router-link :to="{ name: 'ReviewPage', params: { novelId: novel.novelId } }"
                                     class="block overflow-hidden overflow-ellipsis whitespace-nowrap">
-                                    <h3 class="font-semibold text-gray-600">{{ novel.title }}</h3>
+                                    <h3 class="ml-4 font-semibold text-gray-600">{{ novel.title }}</h3>
                                 </router-link>
                             </div>
 
@@ -279,7 +277,7 @@ export default {
 
                             <div class="mx-2 flex overflow-hidden overflow-ellipsis cursor-pointer">
                                 <router-link class="block whitespace-nowrap"
-                                    :to="{ name: 'ReviewPage', params: { novelID: novel.id } }">
+                                    :to="{ name: 'ReviewPage', params: { novelId: novel.novelId } }">
                                     <h3 class="ml-4 font-semibold text-gray-600">
                                         {{ novel.title }}
                                     </h3>

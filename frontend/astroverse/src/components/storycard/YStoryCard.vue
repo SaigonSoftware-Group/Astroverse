@@ -1,6 +1,6 @@
 <template>
     <div
-        class="bg-white p-2 rounded-lg shadow-2xl transform transition-transform duration-300 hover:scale-105 hover:shadow-lg">
+        class="flex flex-col bg-white p-2 rounded-lg shadow-2xl transform transition-transform duration-300 hover:scale-105 hover:shadow-lg">
         <!-- Avatar truyện -->
         <img :src="novel.coverArt" alt="Novel Avatar" class="w-full h-64 object-cover rounded-md mb-2" />
 

@@ -34,7 +34,7 @@ export default {
                 Math.ceil(this.chapters.length / (rowsPerPage * numberOfItems)) :
                 Math.ceil(this.novels.length / (rowsPerPage * numberOfItems));
 
-            console.log(`Calculating total pages for ${listType}:`, totalPages);
+            // console.log(`Calculating total pages for ${listType}:`, totalPages);
 
             return totalPages;
         },
