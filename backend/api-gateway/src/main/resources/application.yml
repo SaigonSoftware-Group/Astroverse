@@ -10,13 +10,13 @@ spring:
     name: api-gateway
   cloud:
     gateway:
-      globalcors:
-        corsConfigurations:
-          '[/**]':
-            allowedOrigins: "http://localhost:5173"
-            allowedMethods: "*"
-            allowedHeaders: "*"
-            allowCredentials: true
+      # globalcors:
+      #   corsConfigurations:
+      #     '[/**]':
+      #       allowedOrigins: "http://localhost:5173"
+      #       allowedMethods: "*"
+      #       allowedHeaders: "*"
+      #       allowCredentials: true
       grpc:
         enabled: true
       routes:
@@ -53,7 +53,7 @@ spring:
         - id: transaction-service
           uri: lb://transaction-service
           predicates:
-            - Path=/api/v1/v1/transaction/**, /api/v1/payment/**, /api/v1/premium/**
+            - Path=/api/v1/transaction/**, /api/v1/payment/**, /api/v1/premium/**
 
 springdoc:
   api-docs:

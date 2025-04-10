@@ -190,8 +190,8 @@ export default {
               </TableRow>
             </TableHeader>
             <TableBody>
-              <TableRow v-for="(novel, index) in novels" :key="novel.id" class="cursor-pointer hover:bg-muted/50"
-                @click="handleStoryClick(novel.id)">
+              <TableRow v-for="(novel, index) in novels" :key="novel.novelId" class="cursor-pointer hover:bg-muted/50"
+                @click="handleStoryClick(novel.novelId)">
                 <TableCell>{{ indexOfFirstStory + index + 1 }}</TableCell>
                 <TableCell class="font-medium">{{ novel.title }}</TableCell>
                 <TableCell>Author</TableCell>

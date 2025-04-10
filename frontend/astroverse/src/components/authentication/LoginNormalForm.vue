@@ -80,8 +80,10 @@
 <script>
 import { mapActions } from 'vuex';
 import { login } from "../../services/authService";
+import AuthMixin from '../../mixins/AuthMixin';
 
 export default {
+    mixins: [AuthMixin],
     data() {
         return {
             username: "",
@@ -90,9 +92,8 @@ export default {
             errorMessage: "",
         };
     },
-    methods: {
-        ...mapActions(["login", "initializeLoginState"]),
-        
+    methods: {        
+
         async handleLogin() {
             try {
                 const response = await login({
@@ -101,21 +102,11 @@ export default {
                 });
                 console.log("Login successful:", response);
                 // console.log("Token will be saved:", response.payload.accessToken);
-                const user = { username: "duynguyen38" };
-                // Store the token and user info in vuex
-                this.login({
-                    isLoggedIn: true,
-                    user: user,
-                });
-                
-                localStorage.setItem("accessToken", response.payload.accessToken);
-                localStorage.setItem("accessTokenExpiry", response.payload.accessTokenExpiry);
+
+                await this.handleAuthResponse(response); // Call the mixin method to handle the response
 
                 // Emit an event to the parent to close the modal
                 this.$emit('close');
-
-                // Redirect to the homepage
-                // this.$router.push("/home");
 
             } catch (error) {
                 this.errorMessage = "Sai tên đăng nhập hoặc mật khẩu!";

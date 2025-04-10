@@ -3,9 +3,10 @@ import createPersistedState from "vuex-persistedstate";
 
 const store = createStore({
   state: {
+
     isLoggedIn: false,
     accessToken: null,
-    user: null,
+    user: {},
 
     rankings: {
       views: [], // totalViews
@@ -66,11 +67,12 @@ const store = createStore({
     },
 
     initializeLoginState({ commit, dispatch }) {
+
       const accessToken = localStorage.getItem("accessToken");
       const expiry = localStorage.getItem("accessTokenExpiry");
       const now = new Date();
 
-      const user = { username: "duynguyen38" };
+      const user = this.state.user;
 
       if (accessToken && expiry && new Date(expiry) > now) {
         commit("SET_LOGIN_STATE", {

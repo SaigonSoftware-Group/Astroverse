@@ -15,8 +15,15 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtGra
 import org.springframework.security.oauth2.server.resource.authentication.ReactiveJwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.ReactiveJwtGrantedAuthoritiesConverterAdapter;
 import org.springframework.security.web.server.SecurityWebFilterChain;
+
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.reactive.CorsConfigurationSource;
+import org.springframework.web.cors.reactive.UrlBasedCorsConfigurationSource;
+
 import com.mongodb.apigateway.entrypoints.CustomAuthenticationEntryPoint;
 import com.mongodb.apigateway.utils.JwtUtil;
+
+
 
 @Configuration
 @EnableWebFluxSecurity
@@ -45,19 +52,35 @@ public class SecurityConfiguration {
         }
 
         @Bean
+        public CorsConfigurationSource corsConfigurationSource() {
+                CorsConfiguration configuration = new CorsConfiguration();
+                configuration.addAllowedOrigin("http://localhost:5173"); // Allow your frontend origin
+                configuration.addAllowedMethod("*"); // Allow all HTTP methods (GET, POST, etc.)
+                configuration.addAllowedHeader("*"); // Allow all headers
+                configuration.setAllowCredentials(true); // Allow credentials (e.g., cookies, Authorization headers)
+
+                UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+                source.registerCorsConfiguration("/**", configuration); // Apply CORS settings to all endpoints
+                return source;
+        }
+
+
+        @Bean
         public SecurityWebFilterChain securityWebFilterChain(ServerHttpSecurity http,
                         CustomAuthenticationEntryPoint authEntryPoint) {
                 LOGGER.info("Setting up security web filter chain");
                 return http
                                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
-                                .cors(ServerHttpSecurity.CorsSpec::disable)
+                                .cors(cors -> cors.configurationSource(corsConfigurationSource())) // Enable CORS
                                 .authorizeExchange(exchanges -> exchanges
                                                 // public endpoints
                                                 .pathMatchers("/actuator/**").permitAll()
-                                                .pathMatchers("/swagger-ui.html", "/v1/api-docs/**", "/swagger-ui/**")
-                                                .permitAll()
+                                                .pathMatchers("/swagger-ui.html", "/v1/api-docs/**", "/swagger-ui/**").permitAll()
                                                 .pathMatchers("/api/v1/auth/**").permitAll()
                                                 .pathMatchers("/api/v1/service/**").permitAll()
+                                                .pathMatchers("/api/v1/novel/**").permitAll()
+                                                .pathMatchers("/api/v1/chapter/**").permitAll()
+                                                .pathMatchers("/api/v1/genre/**").permitAll()
                                                 .pathMatchers("/webjars/swagger-ui/**").permitAll()
                                                 // admin endpoints requiring admin role
                                                 // .pathMatchers("/api/v1/admin/**").hasRole("ADMIN")

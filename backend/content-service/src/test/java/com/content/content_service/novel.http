@@ -16,7 +16,7 @@ Content-Type: application/json
   "status": "Ongoing",
   "targetAudience": "Adult",
   "publisher": "Astroverse Publishing",
-  "coverArt": "https://example.com/covers/astroverse.jpg",
+  "coverArt": "https://i.pinimg.com/736x/05/f1/31/05f131983c81f14a9f1d06cf1aaf3683.jpg",
   "publicationDate": "2025-01-15T00:00:00.000Z",
   "authorId": "65f45a7812c123456789abcd"  
 }
