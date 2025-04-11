@@ -34,6 +34,7 @@ import NotificationManagement from "../views/admin/NotificationManagement.vue";
 import SystemSettings from "../views/admin/SystemSettings.vue";
 import NotFound from "../views/admin/NotFound.vue";
 import OAuthCallback from "../components/authentication/OAuthCallback.vue";
+import FollowPage from "../views/contents/FollowPage.vue";
 
 
 const routes = [
@@ -57,7 +58,11 @@ const routes = [
     name: "oauth-callback",
     component: OAuthCallback,
   },
-
+  {
+    path: '/the-loai/:genreSlug',
+    name: 'GenrePage',
+    component: FollowPage,
+  },
   {
     path: "/",
     component: ContentPageTemplate,

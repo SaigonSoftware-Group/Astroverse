@@ -1,8 +1,9 @@
-import { getGenreById } from "../services/contentService";
+import { getGenreById, getAllGenres } from "../services/contentService";
 
 export default {
   data() {
     return {
+      allGenres: [],
       genres: [],
     };
   },
@@ -30,5 +31,20 @@ export default {
         return;
       }
     },
+
+    async fetchAllGenres() {
+      try {
+        
+        const response = await getAllGenres();
+        this.allGenres = response.payload;
+        console.log("All genres: ", this.allGenres);
+
+      } catch (error) {
+        console.log("Get all genres failed: ", error);
+        return;
+
+      }
+    }
+
   },
 };

@@ -1,5 +1,6 @@
 import axios from "../config/axios";
 
+///////////////// Novel related functions /////////////////
 // Get all novels
 export const getNovels = async () => {
   const response = await axios.get("/novel", {
@@ -14,19 +15,46 @@ export const getNovelById = async (id) => {
   return response.data;
 };
 
-
-// Get genre by id
-export const getGenreById = async (id) => {
+// Create a new novel
+export const createNovel = async (novelData) => {
   try {
-    const response = await axios.get(`/genre/${id}`);
-    return response.data;
+    console.log("Novel data:", novelData); // Log the novel data
 
-  } catch (error) {
-    console.error("Error getting genre by ID:", error);
+    const response = await axios.post("/novel", novelData);
+    return response.data;
+  }
+  catch (error) {
+    console.error("Error creating novel:", error);
     throw error;
   }
 };
 
+// update a novel by id
+export const updateNovelById = async (id, novelData) => {
+  console.log("Novel update data:", novelData); // Log the novel data
+  try {
+    const response = await axios.patch(`/novel/${id}`, novelData);
+    return response.data;
+  } catch (error) {
+    console.error("Error updating novel:", error);
+    throw error;
+  }
+};
+
+
+// Delete a novel by id
+export const deleteNovelById = async (id) => {
+  try {
+    const response = await axios.delete(`/novel/${id}`);
+    return response.data;
+  } catch (error) {
+    console.error("Error deleting novel:", error);
+    throw error;
+  }
+};
+
+
+///////////////// Chapter related functions /////////////////
 // Get chapter by id
 export const getChapterById = async (id) => {
   try {
@@ -41,8 +69,43 @@ export const getChapterById = async (id) => {
   }
 };
 
+// Create a new chapter for a novel
+export const createChapter = async (chapterData) => {
+  try {
+    console.log("Chapter data:", chapterData); // Log the chapter data
+    const response = await axios.post("/chapter", chapterData);
+    return response.data;
+  } catch (error) {
+    console.error("Error creating chapter:", error);
+    throw error;
+  }
+};
+
+// update a chaper by id
+export const updateChapterById = async (id, chapterData) => {
+  console.log("Chapter will be updated with data:", chapterData); // Log the chapter data
+  try {
+    const response = await axios.put(`/chapter/${id}`, chapterData);
+    return response.data;
+  } catch (error) {
+    console.error("Error updating chapter:", error);
+    throw error;
+  }
+};
+
+// Delete a chapter by id
+export const deleteChapterById = async (id) => {
+  try {
+    const response = await axios.delete(`/chapter/${id}`);
+    return response.data;
+  } catch (error) {
+    console.error("Error deleting chapter:", error);
+    throw error;
+  }
+};
 
 
+////////// Genre related functions /////////////
 // Get all genres
 export const getAllGenres = async () => {
   const response = await axios.get("/genre/all");
@@ -61,65 +124,14 @@ export const createGenre = async (genreData) => {
   }
 };
 
-// Create a new novel
-export const createNovel = async (novelData) => {
+// Get genre by id
+export const getGenreById = async (id) => {
   try {
-    console.log("Novel data:", novelData); // Log the novel data
-
-    const response = await axios.post("/novel", novelData);
+    const response = await axios.get(`/genre/${id}`);
     return response.data;
-  }
-  catch (error) {
-    console.error("Error creating novel:", error);
-    throw error;
-  }
-};
 
-// Create a new chapter for a novel
-export const createChapter = async (chapterData) => {
-  try {
-    console.log("Chapter data:", chapterData); // Log the chapter data
-    const response = await axios.post("/chapter", chapterData);
-    return response.data;
   } catch (error) {
-    console.error("Error creating chapter:", error);
-    throw error;
-  }
-};
-
-
-// update a novel by id
-export const updateNovelById = async (id, novelData) => {
-  console.log("Novel update data:", novelData); // Log the novel data
-  try {
-    const response = await axios.patch(`/novel/${id}`, novelData);
-    return response.data;
-  } catch (error) {
-    console.error("Error updating novel:", error);
-    throw error;
-  }
-};
-
-// update a chaper by id
-export const updateChapterById = async (id, chapterData) => {
-  console.log("Chapter will be updated with data:", chapterData); // Log the chapter data
-  try {
-    const response = await axios.put(`/chapter/${id}`, chapterData);
-    return response.data;
-  } catch (error) {
-    console.error("Error updating chapter:", error);
-    throw error;
-  }
-};
-
-
-// Delete a novel by id
-export const deleteNovelById = async (id) => {
-  try {
-    const response = await axios.delete(`/novel/${id}`);
-    return response.data;
-  } catch (error) {
-    console.error("Error deleting novel:", error);
+    console.error("Error getting genre by ID:", error);
     throw error;
   }
 };
@@ -135,13 +147,3 @@ export const deleteGenreById = async (id) => {
   }
 };
 
-// Delete a chapter by id
-export const deleteChapterById = async (id) => {
-  try {
-    const response = await axios.delete(`/chapter/${id}`);
-    return response.data;
-  } catch (error) {
-    console.error("Error deleting chapter:", error);
-    throw error;
-  }
-};

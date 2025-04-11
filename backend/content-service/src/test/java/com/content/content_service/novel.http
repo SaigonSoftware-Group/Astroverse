@@ -4,22 +4,29 @@ POST http://localhost:8080/api/v1/novel
 Content-Type: application/json
 
 {
-  "title": "The Chronicles of Astroverse 11",
-  "altTitle": "Astroverse Chronicles",
-  "description": "A sprawling space epic that spans galaxies and millennia, following the journey of humanity as it reaches for the stars.",
-  "source": "Original Work",
-  "wordCount": 120000,
-  "chapterCount": 42,
-  "genreList": ["Meomeo", "Meo"],
-  "tagList": ["space", "epic", "science fiction"],
-  "language": "English",
-  "status": "Ongoing",
-  "targetAudience": "Adult",
-  "publisher": "Astroverse Publishing",
-  "coverArt": "https://i.pinimg.com/736x/05/f1/31/05f131983c81f14a9f1d06cf1aaf3683.jpg",
-  "publicationDate": "2025-01-15T00:00:00.000Z",
-  "authorId": "65f45a7812c123456789abcd"  
-}
+    "title": "Thành Phố Không Ngủ",
+    "altTitle": "Metro 2099",
+    "description": "Một câu chuyện giả tưởng về thành phố không ngủ trong bối cảnh Việt Nam tương lai.",
+    "source": "Tác phẩm gốc",
+    "wordCount": 105000,
+    "chapterCount": 35,
+    "genreList": [
+      "Phiêu lưu",
+      "Bí ẩn"
+    ],
+    "tagList": [
+      "bí ẩn",
+      "tương lai",
+      "người ngoài hành tinh"
+    ],
+    "language": "Tiếng Việt",
+    "status": "Đang tiến hành",
+    "targetAudience": "Trưởng thành",
+    "publisher": "Nhà Xuất Bản Việt Nam",
+    "coverArt": "https://i.pinimg.com/736x/f2/0d/04/f20d04283f8c8ae2e5ac77829ccbe97f.jpg",
+    "publicationDate": "2025-01-15T00:00:00Z",
+    "authorId": "65f45a7812c123456789abcd"
+  }
 ### Update novel
 PATCH http://localhost:8080/api/v1/novel/NOV0000010
 Content-Type: application/json
