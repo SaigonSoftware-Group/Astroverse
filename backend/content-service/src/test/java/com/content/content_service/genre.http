@@ -3,15 +3,11 @@
 POST http://localhost:8080/api/v1/genre
 Content-Type: application/json
 
-{
-<<<<<<< HEAD
-  "name": "Cokkie",
-  "description": "Fiction that features magical and supernatural elements as a primary plot element, theme, or setting"
-=======
-  "name": "aa1wqwdadadeqwe",
-  "description": "aa"
->>>>>>> fc536b2507f79e861ff753cbf6de5047d1b4c8ea
-}
+
+  {
+    "name": "Kinh Dị",
+    "description": "Tạo cảm giác rùng rợn, ám ảnh với yếu tố ma quỷ hoặc bí ẩn tâm linh."
+  }
 ### Batch create genres
 POST http://localhost:8080/api/v1/genre/batch
 Content-Type: application/json
