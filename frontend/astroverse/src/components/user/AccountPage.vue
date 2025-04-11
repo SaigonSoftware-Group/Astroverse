@@ -1,10 +1,14 @@
 <script>
 import { mapGetters } from "vuex";
 import DateFormatMixin from "../../mixins/DateFormatMixin";
-
+import RoleMixin from "../../mixins/UserAccount/RoleMixin";
+import Switch from '../../../src/components/ui/switch/Switch.vue';
 
 export default {
-    mixins: [DateFormatMixin],
+    components: {
+        Switch,
+    },
+    mixins: [DateFormatMixin, RoleMixin],
     data() {
         return {
 
@@ -14,7 +18,7 @@ export default {
             tab: "info",
             menu: [
                 { text: 'Hồ sơ', icon: 'fa-solid fa-user' },
-                { text: 'Cài đặt tài khoản', icon: 'fa-solid fa-gear' },
+                // { text: 'Cài đặt tài khoản', icon: 'fa-solid fa-gear' },
                 { text: 'Đang đọc', icon: 'fa-solid fa-book-open-reader' },
                 { text: 'Đã đọc', icon: 'fa-solid fa-book' },
                 { text: 'Yêu thích', icon: 'fa-solid fa-heart' },
@@ -35,6 +39,14 @@ export default {
 
 
             showEditModal: false,
+
+            settings: {
+                email: true,
+                comment: false,
+                system: true,
+                darkMode: false,
+                twoFactor: false,
+            },
         };
     },
 
@@ -58,6 +70,66 @@ export default {
             console.log("Changes saved:", this.editForm);
             this.showEditModal = false;
         },
+
+        getRoleIcon(roleName) {
+            switch (roleName.toUpperCase()) {
+                case 'ADMIN':
+                    return 'fas fa-user-shield';
+                case 'MODERATOR':
+                    return 'fas fa-gavel';
+                case 'AUTHOR':
+                    return 'fas fa-pen-nib';
+                case 'PREMIUM':
+                    return 'fas fa-crown';
+                case 'STANDARD':
+                    return 'fas fa-star';
+                case 'USER':
+                default:
+                    return 'fas fa-user';
+            }
+        },
+
+        getRoleColor(roleName) {
+            switch (roleName.toUpperCase()) {
+                case 'ADMIN':
+                    return 'bg-red-100 text-red-800';
+                case 'MODERATOR':
+                    return 'bg-yellow-100 text-yellow-800';
+                case 'AUTHOR':
+                    return 'bg-green-100 text-green-800';
+                case 'PREMIUM':
+                    return 'bg-blue-100 text-blue-800';
+                case 'STANDARD':
+                    return 'bg-purple-100 text-purple-800';
+                case 'USER':
+                default:
+                    return 'bg-gray-100 text-gray-800';
+            }
+        },
+        logout() {
+            // Clear user-related data (e.g., tokens, Vuex state)
+            this.$store.commit('LOGOUT'); // Clear user state in Vuex (if applicable)
+
+            // Redirect to the home page
+            this.$router.push('/home');
+        },
+    },
+    watch: {
+        user: {
+            immediate: true, // Run the handler immediately when the component is mounted
+            handler(newUser) {
+                if (!newUser) {
+                    // Redirect to the homepage if the user logs out
+                    this.$router.push('/home');
+                }
+            },
+        },
+    },
+
+    mounted() {
+        console.log("User data:", this.user);
+
+        this.fetchRoleListById(this.user.roleIdList);
     },
 };
 </script>
@@ -84,7 +156,7 @@ export default {
             <hr class="my-6 border-gray-200" />
 
             <!-- Logout button -->
-            <button
+            <button @click="logout"
                 class="flex items-center gap-2 text-red-500 hover:text-red-600 px-4 py-2 rounded-md w-full hover:bg-red-100 transition">
                 <i class="fa-solid fa-arrow-right-from-bracket"></i>
                 <span>Đăng xuất</span>
@@ -129,7 +201,8 @@ export default {
                         <!-- Avatar Circle with Initials -->
                         <div
                             class="w-20 h-20 flex items-center justify-center rounded-full bg-purple-50 border-2 border-purple-400">
-                            <img :src="user.avatarPath ? user.avatarPath : avatarDefault " alt="User Avatar" class="w-20 h-20 rounded-full object-cover" />
+                            <img :src="user.avatarPath ? user.avatarPath : avatarDefault " alt="User Avatar"
+                                class="w-20 h-20 rounded-full object-cover" />
                         </div>
 
                         <!-- Name and Bio -->
@@ -181,7 +254,8 @@ export default {
                                     </div>
                                     <div>
                                         <label class="block font-medium mb-1">Số điện thoại</label>
-                                        <input type="text" placeholder="Nhập số điện thoại của bạn" v-model="editForm.phone"
+                                        <input type="text" placeholder="Nhập số điện thoại của bạn"
+                                            v-model="editForm.phone"
                                             class="w-full px-4 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none" />
                                     </div>
                                     <div>
@@ -307,17 +381,18 @@ export default {
                                 </div>
                             </div>
 
-                            <!-- Genres -->
-                            <!-- <div class="mt-5">
-                                <p class="font-semibold mb-1"><i class="fas fa-book text-blue-500 mr-2"></i>Thể loại yêu
-                                    thích:</p>
+                            <!-- Roles -->
+                            <div class="mt-5">
+                                <p class="font-semibold mb-1"><i class="fas fa-gavel text-blue-500 mr-2"></i>Vai trò:
+                                </p>
                                 <div class="flex flex-wrap gap-2 mt-2">
-                                    <span v-for="genre in genres" :key="genre"
-                                        class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm">
-                                        {{ genre }}
+                                    <span v-for="role in roles" :key="role"
+                                        class="bg-blue-100 px-3 py-1 rounded-full text-sm" :class="getRoleColor(role.roleName)">
+                                        <i :class="getRoleIcon(role.roleName)"></i>
+                                        {{ role.roleName }}
                                     </span>
                                 </div>
-                            </div> -->
+                            </div>
 
                             <!-- Update Button -->
                             <!-- <button
@@ -378,13 +453,81 @@ export default {
                         </div>
                     </div>
 
-                    <!-- Settings tab placeholder -->
-                    <div v-if="tab === 'settings'" class="p-6 bg-white rounded-xl border text-gray-500">
-                        <p>Chức năng đang được phát triển...</p>
+                    <!-- Settings tab -->
+                    <div v-if="tab === 'settings'" class="p-6 bg-white rounded-xl border text-gray-700 space-y-6">
+                        <!-- Thay đổi mật khẩu -->
+                        <div>
+                            <h2 class="text-xl font-semibold mb-4 flex items-center gap-2">
+                                <i class="fas fa-lock text-blue-500"></i> Thay đổi mật khẩu
+                            </h2>
+                            <div class="space-y-4">
+                                <input type="password" placeholder="Mật khẩu hiện tại" class="input" />
+                                <input type="password" placeholder="Mật khẩu mới" class="input" />
+                                <input type="password" placeholder="Xác nhận mật khẩu" class="input" />
+                                <button class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">Cập nhật mật
+                                    khẩu</button>
+                            </div>
+                        </div>
+
+                        <!-- Cài đặt thông báo -->
+                        <div>
+                            <h2 class="text-xl font-semibold mb-4 mt-6 flex items-center gap-2">
+                                <i class="fas fa-bell text-blue-500"></i> Cài đặt thông báo
+                            </h2>
+
+                            <div class="flex justify-between items-center mb-3">
+                                <div>
+                                    <p class="font-medium">Thông báo qua email</p>
+                                    <p class="text-sm text-gray-500">Nhận thông báo về cập nhật truyện mới</p>
+                                </div>
+                                <Switch v-model="settings.email" />
+                            </div>
+
+                            <div class="flex justify-between items-center mb-3">
+                                <div>
+                                    <p class="font-medium">Thông báo bình luận</p>
+                                    <p class="text-sm text-gray-500">Nhận thông báo khi có bình luận mới</p>
+                                </div>
+                                <Switch v-model="settings.comment" />
+                            </div>
+
+                            <div class="flex justify-between items-center mb-3">
+                                <div>
+                                    <p class="font-medium">Cập nhật hệ thống</p>
+                                    <p class="text-sm text-gray-500">Nhận thông báo về cập nhật hệ thống</p>
+                                </div>
+                                <Switch v-model="settings.system" />
+                            </div>
+                        </div>
+
+                        <!-- Hiển thị & Bảo mật -->
+                        <div>
+                            <h2 class="text-xl font-semibold mb-4 mt-6 flex items-center gap-2">
+                                <i class="fas fa-eye text-blue-500"></i> Chế độ hiển thị
+                            </h2>
+                            <div class="flex justify-between items-center mb-3">
+                                <p class="font-medium">Chế độ tối</p>
+                                <Switch v-model="settings.darkMode" />
+                            </div>
+
+                            <h2 class="text-xl font-semibold mb-4 mt-6 flex items-center gap-2">
+                                <i class="fas fa-shield-alt text-blue-500"></i> Bảo mật
+                            </h2>
+                            <div class="flex justify-between items-center">
+                                <p class="font-medium">Xác thực hai yếu tố</p>
+                                <Switch v-model="settings.twoFactor" />
+                            </div>
+                        </div>
                     </div>
+
                 </div>
             </div>
         </main>
     </div>
 </template>
-<style scoped></style>
+<style scoped>
+.input {
+    @apply w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none;
+}
+
+</style>

@@ -3,9 +3,10 @@ import MenuDropDown from "./MenuDropDown.vue";
 import { Disclosure, DisclosureButton, DisclosurePanel, Menu, MenuButton, MenuItem, MenuItems } from "@headlessui/vue";
 import { Bars3Icon, BellIcon, XMarkIcon } from "@heroicons/vue/24/outline";
 import { mapGetters, mapActions } from "vuex";
-
+import RoleMixin from "../mixins/UserAccount/RoleMixin"
 
 export default {
+    mixins: [RoleMixin],
     components: {
         MenuDropDown,
         Disclosure,
@@ -114,7 +115,7 @@ export default {
             ],
             profileMenus: [
                 { menu: "Thông tin tài khoản", icon: "fa-solid fa-user", action: "accountProfile" },
-                { menu: "Quản trị viên", icon: "fa-solid fa-user-tie", action: "admin/dashboard" },
+                { menu: "Quản trị viên", icon: "fa-solid fa-user-tie", action: "admin/dashboard"},
                 { menu: "Thông tin tác giả", icon: "fa-solid fa-feather-pointed", action: "accountold" },
                 { menu: "Tủ truyện của tôi", icon: "fa-solid fa-book", action: "account" },
                 { menu: "Lịch sử giao dịch", icon: "fa-solid fa-receipt", action: "account" },
@@ -177,7 +178,7 @@ export default {
 
         handleScroll() {
             const currentScrollY = window.scrollY;
-            if (currentScrollY > this.lastScrollY && currentScrollY > 600) {
+            if (currentScrollY > this.lastScrollY && currentScrollY > 200) {
                 this.isVisible = false;
             } else {
                 this.isVisible = true;
@@ -185,8 +186,33 @@ export default {
             this.lastScrollY = currentScrollY;
         },
     },
+
+    watch: {
+        user: {
+            immediate: true, // Run the handler immediately when the component is mounted
+            handler(newUser) {
+                if (this.isLoggedIn && newUser?.roleIdList) {
+                    // Fetch roles based on the user's roleIdList
+                    this.fetchRoleListById(newUser.roleIdList).then(() => {
+                        console.log("User roles:", this.roles); // Log roles for debugging
+
+                        // Check if the user has the ADMIN role
+                        const isAdmin = this.roles.some(role => role.roleName === "ADMIN");
+                        console.log("Is user admin?", isAdmin); // Log admin status
+
+                        // Update profileMenus based on admin status
+                        if (!isAdmin) {
+                            this.profileMenus = this.profileMenus.filter(item => item.action !== "admin/dashboard");
+                        }
+                    });
+                }
+            },
+        },
+    },
+
     mounted() {
         window.addEventListener("scroll", this.handleScroll);
+
     },
     beforeUnmount() {
         window.removeEventListener("scroll", this.handleScroll);
@@ -195,7 +221,7 @@ export default {
 </script>
 <template>
     <Disclosure as="nav" :class="{ '-translate-y-full': !isVisible, 'translate-y-0 sm:mt-5': isVisible }"
-        class="fixed max-sm:w-full sm:mx-16 sm:top-0 sm:left-0 sm:right-0 z-30 shadow-lg sm:rounded-lg backdrop-blur-xl backdrop-brightness-150 bg-white/45"
+        class="fixed max-sm:w-full sm:mx-20 sm:top-0 sm:left-0 sm:right-0 z-30 shadow-lg sm:rounded-lg backdrop-blur-xl backdrop-brightness-150 bg-white/45"
         v-slot="{ open }">
         <div class="mx-auto max-w-7xl px-4">
             <div class="flex h-16 items-center justify-between sm:max-lg:gap-1">
@@ -310,7 +336,7 @@ export default {
                 </div>
 
                 <!-- Notification and User Menu -->
-                <div class="flex items-center space-x-2">
+                <div class="flex items-center space-x-4">
                     <Menu as="div" class="relative">
                         <div>
 
@@ -381,8 +407,8 @@ export default {
                                 <MenuButton
                                     class="flex rounded-full bg-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-gray-800">
                                     <span class="sr-only">Open user menu</span>
-                                    <img class="h-8 w-8 rounded-full"
-                                        :src="user.avatarPath ? user.avatarPath : avatarDefault" alt="User Avatar" />
+                                    <img class="h-10 w-10 rounded-full"
+                                        :src="user?.avatarPath ? user.avatarPath : avatarDefault" alt="User Avatar" />
                                 </MenuButton>
                             </div>
                             <transition enter-active-class="transition ease-out duration-100"
@@ -395,19 +421,19 @@ export default {
                                     class="absolute right-0 z-10 mt-2 w-56 origin-top-right rounded-md bg-white py-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
                                     <!-- Profile Section -->
                                     <div class="flex items-center gap-1 mb-2 p-3">
-                                        <i v-if="user.isPremium"
+                                        <i v-if="user?.isPremium"
                                             class="fa-solid fa-crown fa-2x m-3 text-yellow-500"></i>
                                         <i v-else class="fa-solid fa-circle-user fa-2x m-3 text-gray-500"></i>
 
                                         <div>
                                             <h2 @click="navigateTo('/profile')" class="font-bold text-lg">
-                                                {{ user.alias ? user.alias.toUpperCase() : null }}
+                                                {{ user?.alias ? user.alias.toUpperCase() : null }}
                                             </h2>
                                             <div class="flex items-center gap-1 font-semibold"
-                                                :class="user.isPremium ? 'text-yellow-600' : 'text-cyan-500'">
-                                                {{ user.isPremium ? "Premium" : "Standard" }}
+                                                :class="user?.isPremium ? 'text-yellow-600' : 'text-cyan-500'">
+                                                {{ user?.isPremium ? "Premium" : "Standard" }}
                                             </div>
-                                            <p class="text-sm text-gray-500">Level: {{ user.level || null }}</p>
+                                            <p class="text-sm text-gray-500">Level: {{ user?.level || null }}</p>
                                         </div>
                                     </div>
 
