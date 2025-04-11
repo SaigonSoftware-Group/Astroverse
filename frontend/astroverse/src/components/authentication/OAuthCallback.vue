@@ -1,7 +1,6 @@
 <script>
 import { authorizeLogin } from '../../services/authService.js';
-import { getAccountById } from '../../services/accountService.js';
-import AuthMixin from '../../mixins/AuthMixin.js'; // Import the authMixin
+import AuthMixin from '../../mixins/UserAccount/AuthMixin.js'; // Import the authMixin
 
 export default {
     mixins: [AuthMixin],
@@ -25,7 +24,7 @@ export default {
                 
                 // Redirect to the homepage
                 this.$router.push('/home');
-                alert('Đăng nhập thành công!');
+                // alert('Đăng nhập thành công!');
             } catch (error) {
                 console.error('Error exchanging code for tokens:', error);
                 alert('Đăng nhập thất bại. Vui lòng thử lại.');

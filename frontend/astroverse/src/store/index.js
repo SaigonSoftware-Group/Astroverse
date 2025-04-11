@@ -40,7 +40,6 @@ const store = createStore({
     LOGOUT(state) {
       state.isLoggedIn = false;
       state.user = null;
-      state.token = null;
     },
   },
   actions: {

@@ -70,7 +70,7 @@
                 </button>
 
                 <!-- Forgot Password Link -->
-                <a href="#" @click="switchToForgotPassword" class="text-gray-600 text-sm hover:underline block">Quên mật
+                <a href="#" @click="switchToForgotPassword" class="text-gray-600 text-sm hover:underline block mt-2">Quên mật
                     khẩu?</a>
             </form>
         </div>
@@ -80,7 +80,7 @@
 <script>
 import { mapActions } from 'vuex';
 import { login } from "../../services/authService";
-import AuthMixin from '../../mixins/AuthMixin';
+import AuthMixin from '../../mixins/UserAccount/AuthMixin.js'; // Import the authMixin
 
 export default {
     mixins: [AuthMixin],
@@ -96,6 +96,9 @@ export default {
 
         async handleLogin() {
             try {
+
+
+
                 const response = await login({
                     username: this.username,
                     password: this.password,
@@ -104,6 +107,8 @@ export default {
                 // console.log("Token will be saved:", response.payload.accessToken);
 
                 await this.handleAuthResponse(response); // Call the mixin method to handle the response
+
+
 
                 // Emit an event to the parent to close the modal
                 this.$emit('close');
