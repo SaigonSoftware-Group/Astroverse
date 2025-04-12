@@ -21,7 +21,7 @@ public interface NovelRepository extends MongoRepository<NovelEntity, ObjectId> 
   // Find novel methods
   List<NovelEntity> findByTitleContainingOrDescriptionContaining(String title, String description);
 
-  Page<NovelEntity> findByGenreListContaining(ObjectId genreId, Pageable pageable);
+  Page<NovelEntity> findByGenreListContaining(String genreId, Pageable pageable);
 
   Page<NovelEntity> findByAuthorId(ObjectId authorId, Pageable pageable);
 

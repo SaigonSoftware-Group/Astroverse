@@ -145,19 +145,19 @@ public class NovelService {
     return convertToResponseDTOList(novelRepository.findByTitleContainingOrDescriptionContaining(keyword, keyword));
   }
 
-  public Page<NovelResponseDTO> getNovelsByGenrePaginated(String genreName, Pageable pageable) {
-    if (genreName == null || genreName.trim().isEmpty()) {
-        throw new ValidationException("Genre name cannot be empty");
+  public Page<NovelResponseDTO> getNovelsByGenrePaginated(String genreId, Pageable pageable) {
+    if (genreId == null || genreId.trim().isEmpty()) {
+        throw new ValidationException("Genre Id cannot be empty");
     }
     
     // Find the genre entity first to verify it exists
-    Optional<GenreEntity> genre = genreRepository.findByNameIgnoreCase(genreName);
+    Optional<GenreEntity> genre = genreRepository.findByGenreId(genreId);
     if (genre.isEmpty()) {
-        throw new ResourceNotFoundException("Genre", "name", genreName);
+        throw new ResourceNotFoundException("Genre", "Id", genreId);
     }
     
-    log.info("Finding novels by genre: {}", genreName);
-    Page<NovelEntity> novelPage = novelRepository.findByGenreListContaining(genre.get().getId(), pageable);
+    log.info("Finding novels by genre: {}", genreId);
+    Page<NovelEntity> novelPage = novelRepository.findByGenreListContaining(genreId, pageable);
     
     // Convert to DTOs and enrich with genre and tag names
     return enrichNovelPageWithGenreAndTagNames(convertToResponseDTOPage(novelPage));

@@ -132,6 +132,14 @@ export default {
             window.location.href = path; // Điều hướng đến URL
         },
 
+        navigateToGenre(slug) {
+            this.$router.push(`/genre/${slug}`);
+        },
+
+        navigateToRanking(rankingType) {
+            this.$router.push({ name: "RatingPage", params: { rankingType } });
+        },
+
         navigateToHistory(event) {
             if (this.isLoggedIn) {
                 console.log("Navigating to history page...");
@@ -165,7 +173,7 @@ export default {
         },
 
         toggleSearchInput() {
-            if (this.windowWidth < 1000) {
+            if (this.windowWidth < 1120) {
                 this.showSearchInput = !this.showSearchInput;
             }
         },
@@ -186,6 +194,8 @@ export default {
                         // Check if the user has the ADMIN role
                         const isAdmin = this.roles.some((role) => role.roleName === "ADMIN");
                         console.log("Is user admin?", isAdmin); // Log admin status
+                        const isAuthor = this.roles.some((role) => role.roleName === "AUTHOR");
+                        console.log("Is user author?", isAuthor); // Log author status
 
                         // Update profileMenus based on admin status
                         if (!isAdmin) {
@@ -193,10 +203,23 @@ export default {
                                 (item) => item.action !== "admin/dashboard"
                             );
                         }
+                        if (!isAuthor) {
+                            this.profileMenus = this.profileMenus.filter(
+                                (item) => item.action !== "accountold"
+                            );
+                        }
                     });
                 }
             },
         },
+
+        '$route.params.genreSlug': {
+            immediate: true,
+            handler(newSlug) {
+                this.fetchGenreBySlug(newSlug);
+                // this.fetchNovelsByGenre(this.genre.genreId);
+            }
+        }
     },
 
     mounted() {
@@ -227,7 +250,7 @@ export default {
                         <div class="flex">
                             <Menu as="div" class="relative">
                                 <MenuButton
-                                    class="whitespace-nowrap max-sm:mx-4 inline-flex items-center xl:px-6 px-3 py-2 text-sm font-semibold text-gray-700 rounded-md hover:bg-blue-500 hover:text-white transition duration-200">
+                                    class="whitespace-nowrap max-sm:mx-4 inline-flex items-center xl:px-4 xl:mx-1 px-3 py-2 text-sm font-semibold text-gray-700 rounded-md hover:bg-blue-500 hover:text-white transition duration-200">
                                     <i class="fa-solid fa-layer-group mr-2"></i> THỂ LOẠI
                                     <i class="fa-solid fa-chevron-down ml-2 text-xs"></i>
                                 </MenuButton>
@@ -240,16 +263,16 @@ export default {
                                     leave-to-class="transform opacity-0 scale-95">
                                     <MenuItems
                                         class="grid grid-cols-2 whitespace-nowrap sm:grid-cols-3 gap-1 absolute left-0 z-30 mt-2 w-72 sm:w-[35rem] origin-top-left rounded-xl bg-white py-3 px-4 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
-                                        <MenuItem v-for="(genre, index) in allGenres" :key="index" v-slot="{ active }">
-                                        <router-link :to="{ name: 'GenrePage', params: { genreSlug: genre.slug } }"
-                                            :class="[
-                                                active
-                                                    ? 'bg-blue-100 text-blue-700'
-                                                    : 'text-gray-700 hover:bg-gray-100',
-                                                'group flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition duration-200',
-                                            ]">
+                                        <MenuItem v-for="(genre, index) in allGenres" :key="index"
+                                            v-slot="{ active, close }">
+                                        <a @click="navigateToGenre(genre.slug), close()" :class="[
+                                            active
+                                                ? 'bg-blue-100 text-blue-700'
+                                                : 'text-gray-700 hover:bg-gray-100',
+                                            'cursor-pointer group flex items-center gap-2 rounded-md px-3 xl:mx-1 py-2 text-sm font-medium transition duration-200',
+                                        ]">
                                             {{ genre.name }}
-                                        </router-link>
+                                        </a>
                                         </MenuItem>
                                     </MenuItems>
                                 </transition>
@@ -258,7 +281,7 @@ export default {
                             <Menu as="div" class="relative hidden-ranking">
                                 <!-- Dropdown Button -->
                                 <MenuButton
-                                    class="whitespace-nowrap inline-flex items-center xl:px-6 px-3 py-2 text-sm font-semibold text-gray-700 rounded-md hover:bg-blue-500 hover:text-white transition duration-200">
+                                    class="whitespace-nowrap inline-flex items-center xl:px-4 xl:mx-1 px-3 py-2 text-sm font-semibold text-gray-700 rounded-md hover:bg-blue-500 hover:text-white transition duration-200">
                                     <i class="fa-solid fa-ranking-star mr-2"></i> XẾP HẠNG
                                     <i class="fa-solid fa-chevron-down ml-2 text-xs"></i>
                                 </MenuButton>
@@ -273,17 +296,16 @@ export default {
                                     <MenuItems
                                         class="absolute left-0 z-30 mt-2 w-56 origin-top-left rounded-xl bg-white py-2 px-2 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
                                         <!-- Each Ranking Option -->
-                                        <MenuItem v-for="(item, index) in ranking" :key="index" v-slot="{ active }">
-                                        <router-link :to="{ name: 'RatingPage', params: { rankingType: item.type } }"
-                                            :class="[
-                                                active
-                                                    ? 'bg-blue-100 text-blue-700'
-                                                    : 'text-gray-700 hover:bg-gray-100',
-                                                'group flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition',
-                                            ]">
+                                        <MenuItem v-for="(item, index) in ranking" :key="index" v-slot="{ active, close }">
+                                        <a @click="navigateToRanking(item.type), close" :class="[
+                                            active
+                                                ? 'bg-blue-100 text-blue-700'
+                                                : 'text-gray-700 hover:bg-gray-100',
+                                            'cursor-pointer group flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition',
+                                        ]">
                                             <i :class="[item.icon, 'text-blue-400 group-hover:text-blue-600']"></i>
                                             {{ item.name }}
-                                        </router-link>
+                                        </a>
                                         </MenuItem>
                                     </MenuItems>
                                 </transition>
@@ -294,7 +316,7 @@ export default {
                                 item.current
                                     ? 'bg-gray-900 text-white whitespace-nowrap'
                                     : 'text-gray-700 hover:bg-blue-500 hover:text-white',
-                                'rounded-md xl:px-6 px-3 hidden-folow-history py-2 text-sm font-medium ',
+                                'cursor-pointer rounded-md xl:px-4 xl:mx-1 px-3 hidden-folow-history py-2 text-sm font-medium ',
                             ]" @click="
                                 item.action === 'history'
                                     ? navigateToHistory($event)
@@ -318,7 +340,7 @@ export default {
                         <!-- Floating Input -->
                         <div :class="[
                             'transition-all duration-300 ease-in-out absolute right-0 z-40',
-                            windowWidth < 1000 && showSearchInput ? 'opacity-100 top-[2.75rem] w-[200px]' : windowWidth > 1000 ? 'w-[190px] xl:w-[300px] mx-[50px]' :  'opacity-0 top-0 w-0 pointer-events-none'
+                            windowWidth < 1120 && showSearchInput ? 'opacity-100 top-[2.75rem] w-[200px]' : windowWidth > 1120 ? 'w-[190px] xl:w-[250px] mx-[50px]' : 'opacity-0 top-0 w-0 pointer-events-none'
                         ]">
                             <div class="relative w-full">
                                 <svg class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5"

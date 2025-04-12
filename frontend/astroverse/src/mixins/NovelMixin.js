@@ -1,4 +1,4 @@
-import { getNovels } from "../services/contentService";
+import { getNovels, getNovelsByGenre } from "../services/contentService";
 
 export default {
     data() {
@@ -25,6 +25,19 @@ export default {
                 console.error("Get list Novel failed:", error);
             }
         },
+
+        async fetchNovelsByGenre(genreId) {
+            try {
+                const response = await getNovelsByGenre(genreId);
+                console.log("Fetch all novels by genre is successfully", response);
+
+                this.novels = response.payload.content;
+
+
+            } catch (error) {
+                console.error("Get list Novel by genre failed:", error);
+            }
+        }
     },
 
 };
