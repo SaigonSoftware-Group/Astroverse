@@ -59,6 +59,7 @@ public class SecurityConfiguration {
                                                 .pathMatchers("/api/v1/auth/**").permitAll()
                                                 .pathMatchers("/api/v1/service/**").permitAll()
                                                 .pathMatchers("/webjars/swagger-ui/**").permitAll()
+                                                .pathMatchers("/api/v1/payment/vnpay/payment-status/**").permitAll()
                                                 // admin endpoints requiring admin role
                                                 // .pathMatchers("/api/v1/admin/**").hasRole("ADMIN")
                                                 // author endponts requiring author role

@@ -13,7 +13,6 @@ import com.astro.shared.grpc.TransferRequest;
 import com.astro.shared.grpc.TransferResponse;
 import com.astro.shared.grpc.WithdrawRequest;
 import com.astro.shared.grpc.WithdrawResponse;
-import com.transaction.transaction_service.service.AccountGrpcService;
 
 public class AccountGrpcClient {
     private static final Logger LOGGER = LoggerFactory.getLogger(AccountGrpcClient.class);
@@ -27,10 +26,10 @@ public class AccountGrpcClient {
 
         if (response.getStatus()) {
             LOGGER.info("Account balance for accountId {}", accountId);
-            return Long.valueOf(accountId, 0);
+            return Long.valueOf(response.getBalance());
         } else {
             LOGGER.error("Failed to get account balance for accountId {}, because no account exist", accountId);
-            return 0L;
+            return -1L;
         }
     }
 
@@ -67,13 +66,14 @@ public class AccountGrpcClient {
     }
 
     public static boolean transfer(TransactionServiceGrpc.TransactionServiceBlockingStub stub, String fromAccountId,
-            String toAccountId, Long amount) {
-        LOGGER.info("Calling transfer from accountId: {} to accountId: {}, amount: {}", fromAccountId, toAccountId,
-                amount);
+            String toAccountId, Long amount, String productId) {
+        LOGGER.info("Calling transfer from accountId: {} to accountId: {}, amount: {}, productId: {}", fromAccountId, toAccountId,
+                amount, productId);
 
         final TransferRequest request = TransferRequest.newBuilder()
                 .setFromAccountId(fromAccountId)
                 .setToAccountId(toAccountId)
+                .setProductId(productId)
                 .setAmount(Math.toIntExact(amount))
                 .build();
         final TransferResponse response = stub.transfer(request);

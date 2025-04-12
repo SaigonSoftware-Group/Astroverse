@@ -133,7 +133,7 @@ done
 # Start all the containers if action is 'up'
 if [ "$ACTION" == "up" ]; then
     echo "Starting containers: ${CONTAINERS[*]}"
-    docker-compose -f "$DOCKER_COMPOSE_FILE" up -d "${CONTAINERS[@]}"
+    docker-compose -f "$DOCKER_COMPOSE_FILE" up -d gw
 fi
 
 echo "Done."
