@@ -40,6 +40,11 @@ cloud:
     
     
 spring:
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 5MB
+      max-request-size: 10MB
   data:
     mongodb:
       uri: mongodb://root:12345@db:27017/accountServiceDatabase?authSource=admin

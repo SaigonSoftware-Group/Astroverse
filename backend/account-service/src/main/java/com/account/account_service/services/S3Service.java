@@ -45,21 +45,21 @@ public class S3Service {
 
     // @PostConstruct
     // public void init() {
-    //     AmazonS3ClientBuilder builder = AmazonS3ClientBuilder.standard()
-    //             .withCredentials(new DefaultAWSCredentialsProviderChain());
+    // AmazonS3ClientBuilder builder = AmazonS3ClientBuilder.standard()
+    // .withCredentials(new DefaultAWSCredentialsProviderChain());
 
-    //     // Choose configuration based on whether endpoint is specified
-    //     if (endpoint != null && !endpoint.isEmpty()) {
-    //         // For LocalStack testing
-    //         builder.withEndpointConfiguration(
-    //                 new AwsClientBuilder.EndpointConfiguration(endpoint, region));
-    //     } else {
-    //         // For production AWS
-    //         builder.withRegion(region);
-    //     }
+    // // Choose configuration based on whether endpoint is specified
+    // if (endpoint != null && !endpoint.isEmpty()) {
+    // // For LocalStack testing
+    // builder.withEndpointConfiguration(
+    // new AwsClientBuilder.EndpointConfiguration(endpoint, region));
+    // } else {
+    // // For production AWS
+    // builder.withRegion(region);
+    // }
 
-    //     this.s3Client = builder.build();
-    //     LOGGER.info("S3 client initialized for bucket: {}", bucketName);
+    // this.s3Client = builder.build();
+    // LOGGER.info("S3 client initialized for bucket: {}", bucketName);
     // }
 
     /**
@@ -69,7 +69,7 @@ public class S3Service {
      */
     public String uploadFile(MultipartFile file) throws IOException {
         try {
-            //! can improve in the future 
+            // ! can improve in the future
             // Validate file type and size
             if (file.isEmpty()) {
                 throw new IllegalArgumentException("File is empty");
@@ -87,12 +87,16 @@ public class S3Service {
 
             ObjectMetadata metadata = new ObjectMetadata();
             metadata.setContentType(contentType);
+            metadata.setContentLength(file.getSize());
 
-            s3Client.putObject(new PutObjectRequest(
+            PutObjectRequest putObjectRequest = new PutObjectRequest(
                     bucketName,
                     fileKey,
                     inputStream,
-                    metadata));
+                    metadata);
+
+            putObjectRequest.getRequestClientOptions().setReadLimit(10485760); // 10 MB
+            s3Client.putObject(putObjectRequest);
 
             return this.getPublicUrl(fileKey);
         } catch (AmazonServiceException e) {

@@ -69,9 +69,9 @@ services:
       # bsv:
       #   condition: service_healthy
       #   restart: true
-      # ctsv:
-      #   condition: service_healthy
-      #   restart: true
+      ctsv:
+        condition: service_healthy
+        restart: true
       # rsv:
       #   condition: service_healthy
       #   restart: true
@@ -218,10 +218,6 @@ services:
       test:
         [
           "CMD",
-          "curl",
-          "-f",
-          "http://localhost:8083/actuator/health",
-          "&&",
           "curl",
           "-f",
           "http://service-registry:8761/eureka/apps/content-service",
