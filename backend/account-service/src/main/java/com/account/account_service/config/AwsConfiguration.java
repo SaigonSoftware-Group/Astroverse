@@ -26,6 +26,14 @@ public class AwsConfiguration {
     @Value("${cloud.aws.credentials.secret-key}")
     private String awsSecretKey;
 
+    /*
+     * The following method creates an AmazonS3 client using the AWS SDK for Java.
+     * It uses the provided AWS credentials and endpoint configuration to connect to
+     * the S3 service.
+     * ------------------------------------------------------------------------
+     * ! But this should only use in local, in cloud we should have role based
+     * access and we should not use access key and secret key.
+     */
     @Bean
     public AmazonS3 amazonS3() {
         return AmazonS3Client.builder()
@@ -34,4 +42,15 @@ public class AwsConfiguration {
                 .withPathStyleAccessEnabled(true) // (3)
                 .build();
     }
+
+    /*
+     * Role Based Access
+     * I dont know if it correct 
+     */
+    // @Bean
+    // public AmazonS3 amazonS3RoleBased() {
+    // return AmazonS3Client.builder()
+    // .withRegion(s3Region)
+    // .build();
+    // }
 }
