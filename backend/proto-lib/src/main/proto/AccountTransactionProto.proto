@@ -7,6 +7,7 @@ option java_package = "com.astro.shared.grpc";
 
 service InfoService{
     rpc getAccountBalance(AccountBalanceRequest) returns (AccountBalanceResponse) {};
+    rpc isAccountExist(AccountBalanceRequest) returns (AccountBalanceResponse) {};
 }
 
 service TransactionService{
@@ -34,7 +35,9 @@ message WithdrawResponse{
 message TransferRequest{
     string fromAccountId = 1;
     string toAccountId = 2;
-    uint32 amount = 3;
+    string productId = 3;
+    // string productType = 4;
+    uint32 amount = 4;
 }
 
 message TransferResponse{

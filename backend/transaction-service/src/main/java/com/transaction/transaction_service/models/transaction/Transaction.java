@@ -30,10 +30,13 @@ public class Transaction {
     private int amount;
     private String status;
     private String paymentMethod; // vnpay or zalopay
-    private LocalDateTime createAt; // Time of transaction occurred
+    @Builder.Default
+    private LocalDateTime createAt = LocalDateTime.now(); // Time of transaction creation
     private LocalDateTime updateAt; // Time of transaction updated
+    private String description; // Description of the transaction
 
-    private TransactionType transactionType; // Type of transaction (transfer, purchase, etc.)
+    @Builder.Default
+    private TransactionType transactionType = TransactionType.DEPOSIT; // Type of transaction (transfer, purchase, etc.)
     // private String status; // state of transaction (pending, paid, failed)
     // private String paymentStatus; // (processing, success, failed)
 }

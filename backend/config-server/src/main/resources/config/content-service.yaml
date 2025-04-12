@@ -1,6 +1,10 @@
 server:
   port: 8083
 
+grpc:
+  server:
+    port: 6565
+
 info:
   app:
     name: Content Microservice
@@ -16,7 +20,13 @@ spring:
   threads:
     virtual:
       enabled: true
-      
+
+aws:
+  s3:
+    bucket-name: astroverse-profile-images
+    region: us-east-1
+    endpoint: http://localstack:4566  # Use for LocalStack, remove for real AWS  
+    
 springdoc:
   api-docs:
     enabled: true

@@ -34,9 +34,9 @@ public class AccountGrpcService {
         return AccountGrpcClient.withdraw(transactionServiceStub, accountId, amount);
     }
 
-    public boolean transfer(String fromAccountId, String toAccountId, Long amount) {
+    public boolean transfer(String fromAccountId, String toAccountId, Long amount, String productId) {
         LOGGER.info("Calling transfer from accountId: {} to accountId: {}, amount: {}", fromAccountId, toAccountId,
                 amount);
-        return AccountGrpcClient.transfer(transactionServiceStub, fromAccountId, toAccountId, amount);
+        return AccountGrpcClient.transfer(transactionServiceStub, fromAccountId, toAccountId, amount, productId);
     }
 }

@@ -3,6 +3,7 @@ package com.account.account_service.services.impl;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 import org.modelmapper.ModelMapper;
@@ -12,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.account.account_service.dtos.request.AccountFullCreateReqDTO;
 import com.account.account_service.dtos.request.AccountFullUpdateReqDTO;
@@ -21,6 +23,7 @@ import com.account.account_service.models.AccountEntity;
 import com.account.account_service.repositories.AccountRepository;
 import com.account.account_service.services.AccountService;
 import com.account.account_service.services.EmailService;
+import com.account.account_service.services.S3Service;
 import com.account.account_service.services.SequenceGeneratorService;
 import com.account.account_service.utils.HashUtil;
 
@@ -40,6 +43,9 @@ public class AccountServiceImpl implements AccountService {
 
     @Autowired
     private ModelMapper modelMapper;
+
+    @Autowired
+    private S3Service s3Service;
 
     @Override
     public <T> T save(AccountFullCreateReqDTO accountDTO, Class<T> responseType) {
@@ -95,16 +101,43 @@ public class AccountServiceImpl implements AccountService {
             throw new DuplicateResourceException(AccountEntity.class, "email", accountDTO.getEmail());
         }
 
+        // Upload directly to S3
+
+        // Get the public URL
+
         // Use ModelMapper to map properties from DTO to entity
         modelMapper.map(accountDTO, existingAccount);
 
-        // Always update the timestamp
+        // Set additional properties
         existingAccount.setUpdated(new Date());
         existingAccount.setPassword(HashUtil.hashPassword(accountDTO.getPassword()));
 
         // Save and return
         AccountEntity saved = accountRepository.save(existingAccount);
         return modelMapper.map(saved, responseType);
+    }
+
+    @Override
+    public <T> T modifyBalance(String accountId, Integer amount, Class<T> responseType) {
+        LOGGER.info("Depositing {} to account with ID: {}", amount, accountId);
+        try {
+            AccountEntity account = accountRepository.findOneByAccountId(accountId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Account not found"));
+            // Long currentBalance = account.getWallet().getBalance();
+            Long currentBalance = account.getBalance();
+            if (currentBalance + amount < 0) {
+                throw new IllegalArgumentException("Insufficient funds");
+            }
+            // account.getWallet().setBalance(account.getWallet().getBalance() + amount);
+            account.setBalance(currentBalance + amount);
+            AccountEntity updatedAccount = accountRepository.save(account);
+            // return modelMapper.map(updatedAccount.getWallet().getBalance(),
+            // responseType);
+            return modelMapper.map(updatedAccount.getBalance(), responseType);
+        } catch (Exception e) {
+            LOGGER.error("Error depositing to account with ID: {}", accountId, e);
+            throw new ResourceNotFoundException("Failed to deposit to account");
+        }
     }
 
     @Override
@@ -186,14 +219,9 @@ public class AccountServiceImpl implements AccountService {
     @Override
     public <T> T findOneByAccountId(String accountId, Class<T> responseType) {
         LOGGER.info("Fetching account by ID: {}", accountId);
-        try {
-            AccountEntity account = accountRepository.findOneByAccountId(accountId)
-                    .orElseThrow(() -> new ResourceNotFoundException("Account not found"));
-            return modelMapper.map(account, responseType);
-        } catch (Exception e) {
-            LOGGER.error("Error fetching account by ID: {}", accountId, e);
-            throw new ResourceNotFoundException("Failed to fetch account by ID");
-        }
+        AccountEntity account = accountRepository.findOneByAccountId(accountId)
+                .orElseThrow(() -> new ResourceNotFoundException("Account not found"));
+        return modelMapper.map(account, responseType);
     }
 
     @Override
@@ -276,4 +304,46 @@ public class AccountServiceImpl implements AccountService {
             throw new ResourceNotFoundException("Failed to delete all accounts");
         }
     }
+
+    @Override
+    public boolean addBoughtChapter(String accountId, String chapterId) {
+        LOGGER.info("Adding bought chapter {} to account with ID: {}", chapterId, accountId);
+        try {
+            AccountEntity account = accountRepository.findOneByAccountId(accountId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Account not found"));
+            List<String> boughtChapters = account.getBoughtList();
+            if (boughtChapters.contains(chapterId)) {
+                LOGGER.warn("Chapter {} already bought by account with ID: {}", chapterId, accountId);
+                return false;
+            }
+            boughtChapters.add(chapterId);
+            account.setBoughtList(boughtChapters);
+            accountRepository.save(account);
+            return true;
+        } catch (Exception e) {
+            LOGGER.error("Error adding bought chapter to account with ID: {}", accountId, e);
+            return false;
+        }
+    }
+
+    /*
+     * this function will upload image to s3 and return the url that can access
+     */
+    // @Override
+    // public String uploadImage(MultipartFile file) {
+    //     LOGGER.info("Uploading image to S3");
+    //     try {
+    //         String originalFilename = file.getOriginalFilename();
+    //         String extension = originalFilename.substring(originalFilename.lastIndexOf(".") + 1);
+
+    //         String fileKey = "image/" + UUID.randomUUID() + "." + extension;
+
+    //         s3Service.uploadFile(fileKey, file.getInputStream(), file.getContentType());
+
+    //         return s3Service.getPublicUrl(fileKey);
+    //     } catch (Exception e) {
+    //         LOGGER.error("Error uploading image to S3", e);
+    //         throw new RuntimeException("Failed to upload image to S3", e);
+    //     }
+    // }
 }
