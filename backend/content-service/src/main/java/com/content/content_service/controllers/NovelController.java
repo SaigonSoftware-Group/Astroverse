@@ -54,15 +54,15 @@ public class NovelController {
                 .ok(ApiResponse.success(novels, request.getRequest().getRequestURI()));
     }
 
-    @GetMapping("/genre/{genreName}")
+    @GetMapping("/genre/{genreId}")
     public ResponseEntity<ApiResponse<Page<NovelResponseDTO>>> getNovelsByGenre(
-            @Parameter(description = "Genre name", required = true)
-            @PathVariable String genreName,
+            @Parameter(description = "Genre Id", required = true)
+            @PathVariable String genreId,
             @Parameter(description = "Pagination parameters")
             @PageableDefault(size = 20) Pageable pageable,
             ServletWebRequest request) {
-        log.info("GET /api/v1/novel/genre/{}", genreName);
-        Page<NovelResponseDTO> novels = novelService.getNovelsByGenrePaginated(genreName, pageable);
+        log.info("GET /api/v1/novel/genre/{}", genreId);
+        Page<NovelResponseDTO> novels = novelService.getNovelsByGenrePaginated(genreId, pageable);
         return ResponseEntity
                 .ok(ApiResponse.success(novels, request.getRequest().getRequestURI()));
     }

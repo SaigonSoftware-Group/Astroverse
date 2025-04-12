@@ -51,7 +51,7 @@ GET http://localhost:8080/api/v1/novel/paginated?page=0&size=20
 GET http://localhost:8080/api/v1/novel/search?keyword=space%20epic
 
 ### Get novels by genre
-GET http://localhost:8080/api/v1/novel/genre/Science%20Fiction?page=0&size=10&sort=totalViews,desc
+GET http://localhost:8080/api/v1/novel/genre/GEN0000001?page=0&size=10&sort=totalViews,desc
 
 ### Get novels by author
 GET http://localhost:8080/api/v1/novel/author/65f45a7812c123456789abcd

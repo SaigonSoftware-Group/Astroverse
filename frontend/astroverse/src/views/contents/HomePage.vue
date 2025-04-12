@@ -30,8 +30,8 @@ export default {
                 "https://r4.wallpaperflare.com/wallpaper/590/506/446/dragon-ball-son-goku-ultra-instict-multiple-display-wallpaper-e1b47abae09e9572a0f2c344deae50bd.jpg",
             ],
 
-            viewRankingNovels: this.typeRankingNovels("views"),
-            likeRankingNovels: this.typeRankingNovels("likes"),
+            viewRankingNovels: [],
+            likeRankingNovels: [],
 
             currentIndex: 0,
 
@@ -42,7 +42,10 @@ export default {
         ...mapGetters(["isLoggedIn", "user"]),
     },
     methods: {
+
         typeRankingNovels(type) {
+            this.sortNovelsBy(type);
+            // Call the Vuex getter to get the sorted novels
             return this.$store.getters.getRanking(type);
         },
 
@@ -89,12 +92,19 @@ export default {
     },
     
     // Lifecycle hook
-    mounted() {
-        this.fetchNovels();
+    async mounted() {
+        await this.fetchNovels();
 
         // update items per page based on screen size
         this.updateRecentList();
         window.addEventListener("resize", this.updateRecentList);
+
+
+        // Sort novel lists by different criteria
+        this.viewRankingNovels = this.typeRankingNovels("views");
+        this.likeRankingNovels = this.typeRankingNovels("likes");
+        this.likeRankingNovels = this.typeRankingNovels("follows");
+        this.likeRankingNovels = this.typeRankingNovels("recommends");
 
         setInterval(() => {
             this.nextSlide();

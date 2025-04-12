@@ -48,7 +48,7 @@
                 </div>
 
                 <div>
-                    <div v-for="(novel, index) in rankingNovels" :key="novel.id">
+                    <div v-for="(novel, index) in rankingNovels" :key="novel.novelId">
                         <RatingCard :novel="novel" :rank="index + 1" />
                     </div>
                 </div>

@@ -35,7 +35,7 @@ import SystemSettings from "../views/admin/SystemSettings.vue";
 import NotFound from "../views/admin/NotFound.vue";
 import OAuthCallback from "../components/authentication/OAuthCallback.vue";
 import FollowPage from "../views/contents/FollowPage.vue";
-
+import GenrePage from "../views/contents/GenrePage.vue";
 
 const routes = [
   {
@@ -52,33 +52,54 @@ const routes = [
     name: "verify-email",
     component: VerifyEmailState,
     props: (route) => ({ state: route.query.state }),
-  }, 
+  },
   {
     path: "/oauth-callback",
     name: "oauth-callback",
     component: OAuthCallback,
   },
-  {
-    path: '/the-loai/:genreSlug',
-    name: 'GenrePage',
-    component: FollowPage,
-  },
+
   {
     path: "/",
     component: ContentPageTemplate,
     children: [
       { path: "writing", name: "writing", component: WritingPage },
       { path: "accountold", name: "accountold", component: ProfilePage },
-      { path: "accountProfile", name: "accountProfile", component: AccountPage },
+      {
+        path: "accountProfile",
+        name: "accountProfile",
+        component: AccountPage,
+      },
       { path: "home", name: "home", component: HomePage },
       { path: "profile", name: "profile", component: UserProfile },
-      { path: "history", name: "history", component: HistoryPage },
-      { path: "review/:novelId", name: "ReviewPage", component: ReviewPage, props: true },
-      { path: ":novelTitle/chapter-:chapterNumber/:chapterID", name: "ReadingPage", component: ReadingPage, props: true },
+      {
+        path: "history/:username",
+        name: "history",
+        component: HistoryPage,
+        props: true,
+      },
+      {
+        path: "review/:novelId",
+        name: "ReviewPage",
+        component: ReviewPage,
+        props: true,
+      },
+      {
+        path: ":novelTitle/chapter-:chapterNumber/:chapterID",
+        name: "ReadingPage",
+        component: ReadingPage,
+        props: true,
+      },
       {
         path: "ranking/:rankingType",
         name: "RatingPage",
         component: RatingPage, // RatingPage đóng vai trò là template
+        props: true,
+      },
+      {
+        path: "/genre/:genreSlug",
+        name: "GenrePage",
+        component: GenrePage,
         props: true,
       },
       // Remove admin routes from here
@@ -91,28 +112,90 @@ const routes = [
     children: [
       { path: "Dashboard", name: "adminDashboard", component: AdminDashboard },
       // { path: "reports", name: "adminReports", component: ReportsManagement },
-      { path: "StoriesManagement", name: "adminStories", component: StoriesManagement },
-      { path: "StoriesManagement/add", name: "adminAddStory", component: addStory },
-      { path: "StoriesManagement/:novelId", name: "adminStoryDetail", component: StoryDetail, props: true },
+      {
+        path: "StoriesManagement",
+        name: "adminStories",
+        component: StoriesManagement,
+      },
+      {
+        path: "StoriesManagement/add",
+        name: "adminAddStory",
+        component: addStory,
+      },
+      {
+        path: "StoriesManagement/:novelId",
+        name: "adminStoryDetail",
+        component: StoryDetail,
+        props: true,
+      },
 
       { path: "UserManagement", name: "adminUsers", component: UserManagement },
-      { path: "UserManagement/:id", name: "adminUserDetail", component: UserDetail, props: true },
-      { path: "UserManagement/edit/:id", name: "adminEditUser", component: EditUser, props: true },
+      {
+        path: "UserManagement/:id",
+        name: "adminUserDetail",
+        component: UserDetail,
+        props: true,
+      },
+      {
+        path: "UserManagement/edit/:id",
+        name: "adminEditUser",
+        component: EditUser,
+        props: true,
+      },
 
       { path: "StoriesMod", name: "adminStoriesMod", component: StoriesMod },
-      { path: "StoriesMod/:id", name: "adminStoryModDetail", component: StoryModDetail, props: true },
-      { path: "StoriesMod/:id/:chapterId", name: "adminStoryChapterView", component: StoryChapterView, props: true },
+      {
+        path: "StoriesMod/:id",
+        name: "adminStoryModDetail",
+        component: StoryModDetail,
+        props: true,
+      },
+      {
+        path: "StoriesMod/:id/:chapterId",
+        name: "adminStoryChapterView",
+        component: StoryChapterView,
+        props: true,
+      },
 
-      { path: "TransactionManagement", name: "adminTransactions", component: TransactionManagement },
+      {
+        path: "TransactionManagement",
+        name: "adminTransactions",
+        component: TransactionManagement,
+      },
 
-      { path: "ReportsManagement", name: "adminReports", component: ReportsManagement },
+      {
+        path: "ReportsManagement",
+        name: "adminReports",
+        component: ReportsManagement,
+      },
 
-      { path: "VoucherManagement", name: "adminVouchers", component: VoucherManagement },
-      { path: "VoucherManagement/add", name: "adminAddVoucher", component: AddVoucher },
-      { path: "VoucherManagement/edit/:id", name: "adminEditVoucher", component: EditVoucher, props: true },
+      {
+        path: "VoucherManagement",
+        name: "adminVouchers",
+        component: VoucherManagement,
+      },
+      {
+        path: "VoucherManagement/add",
+        name: "adminAddVoucher",
+        component: AddVoucher,
+      },
+      {
+        path: "VoucherManagement/edit/:id",
+        name: "adminEditVoucher",
+        component: EditVoucher,
+        props: true,
+      },
 
-      { path: "NotificationManagement", name: "adminNotifications", component: NotificationManagement },
-      { path: "SystemSettings", name: "adminSettings", component: SystemSettings },
+      {
+        path: "NotificationManagement",
+        name: "adminNotifications",
+        component: NotificationManagement,
+      },
+      {
+        path: "SystemSettings",
+        name: "adminSettings",
+        component: SystemSettings,
+      },
       { path: "/:pathMatch(.*)*", name: "adminNotFound", component: NotFound },
       // Add other admin routes here
     ],

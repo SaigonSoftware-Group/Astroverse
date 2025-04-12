@@ -15,6 +15,18 @@ export const getNovelById = async (id) => {
   return response.data;
 };
 
+
+// Get novels by genre id
+export const getNovelsByGenre = async (genreId) => {
+  try {
+    const response = await axios.get(`/novel/genre/${genreId}`);
+    return response.data;
+  } catch (error) {
+    console.error("Error getting novels by genre ID:", error);
+    throw error;
+  }
+};
+
 // Create a new novel
 export const createNovel = async (novelData) => {
   try {
@@ -61,7 +73,7 @@ export const getChapterById = async (id) => {
     const response = await axios.get(`/chapter/${id}`);
 
     // console.log("Chapter response:", response.data); // Log the chapter response
-    
+
     return response.data;
   } catch (error) {
     console.error("Error getting chapter by ID:", error);
@@ -136,6 +148,17 @@ export const getGenreById = async (id) => {
   }
 };
 
+// Get genre by slug
+export const getGenreBySlug = async (slug) => {
+  try {
+    const response = await axios.get(`/genre/slug/${slug}`);
+    return response.data;
+  } catch (error) {
+    console.error("Error getting genre by slug:", error);
+    throw error;
+  }
+}
+
 // Delete a genre by id
 export const deleteGenreById = async (id) => {
   try {
@@ -146,4 +169,5 @@ export const deleteGenreById = async (id) => {
     throw error;
   }
 };
+
 

@@ -24,7 +24,8 @@
 
         <!-- Tags or Genres -->
         <div class="text-xs mb-2 flex">
-            <span v-for="genre in genres.slice(0, 1)" :key="genre" class="px-2 py-1 bg-gray-200 rounded-full mr-1">
+            <span v-for="genre in genres.slice(0, 1)" :key="genre"
+                class="px-2 py-1 bg-gray-200 rounded-full mr-1 overflow-hidden overflow-ellipsis whitespace-nowrap">
                 <i class="fas fa-tag pr-1"></i>
                 <span>{{ genre }}</span>
             </span>
