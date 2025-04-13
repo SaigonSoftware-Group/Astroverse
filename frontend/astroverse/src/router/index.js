@@ -73,8 +73,14 @@ const routes = [
       { path: "home", name: "home", component: HomePage },
       { path: "profile", name: "profile", component: UserProfile },
       {
-        path: "history/:username",
-        name: "history",
+        path: "follows/:username",
+        name: "follows",
+        component: HistoryPage,
+        props: true,
+      },
+      {
+        path: "historys/:username",
+        name: "historys",
         component: HistoryPage,
         props: true,
       },

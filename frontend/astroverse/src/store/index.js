@@ -11,15 +11,18 @@ const store = createStore({
     rankings: {
       views: [], // totalViews
       likes: [], // totalLikes
-      follows: [], // ...
-      recommends: [], // upVote
+      follows: [], // totalFollows
+      upVotes: [], // totalUpVotes
     },
 
-
+    genreId: null,
     chapters: [],
 
   },
   mutations: {
+    SET_GENRE_ID(state, genreId) {
+      state.genreId = genreId;
+    },
 
     SET_CHAPTERS(state, chapters) {
       state.chapters = chapters;
@@ -43,6 +46,9 @@ const store = createStore({
     },
   },
   actions: {
+    updateGenreId({ commit }, genreId) {
+      commit("SET_GENRE_ID", genreId);
+    },
 
     updateChapters({ commit }, chapters) {
       commit("SET_CHAPTERS", chapters);
@@ -95,7 +101,7 @@ const store = createStore({
     },
 
     chapters: (state) => state.chapters,
-
+    genreId: (state) => state.genreId,
   },
 
   plugins: [createPersistedState()],

@@ -1,77 +1,74 @@
 <template>
-    <div class="flex shadow-inner border rounded-lg mb-4 h-48">
-        <!-- Image -->
-        <img :src="novel.coverArt" alt="novel image" class="w-36 h-full object-cover flex-shrink-0 mr-4 rounded-l-lg" />
+    <div
+        class="flex border border-gray-200 bg-white rounded-xl shadow-sm hover:shadow-md transition overflow-hidden h-52">
+
+        <!-- Cover -->
+        <img :src="novel.coverArt" alt="novel image" class="w-36 h-full flex-shrink-0 object-cover rounded-l-xl" />
 
         <!-- Info -->
-        <div class="flex flex-col p-2">
-            <div class="flex flex-row">
-                <!-- Rank -->
+        <div class="flex flex-col flex-grow px-4 py-3 relative">
 
-                <!-- Rank Icon -->
-                <div class="flex items-center">
+            <!-- Title + Rank -->
+            <div class="flex items-center mb-2">
+                <!-- Rank -->
+                <div class="w-12 h-12 flex items-center justify-center">
                     <template v-if="rank === 1">
-                        <img src="../../assets/images/ranking/top1.png" alt="Top 1" class="w-12 h-12" />
+                        <img src="../../assets/images/ranking/top1.png" class="w-full h-full object-contain" />
                     </template>
                     <template v-else-if="rank === 2">
-                        <img src="../../assets/images/ranking/top2.png" alt="Top 2" class="w-12 h-12" />
+                        <img src="../../assets/images/ranking/top2.png" class="w-full h-full object-contain" />
                     </template>
                     <template v-else-if="rank === 3">
-                        <img src="../../assets/images/ranking/top3s.png" alt="Top 3" class="w-12 h-12" />
+                        <img src="../../assets/images/ranking/top3s.png" class="w-full h-full object-contain" />
                     </template>
                     <template v-else>
-                        <span class="w-9 h-9 flex items-center justify-center rounded-full bg-red-600 text-white">
+                        <div
+                            class="bg-red-600 text-white w-9 h-9 text-center rounded-full flex items-center justify-center font-bold text-sm">
                             {{ rank }}
-                        </span>
+                        </div>
                     </template>
-
-                    <h3 class="text-left font-semibold text-lg ml-2">{{ novel.title }}</h3>
                 </div>
 
-                <span class="ml-auto text-sm text-gray-400 flex items-center">
-                    <!-- Icon mắt và lượt xem -->
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor"
-                        class="w-5 h-5 m-1 pt-0.5">
-                        <path d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z" />
-                        <path fill-rule="evenodd"
-                            d="M1.38 8.28a.87.87 0 0 1 0-.566 7.003 7.003 0 0 1 13.238.006.87.87 0 0 1 0 .566A7.003 7.003 0 0 1 1.379 8.28ZM11 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"
-                            clip-rule="evenodd" />
-                    </svg>
-                    <span class="mr-4">{{ novel.totalViews }}</span>
+                <!-- Title -->
+                <h3 class="ml-3 text-base sm:text-lg font-semibold text-gray-800 truncate">
+                    {{ novel.title }}
+                </h3>
 
-                    <!-- Icon trái tim và bình chọn -->
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" class="size-5 m-1">
-                        <path
-                            d="M2 6.342a3.375 3.375 0 0 1 6-2.088 3.375 3.375 0 0 1 5.997 2.26c-.063 2.134-1.618 3.76-2.955 4.784a14.437 14.437 0 0 1-2.676 1.61c-.02.01-.038.017-.05.022l-.014.006-.004.002h-.002a.75.75 0 0 1-.592.001h-.002l-.004-.003-.015-.006a5.528 5.528 0 0 1-.232-.107 14.395 14.395 0 0 1-2.535-1.557C3.564 10.22 1.999 8.558 1.999 6.38L2 6.342Z" />
-                    </svg>
-                    <span>{{ novel.totalLikes }}</span>
-                </span>
+                <!-- Stats -->
+                <div class="ml-auto flex items-center text-sm text-gray-500 gap-4">
+                    <span class="flex items-center">
+                        <i class="fa-regular fa-eye mr-1 text-gray-400"></i>{{ novel.totalViews }}
+                    </span>
+                    <span class="flex items-center">
+                        <i class="fa-regular fa-heart mr-1 text-gray-400"></i>{{ novel.totalLikes }}
+                    </span>
+                </div>
             </div>
 
-            <div class="flex items-center mb-2">
-                
-            </div>
-
-            <div class="text-sm mb-2 flex flex-wrap items-center">
-                <!-- Tags -->
-                <span v-for="genre in genres.slice(0,3)" :key="genre" class="px-2 py-1 bg-gray-200 rounded-full mr-1">
-                    <i class="fas fa-tag pr-1"></i>
-                    <span>{{ genre }}</span>
+            <!-- Tags + Chapter Count -->
+            <div class="flex flex-wrap gap-2 text-xs text-blue-700 font-medium mb-2">
+                <span v-for="genre in genres.slice(0, 3)" :key="genre" class="bg-blue-50 px-2 py-1 rounded-full">
+                    <i class="fas fa-tag mr-1"></i>{{ genre }}
                 </span>
-
-                <!-- Chương -->
-                <span class="ml-auto text-sm font-semibold mb-3">{{ novel.chapterCount }} Chương</span>
+                <span class="ml-auto text-sm text-gray-600 font-semibold">
+                    {{ novel.chapterCount }} chương
+                </span>
             </div>
 
             <!-- Description -->
-            <p class="text-left text-sm text-gray-400 h-16 overflow-hidden">{{ novel.description }}</p>
+            <p class="text-sm text-gray-500 line-clamp-2 mb-3">
+                {{ novel.description }}
+            </p>
 
-            <!-- Readnovel Button -->
+            <!-- CTA -->
             <router-link :to="{ name: 'ReviewPage', params: { novelId: novel.novelId } }"
-                class="text-blue-600 flex mt-auto justify-center"> ĐỌC TRUYỆN </router-link>
+                class="text-center text-sm text-blue-600 hover:underline font-medium mt-auto">
+                <i class="fas fa-book-reader mr-1"></i> ĐỌC TRUYỆN
+            </router-link>
         </div>
     </div>
 </template>
+
 <script>
 import GenreMixin from '../../mixins/GenreMixin';
 

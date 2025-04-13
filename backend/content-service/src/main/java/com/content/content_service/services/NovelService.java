@@ -133,7 +133,7 @@ public class NovelService {
   // Pagination
   public Page<NovelResponseDTO> getNovelsPaginated(Pageable pageable) {
     Page<NovelEntity> novelPage = novelRepository.findAll(pageable);
-    return enrichNovelPageWithGenreAndTagNames(convertToResponseDTOPage(novelPage));
+    return convertToResponseDTOPage(novelPage);
   }
 
   public List<NovelResponseDTO> searchNovels(String keyword) {
@@ -175,6 +175,7 @@ public class NovelService {
     return convertToResponseDTOPage(novelRepository.findTopByOrderByUpdatedDesc(PageRequest.of(0, limit)));
   }
 
+  
   // Trending and popularity
   public Page<NovelResponseDTO> getTrendingNovels(Pageable pageable) {
     return convertToResponseDTOPage(novelRepository.findTopByOrderByTotalViewsDesc(pageable));
@@ -200,19 +201,58 @@ public class NovelService {
     return convertToResponseDTOPage(novelRepository.findTopByOrderByRatingAverageDesc(PageRequest.of(0, limit)));
   }
 
-  // Get top novels by likes
-  public Page<NovelResponseDTO> getTopNovelsByLikes(int limit) {
-    return convertToResponseDTOPage(novelRepository.findTopByOrderByTotalLikesDesc(PageRequest.of(0, limit)));
+  ////////////////////////////////////////////////////////////////////
+  // Get top novels by likes with limit
+  public List<NovelResponseDTO> getTopNovelsByLikes(int limit) {
+    PageRequest pageRequest = PageRequest.of(0, limit);
+    List<NovelEntity> result = novelRepository.findAllSortedByLikes(pageRequest);
+    return convertToResponseDTOList(result);
+  }
+  // Get top novels by likes with pagination
+  public Page<NovelResponseDTO> getNovelsPaginatedByLikes(Pageable pageable) {
+    Page<NovelEntity> novelPage = novelRepository.findTopByOrderByTotalLikesDesc(pageable);
+    return convertToResponseDTOPage(novelPage);
   }
 
-  // Get top novels by views
-  public Page<NovelResponseDTO> getTopNovelsByViews(int limit) {
-    return convertToResponseDTOPage(novelRepository.findTopByOrderByTotalViewsDesc(PageRequest.of(0, limit)));
+  /////////////////////////////////////////////////////////////////////
+  ////////////////////////////////////////////////////////////////////
+  // Get top novels by views with limit
+  public List<NovelResponseDTO> getTopNovelsByViews(int limit) {
+    PageRequest pageRequest = PageRequest.of(0, limit);
+    List<NovelEntity> result = novelRepository.findAllSortedByViews(pageRequest);
+    return convertToResponseDTOList(result);
   }
 
+  // Get top novels by views with pagination
+  public Page<NovelResponseDTO> getNovelsPaginatedByViews(Pageable pageable) {
+    Page<NovelEntity> novelPage = novelRepository.findTopByOrderByTotalViewsDesc(pageable);
+    return convertToResponseDTOPage(novelPage);
+  }
+  /////////////////////////////////////////////////////////////////////
+  ////////////////////////////////////////////////////////////////////
   // Get top novels by upvotes
-  public Page<NovelResponseDTO> getTopNovelsByUpvotes(int limit) {
-    return convertToResponseDTOPage(novelRepository.findTopByOrderByTotalUpvotesDesc(PageRequest.of(0, limit)));
+  public List<NovelResponseDTO> getTopNovelsByUpvotes(int limit) {
+    PageRequest pageRequest = PageRequest.of(0, limit);
+    List<NovelEntity> result = novelRepository.findAllSortedByUpvotes(pageRequest);
+    return convertToResponseDTOList(result);
+  }
+
+  // Get top novels by upvotes with pagination
+  public Page<NovelResponseDTO> getNovelsPaginatedByUpVotes(Pageable pageable) {
+    Page<NovelEntity> novelPage = novelRepository.findTopByOrderByTotalUpvotesDesc(pageable);
+    return convertToResponseDTOPage(novelPage);
+  }
+  ////////////////////////////////////////////////////////////////
+  // Get top novels by follows
+  public List<NovelResponseDTO> getTopNovelsByFollows(int limit) {
+    PageRequest pageRequest = PageRequest.of(0, limit);
+    List<NovelEntity> result = novelRepository.findAllSortedByFollows(pageRequest);
+    return convertToResponseDTOList(result);
+  }
+  // Get top novels by follows with pagination
+  public Page<NovelResponseDTO> getNovelsPaginatedByFollows(Pageable pageable) {
+    Page<NovelEntity> novelPage = novelRepository.findTopByOrderByTotalFollowDesc(pageable);
+    return convertToResponseDTOPage(novelPage);
   }
 
   // Method to increment view count and update time-based counters

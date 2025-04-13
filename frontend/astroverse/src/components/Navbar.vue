@@ -43,17 +43,17 @@ export default {
                 "https://i.pinimg.com/736x/64/86/4a/64864aa02c87b309d484171413a5b3bd.jpg",
 
             navigation: [
-                { name: "THEO DÕI", action: "follow", current: false },
-                { name: "LỊCH SỬ", action: "history", current: false },
+                { name: "THEO DÕI", action: "follows", current: false },
+                { name: "LỊCH SỬ", action: "historys", current: false },
             ],
             ranking: [
-                { name: "Top đề cử", icon: "fa-solid fa-thumbs-up mt-1", type: "top-recommends" },
-                { name: "Top lượt đọc", icon: "fa-solid fa-eye mt-1", type: "top-views" },
-                { name: "Top lượt yêu thích", icon: "fa-solid fa-heart mt-1", type: "top-likes" },
+                { name: "Top đề cử", icon: "fa-solid fa-thumbs-up mt-1", type: "topUpVotes" },
+                { name: "Top lượt đọc", icon: "fa-solid fa-eye mt-1", type: "topViews" },
+                { name: "Top lượt yêu thích", icon: "fa-solid fa-heart mt-1", type: "topLikes" },
                 {
                     name: "Top lượt theo dõi",
                     icon: "fa-solid fa-users mt-1",
-                    type: "top-follows",
+                    type: "topFollows",
                 },
             ],
 
@@ -144,7 +144,7 @@ export default {
             if (this.isLoggedIn) {
                 console.log("Navigating to history page...");
                 const username = this.user.username;
-                this.$router.push(`/history/${username}`);
+                this.$router.push(`/historys/${username}`);
             } else {
                 event.preventDefault();
                 this.showLogin();
@@ -155,7 +155,7 @@ export default {
             if (this.isLoggedIn) {
                 console.log("Navigating to follow page...");
                 const username = this.user.username;
-                this.$router.push(`/follow-novel/${username}`);
+                this.$router.push(`/follows/${username}`);
             } else {
                 event.preventDefault();
                 this.showLogin();
@@ -318,7 +318,7 @@ export default {
                                     : 'text-gray-700 hover:bg-blue-500 hover:text-white',
                                 'cursor-pointer rounded-md xl:px-4 xl:mx-1 px-3 hidden-folow-history py-2 text-sm font-medium ',
                             ]" @click="
-                                item.action === 'history'
+                                item.action === 'historys'
                                     ? navigateToHistory($event)
                                     : navigateToFollow($event)
                                 ">

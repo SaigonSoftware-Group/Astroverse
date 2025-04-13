@@ -1,8 +1,14 @@
-import { getNovels, getNovelsByGenre } from "../services/contentService";
+import { getNovels, getNovelsByGenre, getNovelsByTopViewsWithLimit, getNovelsByTopLikesWithLimit } from "../services/contentService";
 
 export default {
     data() {
         return {
+            rankingNovels: {
+                topViews: [],
+                topLikes: [],
+                topFollows: [],
+                topRecommends: [],
+            },
             novels: [],
         };
     },
@@ -36,6 +42,22 @@ export default {
 
             } catch (error) {
                 console.error("Get list Novel by genre failed:", error);
+            }
+        },
+
+        async fetchNovelsByTop(topType, limit) {
+            try {
+                if (topType === 'topViews') {
+                    const reponse = await getNovelsByTopViewsWithLimit(limit);
+                    this.rankingNovels.topViews = reponse.payload;
+                } else {
+                    const reponse = await getNovelsByTopLikesWithLimit(limit);
+                    this.rankingNovels.topLikes = reponse.payload;
+                }
+
+            } catch (error) {
+                console.error("Get list Novel by top failed:", error);
+
             }
         }
     },
