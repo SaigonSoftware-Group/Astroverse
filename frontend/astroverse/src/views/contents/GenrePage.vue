@@ -4,10 +4,11 @@ import GenreCard from "../../components/storycard/GenreCard.vue";
 import GenreCategoryCard from "../../components/storycard/GenreCategoryCard.vue";
 import PagePagination from "../../components/PagePagination.vue";
 import GenreMixin from "../../mixins/GenreMixin";
-import NovelMixin from "../../mixins/NovelMixin";
+// import NovelMixin from "../../mixins/NovelMixin";
+import PaginationBeMixin from "../../mixins/PaginationBeMixin";
 
 export default {
-    mixins: [GenreMixin, NovelMixin],
+    mixins: [GenreMixin, PaginationBeMixin],
     props: {
         genreSlug: {
             type: String,
@@ -92,19 +93,6 @@ export default {
     },
 
     methods: {
-        setCurrentIndex(index) {
-            this.currentIndex = index;
-        },
-        nextSlide() {
-            this.currentIndex = (this.currentIndex + 1) % this.images.length;
-        },
-        prevSlide() {
-            this.currentIndex = (this.currentIndex - 1 + this.images.length) % this.images.length;
-        },
-
-        filterBooks(top) {
-            this.selectedTop = top;
-        },
     },
 
     watch: {
@@ -120,7 +108,6 @@ export default {
     async mounted() {
         // Fetch data based on the genreSlug prop
         await this.fetchGenreBySlug(this.genreSlug);
-        this.fetchAllGenres();
         this.fetchNovelsByGenre(this.genre.genreId);
     },
 };
@@ -149,12 +136,14 @@ export default {
             <div class="lg:w-9/12 h-full items-start px-2 sm:px-4 py-4 bg-white rounded-lg border-2 border-black">
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 xl:grid-cols-4 gap-2">
-                    <GenreCard v-for="novel in novels" :key="novel.id" :novel="novel" />
+                    <GenreCard v-for="novel in pagination['novelByGenre'].items" :key="novel.id" :novel="novel" />
                 </div>
                 <!-- <router-view :books="books" /> -->
 
-                <PagePagination :currentPage="1" :totalPages="10" @previousPage="previousPage('recList')"
-                    @nextPage="nextPage('recList')" />
+                <PagePagination :currentPage="pagination['novelByGenre'].currentPage"
+                    :totalPages="pagination['novelByGenre'].totalPages" 
+                    @previousPage="previousPage('novelByGenre')"
+                    @nextPage="nextPage('novelByGenre')" />
             </div>
 
             <div class="max-sm:hidden lg:w-3/12">

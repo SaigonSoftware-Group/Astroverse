@@ -14,12 +14,7 @@ export default {
         if (!genreIds) {
           console.log("No genre found");
         }
-
-        // this.genres = [];
-        // for (const id of genreIds) {
-        //   const response = await getGenreById(id);
-        //   this.genres.push(response.payload.name);
-        // }
+        // console.log("Genre IDs: ", genreIds);
 
         const promises = genreIds.map((id) => getGenreById(id));
         const responses = await Promise.all(promises);

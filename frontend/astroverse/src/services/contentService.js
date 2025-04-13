@@ -16,16 +16,92 @@ export const getNovelById = async (id) => {
 };
 
 
-// Get novels by genre id
-export const getNovelsByGenre = async (genreId) => {
+// Get novels by genre id with pagination
+export const getNovelsByGenre = async (genreId, currentPage, pageSize) => {
   try {
-    const response = await axios.get(`/novel/genre/${genreId}`);
+    const response = await axios.get(`/novel/genre/${genreId}?page=${currentPage}&size=${pageSize}`);
     return response.data;
   } catch (error) {
     console.error("Error getting novels by genre ID:", error);
     throw error;
   }
 };
+
+export const getNovelsPaginated = async (currentPage, pageSize) => {
+  try {
+    const response = await axios.get(`/novel/paginated?page=${currentPage}&size=${pageSize}`);
+    return response.data;
+  } catch (error) {
+    console.error("Error getting novels with pagination:", error);
+    throw error;
+  }
+};
+
+// Get novels by top views with limit
+export const getNovelsByTopViewsWithLimit = async (limit) => {
+  try {
+    const response = await axios.get(`/novel/top/views?limit=${limit}`);
+    return response.data;
+  } catch (error) {
+    console.error("Error getting novels by top views:", error);
+    throw error;
+  }
+}
+
+// Get novels by top likes with limit
+export const getNovelsByTopLikesWithLimit = async (limit) => {
+  try {
+    const response = await axios.get(`/novel/top/likes?limit=${limit}`);
+    return response.data;
+  } catch (error) {
+    console.error("Error getting novels by top likes:", error);
+    throw error;
+  }
+}
+
+// Get novels by topViews with pagination
+export const getNovelsByTopViews = async (currentPage, pageSize) => {
+  try {
+    const response = await axios.get(`/novel/top/viewList?page=${currentPage}&size=${pageSize}`);
+    return response.data;
+  } catch (error) {
+    console.error("Error getting novels by top views:", error);
+    throw error;
+  }
+}
+
+// Get novels by top likes with pagination
+export const getNovelsByTopLikes = async (currentPage, pageSize) => {
+  try {
+    const response = await axios.get(`/novel/top/likeList?page=${currentPage}&size=${pageSize}`);
+    return response.data;
+  } catch (error) {
+    console.error("Error getting novels by top likes:", error);
+    throw error;
+  }
+}
+
+// Get novels by top upvotes with pagination
+export const getNovelsByTopUpVotes = async (currentPage, pageSize) => {
+  try {
+    const response = await axios.get(`/novel/top/upvoteList?page=${currentPage}&size=${pageSize}`);
+    return response.data;
+  } catch (error) {
+    console.error("Error getting novels by top upvotes:", error);
+    throw error;
+  }
+}
+
+// Get novels by top upvotes with pagination
+export const getNovelsByTopFollows = async (currentPage, pageSize) => {
+  try {
+    const response = await axios.get(`/novel/top/followList?page=${currentPage}&size=${pageSize}`);
+    return response.data;
+  } catch (error) {
+    console.error("Error getting novels by top upvotes:", error);
+    throw error;
+  }
+}
 
 // Create a new novel
 export const createNovel = async (novelData) => {
