@@ -57,6 +57,7 @@ fi
 
 # Main execution
 echo "Processing containers: ${CONTAINERS[*]}"
+
 echo "Action: $ACTION"
 echo "Using docker-compose file: $DOCKER_COMPOSE_FILE"
 
@@ -75,6 +76,7 @@ if [[ "$ACTION" == "up" || "$ACTION" == "build" ]]; then
 fi
 
 # Process each container
+
 for CONTAINER in "${CONTAINERS[@]}"; do
     # Map container names to directory names
     case "$CONTAINER" in
@@ -107,7 +109,7 @@ for CONTAINER in "${CONTAINERS[@]}"; do
             COMPONENT=""
             ;;
     esac
-
+    
     # If we have a valid component, build the code (except for install action)
     if [ -n "$COMPONENT" ] && [[ "$ACTION" == "up" || "$ACTION" == "build" || "$ACTION" == "install" ]]; then
         echo "Building $COMPONENT for container $CONTAINER..."
@@ -135,5 +137,6 @@ if [ "$ACTION" == "up" ]; then
     echo "Starting containers: ${CONTAINERS[*]}"
     docker-compose -f "$DOCKER_COMPOSE_FILE" up -d gw
 fi
+
 
 echo "Done."

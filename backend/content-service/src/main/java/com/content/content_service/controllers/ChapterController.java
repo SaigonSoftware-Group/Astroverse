@@ -97,6 +97,26 @@ public class ChapterController {
         return ResponseEntity
                 .ok(ApiResponse.success(chapter, request.getRequest().getRequestURI()));
     }
+    @PostMapping("/{id}/approve")
+        public ResponseEntity<ApiResponse<ChapterResponseDTO>> approveChapter(
+                @Parameter(description = "Chapter ID", required = true)
+                @PathVariable String id,
+                ServletWebRequest request) {
+                log.info("POST /api/v1/chapter/{}/approve", id);
+                ChapterResponseDTO chapter = chapterService.approveChapter(id);
+                return ResponseEntity
+                        .ok(ApiResponse.success(chapter, request.getRequest().getRequestURI()));
+        }
+        @PostMapping("/{id}/disapprove")
+        public ResponseEntity<ApiResponse<ChapterResponseDTO>> rejectChapter(
+                @Parameter(description = "Chapter ID", required = true)
+                @PathVariable String id,
+                ServletWebRequest request) {
+                log.info("POST /api/v1/chapter/{}/reject", id);
+                ChapterResponseDTO chapter = chapterService.disapproveChapter(id);
+                return ResponseEntity
+                        .ok(ApiResponse.success(chapter, request.getRequest().getRequestURI()));
+        }
 
     @PatchMapping("/{id}/view")
     public ResponseEntity<ApiResponse<ChapterResponseDTO>> incrementViewCount(
