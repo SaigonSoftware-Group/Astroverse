@@ -102,6 +102,9 @@ public class AccountEntity {
     private List<String> favList = new ArrayList<>();
 
     @Builder.Default
+    private List<String> rateList = new ArrayList<>();
+
+    @Builder.Default
     private List<String> historyList = new ArrayList<>();
 
     @Builder.Default

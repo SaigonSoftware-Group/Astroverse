@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { cn } from '@/lib/utils';
+import { cn } from '../../../lib/utils';
 import { DropdownMenuCheckboxItem as DropdownMenuPrimitiveCheckboxItem } from 'radix-vue';
 import { Check } from 'lucide-vue-next';
 

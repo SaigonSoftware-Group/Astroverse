@@ -3,6 +3,7 @@ package com.content.content_service.controllers;
 import com.content.content_service.dtos.RecommendationDTO;
 import com.content.content_service.responses.ApiResponse;
 import com.content.content_service.services.RecommendationService;
+import com.content.content_service.services.NovelService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -20,6 +21,7 @@ import java.util.List;
 public class RecommendationController {
 
     private final RecommendationService recommendationService;
+    private final NovelService novelService;
     
     @GetMapping("/similar")
     @Operation(summary = "Get similar novels", description = "Returns novels similar to the specified novel")
@@ -51,6 +53,15 @@ public class RecommendationController {
             ServletWebRequest request) {
             
         List<RecommendationDTO> recommendations = recommendationService.getHybridRecommendations(userId, novelTitle, limit);
+        return ResponseEntity.ok(ApiResponse.success(recommendations,request.getRequest().getRequestURI()));
+    }
+    @GetMapping("/newbie")
+    @Operation(summary = "Get newbie recommendations", description = "Returns recommendations for new users")
+    public ResponseEntity<ApiResponse<List<RecommendationDTO>>> getNewbieRecommendations(
+            @Parameter(description = "Limit number of results", required = false) @RequestParam(defaultValue = "10") int limit,
+            ServletWebRequest request) {
+            
+        List<RecommendationDTO> recommendations = novelService.getNewbieRecommendations(limit);
         return ResponseEntity.ok(ApiResponse.success(recommendations,request.getRequest().getRequestURI()));
     }
 }
