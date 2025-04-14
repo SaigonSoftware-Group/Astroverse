@@ -58,9 +58,7 @@ public class AccountFullCreateReqDTO {
 
     // wallet
     @Builder.Default
-    private Long meteorBalance = 0L;
-    @Builder.Default
-    private Long moleculeBalance = 0L;
+    private Long balance = 0L;
 
     // setting (update in the future)
 

@@ -55,6 +55,7 @@ public class ChapterMapper {
                 .chapterId(entity.getChapterId())
                 .novelId(entity.getNovelId().toString())
                 .title(entity.getTitle())
+                .approved(entity.isApproved())
                 .altTitle(entity.getAltTitle())
                 .content(entity.getContent())
                 .chapterNumber(entity.getChapterNumber())

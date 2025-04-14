@@ -524,6 +524,7 @@ export default {
             </div>
         </main>
     </div>
+
 </template>
 <style scoped>
 .input {

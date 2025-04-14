@@ -2,6 +2,7 @@ package com.content.content_service.mappers;
 
 import com.content.content_service.dtos.NovelDTO.NovelCreateDTO;
 import com.content.content_service.dtos.NovelDTO.NovelResponseDTO;
+import com.content.content_service.dtos.RecommendationDTO;
 import com.content.content_service.dtos.NovelDTO.NovelBaseDTO;
 import com.content.content_service.models.NovelEntity;
 import org.bson.types.ObjectId;
@@ -20,8 +21,8 @@ public class NovelMapper {
                 .authorId(new ObjectId(dto.getAuthorId()))
                 .description(dto.getDescription())
                 .source(dto.getSource())
-                .wordCount(dto.getWordCount() != null ? dto.getWordCount() : 0)
-                .chapterCount(dto.getChapterCount() != null ? dto.getChapterCount() : 0)
+                .wordCount(0)
+                .chapterCount( 0)
                 .language(dto.getLanguage())
                 .status(dto.getStatus())
                 .targetAudience(dto.getTargetAudience())
@@ -117,6 +118,7 @@ public class NovelMapper {
                 .totalComments(entity.getTotalComments())
                 .totalUpvotes(entity.getTotalUpvotes())
                 .language(entity.getLanguage())
+                .approved(entity.getApproved())
                 .status(entity.getStatus())
                 .targetAudience(entity.getTargetAudience())
                 .publisher(entity.getPublisher())
@@ -130,6 +132,11 @@ public class NovelMapper {
     public List<NovelResponseDTO> toResponseDTOList(List<NovelEntity> entities) {
         return entities.stream()
                 .map(this::toResponseDTO)
+                .collect(Collectors.toList());
+    }
+    public List<RecommendationDTO> toRecommendationDTOList(List<NovelEntity> entities) {
+        return entities.stream()
+                .map(entity -> new RecommendationDTO(entity.getNovelId(), entity.getTitle(), entity.getRatingAverage()))
                 .collect(Collectors.toList());
     }
 }

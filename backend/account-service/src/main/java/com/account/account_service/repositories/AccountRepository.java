@@ -79,7 +79,7 @@ public interface AccountRepository extends MongoRepository<AccountEntity, Object
 
     List<AccountEntity> findByRoleIdListContaining(ObjectId roleId);
 
-    List<AccountEntity> findByWalletMeteorBalanceGreaterThan(Long balance);
+    // List<AccountEntity> findByWalletMeteorBalanceGreaterThan(Long balance);
 
     long countByStatus(AccountStatus status);
 

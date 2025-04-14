@@ -19,10 +19,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 
-
 @Controller
 @RequestMapping("/api/v1/payment/zalopay")
-@Tag(name = "ZaloPay" , description = "ZaloPay API Payment")
+@Tag(name = "ZaloPay", description = "ZaloPay API Payment")
 public class ZaloPayController {
 
     @Autowired
@@ -30,9 +29,10 @@ public class ZaloPayController {
 
     @PostMapping("/createOrder")
     @ResponseStatus(HttpStatus.CREATED)
-    public ZaloPayResponseDTO createPaymentTransaction(@RequestBody TransactionRequestDTO requestDTO) {
+    public ZaloPayResponseDTO createPaymentTransaction(String transId, @RequestBody TransactionRequestDTO requestDTO) {
         try {
-            String zaloPayRes = zaloPayService.createOrder(requestDTO.getAmount(), requestDTO.getDescription());
+            String zaloPayRes = zaloPayService.createOrder(transId, requestDTO.getAmount(),
+                    requestDTO.getDescription());
 
             if (zaloPayRes == null || zaloPayRes.isEmpty()) {
                 return new ZaloPayResponseDTO("ERROR", "Failed to create ZALOPAY order. Please try again.");
@@ -49,17 +49,21 @@ public class ZaloPayController {
         }
     }
 
-
-//    @PostMapping("/createOrder")
-//    @Operation(summary = "Create order for ZaloPay payment",
-//            parameters = {
-//                    @Parameter(name = "amount", description = "Amount to be paid", required = true),
-//                    @Parameter(name = "app_user", description = "User making the payment", required = true),
-//                    @Parameter(name = "description", description = "Description of the order", required = true),
-//                    @Parameter(name = "embed_data", description = "Additional data for the payment", required = false),
-//                    @Parameter(name = "item", description = "List of items in the order", required = true)
-//            })
-//    public String makePayment(@RequestBody Map<String, Object> paymentDetails) {
-//        return zaloPayService.createOrder(paymentDetails);
-//    }
+    // @PostMapping("/createOrder")
+    // @Operation(summary = "Create order for ZaloPay payment",
+    // parameters = {
+    // @Parameter(name = "amount", description = "Amount to be paid", required =
+    // true),
+    // @Parameter(name = "app_user", description = "User making the payment",
+    // required = true),
+    // @Parameter(name = "description", description = "Description of the order",
+    // required = true),
+    // @Parameter(name = "embed_data", description = "Additional data for the
+    // payment", required = false),
+    // @Parameter(name = "item", description = "List of items in the order",
+    // required = true)
+    // })
+    // public String makePayment(@RequestBody Map<String, Object> paymentDetails) {
+    // return zaloPayService.createOrder(paymentDetails);
+    // }
 }

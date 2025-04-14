@@ -1,5 +1,10 @@
 package com.account.account_service.controllers;
 
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -7,9 +12,11 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.context.request.ServletWebRequest;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.account.account_service.dtos.request.AccountFullCreateReqDTO;
 import com.account.account_service.dtos.request.AccountFullUpdateReqDTO;
@@ -18,6 +25,7 @@ import com.account.account_service.dtos.response.AccountFullCreateResDTO;
 import com.account.account_service.dtos.response.AccountFullUpdateResDTO;
 import com.account.account_service.responses.ApiResponse;
 import com.account.account_service.services.AccountService;
+import com.account.account_service.services.S3Service;
 
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -35,6 +43,9 @@ public class AccountController {
         @Autowired
         private AccountService accountService;
 
+        @Autowired
+        private S3Service s3Service; // AWS S3 service for presigned URLs
+
         @PostMapping("/add")
         @ResponseStatus(HttpStatus.CREATED)
         public ResponseEntity<ApiResponse<Object>> add(
@@ -48,11 +59,27 @@ public class AccountController {
                                                 request.getRequest().getRequestURI()));
         }
 
+        @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+        public ResponseEntity<ApiResponse<String>> getProfileImageUploadUrl(
+                        // This can be updated with can upload alot of types
+                        // currently only support for image with jpeg, png, jpg
+                        @RequestPart(name = "file", required = true) MultipartFile file,
+                        ServletWebRequest request) throws IOException {
+
+                LOGGER.info("GET /upload");
+
+                return ResponseEntity
+                                .status(HttpStatus.OK)
+                                .body(ApiResponse.success(s3Service.uploadFile(file),
+                                                request.getRequest().getRequestURI()));
+        }
+
         @PostMapping("/update")
         public ResponseEntity<ApiResponse<Object>> update(
                         @Parameter(description = "Account details to update", required = true, schema = @Schema(implementation = AccountFullUpdateReqDTO.class)) @Valid @RequestBody AccountFullUpdateReqDTO accountDTO,
                         ServletWebRequest request) {
-                LOGGER.info("POST /update");
+
+                LOGGER.info("POST /update with accountId: {}", accountDTO.getAccountId());
 
                 return ResponseEntity
                                 .status(HttpStatus.OK)

@@ -1,5 +1,6 @@
 package com.content.content_service.services;
 
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
@@ -7,6 +8,7 @@ import java.util.stream.Collectors;
 
 import org.bson.types.ObjectId;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -14,6 +16,7 @@ import org.springframework.stereotype.Service;
 
 import com.content.content_service.exceptions.ResourceNotFoundException;
 import com.content.content_service.exceptions.ValidationException;
+import com.content.content_service.dtos.RecommendationDTO;
 import com.content.content_service.dtos.NovelDTO.NovelBaseDTO;
 import com.content.content_service.dtos.NovelDTO.NovelCreateDTO;
 import com.content.content_service.dtos.NovelDTO.NovelResponseDTO;
@@ -60,13 +63,6 @@ public class NovelService {
 
     // Set default values
     novel.setSlug(generateSlug(novel.getTitle()));
-    novel.setCreated(new Date());
-    novel.setUpdated(new Date());
-    novel.setTotalViews(0);
-    novel.setViewsToday(0);
-    novel.setViewsThisWeek(0);
-    novel.setViewsThisMonth(0);
-    novel.setViewsThisYear(0);
 
     // Process tags and genres if they exist in the DTO
     if (dto.getTagList() != null && !dto.getTagList().isEmpty()) {
@@ -120,7 +116,7 @@ public class NovelService {
       throw new ValidationException("Novel ID cannot be empty");
     }
     // NovelEntity novel = novelRepository.findOneById(id)
-    NovelEntity novel = novelRepository.findOneByNovelId(id)    
+    NovelEntity novel = novelRepository.findOneByNovelId(id)
         .orElseThrow(() -> new ResourceNotFoundException("Novel", "id", id));
     return convertToResponseDTO(novel);
   }
@@ -149,19 +145,19 @@ public class NovelService {
     if (genreId == null || genreId.trim().isEmpty()) {
         throw new ValidationException("Genre Id cannot be empty");
     }
-    
+
     // Find the genre entity first to verify it exists
     Optional<GenreEntity> genre = genreRepository.findByGenreId(genreId);
     if (genre.isEmpty()) {
+
         throw new ResourceNotFoundException("Genre", "Id", genreId);
     }
-    
     log.info("Finding novels by genre: {}", genreId);
     Page<NovelEntity> novelPage = novelRepository.findByGenreListContaining(genreId, pageable);
     
     // Convert to DTOs and enrich with genre and tag names
     return enrichNovelPageWithGenreAndTagNames(convertToResponseDTOPage(novelPage));
-}
+  }
 
   public Page<NovelResponseDTO> getNovelsByAuthor(String authorId, Pageable pageable) {
     if (authorId == null || authorId.trim().isEmpty()) {
@@ -255,6 +251,38 @@ public class NovelService {
     return convertToResponseDTOPage(novelPage);
   }
 
+  // Get newbie recommendations
+  public List<RecommendationDTO> getNewbieRecommendations(int limit) {
+    // First, get the top 100 novels by total views
+    List<NovelEntity> topViewedNovels = novelRepository.findTop100ByOrderByTotalViewsDesc(PageRequest.of(0, 100));
+
+    // If we have fewer than 'limit' novels, return all we have
+    if (topViewedNovels.size() <= limit) {
+      return novelMapper.toRecommendationDTOList(topViewedNovels);
+    }
+
+    // Otherwise, select 'limit' random novels from the top 100
+    Collections.shuffle(topViewedNovels);
+    List<NovelEntity> randomSelection = topViewedNovels.subList(0, limit);
+
+    // Convert to Page object and return
+    return novelMapper.toRecommendationDTOList(randomSelection);
+  }
+
+  // Approved and reject novels: Set approve to true
+  public NovelResponseDTO approveNovel(String id) {
+    if (id == null || id.trim().isEmpty()) {
+      throw new ValidationException("Novel ID cannot be empty");
+    }
+
+    NovelEntity novel = novelRepository.findOneByNovelId(id)
+        .orElseThrow(() -> new ResourceNotFoundException("Novel", "id", id));
+
+    novel.setApproved(true);
+    log.info("Approving novel: {}", id);
+    return convertToResponseDTO(novelRepository.save(novel));
+  }
+
   // Method to increment view count and update time-based counters
   public NovelResponseDTO incrementViewCount(String id) {
     if (id == null || id.trim().isEmpty()) {
@@ -320,18 +348,6 @@ public class NovelService {
         .replaceAll("[^a-z0-9]", "-")
         .replaceAll("-{2,}", "-")
         .replaceAll("^-|-$", "");
-  }
-
-  public NovelResponseDTO convertToResponseDTO(NovelEntity novel) {
-    return novelMapper.toResponseDTO(novel);
-  }
-
-  public List<NovelResponseDTO> convertToResponseDTOList(List<NovelEntity> novels) {
-    return novelMapper.toResponseDTOList(novels);
-  }
-
-  public Page<NovelResponseDTO> convertToResponseDTOPage(Page<NovelEntity> novelPage) {
-    return novelPage.map(novelMapper::toResponseDTO);
   }
 
   private List<String> createFromTagList(List<String> tagNames) {
@@ -445,42 +461,57 @@ public class NovelService {
         })
         .collect(Collectors.toList());
   }
+
   public Page<NovelResponseDTO> enrichNovelPageWithGenreAndTagNames(Page<NovelResponseDTO> novelPage) {
     if (novelPage == null || novelPage.isEmpty()) {
-        return Page.empty();
+      return Page.empty();
     }
-    
+
     // Map each novel in the page, keeping pagination metadata intact
     return novelPage.map(novel -> {
-        // Process genre IDs
-        if (novel.getGenreList() != null && !novel.getGenreList().isEmpty()) {
-            List<String> genreNames = novel.getGenreList().stream()
-                .map(genreId -> {
-                    Optional<GenreEntity> genre = genreRepository.findById(genreId);
-                    return genre.map(GenreEntity::getName).orElse("Unknown Genre");
-                })
-                .collect(Collectors.toList());
-            novel.setGenreList(genreNames);
-        } else {
-            novel.setGenreList(List.of());
-        }
-        
-        // Process tag IDs
-        if (novel.getTagList() != null && !novel.getTagList().isEmpty()) {
-            List<String> tagNames = novel.getTagList().stream()
-                .map(tagId -> {
-                    Optional<TagEntity> tag = tagRepository.findById(tagId);
-                    return tag.map(TagEntity::getName).orElse("Unknown Tag");
-                })
-                .collect(Collectors.toList());
-            novel.setTagList(tagNames);
-        } else {
-            novel.setTagList(List.of());
-        }
-        
-        return novel;
-    });
-}
+      // Process genre IDs
+      if (novel.getGenreList() != null && !novel.getGenreList().isEmpty()) {
+        List<String> genreNames = novel.getGenreList().stream()
+            .map(genreId -> {
+              Optional<GenreEntity> genre = genreRepository.findByGenreId(genreId);
+              return genre.map(GenreEntity::getName).orElse("Unknown Genre");
+            })
+            .collect(Collectors.toList());
+        novel.setGenreList(genreNames);
+      } else {
+        novel.setGenreList(List.of());
+      }
 
+      // Process tag IDs
+      if (novel.getTagList() != null && !novel.getTagList().isEmpty()) {
+        List<String> tagNames = novel.getTagList().stream()
+            .map(tagId -> {
+              Optional<TagEntity> tag = tagRepository.findByTagId(tagId);
+              return tag.map(TagEntity::getName).orElse("Unknown Tag");
+            })
+            .collect(Collectors.toList());
+        novel.setTagList(tagNames);
+      } else {
+        novel.setTagList(List.of());
+      }
+
+      return novel;
+    });
+  }
+
+  public NovelResponseDTO convertToResponseDTO(NovelEntity novel) {
+    return novelMapper.toResponseDTO(novel);
+  }
+
+  public List<NovelResponseDTO> convertToResponseDTOList(List<NovelEntity> novels) {
+    return novelMapper.toResponseDTOList(novels);
+  }
+
+  public Page<NovelResponseDTO> convertToResponseDTOPage(Page<NovelEntity> novelPage) {
+    return novelPage.map(novelMapper::toResponseDTO);
+  }
+  public List<RecommendationDTO> convertToRecommendationDTOList(List<NovelEntity> novels) {
+    return novelMapper.toRecommendationDTOList(novels);
+  }
 
 }

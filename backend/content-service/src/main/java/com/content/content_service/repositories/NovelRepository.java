@@ -72,6 +72,9 @@ public interface NovelRepository extends MongoRepository<NovelEntity, ObjectId> 
 
   Page<NovelEntity> findTopByOrderByTotalUpvotesDesc(PageRequest pageRequest);
 
+  @Query(value = "{}", sort = "{ totalViews: -1 }", fields = "{ }")
+  List<NovelEntity> findTop100ByOrderByTotalViewsDesc(Pageable pageable);
+
   // Reset methods (using @Query with MongoDB update operations)
   @Query(value = "{}", fields = "{ 'viewsToday' : 0 }")
   void resetAllDailyViewCounts();
