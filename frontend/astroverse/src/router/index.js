@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from "vue-router";
 import store from "../store";
+import { nextTick } from 'vue';
 
 import HomePage from "../views/contents/HomePage.vue";
 import LoginPage from "../views/LoginPage.vue";
@@ -219,19 +220,47 @@ const router = createRouter({
   history: createWebHistory(),
   routes,
   scrollBehavior(to, from, savedPosition) {
-    // Kiểm tra xem có savedPosition không (nghĩa là người dùng quay lại trang trước)
+
+    console.log("to", to);
+    console.log("from", from);
+    console.log("savedPosition", savedPosition);
+    
+    // if (to.fullPath !== from.fullPath) {
+
+    // Nếu có savedPosition (người dùng quay lại trang trước)
     if (savedPosition) {
-      return savedPosition; // Quay lại vị trí cuộn trước đó
+      return savedPosition; // Quay lại vị trí cuộn đã lưu
     }
 
-    // Nếu không có savedPosition (trường hợp lần đầu tiên vào trang hoặc điều hướng mới)
-    if (to.hash) {
-      return { selector: to.hash };
+    // Kiểm tra nếu chuyển đến trang mới (không phải chỉ thay đổi ID hoặc subpage)
+    if (to.name !== from.name) {
+      // Cuộn về đầu trang ngay lập tức
+      nextTick(() => {
+        window.scrollTo(0, 0);
+      });
+      return { left: 0, top: 0 };
     }
 
-    // Cuộn lên đầu trang mượt mà khi không có hash
-    return { top: 0, left: 0 };
-  },
+    // Nếu quay lại trang trước, lưu vị trí cuộn vào sessionStorage
+    if (from.name) {
+      sessionStorage.setItem(
+        `scrollPosition-${from.name}`,
+        JSON.stringify({ x: window.scrollX, y: window.scrollY })
+      );
+    }
+
+    // Kiểm tra nếu có vị trí cuộn được lưu trong sessionStorage
+    const savedScrollPosition = sessionStorage.getItem(`scrollPosition-${to.name}`);
+    if (savedScrollPosition) {
+      const { x, y } = JSON.parse(savedScrollPosition);
+      return { left: x, top: y };
+    }
+
+    // Mặc định cuộn về đầu trang
+    return { left: 0, top: 0 };
+  }
+
+
 });
 
 export default router;
