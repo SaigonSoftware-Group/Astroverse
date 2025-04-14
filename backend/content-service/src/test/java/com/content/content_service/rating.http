@@ -1,0 +1,24 @@
+@host = http://localhost:8083
+@token = eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJBQ0MwMDAwMDAwIiwicm9sZXMiOlsie1wiX2lkXCI6IHtcIiRvaWRcIjogXCI2N2VlOGY4MmQ5MGY3YTc3ZjU2YjE0MGJcIn0sIFwicm9sZUlkXCI6IFwiUk9MMDAwMVwiLCBcInJvbGVOYW1lXCI6IFwiQURNSU5cIiwgXCJkZXNjcmlwdGlvblwiOiBcIkFkbWluIHJvbGUgd2l0aCBmdWxsIHBlcm1pc3Npb25zXCIsIFwiY3JlYXRlZFwiOiB7XCIkZGF0ZVwiOiBcIjIwMjUtMDMtMTBUMDQ6MzQ6MDcuNTQ3WlwifSwgXCJ1cGRhdGVkXCI6IHtcIiRkYXRlXCI6IFwiMjAyNS0wMy0xMFQwNDozNDowNy41NDdaXCJ9LCBcIl9jbGFzc1wiOiBcImNvbS5hY2NvdW50LmFjY291bnRfc2VydmljZS5tb2RlbHMuUm9sZUVudGl0eVwifSJdLCJpYXQiOjE3NDM5OTg0MDcsImV4cCI6MTc0NDAwMjAwN30.wau-7yfBeW-Qknj0PAa_vaYT7K-a9H6cTMqCt5NOxuY
+@contentType = application/json
+
+### Make a rating
+POST http://localhost:8080/api/v1/rating
+Content-Type: {{contentType}}
+Authorization: Bearer {{token}}
+
+{
+  "novelId": "NOV0000010",
+  "accountId": "ACC0000000",
+  "rating": 4
+}
+### Delete a rating
+DELETE http://localhost:8080/api/v1/rating
+Content-Type: {{contentType}}
+Authorization: Bearer {{token}}
+
+{
+  "novelId": "NOV0000010",
+  "accountId": "ACC0000000",
+  "rating": 4
+}

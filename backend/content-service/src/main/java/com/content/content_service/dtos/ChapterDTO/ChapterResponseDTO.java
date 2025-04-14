@@ -21,6 +21,7 @@ public class ChapterResponseDTO {
     private int chapterNumber;
     private int wordCount;
     private String status;
+    private boolean approved;
     private int viewCount;
     private boolean isPremium;
     private Date created;

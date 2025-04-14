@@ -44,6 +44,7 @@ public class SequenceRegistrationEvent {
             Client.registerSequence(stub, "tag", "TAG", 7);
             Client.registerSequence(stub, "genre", "GEN", 7);
             Client.registerSequence(stub, "comment", "COM", 7);
+            Client.registerSequence(stub, "rating", "RAT", 7);
             
         } catch (Exception e) {
             LOGGER.error("Failed to register sequences", e);
