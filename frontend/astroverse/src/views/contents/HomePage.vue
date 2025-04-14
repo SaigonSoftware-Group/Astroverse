@@ -35,19 +35,22 @@ export default {
     methods: {
 
         updateRecentList() {
+            console.log("updateRecentList called", window.innerWidth);
             if (window.innerWidth >= 1024 && window.innerWidth < 1280) {
                 this.pagination.recentList.numberOfItems = 8;
-                this.fetchNovelsPaginated('recentList');
-            } else {
+            } else if (window.innerWidth < 1024) {
                 this.pagination.recentList.numberOfItems = 6;
-                this.fetchNovelsPaginated('recentList');
             }
+             else {
+                this.pagination.recentList.numberOfItems = 5;
+            }
+            this.fetchNovelsPaginated('recentList');
         },
 
     },
 
     // Lifecycle hook
-    async mounted() {
+    mounted() {
         this.fetchNovelsPaginated('recentList');
         this.fetchNovelsPaginated('recommendList');
         this.fetchNovelsByTop('topViews', 9);
@@ -104,7 +107,7 @@ export default {
                 <!-- Card -->
                 <div class="container mx-auto px-2">
                     <!-- Grid layout cho các thẻ truyện -->
-                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
+                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
                         <!-- novelCard -->
                         <router-link v-for="novel in pagination.recentList.items" :key="novel.novelId"
                             :to="{ name: 'ReviewPage', params: { novelId: novel.novelId } }" class="block">

@@ -103,6 +103,16 @@ export const getNovelsByTopFollows = async (currentPage, pageSize) => {
   }
 }
 
+export const getNovelsByKeyWord = async (currentPage, pageSize, searchKeyword) => {
+  try {
+    const response = await axios.get(`/novel/search?page=${currentPage}&size=${pageSize}&keyword=${searchKeyword}`);
+    return response.data;
+  } catch (error) {
+    console.error("Error getting novels by search keyword:", error);
+    throw error;
+  }
+}
+
 // Create a new novel
 export const createNovel = async (novelData) => {
   try {

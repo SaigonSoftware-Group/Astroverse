@@ -50,7 +50,7 @@
             </div>
 
             <!-- Description -->
-            <p class="text-sm text-gray-600 line-clamp-2">
+            <p class="text-sm text-left text-gray-600 line-clamp-2">
                 {{ novel.description }}
             </p>
 

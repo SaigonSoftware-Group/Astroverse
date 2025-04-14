@@ -36,6 +36,7 @@ import NotFound from "../views/admin/NotFound.vue";
 import OAuthCallback from "../components/authentication/OAuthCallback.vue";
 import FollowPage from "../views/contents/FollowPage.vue";
 import GenrePage from "../views/contents/GenrePage.vue";
+import SearchPage from "../views/contents/SearchPage.vue";
 
 const routes = [
   {
@@ -106,6 +107,12 @@ const routes = [
         path: "/genre/:genreSlug",
         name: "GenrePage",
         component: GenrePage,
+        props: true,
+      },
+      {
+        path: "/search/:keyword",
+        name: "SearchPage",
+        component: SearchPage,
         props: true,
       },
       // Remove admin routes from here
