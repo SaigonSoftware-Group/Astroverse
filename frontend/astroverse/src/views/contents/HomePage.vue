@@ -51,10 +51,36 @@ export default {
 
     // Lifecycle hook
     mounted() {
-        this.fetchNovelsPaginated('recentList');
-        this.fetchNovelsPaginated('recommendList');
-        this.fetchNovelsByTop('topViews', 9);
-        this.fetchNovelsByTop('topLikes', 9);
+        
+        if (this.$store.getters.recentList.length > 0) {
+            console.log("recentList was stored in Vuex store");
+            this.pagination.recentList.items = this.$store.getters.recentList;
+        } else {
+            this.fetchNovelsPaginated('recentList');
+        }
+
+        if (this.$store.getters.recommendList.length > 0) {
+            console.log("recommendList was stored in Vuex store");
+            this.pagination.recommendList.items = this.$store.getters.recommendList;
+        } else {
+            this.fetchNovelsPaginated('recommendList');
+        }
+
+        
+        if (this.$store.getters.getRanking('topViews').length > 0) {
+            console.log("topViews was stored in Vuex store");
+            console.log(this.$store.getters.getRanking('topViews'))
+            this.rankingNovels.topViews = this.$store.getters.getRanking('topViews');
+        } else {
+            this.fetchNovelsByTop('topViews', 9);
+        }
+        if (this.$store.getters.getRanking('topLikes').length > 0) {
+            console.log("topLikes was stored in Vuex store");
+            console.log(this.$store.getters.getRanking('topLikes'))
+            this.rankingNovels.topLikes = this.$store.getters.getRanking('topLikes');
+        } else {
+            this.fetchNovelsByTop('topLikes', 9);
+        }
 
         // update items per page based on screen size
         this.updateRecentList();

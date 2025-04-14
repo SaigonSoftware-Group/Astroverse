@@ -9,17 +9,28 @@ const store = createStore({
     user: {},
 
     rankings: {
-      views: [], // totalViews
-      likes: [], // totalLikes
-      follows: [], // totalFollows
-      upVotes: [], // totalUpVotes
+      topViews: [], // totalViews
+      topLikes: [], // totalLikes
+      topFollows: [], // totalFollows
+      topUpVotes: [], // totalUpVotes
     },
+
+    recentList: [],
+    recommendList: [],
 
     genreId: null,
     chapters: [],
 
   },
   mutations: {
+
+    SET_RECENT_LIST(state, recentList) {
+      state.recentList = recentList;
+    },
+    SET_RECOMMEND_LIST(state, recommendList) {
+      state.recommendList = recommendList;
+    },
+
     SET_GENRE_ID(state, genreId) {
       state.genreId = genreId;
     },
@@ -46,6 +57,14 @@ const store = createStore({
     },
   },
   actions: {
+
+    updateRecentList({ commit }, recentList) {
+      commit('SET_RECENT_LIST', recentList);
+    },
+    updateRecommendList({ commit }, recommendList) {
+      commit('SET_RECOMMEND_LIST', recommendList);
+    },
+
     updateGenreId({ commit }, genreId) {
       commit("SET_GENRE_ID", genreId);
     },
@@ -94,7 +113,6 @@ const store = createStore({
   getters: {
     isLoggedIn: (state) => state.isLoggedIn,
     user: (state) => state.user,
-    currentBook: (state) => state.currentBook,
 
     getRanking: (state) => (type) => {
       return state.rankings[type] || [];
@@ -102,6 +120,9 @@ const store = createStore({
 
     chapters: (state) => state.chapters,
     genreId: (state) => state.genreId,
+ 
+    recentList: (state) => state.recentList,
+    recommendList: (state) => state.recommendList,
   },
 
   plugins: [createPersistedState()],

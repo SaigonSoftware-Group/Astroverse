@@ -50,9 +50,12 @@ export default {
                 if (topType === 'topViews') {
                     const reponse = await getNovelsByTopViewsWithLimit(limit);
                     this.rankingNovels.topViews = reponse.payload;
+                    this.$store.dispatch('updateRanking', { type: 'topViews', novels: reponse.payload });
+
                 } else {
                     const reponse = await getNovelsByTopLikesWithLimit(limit);
                     this.rankingNovels.topLikes = reponse.payload;
+                    this.$store.dispatch('updateRanking', { type: 'topLikes', novels: reponse.payload });
                 }
 
             } catch (error) {

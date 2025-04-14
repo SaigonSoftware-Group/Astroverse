@@ -1,8 +1,10 @@
 import { getNovelsPaginated, getNovelsByGenre, getNovelsByKeyWord } from '../services/contentService'; // Adjust the import path as necessary
 import {getNovelsByTopViews, getNovelsByTopLikes, getNovelsByTopUpVotes, getNovelsByTopFollows } from '../services/contentService'; // Adjust the import path as necessary
+import ScrollSmooth from './Behavior/ScrollSmooth';
 
 
 export default {
+    mixins: [ScrollSmooth], // Include the ScrollSmooth mixin for smooth scrolling behavior
     data() {
         return {
             pagination: {
@@ -83,7 +85,21 @@ export default {
 
                 const data = response.payload;
                 this.pagination[listType].items = data.content; // Items for the current page
+
+                // Sắp xếp nếu là recommendList
+                if (listType === 'recommendList') {
+                    this.pagination[listType].items.sort((a, b) => b.totalUpvotes - a.totalUpvotes);
+                }
+
                 this.pagination[listType].totalPages = data.totalPages; // Total pages
+
+                // Lưu vào Vuex
+                if (listType === 'recentList') {
+                    this.$store.dispatch('updateRecentList', data.content);
+                } else if (listType === 'recommendList') {
+                    this.$store.dispatch('updateRecommendList', data.content);
+                }
+
             } catch (error) {
                 console.error(`Error fetching ${listType}:`, error);
             }
@@ -116,6 +132,17 @@ export default {
 
                 console.log(this.pagination['rankingNovels']);
 
+                // Save to Vuex
+                // if (topType === "topViews") {
+                //     this.$store.dispatch('updateRanking', { type: 'topViews', novels: data.content });
+                // } else if (topType === "topLikes") {
+                //     this.$store.dispatch('updateRanking', { type: 'topLikes', novels: data.content });
+                // } else if (topType === "topUpVotes") {
+                //     this.$store.dispatch('updateRanking', { type: 'topUpVotes', novels: data.content });
+                // } else if (topType === "topFollows") {
+                //     this.$store.dispatch('updateRanking', { type: 'topFollows', novels: data.content });
+                // }
+
             } catch (error) {
                 console.error(`Error fetching ${topType}:`, error);
             }
@@ -138,7 +165,9 @@ export default {
         },
 
         async nextPage(listType) {
-            // this.scrollToTop(); // Scroll to top when changing pages
+            if (listType === 'novelByGenre') {
+                this.scrollToTop(); // Scroll to top when changing pages
+            }
             if (this.pagination[listType].currentPage < this.pagination[listType].totalPages) {
                 this.pagination[listType].currentPage++;
                 if (listType === 'novelByGenre') {
@@ -150,7 +179,10 @@ export default {
         },
 
         async previousPage(listType) {
-            // this.scrollToTop(); // Scroll to top when changing pages
+            if (listType === 'novelByGenre') {
+                this.scrollToTop(); // Scroll to top when changing pages
+            }
+
             if (this.pagination[listType].currentPage > 1) {
                 this.pagination[listType].currentPage--;
                 if (listType === 'novelByGenre') {
