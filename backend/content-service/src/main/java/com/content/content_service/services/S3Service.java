@@ -128,7 +128,7 @@ public class S3Service {
     public String getPublicUrl(String fileKey) {
         // For LocalStack, use the endpoint
         if (endpoint != null && !endpoint.isEmpty()) {
-            return String.format("%s/%s/%s", endpoint, bucketName, fileKey);
+            return String.format("%s/%s/%s", endpoint.replace("s3", "localhost"), bucketName, fileKey);
         }
 
         // For real AWS

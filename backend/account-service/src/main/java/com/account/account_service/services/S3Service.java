@@ -14,16 +14,12 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.amazonaws.AmazonServiceException;
 import com.amazonaws.HttpMethod;
-import com.amazonaws.auth.DefaultAWSCredentialsProviderChain;
-import com.amazonaws.client.builder.AwsClientBuilder;
 import com.amazonaws.services.s3.AmazonS3;
-import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.amazonaws.services.s3.Headers;
 import com.amazonaws.services.s3.model.GeneratePresignedUrlRequest;
 import com.amazonaws.services.s3.model.ObjectMetadata;
 import com.amazonaws.services.s3.model.PutObjectRequest;
 
-import jakarta.annotation.PostConstruct;
 
 @Service
 public class S3Service {
@@ -132,7 +128,10 @@ public class S3Service {
     public String getPublicUrl(String fileKey) {
         // For LocalStack, use the endpoint
         if (endpoint != null && !endpoint.isEmpty()) {
-            return String.format("%s/%s/%s", endpoint, bucketName, fileKey);
+            LOGGER.info("Using LocalStack endpoint: {}", endpoint);
+            // Replace "s3" with "localhost" in the endpoint URL
+            LOGGER.info("Replacing 's3' with 'localhost' in endpoint: {}", endpoint.replace("s3", "localhost"));
+            return String.format("%s/%s/%s", endpoint.replace("s3", "localhost"), bucketName, fileKey);
         }
 
         // For real AWS
