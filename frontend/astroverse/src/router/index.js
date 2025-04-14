@@ -34,10 +34,30 @@ import EditVoucher from "../views/admin/EditVoucher.vue";
 import NotificationManagement from "../views/admin/NotificationManagement.vue";
 import SystemSettings from "../views/admin/SystemSettings.vue";
 import NotFound from "../views/admin/NotFound.vue";
+
 import OAuthCallback from "../components/authentication/OAuthCallback.vue";
 import FollowPage from "../views/contents/FollowPage.vue";
 import GenrePage from "../views/contents/GenrePage.vue";
 import SearchPage from "../views/contents/SearchPage.vue";
+
+// Author
+import AppAuthor from "../AppAuthor.vue"; // Import AppAuthor.vue
+import AuthorDashboard from "../views/author/Dashboard.vue";
+import AuthorNovelManagement from "../views/author/NovelsManagement.vue";
+import AuthorStatistics from "../views/author/Statistics.vue"
+import AuthorRatings from "../views/author/Ratings.vue"
+import AuthorLikes from "../views/author/Likes.vue"
+import AuthorEarnings from "../views/author/Earnings.vue"
+import AuthorVouchers from "../views/author/Vouchers.vue"
+import AuthorMessages from "../views/author/Messages.vue"
+import AuthorNotifications from "../views/author/Notifications.vue"
+import AuthorTerms from "../views/author/Terms.vue"
+import AuthorPrivacy from "../views/author/Privacy.vue"
+import AuthorCopyright from "../views/author/Copyright.vue"
+import AuthorHelp from "../views/author/Help.vue"
+import AuthorSettings from "../views/author/Settings.vue"
+import { add } from "date-fns";
+
 
 const routes = [
   {
@@ -214,6 +234,26 @@ const routes = [
       // Add other admin routes here
     ],
   },
+    {
+        path: "/author",
+        component: AppAuthor,
+        children: [
+            { path: "Dashboard", name: "authorDashboard", component: AuthorDashboard },
+            { path: "NovelsManagement", name: "authorNovelsManagement", component: AuthorNovelManagement },
+            { path: "Statistics", name: "authorStatistics", component: AuthorStatistics },
+            { path: "Ratings", name: "authorRatings", component: AuthorRatings },
+            { path: "Likes", name: "authorLikes", component: AuthorLikes },
+            { path: "Earnings", name: "authorEarnings", component: AuthorEarnings },
+            { path: "Vouchers", name: "authorVouchers", component: AuthorVouchers },
+            { path: "Messages", name: "authorMessages", component: AuthorMessages },
+            { path: "Notifications", name: "authorNotifications", component: AuthorNotifications},
+            { path: "Terms", name: "authorTerms", component: AuthorTerms },
+            { path: "Privacy", name: "authorPrivacy", component: AuthorPrivacy },
+            { path: "Copyright", name: "authorCopyright", component: AuthorCopyright },
+            { path: "Help", name: "authorHelp", component: AuthorHelp },
+            { path: "Settings", name: "authorSettings", component: AuthorSettings },
+        ]
+    }
 ];
 
 const router = createRouter({

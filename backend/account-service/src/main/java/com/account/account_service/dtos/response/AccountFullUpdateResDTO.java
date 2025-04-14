@@ -49,9 +49,7 @@ public class AccountFullUpdateResDTO {
     private String instagramLink;
     private String threadLink;
 
-    // wallet
-    private Long meteorBalance;
-    private Long moleculeBalance;
+    private Long balance;
 
     // setting (update in the future)
 

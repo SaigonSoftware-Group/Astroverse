@@ -51,8 +51,7 @@ public class AccountFullCreateResDTO {
     private String threadLink;
 
     // wallet
-    private Long meteorBalance;
-    private Long moleculeBalance;
+    private Long balance;
 
     // setting (update in the future)
 
