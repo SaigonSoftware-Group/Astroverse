@@ -19,13 +19,37 @@ public interface NovelRepository extends MongoRepository<NovelEntity, ObjectId> 
   List<NovelEntity> findAll();
 
   // Find novel methods
-  List<NovelEntity> findByTitleContainingOrDescriptionContaining(String title, String description);
+  @Query(value = "{ $or: [ { 'title': { $regex: ?0, $options: 'i' } }, { 'description': { $regex: ?1, $options: 'i' } } ] }")
+  Page<NovelEntity> findByTitleContainingOrDescriptionContaining(String title, String description, Pageable pageable);
 
-  Page<NovelEntity> findByGenreListContaining(ObjectId genreId, Pageable pageable);
+  Page<NovelEntity> findByGenreListContaining(String genreId, Pageable pageable);
 
   Page<NovelEntity> findByAuthorId(ObjectId authorId, Pageable pageable);
 
+  @Query(value = "{}", sort = "{ 'totalViews': -1 }")
+  List<NovelEntity> findAllSortedByViews(Pageable pageable);
+
+  @Query(value = "{}", sort = "{ 'totalViews': -1 }")
   Page<NovelEntity> findTopByOrderByTotalViewsDesc(Pageable pageable);
+
+  @Query(value = "{}", sort = "{ 'totalLikes': -1 }")
+  List<NovelEntity> findAllSortedByLikes(Pageable pageable);
+
+  @Query(value = "{}", sort = "{ 'totalLikes': -1 }")
+  Page<NovelEntity> findTopByOrderByTotalLikesDesc(Pageable pageable);
+
+  @Query(value = "{}", sort = "{ 'totalUpvotes': -1 }")
+  List<NovelEntity> findAllSortedByUpvotes(Pageable pageable);
+
+  @Query(value = "{}", sort = "{ 'totalUpvotes': -1 }")
+  Page<NovelEntity> findTopByOrderByTotalUpvotesDesc(Pageable pageable);
+
+  @Query(value = "{}", sort = "{ 'totalFollow': -1 }")
+  List<NovelEntity> findAllSortedByFollows(Pageable pageable);
+
+  @Query(value = "{}", sort = "{ 'totalFollow': -1 }")
+  Page<NovelEntity> findTopByOrderByTotalFollowDesc(Pageable pageable);
+
 
   // Recent update novels method
   Page<NovelEntity> findTopByOrderByUpdatedDesc(PageRequest pageRequest);
@@ -42,9 +66,9 @@ public interface NovelRepository extends MongoRepository<NovelEntity, ObjectId> 
   // Top novels methods
   Page<NovelEntity> findTopByOrderByRatingAverageDesc(PageRequest pageRequest);
 
-  Page<NovelEntity> findTopByOrderByTotalLikesDesc(PageRequest pageRequest);
+  // Page<NovelEntity> findTopByOrderByTotalLikesDesc(PageRequest pageRequest);
 
-  Page<NovelEntity> findTopByOrderByTotalViewsDesc(PageRequest pageRequest);
+  // Page<NovelEntity> findTopByOrderByTotalViewsDesc(PageRequest pageRequest);
 
   Page<NovelEntity> findTopByOrderByTotalUpvotesDesc(PageRequest pageRequest);
 

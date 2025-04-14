@@ -3,22 +3,37 @@ import createPersistedState from "vuex-persistedstate";
 
 const store = createStore({
   state: {
+
     isLoggedIn: false,
     accessToken: null,
-    user: null,
+    user: {},
 
     rankings: {
-      views: [], // totalViews
-      likes: [], // totalLikes
-      follows: [], // ...
-      recommends: [], // upVote
+      topViews: [], // totalViews
+      topLikes: [], // totalLikes
+      topFollows: [], // totalFollows
+      topUpVotes: [], // totalUpVotes
     },
 
+    recentList: [],
+    recommendList: [],
 
+    genreId: null,
     chapters: [],
 
   },
   mutations: {
+
+    SET_RECENT_LIST(state, recentList) {
+      state.recentList = recentList;
+    },
+    SET_RECOMMEND_LIST(state, recommendList) {
+      state.recommendList = recommendList;
+    },
+
+    SET_GENRE_ID(state, genreId) {
+      state.genreId = genreId;
+    },
 
     SET_CHAPTERS(state, chapters) {
       state.chapters = chapters;
@@ -39,10 +54,20 @@ const store = createStore({
     LOGOUT(state) {
       state.isLoggedIn = false;
       state.user = null;
-      state.token = null;
     },
   },
   actions: {
+
+    updateRecentList({ commit }, recentList) {
+      commit('SET_RECENT_LIST', recentList);
+    },
+    updateRecommendList({ commit }, recommendList) {
+      commit('SET_RECOMMEND_LIST', recommendList);
+    },
+
+    updateGenreId({ commit }, genreId) {
+      commit("SET_GENRE_ID", genreId);
+    },
 
     updateChapters({ commit }, chapters) {
       commit("SET_CHAPTERS", chapters);
@@ -66,11 +91,12 @@ const store = createStore({
     },
 
     initializeLoginState({ commit, dispatch }) {
+
       const accessToken = localStorage.getItem("accessToken");
       const expiry = localStorage.getItem("accessTokenExpiry");
       const now = new Date();
 
-      const user = { username: "duynguyen38" };
+      const user = this.state.user;
 
       if (accessToken && expiry && new Date(expiry) > now) {
         commit("SET_LOGIN_STATE", {
@@ -87,14 +113,16 @@ const store = createStore({
   getters: {
     isLoggedIn: (state) => state.isLoggedIn,
     user: (state) => state.user,
-    currentBook: (state) => state.currentBook,
 
     getRanking: (state) => (type) => {
       return state.rankings[type] || [];
     },
 
     chapters: (state) => state.chapters,
-
+    genreId: (state) => state.genreId,
+ 
+    recentList: (state) => state.recentList,
+    recommendList: (state) => state.recommendList,
   },
 
   plugins: [createPersistedState()],

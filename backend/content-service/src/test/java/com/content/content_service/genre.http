@@ -6,10 +6,10 @@ POST http://localhost:8080/api/v1/genre
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
-{
-  "name": "Fantasy",
-  "description": "Fiction that features magical and supernatural elements as a primary plot element, theme, or setting"
-}
+  {
+    "name": "Kinh Dị",
+    "description": "Tạo cảm giác rùng rợn, ám ảnh với yếu tố ma quỷ hoặc bí ẩn tâm linh."
+  }
 
 ### Batch create genres
 POST http://localhost:8080/api/v1/genre/batch
@@ -42,11 +42,7 @@ PATCH http://localhost:8080/api/v1/genre/GEN0000003/status/true
 
 ### USER
 ### Get genre by ID
-<<<<<<< HEAD
 GET http://localhost:8080/api/v1/genre/GEN0000003
-=======
-GET http://localhost:8080/api/v1/genre/67de819eee59a74616d53dd9
->>>>>>> fc536b2507f79e861ff753cbf6de5047d1b4c8ea
 
 ### Get genre by name
 GET http://localhost:8080/api/v1/genre/name/Fantasy
