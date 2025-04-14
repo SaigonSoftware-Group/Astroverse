@@ -13,6 +13,10 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @Builder
 public class AccountLoginResDTO {
+
+    // Account information
+    private String accountId;
+
     // Authentication tokens
     private String accessToken;
     private String refreshToken;

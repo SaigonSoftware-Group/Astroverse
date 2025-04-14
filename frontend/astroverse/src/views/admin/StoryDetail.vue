@@ -72,7 +72,7 @@ const StoryStatusBadge = defineAsyncComponent(() =>
 export default {
   mixins: [GenreMixin, DateFormatMixin, ChapterMixin],
   props: {
-    novelID: {
+    novelId: {
       type: String,
       required: true,
     },
@@ -145,7 +145,7 @@ export default {
       currentChapter: {},
       openAddChapterModal: false,
       chapterData: {
-        novelId: this.novelID,
+        novelId: this.novelId,
         title: '',
         content: '',
         chapterNumber: 0,
@@ -164,13 +164,9 @@ export default {
 
     async fetchNovelById() {
       try {
-        if (!this.novelID) {
-          console.log('No novel found');
-          return;
-        }
 
-        console.log('Fetch novel by ID: ', this.novelID);
-        const res = await getNovelById(this.novelID);
+        console.log('Fetch novel by ID: ', this.novelId);
+        const res = await getNovelById(this.novelId);
         this.story = res.payload;
 
         if (!this.story.chapterList) {
@@ -181,6 +177,7 @@ export default {
         this.fetchChapterById(this.story.chapterList);
 
         console.log('Fetch novel by ID: ', this.story);
+        
       } catch (error) {
         console.log('Get novel failed: ', error);
       }
@@ -241,7 +238,7 @@ export default {
         // Thêm chương mới vào danh sách chương
         this.story.chapterList.push(response.payload.id);
 
-        await updateNovelById(this.novelID, {
+        await updateNovelById(this.novelId, {
           title: this.story.title,
           chapterList: this.story.chapterList,
         });
@@ -259,7 +256,7 @@ export default {
 
         // Reset dữ liệu chương mới
         this.chapterData = {
-          novelId: this.novelID,
+          novelId: this.novelId,
           title: '',
           content: '',
           chapterNumber: 0,
