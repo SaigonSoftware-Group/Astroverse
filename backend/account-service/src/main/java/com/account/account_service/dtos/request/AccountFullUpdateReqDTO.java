@@ -3,11 +3,14 @@ package com.account.account_service.dtos.request;
 import java.util.Date;
 import java.util.List;
 
+import org.springframework.web.multipart.MultipartFile;
+
 import com.account.account_service.annotations.Password;
 import com.account.account_service.enums.AccountLevel;
 import com.account.account_service.enums.AccountStatus;
 import com.account.account_service.enums.Gender;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -49,8 +52,11 @@ public class AccountFullUpdateReqDTO {
     @Builder.Default
     private AccountLevel level = AccountLevel.VENUS;
     // basic info
-    private String avatarPath;
-    private String backgroundPath;
+
+    // image url
+    private String uploadAvatarPath;
+    private String uploadBackgroundPath;
+
     private String phone;
     private String address;
     private String city;
@@ -62,8 +68,7 @@ public class AccountFullUpdateReqDTO {
     private String threadLink;
 
     // wallet
-    private Long meteorBalance;
-    private Long moleculeBalance;
+    private Long balance;
 
     // setting (update in the future)
 

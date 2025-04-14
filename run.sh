@@ -6,40 +6,77 @@ DOCKER_COMPOSE_FILE="$SCRIPT_DIR/docker-compose.yaml"
 
 # Function to display usage
 usage() {
-    echo "Usage: $0 -c container1 [container2 container3 ...]"
-    echo "Example: $0 -c asv gw"
+    echo "Usage: $0 -c container1 [container2 ...] [-a action]"
+    echo "Example: $0 -c asv gw -a up"
+    echo ""
+    echo "Actions:"
+    echo "  up      - Stop, build code, build Docker image, and start containers (default)"
+    echo "  install - Only build the code with Maven (mvn clean install)"
+    echo "  build   - Stop containers, build code, and build Docker image but don't start"
+    echo "  down    - Stop the specified containers without rebuilding"
     exit 1
 }
 
-# Check if we have arguments
-if [ $# -lt 2 ]; then
-    usage
-fi
+# Default action
+ACTION="up"
+CONTAINERS=()
 
 # Parse arguments
-if [ "$1" != "-c" ]; then
-    usage
-fi
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        -c)
+            shift
+            # Collect container names until we hit another flag or end of args
+            while [[ $# -gt 0 && ! "$1" == -* ]]; do
+                CONTAINERS+=("$1")
+                shift
+            done
+            ;;
+        -a)
+            shift
+            if [[ "$1" == "up" || "$1" == "install" || "$1" == "build" || "$1" == "down" ]]; then
+                ACTION="$1"
+                shift
+            else
+                echo "Error: Invalid action '$1'"
+                usage
+            fi
+            ;;
+        *)
+            echo "Error: Unknown option '$1'"
+            usage
+            ;;
+    esac
+done
 
-# Remove the -c option
-shift
-
-# The remaining arguments are container names
-CONTAINERS=("$@")
-
+# Validate containers
 if [ ${#CONTAINERS[@]} -eq 0 ]; then
+    echo "Error: No containers specified"
     usage
 fi
 
 # Main execution
 echo "Processing containers: ${CONTAINERS[*]}"
+
+echo "Action: $ACTION"
 echo "Using docker-compose file: $DOCKER_COMPOSE_FILE"
 
-# Stop and remove the containers
-echo "Stopping specified containers..."
-docker-compose -f "$DOCKER_COMPOSE_FILE" down "${CONTAINERS[@]}"
+# For "down" action, just stop the containers and exit
+if [[ "$ACTION" == "down" ]]; then
+    echo "Stopping specified containers..."
+    docker-compose -f "$DOCKER_COMPOSE_FILE" down "${CONTAINERS[@]}"
+    echo "Done."
+    exit 0
+fi
 
-# Build each container
+# Stop containers if needed (for up and build)
+if [[ "$ACTION" == "up" || "$ACTION" == "build" ]]; then
+    echo "Stopping specified containers..."
+    docker-compose -f "$DOCKER_COMPOSE_FILE" down "${CONTAINERS[@]}"
+fi
+
+# Process each container
+
 for CONTAINER in "${CONTAINERS[@]}"; do
     # Map container names to directory names
     case "$CONTAINER" in
@@ -64,14 +101,17 @@ for CONTAINER in "${CONTAINERS[@]}"; do
         sr)
             COMPONENT="service-registry"
             ;;
+        proto)
+            COMPONENT="proto-lib"
+            ;;
         *)
             echo "Unknown container: $CONTAINER, skipping build phase"
             COMPONENT=""
             ;;
     esac
-
-    # If we have a valid component, build it
-    if [ -n "$COMPONENT" ]; then
+    
+    # If we have a valid component, build the code (except for install action)
+    if [ -n "$COMPONENT" ] && [[ "$ACTION" == "up" || "$ACTION" == "build" || "$ACTION" == "install" ]]; then
         echo "Building $COMPONENT for container $CONTAINER..."
         
         # Use absolute path for component directory
@@ -85,13 +125,18 @@ for CONTAINER in "${CONTAINERS[@]}"; do
         fi
     fi
 
-    # Build the container with absolute path
-    echo "Building container: $CONTAINER"
-    docker-compose -f "$DOCKER_COMPOSE_FILE" build "$CONTAINER"
+    # Build the container image if needed (for up and build)
+    if [[ "$ACTION" == "up" || "$ACTION" == "build" ]]; then
+        echo "Building container image: $CONTAINER"
+        docker-compose -f "$DOCKER_COMPOSE_FILE" build "$CONTAINER"
+    fi
 done
 
-# Start all the containers with absolute path
-echo "Starting containers: ${CONTAINERS[*]}"
-docker-compose -f "$DOCKER_COMPOSE_FILE" up -d "${CONTAINERS[@]}"
+# Start all the containers if action is 'up'
+if [ "$ACTION" == "up" ]; then
+    echo "Starting containers: ${CONTAINERS[*]}"
+    docker-compose -f "$DOCKER_COMPOSE_FILE" up -d gw
+fi
+
 
 echo "Done."

@@ -1,5 +1,7 @@
 package com.account.account_service.models;
 
+import static io.grpc.MethodDescriptor.newBuilder;
+
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Date;
@@ -45,11 +47,11 @@ public class AccountEntity {
     @Valid
     private BasicInfoEntity basicInfo;
 
-    @Valid
-    private SettingEntity setting;
+    // @Valid
+    // private SettingEntity setting;
 
-    @Valid
-    private WalletEntity wallet;
+    @Builder.Default
+    private Long balance = 0L;
 
     @Indexed(unique = true)
     @Email
@@ -110,6 +112,9 @@ public class AccountEntity {
 
     @Builder.Default
     private List<String> draftList = new ArrayList<>();
+
+    @Builder.Default
+    private List<String> boughtList = new ArrayList<>();
 
     @Builder.Default
     private List<String> refreshTokenList = new ArrayList<>();

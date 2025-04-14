@@ -14,8 +14,9 @@ public class TransactionResponseDTO {
         this.url = vnPayResponse.getUrl();
     }
 
-    public TransactionResponseDTO(String userId, String status) {
+    public TransactionResponseDTO(String userId, String status, String transId) {
         this.userId = userId;
         this.status = status;
+        this.transactionId = transId;
     }
 }
