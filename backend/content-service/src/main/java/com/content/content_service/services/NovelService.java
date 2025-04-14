@@ -136,13 +136,13 @@ public class NovelService {
     return convertToResponseDTOPage(novelPage);
   }
 
-  public List<NovelResponseDTO> searchNovels(String keyword) {
+  public Page<NovelResponseDTO> searchNovels(String keyword, Pageable pageable) {
     if (keyword == null || keyword.trim().isEmpty()) {
       throw new ValidationException("Search keyword cannot be empty");
     }
 
     log.info("Searching novels with keyword: {}", keyword);
-    return convertToResponseDTOList(novelRepository.findByTitleContainingOrDescriptionContaining(keyword, keyword));
+    return convertToResponseDTOPage(novelRepository.findByTitleContainingOrDescriptionContaining(keyword, keyword, pageable));
   }
 
   public Page<NovelResponseDTO> getNovelsByGenrePaginated(String genreId, Pageable pageable) {

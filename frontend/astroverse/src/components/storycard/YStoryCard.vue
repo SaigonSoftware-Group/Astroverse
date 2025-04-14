@@ -20,7 +20,7 @@
         </div>
 
         <!-- Genre -->
-        <div class="mb-2 overflow-hidden overflow-ellipsis whitespace-nowrap">
+        <div class="mb-2 text-left overflow-hidden overflow-ellipsis whitespace-nowrap">
             <span v-for="genre in genres.slice(0, 1)" :key="genre"
                 class="text-xs text-blue-600 bg-blue-50 px-2 py-1 rounded-full mr-1 ">
                 <i class="fas fa-tag mr-1"></i>{{ genre }}
@@ -28,7 +28,7 @@
         </div>
 
         <!-- Stats -->
-        <div class="flex flex-col gap-1 text-xs text-gray-500">
+        <div class="flex flex-col text-left gap-1 text-xs text-gray-500">
             <div><i class="fa-solid fa-book-open mr-1"></i> {{ novel.chapterCount }} chương</div>
             <div><i class="fa-regular fa-eye mr-1"></i> {{ formatViews(novel.totalViews) }} lượt xem</div>
             <div><i class="fa-regular fa-heart mr-1"></i> {{ formatViews(novel.totalLikes) }} lượt thích</div>

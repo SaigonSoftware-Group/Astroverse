@@ -1,4 +1,4 @@
-import { getNovelsPaginated, getNovelsByGenre } from '../services/contentService'; // Adjust the import path as necessary
+import { getNovelsPaginated, getNovelsByGenre, getNovelsByKeyWord } from '../services/contentService'; // Adjust the import path as necessary
 import {getNovelsByTopViews, getNovelsByTopLikes, getNovelsByTopUpVotes, getNovelsByTopFollows } from '../services/contentService'; // Adjust the import path as necessary
 
 
@@ -8,7 +8,7 @@ export default {
             pagination: {
                 recentList: {
                     currentPage: 1,
-                    numberOfItems: 6, // Number of items per page
+                    numberOfItems: 5, // Number of items per page
                     totalPages: 0, // Total pages from the backend
                     items: [], // Fetched items
                 },
@@ -38,6 +38,13 @@ export default {
                     items: [],
                 },
 
+                searchNovels: {
+                    currentPage: 1,
+                    numberOfItems: 15,
+                    totalPages: 0,
+                    items: [],
+                }
+
             },
         };
     },
@@ -54,9 +61,9 @@ export default {
             const { currentPage, numberOfItems } = this.pagination['novelByGenre'];
             try {
 
-                console.log("Fetching novels by genre...");
+                // console.log("Fetching novels by genre...");
                 const response = await getNovelsByGenre(genreId, currentPage - 1, numberOfItems);
-                console.log("Fetched novels by genre:", response.payload);
+                // console.log("Fetched novels by genre:", response.payload);
 
                 const data = response.payload;
                 this.pagination['novelByGenre'].items = data.content; // Items for the current page
@@ -70,9 +77,9 @@ export default {
             const { currentPage, numberOfItems } = this.pagination[listType];
             try {
 
-                console.log(`Fetching ${listType}...`);
+                // console.log(`Fetching ${listType}...`);
                 const response = await getNovelsPaginated(currentPage - 1, numberOfItems);
-                console.log(`Fetched ${listType}:`, response.payload);
+                // console.log(`Fetched ${listType}:`, response.payload);
 
                 const data = response.payload;
                 this.pagination[listType].items = data.content; // Items for the current page
@@ -114,7 +121,24 @@ export default {
             }
         },
 
+
+        async fetchNovelsByKeyWord(searchKeyword) {
+            const { currentPage, numberOfItems } = this.pagination['searchNovels'];
+            try {
+                console.log(`Fetching searchNovels}...`);
+                const response = await getNovelsByKeyWord(currentPage - 1, numberOfItems, searchKeyword);
+                console.log(`Fetched searchNovels:`, response.payload);
+
+                const data = response.payload;
+                this.pagination['searchNovels'].items = data.content; // Items for the current page
+                this.pagination['searchNovels'].totalPages = data.totalPages; // Total pages
+            } catch (error) {
+                console.error(`Error fetching searchNovels:`, error);
+            }
+        },
+
         async nextPage(listType) {
+            // this.scrollToTop(); // Scroll to top when changing pages
             if (this.pagination[listType].currentPage < this.pagination[listType].totalPages) {
                 this.pagination[listType].currentPage++;
                 if (listType === 'novelByGenre') {
@@ -126,6 +150,7 @@ export default {
         },
 
         async previousPage(listType) {
+            // this.scrollToTop(); // Scroll to top when changing pages
             if (this.pagination[listType].currentPage > 1) {
                 this.pagination[listType].currentPage--;
                 if (listType === 'novelByGenre') {

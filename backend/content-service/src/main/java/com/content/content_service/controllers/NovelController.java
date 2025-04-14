@@ -44,12 +44,14 @@ public class NovelController {
     }
 
     @GetMapping("/search")
-    public ResponseEntity<ApiResponse<List<NovelResponseDTO>>> searchNovels(
+    public ResponseEntity<ApiResponse<Page<NovelResponseDTO>>> searchNovels(
             @Parameter(description = "Search keyword", required = true)
             @RequestParam String keyword,
+            @Parameter(description = "Pagination parameters")
+            @PageableDefault(size = 20) Pageable pageable,
             ServletWebRequest request) {
         log.info("GET /api/v1/novel/search?keyword={}", keyword);
-        List<NovelResponseDTO> novels = novelService.searchNovels(keyword);
+        Page<NovelResponseDTO> novels = novelService.searchNovels(keyword, pageable);
         return ResponseEntity
                 .ok(ApiResponse.success(novels, request.getRequest().getRequestURI()));
     }

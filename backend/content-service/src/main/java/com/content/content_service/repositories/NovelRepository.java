@@ -19,7 +19,8 @@ public interface NovelRepository extends MongoRepository<NovelEntity, ObjectId> 
   List<NovelEntity> findAll();
 
   // Find novel methods
-  List<NovelEntity> findByTitleContainingOrDescriptionContaining(String title, String description);
+  @Query(value = "{ $or: [ { 'title': { $regex: ?0, $options: 'i' } }, { 'description': { $regex: ?1, $options: 'i' } } ] }")
+  Page<NovelEntity> findByTitleContainingOrDescriptionContaining(String title, String description, Pageable pageable);
 
   Page<NovelEntity> findByGenreListContaining(String genreId, Pageable pageable);
 

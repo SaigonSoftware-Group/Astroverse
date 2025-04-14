@@ -31,6 +31,9 @@ export default {
     },
     data() {
         return {
+
+            searchKeyword: "",
+
             showSearchInput: false,
             windowWidth: window.innerWidth,
 
@@ -180,6 +183,15 @@ export default {
         updateWindowWidth() {
             this.windowWidth = window.innerWidth;
         },
+
+        handleSearchInput() {
+            console.log("Handle Search input:", this.searchKeyword);
+            this.$router.push({
+                name: "SearchPage",
+                params: { keyword: this.searchKeyword },
+            });
+            this.searchKeyword = ""; // Clear the search input after navigating
+        }
     },
 
     watch: {
@@ -211,6 +223,10 @@ export default {
                     });
                 }
             },
+
+            searchKeyword(newKeyword) {
+                console.log("Search keyword changed:", newKeyword);
+            }
         },
 
         '$route.params.genreSlug': {
@@ -296,7 +312,8 @@ export default {
                                     <MenuItems
                                         class="absolute left-0 z-30 mt-2 w-56 origin-top-left rounded-xl bg-white py-2 px-2 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
                                         <!-- Each Ranking Option -->
-                                        <MenuItem v-for="(item, index) in ranking" :key="index" v-slot="{ active, close }">
+                                        <MenuItem v-for="(item, index) in ranking" :key="index"
+                                            v-slot="{ active, close }">
                                         <a @click="navigateToRanking(item.type), close" :class="[
                                             active
                                                 ? 'bg-blue-100 text-blue-700'
@@ -350,7 +367,8 @@ export default {
                                         d="m19 19-4-4m0-7A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z" />
                                 </svg>
 
-                                <input type="text" id="simple-search"
+                                <input type="text" id="simple-search" v-model="searchKeyword"
+                                    @keyup.enter="handleSearchInput"
                                     class="w-full ps-10 p-2.5 text-sm bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition"
                                     placeholder="Tìm kiếm truyện..." />
                             </div>
