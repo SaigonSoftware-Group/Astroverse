@@ -31,9 +31,14 @@ public class ChapterEntity {
   private int chapterNumber;
   private int wordCount;
   private String status; 
-  private int viewCount;
+  @Builder.Default
+  private boolean approved = false;
+  @Builder.Default
+  private int viewCount = 0;
   private boolean isPremium;
 
-  private Date created;
-  private Date updated;
+  @Builder.Default
+  private Date created = new Date();
+  @Builder.Default
+  private Date updated = new Date();
 }

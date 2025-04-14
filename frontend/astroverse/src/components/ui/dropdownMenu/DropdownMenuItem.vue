@@ -1,5 +1,5 @@
 <!-- <script setup lang="ts">
-import { cn } from '@/lib/utils';
+import { cn } from '../../../lib/utils';
 import { DropdownMenuItem as DropdownMenuPrimitiveItem } from 'radix-vue';
 
 const props = defineProps<{
@@ -28,7 +28,7 @@ const props = defineProps<{
 
 
 <script setup lang="ts">
-import { cn } from '@/lib/utils';
+import { cn } from '../../../lib/utils';
 import { DropdownMenuItem as DropdownMenuPrimitiveItem } from 'radix-vue';
 
 defineProps<{

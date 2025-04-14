@@ -1,17 +1,18 @@
 ### AUTHOR
-### Create new novel
+@token = eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJBQ0MwMDAwMDAwIiwicm9sZXMiOlsie1wiX2lkXCI6IHtcIiRvaWRcIjogXCI2N2VlOGY4MmQ5MGY3YTc3ZjU2YjE0MGJcIn0sIFwicm9sZUlkXCI6IFwiUk9MMDAwMVwiLCBcInJvbGVOYW1lXCI6IFwiQURNSU5cIiwgXCJkZXNjcmlwdGlvblwiOiBcIkFkbWluIHJvbGUgd2l0aCBmdWxsIHBlcm1pc3Npb25zXCIsIFwiY3JlYXRlZFwiOiB7XCIkZGF0ZVwiOiBcIjIwMjUtMDMtMTBUMDQ6MzQ6MDcuNTQ3WlwifSwgXCJ1cGRhdGVkXCI6IHtcIiRkYXRlXCI6IFwiMjAyNS0wMy0xMFQwNDozNDowNy41NDdaXCJ9LCBcIl9jbGFzc1wiOiBcImNvbS5hY2NvdW50LmFjY291bnRfc2VydmljZS5tb2RlbHMuUm9sZUVudGl0eVwifSJdLCJpYXQiOjE3NDM5NjE5MzcsImV4cCI6MTc0Mzk2NTUzN30.IQxhFVMWWJdv5m6L2Bloxd9kRHRep4GAV7gUwOe6zvE
 POST http://localhost:8080/api/v1/novel
 Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJBQ0MwMDAwMDAxIiwicm9sZXMiOlsie1wiX2lkXCI6IHtcIiRvaWRcIjogXCI2N2Y2ODEzNmIwNmYxY2M5ZmQ2YjE0MGNcIn0sIFwicm9sZUlkXCI6IFwiUk9MMDAwMlwiLCBcInJvbGVOYW1lXCI6IFwiVVNFUlwiLCBcImRlc2NyaXB0aW9uXCI6IFwiU3RhbmRhcmQgdXNlciB3aXRoIGxpbWl0ZWQgcGVybWlzc2lvbnNcIiwgXCJjcmVhdGVkXCI6IHtcIiRkYXRlXCI6IFwiMjAyNS0wMy0xMVQwMjo1MTo0Ni4zNDZaXCJ9LCBcInVwZGF0ZWRcIjoge1wiJGRhdGVcIjogXCIyMDI1LTAzLTExVDAyOjUxOjQ2LjM0NlpcIn0sIFwiX2NsYXNzXCI6IFwiY29tLmFjY291bnQuYWNjb3VudF9zZXJ2aWNlLm1vZGVscy5Sb2xlRW50aXR5XCJ9Il0sImlhdCI6MTc0NDMwNzc0MSwiZXhwIjoxNzQ0MzExMzQxfQ.PjCqZAVNyQGUd8wN9QH5YqKgr6P6G19wFcE81xojv4w
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
-  "title": "The Chronicles of Astroverse 11",
+  "title": "The Chronicles of Astroverse Saga ",
   "altTitle": "Astroverse Chronicles",
   "description": "A sprawling space epic that spans galaxies and millennia, following the journey of humanity as it reaches for the stars.",
   "source": "Original Work",
   "wordCount": 120000,
   "chapterCount": 42,
-  "genreList": ["Meomeo", "Meo"],
+  "genreList": ["meo"],
   "tagList": ["space", "epic", "science fiction"],
   "language": "English",
   "status": "Ongoing",
@@ -40,6 +41,7 @@ GET http://localhost:8080/api/v1/novel/NOV0000010
 
 ### Get paginated novels (20 per page, first page)
 GET http://localhost:8080/api/v1/novel/paginated?page=0&size=20
+Authorization: Bearer {{token}}
 
 ### Search novels by keyword
 GET http://localhost:8080/api/v1/novel/search?keyword=space%20epic

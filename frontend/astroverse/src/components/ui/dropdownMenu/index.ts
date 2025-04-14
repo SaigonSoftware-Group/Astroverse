@@ -18,11 +18,12 @@ import DropdownMenuGroup from './DropdownMenuGroup.vue'
 import DropdownMenuSub from './DropdownMenuSub.vue'
 import DropdownMenuSubTrigger from './DropdownMenuSubTrigger.vue'
 import DropdownMenuSubContent from './DropdownMenuSubContent.vue'
-import DropdownMenuContent from './DropdownMenuContent.vue'
 import DropdownMenuItem from './DropdownMenuItem.vue'
 import DropdownMenuCheckboxItem from './DropdownMenuCheckboxItem.vue'
 import DropdownMenuRadioItem from './DropdownMenuRadioItem.vue'
 import DropdownMenuLabel from './DropdownMenuLabel.vue'
+import DropdownMenuSeparator from './DropdownMenuSeparator.vue'
+import DropdownMenuTrigger from './DropdownMenuTrigger.vue'
 
 export {
     DropdownMenu,
@@ -31,9 +32,10 @@ export {
     DropdownMenuSub,
     DropdownMenuSubTrigger,
     DropdownMenuSubContent,
-    DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuCheckboxItem,
     DropdownMenuRadioItem,
-    DropdownMenuLabel
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger
 }

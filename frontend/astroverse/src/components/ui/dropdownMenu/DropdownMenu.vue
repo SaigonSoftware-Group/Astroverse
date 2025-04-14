@@ -24,7 +24,7 @@ const emit = defineEmits(['update:open']);
 </template> -->
 
 <script setup lang="ts">
-import { DropdownMenu as DropdownMenuPrimitive } from 'radix-vue';
+import { DropdownMenuRoot as DropdownMenuPrimitive } from 'radix-vue';
 
 defineProps<{
   modal?: boolean;

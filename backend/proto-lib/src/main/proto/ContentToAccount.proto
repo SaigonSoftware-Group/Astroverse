@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package com.astro.shared.grpc;
+
+option java_multiple_files = true;
+option java_package = "com.astro.shared.grpc";
+
+service ContentToAccountService{
+  rpc addRatingToAccount(RatingRequest) returns (RatingResponse) {};
+  rpc deleteRatingFromAccount(RatingRequest) returns (RatingResponse) {};
+}
+
+message RatingRequest{
+  string accountId = 1;
+  string ratingId = 2;
+}
+
+message RatingResponse{
+    string response = 1;
+}
+

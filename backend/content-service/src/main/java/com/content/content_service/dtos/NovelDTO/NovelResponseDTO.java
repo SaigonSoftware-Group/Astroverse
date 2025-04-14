@@ -16,9 +16,10 @@ import lombok.experimental.SuperBuilder;
 public class NovelResponseDTO extends NovelBaseDTO {
     private String id;
     private String novelId;
+    private boolean approved;
     private String authorId;
     private String slug;
-    private int ratingAverage;
+    private float ratingAverage;
     private int totalRating;
     private int totalLikes;
     private int totalViews;
