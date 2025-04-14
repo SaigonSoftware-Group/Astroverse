@@ -3,5 +3,8 @@
   "java.configuration.updateBuildConfiguration": "automatic",
   "java.compile.nullAnalysis.mode": "disabled",
   "cSpell.words": ["configserver"],
-  "java.project.sourcePaths": ["backend/config-server/target/generated-sources"]
+  "java.project.sourcePaths": [
+    "backend/config-server/target/generated-sources"
+  ],
+  "solidity.compileUsingRemoteVersion": ""
 }
