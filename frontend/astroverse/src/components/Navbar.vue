@@ -191,6 +191,12 @@ export default {
                 params: { keyword: this.searchKeyword },
             });
             this.searchKeyword = ""; // Clear the search input after navigating
+        },
+
+        checkFetchAllGenres() {
+            if (this.$store.getters.genreList.length === 0) {
+                this.fetchAllGenres(); // Fetch genres if not already fetched
+            }
         }
     },
 
@@ -232,8 +238,11 @@ export default {
         '$route.params.genreSlug': {
             immediate: true,
             handler(newSlug) {
-                this.fetchGenreBySlug(newSlug);
-                // this.fetchNovelsByGenre(this.genre.genreId);
+                if (this.$route.name === 'GenrePage') {
+                    // Chỉ thực thi khi đang ở GenrePage
+                    this.fetchGenreBySlug(newSlug);
+                    // this.fetchNovelsByGenre(this.genre.genreId);
+                }
             }
         }
     },
@@ -241,7 +250,7 @@ export default {
     mounted() {
         window.addEventListener("scroll", this.handleScroll);
         window.addEventListener("resize", this.updateWindowWidth);
-        this.fetchAllGenres(); // Fetch genres when the component is mounted
+        this.checkFetchAllGenres(); // Fetch genres when the component is mounted
     },
     beforeUnmount() {
         window.removeEventListener("scroll", this.handleScroll);

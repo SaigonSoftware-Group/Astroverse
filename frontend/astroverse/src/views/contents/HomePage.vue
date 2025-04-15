@@ -25,7 +25,7 @@ export default {
     },
     data() {
         return {
-
+            windowWidth: window.innerWidth,
         };
     },
 
@@ -34,59 +34,87 @@ export default {
     },
     methods: {
 
+
+        // Fetch recentList novels with pagination
+        fetchRecentList() {
+            if (this.$store.getters.recentList.items.length > 0) {
+                console.log("recentList was stored in Vuex store");
+                // console.log(this.$store.getters.recentList)
+
+                this.pagination.recentList = this.$store.getters.recentList;
+            } else {
+                console.log("recentList was NOT stored in Vuex store");
+                this.fetchNovelsPaginated('recentList');
+            }
+        },
+
+
+        // Fetch recommendList novels with pagination
+        fetchRecommendList() {
+            if (this.$store.getters.recommendList.items.length > 0) {
+                console.log("recommendList was stored in Vuex store");
+                // console.log(this.$store.getters.recommendList)
+
+                this.pagination.recommendList = this.$store.getters.recommendList;
+            } else {
+                console.log("recommendList was NOT stored in Vuex store");
+                this.fetchNovelsPaginated('recommendList');
+            }
+        },
+
+        // Fetch topViews and topLikes novels with pagination
+        fetchTop() {
+            if (this.$store.getters.getRanking('topViews').length > 0) {
+                console.log("topViews was stored in Vuex store");
+                // console.log(this.$store.getters.getRanking('topViews'))
+                this.rankingNovels.topViews = this.$store.getters.getRanking('topViews');
+            } else {
+                this.fetchNovelsByTop('topViews', 9);
+            }
+            if (this.$store.getters.getRanking('topLikes').length > 0) {
+                console.log("topLikes was stored in Vuex store");
+                // console.log(this.$store.getters.getRanking('topLikes'))
+                this.rankingNovels.topLikes = this.$store.getters.getRanking('topLikes');
+            } else {
+                this.fetchNovelsByTop('topLikes', 9);
+            }
+        },
+
+        // When winndow is resized, update the number of items in recentList
         updateRecentList() {
+            const isSameWidth = this.windowWidth === window.innerWidth;
+            if (isSameWidth) return; // Do not update if the width is the same
+
             console.log("updateRecentList called", window.innerWidth);
             if (window.innerWidth >= 1024 && window.innerWidth < 1280) {
                 this.pagination.recentList.numberOfItems = 8;
             } else if (window.innerWidth < 1024) {
                 this.pagination.recentList.numberOfItems = 6;
             }
-             else {
+            else {
                 this.pagination.recentList.numberOfItems = 5;
             }
+            this.windowWidth = window.innerWidth; // Update the window width
             this.fetchNovelsPaginated('recentList');
         },
-
     },
 
     // Lifecycle hook
     mounted() {
-        
-        if (this.$store.getters.recentList.length > 0) {
-            console.log("recentList was stored in Vuex store");
-            console.log(this.$store.getters.recentList)
-            this.pagination.recentList.items = this.$store.getters.recentList;
-        } else {
-            this.fetchNovelsPaginated('recentList');
-        }
-
-        if (this.$store.getters.recommendList.length > 0) {
-            console.log("recommendList was stored in Vuex store");
-            console.log(this.$store.getters.recommendList)
-            this.pagination.recommendList.items = this.$store.getters.recommendList;
-        } else {
-            this.fetchNovelsPaginated('recommendList');
-        }
-
-        
-        if (this.$store.getters.getRanking('topViews').length > 0) {
-            console.log("topViews was stored in Vuex store");
-            // console.log(this.$store.getters.getRanking('topViews'))
-            this.rankingNovels.topViews = this.$store.getters.getRanking('topViews');
-        } else {
-            this.fetchNovelsByTop('topViews', 9);
-        }
-        if (this.$store.getters.getRanking('topLikes').length > 0) {
-            console.log("topLikes was stored in Vuex store");
-            // console.log(this.$store.getters.getRanking('topLikes'))
-            this.rankingNovels.topLikes = this.$store.getters.getRanking('topLikes');
-        } else {
-            this.fetchNovelsByTop('topLikes', 9);
-        }
 
         // update items per page based on screen size
         this.updateRecentList();
         window.addEventListener("resize", this.updateRecentList);
+
+        // this.fetchNovelsPaginated('recentList');
+        this.fetchRecentList(); 
+
+        // this.fetchNovelsPaginated('recommendList');
+        this.fetchRecommendList(); 
+
+        this.fetchTop(); 
+
+
 
     },
     beforeDestroy() {
@@ -104,7 +132,7 @@ export default {
         <div
             class="relative -mt-24 left-0 right-0 sm:mx-16 transform bg-white bg-opacity-99 px-2 sm:px-10 py-5 rounded-lg shadow-lg z-20 text-center">
             <div class="w-full max-w-6xl sm:mx-auto py-1">
-                
+
                 <div v-if="isLoggedIn" class="text-left mb-4 max-sm:ml-2">
                     <h2 class="text-xl font-bold">Hi, {{ user?.alias.toUpperCase() }}</h2>
                     <p class="text-gray-500">Sẵn sàng bước vào thế giới truyện chưa?</p>

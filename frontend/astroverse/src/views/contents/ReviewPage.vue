@@ -148,7 +148,7 @@ export default {
         },
 
 
-        goToChapter(chapterNumber, chapterID) {
+        goToChapter(chapterNumber, chapterId) {
             // Điều hướng đến trang đọc chương
             // const chapNumberOnly = chapNumber.replace(/\D/g, "");
             // const novelTitle = this.removeVietnameseTones(this.novel.title);
@@ -157,7 +157,7 @@ export default {
 
             this.$store.dispatch("updateChapters", this.chapters);
 
-            this.$router.push({ name: "ReadingPage", params: { novelTitle, chapterNumber, chapterID } });
+            this.$router.push({ name: "ReadingPage", params: { novelTitle, chapterNumber, chapterId } });
         },
 
         scrollToComment() {
@@ -229,9 +229,6 @@ export default {
     },
 
     async mounted() {
-
-        console.log("Novel ID: ", this.novelId);
-
         await this.fetchNovelById();
         this.fetchGenreById();
         await this.fetchChapterById(this.novel.chapterList);
@@ -351,7 +348,7 @@ export default {
                             <div class="flex gap-2 w-full my-2 whitespace-nowrap">
                                 <button
                                     class="flex-1 flex items-center justify-center gap-2 px-1 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-lg transition"
-                                    @click="goToChapter(1, chapters[0]?.id)">
+                                    @click="goToChapter(1, chapters[0]?.chapterId)">
                                     <i class="fas fa-book-open"></i>
                                     <span>Đọc từ đầu</span>
                                 </button>
@@ -405,8 +402,8 @@ export default {
                 <div class="flex flex-col h-85c">
                     <!-- Danh sách chapter -->
                     <div class="md:grid md:grid-cols-2 gap-4 h-fit">
-                        <div v-for="chapter in paginatedList('chapterList')" :key="chapter.id"
-                            @click="goToChapter(chapter.chapterNumber, chapter.id)"
+                        <div v-for="chapter in paginatedList('chapterList')" :key="chapter.chapterId"
+                            @click="goToChapter(chapter.chapterNumber, chapter.chapterId)"
                             class="bg-gray-100 p-4 max-md:mb-3 rounded-lg shadow hover:bg-blue-50 transition-colors cursor-pointer">
                             <div class="flex flex-row">
                                 <div class="chap-text-color font-semibold sm:text-lg whitespace-nowrap">
