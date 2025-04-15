@@ -77,9 +77,9 @@ services:
       # rsv:
       #   condition: service_healthy
       #   restart: true
-      # tsv:
-      #   condition: service_healthy
-      #   restart: true
+      tsv:
+        condition: service_healthy
+        restart: true
     # deploy:
     #   resources:
     #     limits:
