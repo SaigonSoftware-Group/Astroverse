@@ -8,6 +8,7 @@ import org.springframework.context.annotation.Configuration;
 import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
 
+import com.astro.shared.grpc.AccountContentInfoServiceGrpc;
 import com.astro.shared.grpc.AuthServiceGrpc;
 import com.astro.shared.grpc.SequenceGeneratorServiceGrpc;
 
@@ -26,6 +27,12 @@ public class GrpcClientConfiguration {
     @Value("${grpc.api.gateway.port:6565}")
     private int grpcApiGatewayPort;
 
+    @Value("${grpc.api.ctsv.host:content-service}")
+    private String grpcContentServiceHost;
+
+    @Value("${grpc.api.ctsv.port:6565}")
+    private int grpcContentServicePort;
+
     @Bean(name = "configServerChannel")
     public ManagedChannel configServerChannel() {
         return ManagedChannelBuilder.forAddress(grpcConfigServerHost, grpcConfigServerPort)
@@ -40,6 +47,13 @@ public class GrpcClientConfiguration {
                 .build();
     }
 
+    @Bean(name = "contentServiceChannel")
+    public ManagedChannel contentServiceChannel() {
+        return ManagedChannelBuilder.forAddress(grpcContentServiceHost, grpcContentServicePort)
+                .usePlaintext()
+                .build();
+    }
+
     @Bean
     public SequenceGeneratorServiceGrpc.SequenceGeneratorServiceBlockingStub sequenceGeneratorServiceStub(
             @Qualifier("configServerChannel") ManagedChannel channel) {
@@ -50,5 +64,11 @@ public class GrpcClientConfiguration {
     public AuthServiceGrpc.AuthServiceBlockingStub authServiceStub(
             @Qualifier("apiGatewayChannel") ManagedChannel channel) {
         return AuthServiceGrpc.newBlockingStub(channel);
+    }
+
+    @Bean
+    public AccountContentInfoServiceGrpc.AccountContentInfoServiceBlockingStub accountContentInfoServiceBlockingStub(
+            @Qualifier("contentServiceChannel") ManagedChannel channel) {
+        return AccountContentInfoServiceGrpc.newBlockingStub(channel);
     }
 }

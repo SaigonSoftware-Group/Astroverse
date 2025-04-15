@@ -1,0 +1,14 @@
+// syntax = "proto3";
+
+// package com.astro.shared.grpc;
+
+// option java_multiple_files = true;
+// option java_package = "com.astro.shared.grpc";
+
+// service WalletService {
+//     rpc getWalletBalance(WalletBalanceRequest) returns (WalletBalanceResponse) {};
+//     rpc createWallet(CreateWalletRequest) returns (CreateWalletResponse) {};
+//     rpc getWaletTransactionHistory(WalletTransactionHistoryRequest) returns (WalletTransactionHistoryResponse) {};
+//     rpc getWalletTransaction(WalletTransactionRequest) returns (WalletTransactionResponse) {};
+//     rpc recoverWallet(RecoverWalletRequest) returns (RecoverWalletResponse) {};
+// }
