@@ -242,13 +242,14 @@ export default {
 <template>
     <div class="background-img text-gray-800 px-16 max-md:px-0 py-10 min-h-screen border-b-4">
         <!-- Header Section -->
-        <div class="mt-16 flex max-md:flex-col h-full items-start pt-4 p-8 max-md:p-2 bg-white rounded-lg shadow-lg">
-            <div class="mx-auto text-center md:hidden">
+        <div
+            class="mt-16 flex flex-row max-md:flex-col w-full h-full items-start pt-4 p-8 max-md:p-2 bg-white rounded-lg shadow-lg">
+            <div class="flex-1 mx-auto text-center md:hidden">
                 <h1 class="text-3xl title-mobile-scale font-bold text-blue-600">{{ novel.title }}</h1>
                 <h2 class="italic update-mobile-scale text-black">{{ "[Cập nhật lúc: 2025-02-22 20:00]" }}</h2>
             </div>
 
-            <div class="lg:flex pt-2">
+            <div class="flex-1 lg:flex flex-row pt-2">
                 <div class="flex max-sm:flex-col flex-row">
                     <!-- novel Cover -->
                     <div class="avar-width-custom avar-mobile-scale mr-3 rounded-lg">
@@ -257,7 +258,7 @@ export default {
                     </div>
 
                     <!-- novel Information -->
-                    <div class="w-3/4 flex flex-col">
+                    <div class="w-3/4 flex flex-col mx-auto">
                         <div class="ml-3 max-md:hidden">
                             <h1 class="text-3xl title-mobile-scale font-bold text-blue-600">{{ novel.title }}</h1>
                             <h2 class="italic update-mobile-scale text-black">[Cập nhật lúc: {{
@@ -288,7 +289,7 @@ export default {
                 </div>
 
                 <!-- Control Center -->
-                <div class="w-full min-w-80 lg:w-2/6 max-lg:mt-4 flex flex-col items-center gap-4 sm:ml-auto mx-auto">
+                <div class="max-w-96 min-w-80 max-lg:mt-4 flex flex-col items-center gap-4 max-lg:mx-auto lg:ml-auto">
                     <!-- Main Content Container -->
                     <div class="w-4/5 gap-4 bg-gray-50 py-4 px-3 rounded-lg shadow-md text-black sm:max-w-md">
                         <!-- Stats Section -->
@@ -316,20 +317,19 @@ export default {
                         <!-- Rating Section -->
                         <div class="flex items-center gap-2 justify-center mt-4">
                             <div class="flex">
-                                <!-- Hiển thị sao đầy -->
-                                <i v-for="n in Math.floor(novel.ratingAverage || 0)" :key="'full-' + n"
-                                    class="fas fa-star text-yellow-400 text-xl"></i>
+                                <template v-for="n in 5">
+                                    <i v-if="n <= Math.floor(novel.ratingAverage || 0)" :key="'full-' + n"
+                                        class="fas fa-star text-yellow-400 text-xl"></i>
 
-                                <!-- Hiển thị sao nửa nếu cần -->
-                                <i v-if="Math.ceil(novel.ratingAverage) - Math.floor(novel.ratingAverage) === 0.5"
-                                    class="fas fa-star-half-alt text-yellow-400 text-xl"></i>
+                                    <i v-else-if="n === Math.floor(novel.ratingAverage || 0) + 1 && novel.ratingAverage % 1 >= 0.5"
+                                        :key="'half-' + n" class="fas fa-star-half-alt text-yellow-400 text-xl"></i>
 
-                                <!-- Hiển thị sao rỗng -->
-                                <i v-for="n in 5 - Math.ceil(novel.ratingAverage || 0)" :key="'empty-' + n"
-                                    class="fas fa-star text-gray-400 text-xl"></i>
+                                    <i v-else :key="'empty-' + n" class="fas fa-star text-gray-400 text-xl"></i>
+                                </template>
                             </div>
-                            <span class="ml-2 text-sm">{{ novel.ratingAverage || 0 }}/5</span>
+                            <span class="ml-2 text-sm">{{ novel.ratingAverage?.toFixed(1) || "0.0" }}/5</span>
                         </div>
+
 
                         <!-- Action Buttons Container -->
                         <div class="flex flex-col gap-2 w-full mt-4">
@@ -561,5 +561,10 @@ export default {
         margin: 1rem auto 1rem auto;
         display: block;
     }
+}
+
+.control-center {
+    margin-left: auto;
+    /* Đẩy sang bên phải */
 }
 </style>
