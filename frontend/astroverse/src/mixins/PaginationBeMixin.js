@@ -93,11 +93,13 @@ export default {
 
                 this.pagination[listType].totalPages = data.totalPages; // Total pages
 
+                console.log("This list will be stored in VUEX", this.pagination[listType]);
+
                 // Lưu vào Vuex
                 if (listType === 'recentList') {
-                    this.$store.dispatch('updateRecentList', data.content);
+                    this.$store.dispatch('updateRecentList', this.pagination[listType]);
                 } else if (listType === 'recommendList') {
-                    this.$store.dispatch('updateRecommendList', data.content);
+                    this.$store.dispatch('updateRecommendList', this.pagination[listType]);
                 }
 
             } catch (error) {

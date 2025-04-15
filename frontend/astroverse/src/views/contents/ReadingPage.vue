@@ -1,21 +1,25 @@
 <script>
 import YStoryCard from "../../components/storycard/YStoryCard.vue";
 import PagePagination from "../../components/PagePagination.vue";
+import Navigation from "../../components/Navigation.vue";
+
 import { mapGetters } from "vuex";
 import { getChapterById } from "../../services/contentService";
 import NovelMixin from "../../mixins/NovelMixin";
+
 export default {
     mixins: [NovelMixin],
     components: {
         YStoryCard,
         PagePagination,
+        Navigation,
     },
     props: {
         novelTitle: {
             type: String,
             required: true,
         },
-        chapterID: {
+        chapterId: {
             type: String,
             required: true,
         },
@@ -37,29 +41,29 @@ export default {
 
         currentChapterIndex() {
             // console.log("Chapter ID:", this.chapterID);
-            console.log("Chapters:", this.chapters);
+            // console.log("Chapters:", this.chapters);
             return this.chapters.findIndex(
-                (chapter) => chapter.id === this.chapterID
+                (chapter) => chapter.chapterId === this.chapterId
             );
         },
 
         previousChapterId() {
             return this.currentChapterIndex > 0
-                ? this.chapters[this.currentChapterIndex - 1].id
+                ? this.chapters[this.currentChapterIndex - 1].chapterId
                 : null;
         },
 
         nextChapterId() {
             return this.currentChapterIndex < this.chapters.length - 1
-                ? this.chapters[this.currentChapterIndex + 1].id
+                ? this.chapters[this.currentChapterIndex + 1].chapterId
                 : null;
         },
     },
 
     methods: {
-        async fetchChapterById(chapterID) {
+        async fetchChapterById(chapterId) {
             try {
-                const response = await getChapterById(chapterID);
+                const response = await getChapterById(chapterId);
 
                 this.chapterData = response.payload;
                 this.chapterNumber = response.payload.chapterNumber;
@@ -80,17 +84,18 @@ export default {
         },
     },
     watch: {
-        "$route.params.chapterID": {
+        "$route.params.chapterId": {
             immediate: true,
-            handler(newChapterID) {
-                this.fetchChapterById(newChapterID);
+            handler(newChapterId) {
+                this.fetchChapterById(newChapterId);
             },
         },
     },
     mounted() {
         // Fetch chapter data based on chapterID prop
-        this.fetchChapterById(this.chapterID);
-        this.fetchNovels();
+        this.fetchChapterById(this.chapterId);
+
+        // this.fetchNovels();
         // this.fetchBookData(this.bookID);
     },
 };
@@ -126,63 +131,8 @@ export default {
         </div>
 
         <!-- Điều hướng chương -->
-        <div class="flex m-auto w-4/5 items-center justify-between border border-black rounded-lg p-4">
-            <!-- Nút "Trước" -->
-            <button :style="{ visibility: chapterNumber === 1 ? 'hidden' : 'visible' }"
-                class="flex items-center space-x-2 text-black hover:text-blue-600" @click="
-                    $router.push({
-                        name: 'ReadingPage',
-                        params: {
-                            novelTitle,
-                            chapterNumber: chapterNumber - 1,
-                            chapterID: previousChapterId,
-                        },
-                    })
-                    ">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
-                    stroke="currentColor" class="w-6 h-6">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-                </svg>
-                <span class="font-semibold max-sm:hidden">CHƯƠNG TRƯỚC</span>
-            </button>
-
-            <!-- Báo cáo -->
-            <div class="flex flex-col items-center justify-center border-l border-r px-4 text-orange-500">
-                <i class="fa-sharp fa-solid fa-flag text-3xl mb-2"></i>
-                <p class="font-semibold max-lg:hidden">BÁO CÁO</p>
-            </div>
-            <!-- Yêu thích -->
-            <div class="flex flex-col items-center justify-center border-l border-r px-4 text-red-600">
-                <i class="fa-solid fa-heart text-3xl mb-2"></i>
-                <span class="font-semibold max-lg:hidden">YÊU THÍCH</span>
-            </div>
-            <!-- Ủng hộ -->
-            <div class="flex flex-col items-center justify-center border-l border-r px-4 text-amber-400">
-                <i class="fa-sharp fa-solid fa-circle-dollar-to-slot text-3xl mb-2"></i>
-                <span class="font-semibold max-lg:hidden">ỦNG HỘ</span>
-            </div>
-
-            <!-- Nút "Sau" -->
-            <button :style="{
-                visibility:
-                    chapterNumber === this.chapters.length ? 'hidden' : 'visible',
-            }" class="flex items-center space-x-2 text-black hover:text-blue-600" @click="
-                $router.push({
-                    name: 'ReadingPage',
-                    params: {
-                        novelTitle,
-                        chapterNumber: chapterNumber + 1,
-                        chapterID: nextChapterId,
-                    },
-                })
-                ">
-                <span class="font-semibold max-sm:hidden">CHƯƠNG SAU</span>
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
-                    stroke="currentColor" class="w-6 h-6">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-                </svg>
-            </button>
-        </div>
+        <Navigation :novelTitle="novelTitle" :chapterNumber="chapterNumber" :chaptersLength="chapters.length"
+            :previousChapterId="previousChapterId" :nextChapterId="nextChapterId" />
 
         <!-- Nội dung chương -->
         <div class="content p-6 md:mx-20 lg:mx-40 border-t-2">
@@ -191,6 +141,12 @@ export default {
             </p>
         </div>
 
+
+        <!-- Điều hướng chương -->
+        <Navigation :novelTitle="novelTitle" :chapterNumber="chapterNumber" :chaptersLength="chapters.length"
+            :previousChapterId="previousChapterId" :nextChapterId="nextChapterId" />
+
+            
         <!-- Recent Update Story Card -->
         <section class="main-content p-10">
             <div class="px-5 pb-2">

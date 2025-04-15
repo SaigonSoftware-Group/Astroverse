@@ -21,6 +21,8 @@ export default {
         this.genres = responses.map((response) => response.payload.name);
 
         // console.log("Genres is: ", this.genres);
+        // Store genreList in vuex
+        this.$store.dispatch("updateGenreList", this.genres);
 
       } catch (error) {
         console.log("Get genre failed: ", error);
