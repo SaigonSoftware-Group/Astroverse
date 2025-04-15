@@ -10,6 +10,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.util.Pair;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -131,17 +132,83 @@ public class AccountController {
 
         @GetMapping("/searchById")
         public ResponseEntity<ApiResponse<AccountFullCreateResDTO>> searchById(
-                        @Parameter(description = "Search by accountId", name = "accountId") 
-                        @RequestParam(required = true, name = "accountId") @NotNull @NotBlank String accountId,
+                        @Parameter(description = "Search by accountId", name = "accountId") @RequestParam(required = true, name = "accountId") @NotNull @NotBlank String accountId,
                         ServletWebRequest request) {
 
                 LOGGER.info("GET /search with accountId: {}", accountId);
 
                 // Call the service to find the account by accountId
-                AccountFullCreateResDTO result = accountService.findOneByAccountId(accountId, AccountFullCreateResDTO.class);
+                AccountFullCreateResDTO result = accountService.findOneByAccountId(accountId,
+                                AccountFullCreateResDTO.class);
 
                 return ResponseEntity
-                        .status(HttpStatus.OK)
-                        .body(ApiResponse.success(result, request.getRequest().getRequestURI()));
-                }
+                                .status(HttpStatus.OK)
+                                .body(ApiResponse.success(result, request.getRequest().getRequestURI()));
+        }
+
+        @GetMapping("/watch/{accountId}")
+        public ResponseEntity<ApiResponse<Map<String, Object>>> like(
+                        @Parameter(description = "Account ID like novel", required = true) @PathVariable(name = "accountId", required = true) String accountId,
+                        @Parameter(description = "Which novelId", required = true) @RequestParam(name = "novelId", required = true) String novelId,
+                        @Parameter(description = "Which chapterId", required = true) @RequestParam(name = "chapterId", required = true) String chapterId,
+                        ServletWebRequest request) {
+                LOGGER.info("GET /like/{}", accountId);
+
+                return ResponseEntity
+                                .status(HttpStatus.OK)
+                                .body(ApiResponse.success(accountService.watch(accountId, novelId, chapterId),
+                                                request.getRequest().getRequestURI()));
+        }
+
+        @GetMapping("/like/{accountId}")
+        public ResponseEntity<ApiResponse<Map<String, Object>>> like(
+                        @Parameter(description = "Account ID unlike novel", required = true) @PathVariable(name = "accountId", required = true) String accountId,
+                        @Parameter(description = "Which novelId", required = true) @RequestParam(name = "novelId", required = true) String novelId,
+                        ServletWebRequest request) {
+                LOGGER.info("GET /like/{}", accountId);
+
+                return ResponseEntity
+                                .status(HttpStatus.OK)
+                                .body(ApiResponse.success(accountService.like(accountId, novelId),
+                                                request.getRequest().getRequestURI()));
+        }
+
+        @GetMapping("/unlike/{accountId}")
+        public ResponseEntity<ApiResponse<Map<String, Object>>> unlike(
+                        @Parameter(description = "Account ID unlike novel", required = true) @PathVariable(name = "accountId", required = true) String accountId,
+                        @Parameter(description = "Which novelId", required = true) @RequestParam(name = "novelId", required = true) String novelId,
+                        ServletWebRequest request) {
+                LOGGER.info("GET /unlike/{}", accountId);
+
+                return ResponseEntity
+                                .status(HttpStatus.OK)
+                                .body(ApiResponse.success(accountService.unlike(accountId, novelId),
+                                                request.getRequest().getRequestURI()));
+        }
+
+        @GetMapping("/watched/{accountId}")
+        public ResponseEntity<ApiResponse<Page<Map<String, Object>>>> watched(
+                        @Parameter(description = "Account ID unlike novel", required = true) @PathVariable(name = "accountId", required = true) String accountId,
+                        @Parameter(description = "Pagination parameters") @PageableDefault(size = 20, page = 0) Pageable pageable,
+                        ServletWebRequest request) {
+                LOGGER.info("GET /watched/{}", accountId);
+
+                return ResponseEntity
+                                .status(HttpStatus.OK)
+                                .body(ApiResponse.success(accountService.watchedList(accountId, pageable),
+                                                request.getRequest().getRequestURI()));
+        }
+
+        @GetMapping("/liked/{accountId}")
+        public ResponseEntity<ApiResponse<Page<Map<String, String>>>> liked(
+                        @Parameter(description = "Account ID unlike novel", required = true) @PathVariable(name = "accountId", required = true) String accountId,
+                        @Parameter(description = "Pagination parameters") @PageableDefault(size = 20, page = 0) Pageable pageable,
+                        ServletWebRequest request) {
+                LOGGER.info("GET /liked/{}", accountId);
+
+                return ResponseEntity
+                                .status(HttpStatus.OK)
+                                .body(ApiResponse.success(accountService.likedList(accountId, pageable),
+                                                request.getRequest().getRequestURI()));
+        }
 }
