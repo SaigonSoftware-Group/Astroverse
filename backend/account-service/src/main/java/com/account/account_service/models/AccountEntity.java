@@ -6,11 +6,13 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.CompoundIndex;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.util.Pair;
 
 import com.account.account_service.enums.AccountLevel;
 import com.account.account_service.enums.AccountStatus;
@@ -107,8 +109,9 @@ public class AccountEntity {
     @Builder.Default
     private List<String> rateList = new ArrayList<>();
 
+    // key: novelId_chapterId
     @Builder.Default
-    private List<String> historyList = new ArrayList<>();
+    private List<Map<String, Long>> historyList = new ArrayList<>();
 
     @Builder.Default
     private List<String> publishedList = new ArrayList<>();
