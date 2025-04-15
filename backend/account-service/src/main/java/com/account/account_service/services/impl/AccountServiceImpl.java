@@ -35,6 +35,8 @@ public class AccountServiceImpl implements AccountService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(AccountServiceImpl.class);
 
+    private final int MAX_HISTORY_SIZE = 50;
+
     @Autowired
     private AccountRepository accountRepository;
 
@@ -355,6 +357,13 @@ public class AccountServiceImpl implements AccountService {
             if (existingEntry.isPresent()) {
                 existingEntry.get().put(key, currentTime); // update the value
             } else {
+                if (watchedList.size() >= MAX_HISTORY_SIZE) {
+                    // remove which have the smallest time
+                    watchedList.remove(watchedList.stream()
+                            .min((map1, map2) -> Long.compare(map1.values().iterator().next(),
+                                    map2.values().iterator().next()))
+                            .orElseThrow(() -> new ResourceNotFoundException("No entry found")));
+                }
                 watchedList.add(Map.of(key, currentTime)); // add new map with the key-value
             }
 
