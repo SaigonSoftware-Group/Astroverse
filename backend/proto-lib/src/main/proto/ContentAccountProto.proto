@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package com.astro.shared.grpc;
+
+option java_multiple_files = true;
+option java_package = "com.astro.shared.grpc";
+
+service AccountContentInfoService{
+    rpc isChapterExist(ChapterExistRequest) returns (ChapterExistResponse) {};
+    rpc isNovelExist(NovelExistRequest) returns (NovelExistResponse) {};
+}
+
+message ChapterExistRequest{
+    string novelId = 1;
+    string chapterId = 2;
+}
+message ChapterExistResponse{
+    bool status = 1;
+}
+message NovelExistRequest{
+    string novelId = 1;
+}
+message NovelExistResponse{
+    bool status = 1;
+}
+
+

@@ -50,18 +50,18 @@ public class NovelController {
                 .ok(ApiResponse.success(novels, request.getRequest().getRequestURI()));
     }
 
-    @GetMapping("/genre/{genreId}")
-    public ResponseEntity<ApiResponse<Page<NovelResponseDTO>>> getNovelsByGenre(
-            @Parameter(description = "Genre Id", required = true)
-            @PathVariable String genreId,
-            @Parameter(description = "Pagination parameters")
-            @PageableDefault(size = 20) Pageable pageable,
-            ServletWebRequest request) {
-        log.info("GET /api/v1/novel/genre/{}", genreId);
-        Page<NovelResponseDTO> novels = novelService.getNovelsByGenrePaginated(genreId, pageable);
-        return ResponseEntity
-                .ok(ApiResponse.success(novels, request.getRequest().getRequestURI()));
-    }
+//     @GetMapping("/genre/{genreId}")
+//     public ResponseEntity<ApiResponse<Page<NovelResponseDTO>>> getNovelsByGenre(
+//             @Parameter(description = "Genre Id", required = true)
+//             @PathVariable String genreId,
+//             @Parameter(description = "Pagination parameters")
+//             @PageableDefault(size = 20) Pageable pageable,
+//             ServletWebRequest request) {
+//         log.info("GET /api/v1/novel/genre/{}", genreId);
+//         Page<NovelResponseDTO> novels = novelService.getNovelsByGenrePaginated(genreId, pageable);
+//         return ResponseEntity
+//                 .ok(ApiResponse.success(novels, request.getRequest().getRequestURI()));
+//     }
 
         // User endpoints
         @GetMapping("/paginated")
@@ -238,16 +238,16 @@ public class NovelController {
 
 
     // User interaction
-    @PatchMapping("/{id}/view")
-    public ResponseEntity<ApiResponse<NovelResponseDTO>> incrementViewCount(
-            @Parameter(description = "Novel ID", required = true)
-            @PathVariable String id,
-            ServletWebRequest request) {
-        log.info("PATCH /api/v1/novel/{}/view", id);
-        NovelResponseDTO novel = novelService.incrementViewCount(id);
-        return ResponseEntity
-                .ok(ApiResponse.success(novel, request.getRequest().getRequestURI()));
-    }
+//     @PatchMapping("/{id}/view")
+//     public ResponseEntity<ApiResponse<NovelResponseDTO>> incrementViewCount(
+//             @Parameter(description = "Novel ID", required = true)
+//             @PathVariable String id,
+//             ServletWebRequest request) {
+//         log.info("PATCH /api/v1/novel/{}/view", id);
+//         NovelResponseDTO novel = novelService.incrementViewCount(id);
+//         return ResponseEntity
+//                 .ok(ApiResponse.success(novel, request.getRequest().getRequestURI()));
+//     }
 
         // User interaction
         @PatchMapping("/{id}/view")
