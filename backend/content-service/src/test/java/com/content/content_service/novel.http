@@ -1,26 +1,36 @@
 ### AUTHOR
 @token = eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJBQ0MwMDAwMDAwIiwicm9sZXMiOlsie1wiX2lkXCI6IHtcIiRvaWRcIjogXCI2N2VlOGY4MmQ5MGY3YTc3ZjU2YjE0MGJcIn0sIFwicm9sZUlkXCI6IFwiUk9MMDAwMVwiLCBcInJvbGVOYW1lXCI6IFwiQURNSU5cIiwgXCJkZXNjcmlwdGlvblwiOiBcIkFkbWluIHJvbGUgd2l0aCBmdWxsIHBlcm1pc3Npb25zXCIsIFwiY3JlYXRlZFwiOiB7XCIkZGF0ZVwiOiBcIjIwMjUtMDMtMTBUMDQ6MzQ6MDcuNTQ3WlwifSwgXCJ1cGRhdGVkXCI6IHtcIiRkYXRlXCI6IFwiMjAyNS0wMy0xMFQwNDozNDowNy41NDdaXCJ9LCBcIl9jbGFzc1wiOiBcImNvbS5hY2NvdW50LmFjY291bnRfc2VydmljZS5tb2RlbHMuUm9sZUVudGl0eVwifSJdLCJpYXQiOjE3NDM5NjE5MzcsImV4cCI6MTc0Mzk2NTUzN30.IQxhFVMWWJdv5m6L2Bloxd9kRHRep4GAV7gUwOe6zvE
 POST http://localhost:8080/api/v1/novel
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJBQ0MwMDAwMDAxIiwicm9sZXMiOlsie1wiX2lkXCI6IHtcIiRvaWRcIjogXCI2N2Y2ODEzNmIwNmYxY2M5ZmQ2YjE0MGNcIn0sIFwicm9sZUlkXCI6IFwiUk9MMDAwMlwiLCBcInJvbGVOYW1lXCI6IFwiVVNFUlwiLCBcImRlc2NyaXB0aW9uXCI6IFwiU3RhbmRhcmQgdXNlciB3aXRoIGxpbWl0ZWQgcGVybWlzc2lvbnNcIiwgXCJjcmVhdGVkXCI6IHtcIiRkYXRlXCI6IFwiMjAyNS0wMy0xMVQwMjo1MTo0Ni4zNDZaXCJ9LCBcInVwZGF0ZWRcIjoge1wiJGRhdGVcIjogXCIyMDI1LTAzLTExVDAyOjUxOjQ2LjM0NlpcIn0sIFwiX2NsYXNzXCI6IFwiY29tLmFjY291bnQuYWNjb3VudF9zZXJ2aWNlLm1vZGVscy5Sb2xlRW50aXR5XCJ9Il0sImlhdCI6MTc0NDMwNzc0MSwiZXhwIjoxNzQ0MzExMzQxfQ.PjCqZAVNyQGUd8wN9QH5YqKgr6P6G19wFcE81xojv4w
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
-  "title": "The Chronicles of Astroverse Saga ",
-  "altTitle": "Astroverse Chronicles",
-  "description": "A sprawling space epic that spans galaxies and millennia, following the journey of humanity as it reaches for the stars.",
-  "source": "Original Work",
-  "wordCount": 120000,
-  "chapterCount": 42,
-  "genreList": ["meo"],
-  "tagList": ["space", "epic", "science fiction"],
-  "language": "English",
-  "status": "Ongoing",
-  "targetAudience": "Adult",
-  "publisher": "Astroverse Publishing",
-  "coverArt": "https://example.com/covers/astroverse.jpg",
-  "publicationDate": "2025-01-15T00:00:00.000Z",
-  "authorId": "65f45a7812c123456789abcd"  
-}
+
+    "title": "Thành Phố Không Ngủ",
+    "altTitle": "Metro 2099",
+    "description": "Một câu chuyện giả tưởng về thành phố không ngủ trong bối cảnh Việt Nam tương lai.",
+    "source": "Tác phẩm gốc",
+    "wordCount": 105000,
+    "chapterCount": 35,
+    "genreList": [
+      "Phiêu lưu",
+      "Bí ẩn"
+    ],
+    "tagList": [
+      "bí ẩn",
+      "tương lai",
+      "người ngoài hành tinh"
+    ],
+    "language": "Tiếng Việt",
+    "status": "Đang tiến hành",
+    "targetAudience": "Trưởng thành",
+    "publisher": "Nhà Xuất Bản Việt Nam",
+    "coverArt": "https://i.pinimg.com/736x/f2/0d/04/f20d04283f8c8ae2e5ac77829ccbe97f.jpg",
+    "publicationDate": "2025-01-15T00:00:00Z",
+    "authorId": "65f45a7812c123456789abcd"
+  }
+
 ### Update novel
 PATCH http://localhost:8080/api/v1/novel/NOV0000010
 Content-Type: application/json
@@ -46,7 +56,7 @@ Authorization: Bearer {{token}}
 GET http://localhost:8080/api/v1/novel/search?keyword=space%20epic
 
 ### Get novels by genre
-GET http://localhost:8080/api/v1/novel/genre/Science%20Fiction?page=0&size=10&sort=totalViews,desc
+GET http://localhost:8080/api/v1/novel/genre/GEN0000001?page=0&size=10&sort=totalViews,desc
 
 ### Get novels by author
 GET http://localhost:8080/api/v1/novel/author/65f45a7812c123456789abcd

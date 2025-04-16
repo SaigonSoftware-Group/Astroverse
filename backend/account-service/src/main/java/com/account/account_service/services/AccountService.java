@@ -1,10 +1,10 @@
 package com.account.account_service.services;
 
 import java.sql.Date;
+import java.util.Map;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-
 import com.account.account_service.dtos.request.AccountFullCreateReqDTO;
 import com.account.account_service.dtos.request.AccountFullUpdateReqDTO;
 
@@ -12,6 +12,8 @@ public interface AccountService {
     <T> T save(AccountFullCreateReqDTO accountDTO, Class<T> responseType);
 
     <T> T update(AccountFullUpdateReqDTO accountDTO, Class<T> responseType);
+
+    <T> T modifyBalance(String accountId, Integer amount, Class<T> responseType);
 
     <T> Page<T> findAll(Pageable pageable, Class<T> responseType);
 
@@ -29,6 +31,18 @@ public interface AccountService {
     <T> T findOneByUsername(String username, Class<T> responseType);
 
     <T> T findOneByEmail(String email, Class<T> responseType);
+
+    Map<String, Object> watch(String accountId, String novelId, String chapterId);
+
+    Map<String, Object> like(String accountId, String novelId);
+
+    Map<String, Object> unlike(String accountId, String novelId);
+
+    Page<Map<String, Object>> watchedList(String accountId, Pageable pageable);
+    
+    Page<Map<String, String>> likedList(String accountId, Pageable pageable);
+
+    boolean addBoughtChapter(String accountId, String chapterId);
 
     boolean deleteByUsername(String username);
 

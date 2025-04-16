@@ -1,5 +1,7 @@
 package com.account.account_service.controllers;
 
+import java.net.URI;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -109,10 +111,20 @@ public class AuthController {
                         ServletWebRequest request) {
                 LOGGER.info("GET /verify?token={}", token);
 
-                return ResponseEntity
-                                .status(HttpStatus.OK)
-                                .body(ApiResponse.success(authService.verifyAccount(token),
-                                                request.getRequest().getRequestURI()));
+
+                boolean result = authService.verifyAccount(token);
+
+                // Redirect to appropriate page in frontend
+                URI redirectUri = URI.create("http://localhost:5173/verify-email?state=" + (result ? "success" : "failed"));
+
+                return ResponseEntity.status(HttpStatus.FOUND)
+                                        .location(redirectUri)
+                                        .build();
+
+                // return ResponseEntity
+                //                 .status(HttpStatus.OK)
+                //                 .body(ApiResponse.success(authService.verifyAccount(token),
+                //                                 request.getRequest().getRequestURI()));
         }
 
         @PostMapping("/reset-password")

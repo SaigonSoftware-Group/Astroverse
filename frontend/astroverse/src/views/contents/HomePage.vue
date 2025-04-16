@@ -8,12 +8,14 @@ import YStoryCard from "../../components/storycard/YStoryCard.vue";
 import XStoryCard from "../../components/storycard/XStoryCard.vue";
 import { mapGetters } from "vuex";
 
+import PaginationBeMixin from "../../mixins/PaginationBeMixin";
 import NovelMixin from "../../mixins/NovelMixin";
-import PaginationMixin from "../../mixins/PaginationMixin";
+import Carousel from "../../components/Carousel.vue";
 
 export default {
-    mixins: [NovelMixin, PaginationMixin],
+    mixins: [PaginationBeMixin, NovelMixin],
     components: {
+        Carousel,
         Navbar,
         Header,
         Footer,
@@ -23,85 +25,67 @@ export default {
     },
     data() {
         return {
-            // Images for Carousel
-            images: [
-                "https://r4.wallpaperflare.com/wallpaper/365/244/884/uchiha-itachi-naruto-shippuuden-anbu-silhouette-wallpaper-798098ed01dacd1ba697c8bfe011d61d.jpg",
-                "https://c4.wallpaperflare.com/wallpaper/295/163/719/anime-anime-boys-picture-in-picture-kimetsu-no-yaiba-kamado-tanjir%C5%8D-hd-wallpaper-preview.jpg",
-                "https://r4.wallpaperflare.com/wallpaper/1000/269/216/naruto-shippuuden-masashi-kishimoto-uzumaki-naruto-haruno-sakura-wallpaper-66cff36f670b3d59d36c1341853565ad.jpg",
-                "https://r4.wallpaperflare.com/wallpaper/337/871/597/naruto-shippuuden-anime-uzumaki-naruto-uchiha-sasuke-wallpaper-db96bc1db3214f591524cb392d6c0c70.jpg",
-                "https://r4.wallpaperflare.com/wallpaper/590/506/446/dragon-ball-son-goku-ultra-instict-multiple-display-wallpaper-e1b47abae09e9572a0f2c344deae50bd.jpg",
-            ],
-
-            viewRankingNovels: this.typeRankingNovels("views"),
-            likeRankingNovels: this.typeRankingNovels("likes"),
-
-            currentIndex: 0,
 
         };
     },
 
     computed: {
-        ...mapGetters(["isLoggedIn"]),
+        ...mapGetters(["isLoggedIn", "user"]),
     },
     methods: {
-        typeRankingNovels(type) {
-            return this.$store.getters.getRanking(type);
-        },
-
-        sortNovelsBy(type) {
-            const fieldMap = {
-                views: "totalViews",
-                likes: "totalLikes",
-                follows: "totalUpvotes",
-                recommends: "totalUpvotes",
-            };
-
-            const sortKey = fieldMap[type];
-            if (!sortKey) return;
-
-            const sorted = [...this.novels].sort((a, b) => b[sortKey] - a[sortKey]);
-
-            this.$store.dispatch("updateRanking", {
-                type,
-                novels: sorted,
-            });
-
-            console.log(`Sorted ${type}: `, sorted);
-        },
 
         updateRecentList() {
+            console.log("updateRecentList called", window.innerWidth);
             if (window.innerWidth >= 1024 && window.innerWidth < 1280) {
                 this.pagination.recentList.numberOfItems = 8;
-            } else {
+            } else if (window.innerWidth < 1024) {
                 this.pagination.recentList.numberOfItems = 6;
             }
+             else {
+                this.pagination.recentList.numberOfItems = 5;
+            }
+            this.fetchNovelsPaginated('recentList');
         },
 
-
-        setCurrentIndex(index) {
-            this.currentIndex = index;
-        },
-        nextSlide() {
-            this.currentIndex = (this.currentIndex + 1) % this.images.length;
-        },
-        prevSlide() {
-            this.currentIndex =
-                (this.currentIndex - 1 + this.images.length) % this.images.length;
-        },
     },
-    
+
     // Lifecycle hook
     mounted() {
-        this.fetchNovels();
+        
+        if (this.$store.getters.recentList.length > 0) {
+            console.log("recentList was stored in Vuex store");
+            this.pagination.recentList.items = this.$store.getters.recentList;
+        } else {
+            this.fetchNovelsPaginated('recentList');
+        }
+
+        if (this.$store.getters.recommendList.length > 0) {
+            console.log("recommendList was stored in Vuex store");
+            this.pagination.recommendList.items = this.$store.getters.recommendList;
+        } else {
+            this.fetchNovelsPaginated('recommendList');
+        }
+
+        
+        if (this.$store.getters.getRanking('topViews').length > 0) {
+            console.log("topViews was stored in Vuex store");
+            console.log(this.$store.getters.getRanking('topViews'))
+            this.rankingNovels.topViews = this.$store.getters.getRanking('topViews');
+        } else {
+            this.fetchNovelsByTop('topViews', 9);
+        }
+        if (this.$store.getters.getRanking('topLikes').length > 0) {
+            console.log("topLikes was stored in Vuex store");
+            console.log(this.$store.getters.getRanking('topLikes'))
+            this.rankingNovels.topLikes = this.$store.getters.getRanking('topLikes');
+        } else {
+            this.fetchNovelsByTop('topLikes', 9);
+        }
 
         // update items per page based on screen size
         this.updateRecentList();
         window.addEventListener("resize", this.updateRecentList);
 
-        setInterval(() => {
-            this.nextSlide();
-            this.fetchNovels();
-        }, 5000);
     },
     beforeDestroy() {
         window.removeEventListener("resize", this.updateRecentList);
@@ -117,11 +101,10 @@ export default {
         <!-- Content Page -->
         <div
             class="relative -mt-24 left-0 right-0 sm:mx-16 transform bg-white bg-opacity-99 px-2 sm:px-10 py-5 rounded-lg shadow-lg z-20 text-center">
-            <!-- Carousel -->
             <div class="w-full max-w-6xl sm:mx-auto py-1">
-                <!-- Carousel text -->
+                
                 <div v-if="isLoggedIn" class="text-left mb-4 max-sm:ml-2">
-                    <h2 class="text-xl font-bold">Hi, DUY NGUYEN! 🐺</h2>
+                    <h2 class="text-xl font-bold">Hi, {{ user?.alias.toUpperCase() }}</h2>
                     <p class="text-gray-500">Sẵn sàng bước vào thế giới truyện chưa?</p>
                 </div>
 
@@ -132,40 +115,8 @@ export default {
                     </p>
                 </div>
 
-                <!-- Carousel container -->
-                <div id="carousel" class="relative w-full overflow-hidden rounded-lg shadow-lg">
-                    <!-- Carousel items -->
-                    <div class="carousel-images flex transition-transform duration-700"
-                        :style="{ transform: `translateX(-${currentIndex * 100}%)` }">
-                        <div v-for="(image, index) in images" :key="index" class="w-full flex-shrink-0">
-                            <img :src="image" class="w-full object-cover h-64 md:h-80" alt="Carousel Image" />
-                        </div>
-                    </div>
-
-                    <!-- Pagination dots -->
-                    <div class="absolute bottom-2 left-1/2 transform -translate-x-1/2 flex space-x-2">
-                        <button v-for="(image, index) in images" :key="index" class="w-3 h-3 rounded-full bg-gray-300"
-                            :class="{ 'bg-gray-600': currentIndex === index }" @click="setCurrentIndex(index)"></button>
-                    </div>
-
-                    <!-- Navigation controls -->
-                    <button class="absolute top-1/2 left-0 transform -translate-y-1/2 bg-gray-100 p-2 rounded-full"
-                        @click="prevSlide">
-                        <span class="sr-only">Previous</span>
-                        <svg class="h-5 w-5 text-gray-800" fill="none" xmlns="http://www.w3.org/2000/svg"
-                            viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-                        </svg>
-                    </button>
-                    <button class="absolute top-1/2 right-0 transform -translate-y-1/2 bg-gray-100 p-2 rounded-full"
-                        @click="nextSlide">
-                        <span class="sr-only">Next</span>
-                        <svg class="h-5 w-5 text-gray-800" fill="none" xmlns="http://www.w3.org/2000/svg"
-                            viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                        </svg>
-                    </button>
-                </div>
+                <!-- Carousel -->
+                <Carousel />
             </div>
 
             <!-- Cập nhật gần đây -->
@@ -182,17 +133,17 @@ export default {
                 <!-- Card -->
                 <div class="container mx-auto px-2">
                     <!-- Grid layout cho các thẻ truyện -->
-                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3">
+                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
                         <!-- novelCard -->
-                        <router-link v-for="novel in paginatedList('recentList')" :key="novel.novelId"
-                            :to="{ name: 'ReviewPage', params: { novelID: novel.id } }" class="block">
+                        <router-link v-for="novel in pagination.recentList.items" :key="novel.novelId"
+                            :to="{ name: 'ReviewPage', params: { novelId: novel.novelId } }" class="block">
                             <YStoryCard :novel="novel" />
                         </router-link>
                     </div>
                 </div>
 
-                <PagePagination :currentPage="pagination.recentList.currentPage"
-                    :totalPages="calculateTotalPages('recentList')" @previousPage="previousPage('recentList')"
+                <PagePagination :currentPage="pagination['recentList'].currentPage"
+                    :totalPages="pagination['recentList'].totalPages" @previousPage="previousPage('recentList')"
                     @nextPage="nextPage('recentList')" />
             </section>
 
@@ -207,90 +158,89 @@ export default {
                 </div>
 
                 <div class="grid grid-cols-1 grid-cols-2-custom gap-6 px-4">
-                    <XStoryCard v-for="novel in paginatedList('recommendList')" :key="novel.id" :novel="novel" />
+                    <XStoryCard v-for="novel in pagination.recommendList.items" :key="novel.id" :novel="novel" />
                 </div>
-                <PagePagination 
-                    :currentPage="pagination.recommendList.currentPage" 
-                    :totalPages="calculateTotalPages('recommendList')"
-                    @previousPage="previousPage('recommendList')" @nextPage="nextPage('recommendList')" />
+                <PagePagination :currentPage="pagination['recommendList'].currentPage"
+                    :totalPages="pagination['recommendList'].totalPages" @previousPage="previousPage('recommendList')"
+                    @nextPage="nextPage('recommendList')" />
             </div>
 
             <!-- Top lượt đọc -->
             <h2 class="text-2xl ml-4 text-left font-semibold">Xếp Hạng</h2>
+
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 p-4 mx-auto">
-                <!-- Left column -->
+
+                <!-- Column: TOP LƯỢT ĐỌC -->
                 <div>
-                    <div class="px-0 pb-2">
-                        <div class="flex items-center">
-                            <span class="text-red-700 font-bold">TOP LƯỢT ĐỌC</span>
-                            <hr class="flex-grow border-t border-gray-600 ml-4" />
-                            <router-link :to="{
-                                name: 'RatingPage',
-                                params: { rankingType: 'top-views' },
-                            }">
-                                <i class="fas fa-angle-double-right text-red-700 ml-2"></i>
-                            </router-link>
-                        </div>
+                    <!-- Header -->
+                    <div class="flex items-center mb-3">
+                        <span class="text-red-600 font-semibold text-base">TOP LƯỢT ĐỌC</span>
+                        <hr class="flex-grow border-t border-gray-300 mx-4" />
+                        <router-link :to="{ name: 'RatingPage', params: { rankingType: 'topViews' } }"
+                            class="text-red-600 hover:text-red-800 transition">
+                            <i class="fas fa-angle-double-right"></i>
+                        </router-link>
                     </div>
 
-                    <ul>
-                        <li v-for="(novel, index) in viewRankingNovels.slice(0, 9)" :key="index"
-                            class="flex flex-row justify-start items-center py-2 border-b border-gray-200">
-                            <!-- Số thứ tự -->
-                            <div class="pl-2 text-lg font-bold text-orange-500">
-                                {{ index + 1 }}
-                            </div>
+                    <!-- List -->
+                    <ul class="space-y-2">
+                        <li v-for="(novel, index) in rankingNovels.topViews" :key="index"
+                            class="flex items-center px-3 py-2 rounded-md hover:bg-gray-100 transition border border-gray-100 shadow-sm">
+                            <!-- Rank -->
+                            <div class="text-lg font-bold text-orange-500 w-6">{{ index + 1 }}</div>
 
-                            <!-- Bọc router-link trong một div flex-grow -->
-                            <div class="mx-2 flex overflow-hidden">
-                                <router-link :to="{ name: 'ReviewPage', params: { novelID: novel.id } }"
-                                    class="block overflow-hidden overflow-ellipsis whitespace-nowrap">
-                                    <h3 class="font-semibold text-gray-600">{{ novel.title }}</h3>
+                            <!-- Title -->
+                            <div class="flex-grow ml-4 truncate">
+                                <router-link :to="{ name: 'ReviewPage', params: { novelId: novel.novelId } }"
+                                    class="text-gray-800 font-medium hover:underline text-left w-full block">
+                                    {{ novel.title }}
                                 </router-link>
                             </div>
 
-                            <!-- Số lượt xem -->
-                            <div class="text-gray-600 ml-auto">{{ novel.totalViews }}</div>
+                            <div class="flex items-center justify-end text-sm text-gray-500 gap-1">
+                                <i class="fa-regular fa-eye"></i>
+                                <span>{{ novel.totalViews }}</span>
+                            </div>
                         </li>
                     </ul>
                 </div>
 
-                <!-- Right column -->
+                <!-- Column: TOP LƯỢT YÊU THÍCH -->
                 <div>
-                    <div class="px-0 pb-2">
-                        <div class="flex items-center">
-                            <span class="text-red-700 font-bold">TOP LƯỢT YÊU THÍCH</span>
-                            <hr class="flex-grow border-t border-gray-600 ml-4" />
-                            <router-link :to="{
-                                name: 'RatingPage',
-                                params: { rankingType: 'top-likes' },
-                            }">
-                                <i class="fas fa-angle-double-right text-red-700 ml-2"></i>
-                            </router-link>
-                        </div>
+                    <!-- Header -->
+                    <div class="flex items-center mb-3">
+                        <span class="text-red-600 font-semibold text-base">TOP LƯỢT YÊU THÍCH</span>
+                        <hr class="flex-grow border-t border-gray-300 mx-4" />
+                        <router-link :to="{ name: 'RatingPage', params: { rankingType: 'topLikes' } }"
+                            class="text-red-600 hover:text-red-800 transition">
+                            <i class="fas fa-angle-double-right"></i>
+                        </router-link>
                     </div>
 
-                    <ul>
-                        <li v-for="(novel, index) in likeRankingNovels.slice(0, 9)" :key="index"
-                            class="flex items-center py-2 border-b border-gray-200">
-                            <div class="pl-2 text-lg font-bold text-orange-500">
-                                {{ index + 1 }}
-                            </div>
+                    <!-- List -->
+                    <ul class="space-y-2">
+                        <li v-for="(novel, index) in rankingNovels.topLikes" :key="index"
+                            class="flex items-center px-3 py-2 rounded-md hover:bg-gray-100 transition border border-gray-100 shadow-sm">
+                            <!-- Rank -->
+                            <div class="text-lg font-bold text-orange-500 w-6">{{ index + 1 }}</div>
 
-                            <div class="mx-2 flex overflow-hidden overflow-ellipsis cursor-pointer">
-                                <router-link class="block whitespace-nowrap"
-                                    :to="{ name: 'ReviewPage', params: { novelID: novel.id } }">
-                                    <h3 class="ml-4 font-semibold text-gray-600">
-                                        {{ novel.title }}
-                                    </h3>
+                            <!-- Title -->
+                            <div class="flex-grow ml-4 truncate">
+                                <router-link :to="{ name: 'ReviewPage', params: { novelId: novel.novelId } }"
+                                    class="text-gray-800 text-left w-full block font-medium hover:underline">
+                                    {{ novel.title }}
                                 </router-link>
                             </div>
 
-                            <div class="text-gray-600 ml-auto">{{ novel.totalLikes }}</div>
+                            <!-- Like Count -->
+                            <div class="text-sm text-gray-500 ml-auto whitespace-nowrap">
+                                <i class="fa-regular fa-heart mr-1"></i>{{ novel.totalLikes }}
+                            </div>
                         </li>
                     </ul>
                 </div>
             </div>
+
         </div>
     </div>
 </template>
