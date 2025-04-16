@@ -97,8 +97,6 @@ export default {
         async handleLogin() {
             try {
 
-
-
                 const response = await login({
                     username: this.username,
                     password: this.password,
@@ -107,7 +105,6 @@ export default {
                 // console.log("Token will be saved:", response.payload.accessToken);
 
                 await this.handleAuthResponse(response); // Call the mixin method to handle the response
-
 
 
                 // Emit an event to the parent to close the modal

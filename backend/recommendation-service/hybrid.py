@@ -25,6 +25,7 @@ def hybrid_recommendations(user_id, novel_title, collaborative_model_dir='collab
     # Get collaborative recommendations
     collaborative_recs = recommend_novels(user_id, predicted_ratings, novel_mapping, n)
 
+
     # Get content-based recommendations
     content_recs = get_recommendations(novel_title, cosine_sim, content_data, indices, n)
 
@@ -36,15 +37,19 @@ def hybrid_recommendations(user_id, novel_title, collaborative_model_dir='collab
 
     combined_recs.index.name = 'novelId'
     
-    combined_recs = combined_recs[['title','rating', 'predicted_rating']]
+    print("Combined Recommendations:" , combined_recs)
+    
+    combined_recs = combined_recs[['novel_id_str','title','rating', 'predicted_rating']]
     
     formatted_recs = []
     for _, row in combined_recs.iterrows():
         formatted_recs.append({
-            "novelId": str(row.name),
+            "novelId": row['novel_id_str'],
             "title": row['title'],
             "score": float(row['predicted_rating'])
         })
+        
+    print("Formatted Recommendations:" , formatted_recs)
     return formatted_recs
 
 def content_based_recommendations(novel_title, n=10):

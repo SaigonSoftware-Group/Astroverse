@@ -236,12 +236,15 @@ class RecommendationService:
                     
                     request_id = request_data.get("request_id")
                     request_type = request_data.get("type", "hybrid")
-                    if request_data.get("user_id") is not None:
-                        user_id = int(request_data.get("user_id"))
+                    
+                    user_id_str = request_data.get("user_id")
+                    if user_id_str is not None:
+                        user_id = int(''.join(filter(str.isdigit, user_id_str)))
                     else: # Default to user ID 1
                         user_id = None
+                        
                     novel_title = request_data.get("novel_title")
-                    limit = request_data.get("limit", 10)
+                    limit = request_data.get("limit")
                     
                     # Try to get recommendations from cache first
                     cache_key = self.generate_cache_key(request_type, user_id, novel_title, limit)
