@@ -17,7 +17,6 @@ import com.mongodb.apigateway.utils.JwtUtil;
 
 import io.grpc.Status;
 import io.grpc.stub.StreamObserver;
-import io.jsonwebtoken.Claims;
 
 @GrpcService
 public class Server extends AuthServiceImplBase {

@@ -1,0 +1,200 @@
+import { getNovelsPaginated, getNovelsByGenre, getNovelsByKeyWord } from '../services/contentService'; // Adjust the import path as necessary
+import {getNovelsByTopViews, getNovelsByTopLikes, getNovelsByTopUpVotes, getNovelsByTopFollows } from '../services/contentService'; // Adjust the import path as necessary
+import ScrollSmooth from './Behavior/ScrollSmooth';
+
+
+export default {
+    mixins: [ScrollSmooth], // Include the ScrollSmooth mixin for smooth scrolling behavior
+    data() {
+        return {
+            pagination: {
+                recentList: {
+                    currentPage: 1,
+                    numberOfItems: 5, // Number of items per page
+                    totalPages: 0, // Total pages from the backend
+                    items: [], // Fetched items
+                },
+                recommendList: {
+                    currentPage: 1,
+                    numberOfItems: 6,
+                    totalPages: 0,
+                    items: [],
+                },
+                chapterList: {
+                    currentPage: 1,
+                    numberOfItems: 10,
+                    totalPages: 0,
+                    items: [],
+                },
+                novelByGenre: {
+                    currentPage: 1,
+                    numberOfItems: 6,
+                    totalPages: 0,
+                    items: [],
+                },
+
+                rankingNovels: {
+                    currentPage: 1,
+                    numberOfItems: 10,
+                    totalPages: 0,
+                    items: [],
+                },
+
+                searchNovels: {
+                    currentPage: 1,
+                    numberOfItems: 15,
+                    totalPages: 0,
+                    items: [],
+                }
+
+            },
+        };
+    },
+
+    computed: {
+
+    },
+
+    methods: {
+        async fetchNovelsByGenre(genreId) {
+
+            this.$store.dispatch('updateGenreId', genreId); // Set the genre ID in the store
+
+            const { currentPage, numberOfItems } = this.pagination['novelByGenre'];
+            try {
+
+                // console.log("Fetching novels by genre...");
+                const response = await getNovelsByGenre(genreId, currentPage - 1, numberOfItems);
+                // console.log("Fetched novels by genre:", response.payload);
+
+                const data = response.payload;
+                this.pagination['novelByGenre'].items = data.content; // Items for the current page
+                this.pagination['novelByGenre'].totalPages = data.totalPages; // Total pages
+            } catch (error) {
+                console.error(`Error fetching ${listType}:`, error);
+            }
+        },
+
+        async fetchNovelsPaginated(listType) {
+            const { currentPage, numberOfItems } = this.pagination[listType];
+            try {
+
+                // console.log(`Fetching ${listType}...`);
+                const response = await getNovelsPaginated(currentPage - 1, numberOfItems);
+                // console.log(`Fetched ${listType}:`, response.payload);
+
+                const data = response.payload;
+                this.pagination[listType].items = data.content; // Items for the current page
+
+                // Sắp xếp nếu là recommendList
+                if (listType === 'recommendList') {
+                    this.pagination[listType].items.sort((a, b) => b.totalUpvotes - a.totalUpvotes);
+                }
+
+                this.pagination[listType].totalPages = data.totalPages; // Total pages
+
+                // Lưu vào Vuex
+                if (listType === 'recentList') {
+                    this.$store.dispatch('updateRecentList', data.content);
+                } else if (listType === 'recommendList') {
+                    this.$store.dispatch('updateRecommendList', data.content);
+                }
+
+            } catch (error) {
+                console.error(`Error fetching ${listType}:`, error);
+            }
+        },
+
+        async fetchNovelByTop(topType) {
+            const { currentPage, numberOfItems } = this.pagination['rankingNovels'];
+            try {
+                let response;
+                if (topType === 'topViews') {
+                    response = await getNovelsByTopViews(currentPage - 1, numberOfItems);
+                    console.log(`Fetched ${topType}:`, response.payload);
+                } else if (topType === 'topLikes') {
+                    response = await getNovelsByTopLikes(currentPage - 1, numberOfItems);
+                    console.log(`Fetched ${topType}:`, response.payload);
+                } else if (topType === 'topUpVotes') {
+                    response = await getNovelsByTopUpVotes(currentPage - 1, numberOfItems);
+                    console.log(`Fetched ${topType}:`, response.payload);
+                } else if (topType === 'topFollows') {
+                    response = await getNovelsByTopFollows(currentPage - 1, numberOfItems);
+                    console.log(`Fetched ${topType}:`, response.payload);
+                }
+                else {
+                    console.error(`Unknown top type: ${topType}`);
+                    return;
+                }
+                const data = response.payload;
+                this.pagination['rankingNovels'].items = data.content; // Items for the current page
+                this.pagination['rankingNovels'].totalPages = data.totalPages; // Total pages
+
+                console.log(this.pagination['rankingNovels']);
+
+                // Save to Vuex
+                // if (topType === "topViews") {
+                //     this.$store.dispatch('updateRanking', { type: 'topViews', novels: data.content });
+                // } else if (topType === "topLikes") {
+                //     this.$store.dispatch('updateRanking', { type: 'topLikes', novels: data.content });
+                // } else if (topType === "topUpVotes") {
+                //     this.$store.dispatch('updateRanking', { type: 'topUpVotes', novels: data.content });
+                // } else if (topType === "topFollows") {
+                //     this.$store.dispatch('updateRanking', { type: 'topFollows', novels: data.content });
+                // }
+
+            } catch (error) {
+                console.error(`Error fetching ${topType}:`, error);
+            }
+        },
+
+
+        async fetchNovelsByKeyWord(searchKeyword) {
+            const { currentPage, numberOfItems } = this.pagination['searchNovels'];
+            try {
+                console.log(`Fetching searchNovels}...`);
+                const response = await getNovelsByKeyWord(currentPage - 1, numberOfItems, searchKeyword);
+                console.log(`Fetched searchNovels:`, response.payload);
+
+                const data = response.payload;
+                this.pagination['searchNovels'].items = data.content; // Items for the current page
+                this.pagination['searchNovels'].totalPages = data.totalPages; // Total pages
+            } catch (error) {
+                console.error(`Error fetching searchNovels:`, error);
+            }
+        },
+
+        async nextPage(listType) {
+            if (listType === 'novelByGenre') {
+                this.scrollToTop(); // Scroll to top when changing pages
+            }
+            if (this.pagination[listType].currentPage < this.pagination[listType].totalPages) {
+                this.pagination[listType].currentPage++;
+                if (listType === 'novelByGenre') {
+                    await this.fetchNovelsByGenre(this.$store.getters.genreId);
+                } else {
+                    await this.fetchNovelsPaginated(listType);
+                }
+            }
+        },
+
+        async previousPage(listType) {
+            if (listType === 'novelByGenre') {
+                this.scrollToTop(); // Scroll to top when changing pages
+            }
+
+            if (this.pagination[listType].currentPage > 1) {
+                this.pagination[listType].currentPage--;
+                if (listType === 'novelByGenre') {
+                    await this.fetchNovelsByGenre(this.$store.getters.genreId);
+                } else {
+                    await this.fetchNovelsPaginated(listType);
+                }
+            }
+        },
+    },
+
+
+
+
+};

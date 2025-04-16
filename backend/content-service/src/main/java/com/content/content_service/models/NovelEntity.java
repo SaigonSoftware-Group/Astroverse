@@ -49,6 +49,7 @@ public class NovelEntity {
   private int totalViews;
   private int totalComments;
   private int totalUpvotes;
+  private int totalFollow;
 
   // For tracking views
   @Builder.Default

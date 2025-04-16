@@ -1,9 +1,12 @@
 <template>
     <div class="homepage min-h-screen flex flex-col relative">
         <Navbar @open="handle" />
+        
         <main>
             <RouterView />
+            <ScrollToTopButton />
         </main>
+
         <Footer />
         <!-- Login Modal -->
         <transition name="modal" appear>
@@ -22,11 +25,14 @@
 import Navbar from "../components/Navbar.vue";
 import Footer from "../components/Footer.vue";
 import AuthMain from "../components/authentication/AuthMain.vue";
+import ScrollToTopButton from "../components/ScrollToTopButton.vue";
+
 export default {
     components: {
         Navbar,
         Footer,
         AuthMain,
+        ScrollToTopButton,
     },
     data() {
         return {

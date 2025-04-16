@@ -1,3 +1,25 @@
+<script>
+
+
+
+export default {
+    methods: {
+        switchToNormalLogin() {
+            // Emit an event to the parent to switch to the normal login form
+            this.$emit('switch-form', 'normal');
+        },
+        switchToRegister() {
+            // Emit an event to the parent to switch to the forgot password form
+            this.$emit('switch-form', 'register');
+        },
+
+        handleOAuthLogin() {
+            // Handle OAuth login logic
+            window.location.href = "https://accounts.google.com/o/oauth2/auth/oauthchooseaccount?client_id=148077091226-kre8m92kiblq3s3krpkhls87jnc15udl.apps.googleusercontent.com&redirect_uri=http://localhost:5173/oauth-callback&response_type=code&scope=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.profile%20https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email&access_type=offline&service=lso&o2v=1&ddm=1&flowName=GeneralOAuthFlow"
+        }
+    },
+};
+</script>
 <template>
     <div class="w-[420px] bg-white px-4 py-4 rounded-lg justify-center text-center flex flex-col">
         <!-- Close Button in the Top Right -->
@@ -27,6 +49,7 @@
             </div>
 
             <button
+                @click="handleOAuthLogin"
                 class="w-full py-3 flex items-center justify-center bg-white border border-gray-300 rounded-full text-gray-700 hover:bg-gray-100">
                 <img src="https://img.icons8.com/?size=256&id=17949&format=png" class="h-6 w-6 mr-3"
                     alt="Google icon" />
@@ -34,12 +57,12 @@
             </button>
 
             <!-- Facebook Login Button -->
-            <button
+            <!-- <button
                 class="w-full py-3 flex items-center justify-center bg-blue-600 rounded-full text-white hover:bg-blue-700">
                 <img src="https://img.icons8.com/?size=512&id=13912&format=png" class="h-6 w-6 mr-3"
                     alt="Facebook icon" />
                 Đăng nhập bằng Facebook
-            </button>
+            </button> -->
 
             <!-- Signup -->
             <div @click="switchToRegister" class="text-gray-600 text-sm mt-1">
@@ -49,19 +72,3 @@
         </div>
     </div>
 </template>
-
-
-<script>
-export default {
-    methods: {
-        switchToNormalLogin() {
-            // Emit an event to the parent to switch to the normal login form
-            this.$emit('switch-form', 'normal');
-        },
-        switchToRegister() {
-            // Emit an event to the parent to switch to the forgot password form
-            this.$emit('switch-form', 'register');
-        },
-    }
-};
-</script>

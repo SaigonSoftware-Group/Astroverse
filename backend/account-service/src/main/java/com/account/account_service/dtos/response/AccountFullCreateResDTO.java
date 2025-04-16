@@ -32,6 +32,7 @@ public class AccountFullCreateResDTO {
     private Long exp;
     private AccountStatus status;
     private AccountLevel level;
+    private Boolean isPremium;
     private List<String> oldPasswordList;
 
     private Gender gender;
@@ -50,8 +51,7 @@ public class AccountFullCreateResDTO {
     private String threadLink;
 
     // wallet
-    private Long meteorBalance;
-    private Long moleculeBalance;
+    private Long balance;
 
     // setting (update in the future)
 

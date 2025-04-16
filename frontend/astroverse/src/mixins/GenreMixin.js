@@ -1,9 +1,11 @@
-import { getGenreById } from "../services/contentService";
+import { getGenreById, getAllGenres, getGenreBySlug } from "../services/contentService";
 
 export default {
   data() {
     return {
+      allGenres: [],
       genres: [],
+      genre: {},
     };
   },
   methods: {
@@ -12,12 +14,7 @@ export default {
         if (!genreIds) {
           console.log("No genre found");
         }
-
-        // this.genres = [];
-        // for (const id of genreIds) {
-        //   const response = await getGenreById(id);
-        //   this.genres.push(response.payload.name);
-        // }
+        // console.log("Genre IDs: ", genreIds);
 
         const promises = genreIds.map((id) => getGenreById(id));
         const responses = await Promise.all(promises);
@@ -30,5 +27,33 @@ export default {
         return;
       }
     },
+
+    async fetchAllGenres() {
+      try {
+        
+        const response = await getAllGenres();
+        this.allGenres = response.payload;
+        console.log("All genres: ", this.allGenres);
+
+      } catch (error) {
+        console.log("Get all genres failed: ", error);
+        return;
+
+      }
+    },
+
+    async fetchGenreBySlug(slug) {
+      try {
+
+        const response = await getGenreBySlug(slug);
+        this.genre = response.payload;
+        console.log("Genre is: ", this.genre);
+
+      } catch (error) {
+        console.log("Get genre failed: ", error);
+        return;
+      }
+    },
+
   },
 };

@@ -14,9 +14,7 @@ import lombok.NoArgsConstructor;
 @NotNull
 public class WalletEntity {
     @Builder.Default
-    private Long meteorBalance = 0L; // tien de mua chuong truyen
-    @Builder.Default
-    private Long moleculeBalance = 0L; // tien de rut ra
+    private Long balance = 0L;
     
     @NotEmpty
     private String walletId;

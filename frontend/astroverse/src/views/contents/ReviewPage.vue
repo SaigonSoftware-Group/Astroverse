@@ -13,9 +13,9 @@ export default {
         PagePagination,
     },
     props: {
-        novelID: {
+        novelId: {
             type: String,
-            // required: true
+            required: true
         }
     },
 
@@ -195,12 +195,12 @@ export default {
 
         async fetchNovelById() {
             try {
-                if (!this.novelID) {
+                if (!this.novelId) {
                     console.log("No novel found")
                 }
 
-                console.log("Fetch novel by ID: ", this.novelID);
-                const res = await getNovelById(this.novelID);
+                console.log("Fetch novel by ID: ", this.novelId);
+                const res = await getNovelById(this.novelId);
                 console.log("Fetch novel by ID: ", res.payload);
                 this.novel = res.payload;
 
@@ -230,7 +230,7 @@ export default {
 
     async mounted() {
 
-        console.log("Novel ID: ", this.novelID);
+        console.log("Novel ID: ", this.novelId);
 
         await this.fetchNovelById();
         this.fetchGenreById();
@@ -308,7 +308,7 @@ export default {
                             <!-- Stat Item -->
                             <div
                                 class="w-14 flex flex-col h-16 shadow-inner items-center justify-center p-4 stat-bg rounded-md">
-                                <i class="fas fa-user text-xl"></i>
+                                <i class="fas fa-comment text-xl mb-1"></i>
                                 <span class="mt-1 text-sm">{{ novel.totalComments }}</span>
                             </div>
                         </div>
@@ -321,7 +321,7 @@ export default {
                                     class="fas fa-star text-yellow-400 text-xl"></i>
 
                                 <!-- Hiển thị sao nửa nếu cần -->
-                                <i v-if="z"
+                                <i v-if="Math.ceil(novel.ratingAverage) - Math.floor(novel.ratingAverage) === 0.5"
                                     class="fas fa-star-half-alt text-yellow-400 text-xl"></i>
 
                                 <!-- Hiển thị sao rỗng -->
@@ -342,22 +342,18 @@ export default {
                                 </button>
                                 <button
                                     class="flex-1 flex items-center justify-center gap-2 px-1 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition">
-                                    <i class="fas fa-bell text-white"></i>
-                                    <span>Thông Báo</span>
+                                    <i class="fas fa-share-alt"></i>
+                                    <span>Chia sẻ</span>
                                 </button>
                             </div>
 
                             <!-- Main Action Buttons -->
                             <div class="flex gap-2 w-full my-2 whitespace-nowrap">
                                 <button
-                                    class="flex-1 flex items-center justify-center gap-2 px-1 py-2 bg-orange-cus text-white rounded-md hover:bg-red-700 transition"
+                                    class="flex-1 flex items-center justify-center gap-2 px-1 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-lg transition"
                                     @click="goToChapter(1, chapters[0]?.id)">
+                                    <i class="fas fa-book-open"></i>
                                     <span>Đọc từ đầu</span>
-                                </button>
-                                <button
-                                    class="flex-1 flex items-center justify-center gap-2 px-1 py-2 bg-orange-cus text-white rounded-md hover:bg-blue-600 transition"
-                                    @click="goToChapter(chapters[chapters.length - 1]?.chapterNumber, chapters[chapters.length - 1]?.id)">
-                                    <span>Đọc mới nhất</span>
                                 </button>
                             </div>
 

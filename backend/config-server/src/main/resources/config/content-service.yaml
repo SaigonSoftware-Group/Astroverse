@@ -1,6 +1,10 @@
 server:
   port: 8083
 
+grpc:
+  server:
+    port: 6565
+
 info:
   app:
     name: Content Microservice
@@ -9,6 +13,11 @@ info:
     type: Spring Boot
 
 spring:
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 5MB
+      max-request-size: 10MB
   data:
     mongodb:
       uri: mongodb://root:12345@db:27017/contentServiceDatabase?authSource=admin
@@ -16,7 +25,25 @@ spring:
   threads:
     virtual:
       enabled: true
-      
+
+aws:
+  service-endpoint: http://s3:4566
+  s3:
+    bucket-name: astroverse-resources
+    region: ap-southeast-1
+    endpoint: http://s3:4566 # Use for LocalStack, remove for real AWS
+
+cloud:
+  aws:
+    stack:
+      auto: false
+    region:
+      auto: false
+      static: ap-southeast-1
+    credentials:
+      access-key: test
+      secret-key: test
+
 springdoc:
   api-docs:
     enabled: true
