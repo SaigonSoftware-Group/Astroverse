@@ -95,8 +95,8 @@ public class ModelMapperConfig {
                                         basicInfo.setCountry(source.getCountry());
                                         basicInfo.setPhone(source.getPhone());
                                         basicInfo.setPostalCode(source.getPostalCode());
-                                        basicInfo.setAvatarPath(source.getAvatarPath());
-                                        basicInfo.setBackgroundPath(source.getBackgroundPath());
+                                        basicInfo.setAvatarPath(source.getUploadAvatarPath());
+                                        basicInfo.setBackgroundPath(source.getUploadBackgroundPath());
                                         basicInfo.setFacebookLink(source.getFacebookLink());
                                         basicInfo.setInstagramLink(source.getInstagramLink());
                                         basicInfo.setTwitterLink(source.getTwitterLink());

@@ -115,4 +115,4 @@ if __name__ == "__main__":
     user_id = 42  # Example user ID
     novel_title = "Cây Nấm Nhỏ"  # Example novel title
     recommendations = hybrid_recommendations(user_id, novel_title)
-    print(recommendations.iloc)
+    # print(recommendations.iloc)

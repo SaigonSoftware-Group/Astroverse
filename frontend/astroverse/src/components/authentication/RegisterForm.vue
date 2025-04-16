@@ -36,12 +36,12 @@
             </button>
 
             <!-- Facebook Sign-Up Button -->
-            <button
+            <!-- <button
                 class="w-full py-3 flex items-center justify-center bg-white border border-gray-300 rounded-full text-gray-700 hover:bg-gray-100">
                 <img src="https://img.icons8.com/color/48/000000/facebook-new.png" class="h-6 w-6 mr-3"
                     alt="Facebook icon" />
                 Đăng ký qua Facebook
-            </button>
+            </button> -->
 
             <!-- Already have an account -->
             <a href="#" @click="switchToO2uthLogin" class="text-gray-800 hover:underline">Tôi đã có tài khoản</a>

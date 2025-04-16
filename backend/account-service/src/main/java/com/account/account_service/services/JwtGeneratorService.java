@@ -25,6 +25,7 @@ public class JwtGeneratorService {
         TokensResponse tokensResponse = JwtGeneratorClient.generateTokens(authServiceStub, accountId, roleNameList);
 
         return AccountLoginResDTO.builder()
+                .accountId(accountId)
                 .accessToken(tokensResponse.getAccessToken())
                 .refreshToken(tokensResponse.getRefreshToken())
                 .accessTokenExpiry(new Date(tokensResponse.getAccessTokenExpiry()))

@@ -25,6 +25,7 @@ public class NovelResponseDTO extends NovelBaseDTO {
     private int totalViews;
     private int totalComments;
     private int totalUpvotes;
+    private int totalFollow;
     private Date created;
     private Date updated;
 }

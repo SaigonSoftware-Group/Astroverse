@@ -1,12 +1,12 @@
 package com.transaction.transaction_service.service;
 
-
 import com.transaction.transaction_service.controllers.VNPayController;
 import com.transaction.transaction_service.controllers.ZaloPayController;
 import com.transaction.transaction_service.dtos.requests.TransactionRequestDTO;
 import com.transaction.transaction_service.dtos.responses.TransactionResponseDTO;
 import com.transaction.transaction_service.dtos.responses.VnPayResponseDTO;
 import com.transaction.transaction_service.dtos.responses.ZaloPayResponseDTO;
+import com.transaction.transaction_service.enums.TransactionType;
 import com.transaction.transaction_service.events.TransactionStatusEvent;
 import com.transaction.transaction_service.exceptions.TransactionException;
 import com.transaction.transaction_service.models.transaction.Transaction;
@@ -18,8 +18,9 @@ import lombok.RequiredArgsConstructor;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.event.EventListener;
 import org.springframework.http.HttpStatus;
@@ -32,8 +33,12 @@ import org.springframework.web.context.request.ServletWebRequest;
 @Service
 @RequiredArgsConstructor
 public class TransactionService {
-    
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(TransactionService.class);
+
     private final TransactionRepository transactionRepository;
+
+    private final Integer RAITO = 100;
 
     @Autowired
     private VNPayController vnPayController;
@@ -41,48 +46,68 @@ public class TransactionService {
     @Autowired
     private ZaloPayController zaloPayController;
 
+    @Autowired
+    private AccountGrpcService accountGrpcService;
 
-    public TransactionResponseDTO createTransaction(TransactionRequestDTO request) {
+    @Autowired
+    private ContentGrpcService contentGrpcService;
+
+    @Autowired
+    private SequenceGeneratorService sequenceGeneratorService;
+
+    public TransactionResponseDTO createTransaction(TransactionRequestDTO request, String transId) {
         Transaction transaction = Transaction.builder()
                 .userId(request.getUserId())
                 .amount(request.getAmount())
+                .transactionId(transId)
                 .status("PENDING")
                 .paymentMethod(request.getPaymentMethod())
                 .createAt(LocalDateTime.now())
                 .build();
 
         Transaction savedTransaction = transactionRepository.save(transaction);
-        return new TransactionResponseDTO(savedTransaction.getUserId(), savedTransaction.getStatus());
+        return new TransactionResponseDTO(savedTransaction.getUserId(), savedTransaction.getStatus(),
+                savedTransaction.getTransactionId());
     }
 
     @EventListener
-    public void handleTransactionEvent(TransactionStatusEvent event){
+    public void handleTransactionEvent(TransactionStatusEvent event) {
 
         System.out.println("Updated Status!!!!");
 
         String transactionId = event.getTransactionId();
         String status = event.getStatus();
-
+        LOGGER.info("Transaction status updated: {} - {}", transactionId, status);
         this.updateTransaction(transactionId, status);
+    }
+
+    public boolean isAccountExist(String accountId) {
+        return accountGrpcService.getAccountBalance(accountId).intValue() >= 0;
     }
 
     public ResponseEntity<ApiResponse<TransactionResponseDTO>> processVnPayPayment(
             TransactionRequestDTO requestDTO, ServletWebRequest webRequest) {
+        if (!isAccountExist(requestDTO.getUserId())) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(ApiResponse.badRequest("Account does not exist", webRequest.getRequest().getRequestURI()));
+        }
+
+        String transId = sequenceGeneratorService.generateSequence("transaction");
 
         // create record into database
-        TransactionResponseDTO transactionResponseDTO  = this.createTransaction(requestDTO);
-
-
+        TransactionResponseDTO transactionResponseDTO = this.createTransaction(requestDTO, transId);
+        LOGGER.info("Transaction created with id: {}", transactionResponseDTO.getTransactionId());
         // Call VNPAY API via VNPayController
         HttpServletRequest req = webRequest.getRequest();
-        VnPayResponseDTO vnPayResponse = vnPayController.createPaymentTransaction(requestDTO, req);
+        VnPayResponseDTO vnPayResponse = vnPayController.createPaymentTransaction(transId, requestDTO, req);
 
         if (vnPayResponse != null && "SUCCESS".equals(vnPayResponse.getStatus())) {
 
             transactionResponseDTO.setUrl(vnPayResponse.getUrl());
 
             return ResponseEntity.status(HttpStatus.CREATED)
-                    .body(ApiResponse.created("Transaction created successfully", transactionResponseDTO, webRequest.getRequest().getRequestURI()));
+                    .body(ApiResponse.created("Transaction created successfully", transactionResponseDTO,
+                            webRequest.getRequest().getRequestURI()));
         } else {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(ApiResponse.error("VNPAY payment failed", webRequest.getRequest().getRequestURI()));
@@ -90,21 +115,27 @@ public class TransactionService {
     }
 
     public ResponseEntity<ApiResponse<TransactionResponseDTO>> processZaloPayPayment(
-            TransactionRequestDTO requestDTO, ServletWebRequest webRequest ) {
+            TransactionRequestDTO requestDTO, ServletWebRequest webRequest) {
+        if (!isAccountExist(requestDTO.getUserId())) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(ApiResponse.badRequest("Account does not exist", webRequest.getRequest().getRequestURI()));
+        }
 
+        String transId = sequenceGeneratorService.generateSequence("transaction");
         // create record into database
-        TransactionResponseDTO transactionResponseDTO  = this.createTransaction(requestDTO);
+        TransactionResponseDTO transactionResponseDTO = this.createTransaction(requestDTO, transId);
 
         // Call ZALOPAY API via ZaloPayController
         HttpServletRequest req = webRequest.getRequest();
-        ZaloPayResponseDTO zaloPayResponse = zaloPayController.createPaymentTransaction(requestDTO);
+        ZaloPayResponseDTO zaloPayResponse = zaloPayController.createPaymentTransaction(transId, requestDTO);
 
         if (zaloPayResponse != null && "SUCCESS".equals(zaloPayResponse.getStatus())) {
 
             transactionResponseDTO.setUrl(zaloPayResponse.getUrl());
 
             return ResponseEntity.status(HttpStatus.CREATED)
-                    .body(ApiResponse.created("Transaction created successfully", transactionResponseDTO, webRequest.getRequest().getRequestURI()));
+                    .body(ApiResponse.created("Transaction created successfully", transactionResponseDTO,
+                            webRequest.getRequest().getRequestURI()));
 
         } else {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -121,7 +152,7 @@ public class TransactionService {
         return transactionRepository.findByTransactionId(id);
     }
 
-    public List<Transaction> getTransactionByUser(String userId){
+    public List<Transaction> getTransactionByUser(String userId) {
         return transactionRepository.findByUserId(userId);
     }
 
@@ -129,9 +160,14 @@ public class TransactionService {
         return transactionRepository.findByStatus(status);
     }
 
-    public Transaction updateTransaction(String id, String status) {
-        Transaction transaction = getTransactionByTransId(id);
+    public Transaction updateTransaction(String transId, String status) {
+        Transaction transaction = getTransactionByTransId(transId);
         transaction.setStatus(status);
+
+        if ("SUCCESS".equalsIgnoreCase(status)) {
+            accountGrpcService.deposit(transaction.getUserId(), Long.valueOf(transaction.getAmount() / RAITO));
+        }
+
         return transactionRepository.save(transaction);
     }
 
@@ -139,5 +175,79 @@ public class TransactionService {
     public void deleteTransaction(String id) {
         Transaction transaction = getTransactionById(id);
         transactionRepository.delete(transaction);
+    }
+
+    public boolean transferTransaction(String fromAccountId, String toAccountId, Long amount, String productId) {
+        Long fromAccountBalance = accountGrpcService.getAccountBalance(fromAccountId);
+        Long toAccountBalance = accountGrpcService.getAccountBalance(toAccountId);
+        boolean isProductExist = contentGrpcService.isChapterExist(productId);
+
+        if (!isProductExist) {
+            throw new TransactionException("Product does not exist: " + productId);
+        }
+
+        if (fromAccountBalance < amount || toAccountBalance < 0) {
+            throw new TransactionException(
+                    "Insufficient balance for account or account is not exist: " + fromAccountId);
+        }
+        try {
+            boolean transferStatus = accountGrpcService.transfer(fromAccountId, toAccountId, amount, productId);
+
+            if (!transferStatus) {
+                // throw new TransactionException("Transfer failed");
+                return false;
+            }
+
+            Transaction transaction = Transaction.builder()
+                    .userId(fromAccountId)
+                    .toAccoountId(toAccountId)
+                    .amount(Integer.valueOf(amount.toString()))
+                    .status("SUCCESS")
+                    .paymentMethod("METEOR")
+                    .transactionType(TransactionType.TRANSFER)
+                    .createAt(LocalDateTime.now())
+                    .build();
+
+            transactionRepository.save(transaction);
+            return true;
+
+        } catch (Exception e) {
+
+            // throw new TransactionException("Transfer failed: " + e.getMessage());
+            return false;
+        }
+    }
+
+    public boolean withdrawTransaction(String accountId, Long amount) {
+        Long accountBalance = accountGrpcService.getAccountBalance(accountId);
+
+        if (accountBalance < amount) {
+            throw new TransactionException("Insufficient balance for account: " + accountId);
+        }
+        try {
+            // boolean withdrawStatus = accountGrpcService.withdraw(accountId, amount);
+
+            // if (!withdrawStatus) {
+            // // throw new TransactionException("Withdraw failed");
+            // return false;
+            // }
+
+            Transaction transaction = Transaction.builder()
+                    .userId(accountId)
+                    .amount(Integer.valueOf(amount.toString()))
+                    .status("PENDING")
+                    .paymentMethod("METEOR")
+                    .transactionType(TransactionType.WITHDRAW)
+                    .createAt(LocalDateTime.now())
+                    .build();
+
+            transactionRepository.save(transaction);
+            return true;
+
+        } catch (Exception e) {
+
+            // throw new TransactionException("Withdraw failed: " + e.getMessage());
+            return false;
+        }
     }
 }
