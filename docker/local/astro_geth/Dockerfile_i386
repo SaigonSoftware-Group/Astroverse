@@ -1,0 +1,7 @@
+FROM ethereum/client-go:stable
+
+COPY ./docker/local/astro_geth/config/genesis.json .
+
+RUN geth init genesis.json
+
+ENTRYPOINT [ "geth" ]

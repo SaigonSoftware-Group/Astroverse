@@ -129,32 +129,32 @@ public class NovelService {
   // Pagination
   public Page<NovelResponseDTO> getNovelsPaginated(Pageable pageable) {
     Page<NovelEntity> novelPage = novelRepository.findAll(pageable);
-    return enrichNovelPageWithGenreAndTagNames(convertToResponseDTOPage(novelPage));
+    return convertToResponseDTOPage(novelPage);
   }
 
-  public List<NovelResponseDTO> searchNovels(String keyword) {
+  public Page<NovelResponseDTO> searchNovels(String keyword, Pageable pageable) {
     if (keyword == null || keyword.trim().isEmpty()) {
       throw new ValidationException("Search keyword cannot be empty");
     }
 
     log.info("Searching novels with keyword: {}", keyword);
-    return convertToResponseDTOList(novelRepository.findByTitleContainingOrDescriptionContaining(keyword, keyword));
+    return convertToResponseDTOPage(novelRepository.findByTitleContainingOrDescriptionContaining(keyword, keyword, pageable));
   }
 
-  public Page<NovelResponseDTO> getNovelsByGenrePaginated(String genreName, Pageable pageable) {
-    if (genreName == null || genreName.trim().isEmpty()) {
-      throw new ValidationException("Genre name cannot be empty");
+  public Page<NovelResponseDTO> getNovelsByGenrePaginated(String genreId, Pageable pageable) {
+    if (genreId == null || genreId.trim().isEmpty()) {
+        throw new ValidationException("Genre Id cannot be empty");
     }
 
     // Find the genre entity first to verify it exists
-    Optional<GenreEntity> genre = genreRepository.findByNameIgnoreCase(genreName);
+    Optional<GenreEntity> genre = genreRepository.findByGenreId(genreId);
     if (genre.isEmpty()) {
-      throw new ResourceNotFoundException("Genre", "name", genreName);
+
+        throw new ResourceNotFoundException("Genre", "Id", genreId);
     }
-
-    log.info("Finding novels by genre: {}", genreName);
-    Page<NovelEntity> novelPage = novelRepository.findByGenreListContaining(genre.get().getId(), pageable);
-
+    log.info("Finding novels by genre: {}", genreId);
+    Page<NovelEntity> novelPage = novelRepository.findByGenreListContaining(genreId, pageable);
+    
     // Convert to DTOs and enrich with genre and tag names
     return enrichNovelPageWithGenreAndTagNames(convertToResponseDTOPage(novelPage));
   }
@@ -171,6 +171,7 @@ public class NovelService {
     return convertToResponseDTOPage(novelRepository.findTopByOrderByUpdatedDesc(PageRequest.of(0, limit)));
   }
 
+  
   // Trending and popularity
   public Page<NovelResponseDTO> getTrendingNovels(Pageable pageable) {
     return convertToResponseDTOPage(novelRepository.findTopByOrderByTotalViewsDesc(pageable));
@@ -196,19 +197,58 @@ public class NovelService {
     return convertToResponseDTOPage(novelRepository.findTopByOrderByRatingAverageDesc(PageRequest.of(0, limit)));
   }
 
-  // Get top novels by likes
-  public Page<NovelResponseDTO> getTopNovelsByLikes(int limit) {
-    return convertToResponseDTOPage(novelRepository.findTopByOrderByTotalLikesDesc(PageRequest.of(0, limit)));
+  ////////////////////////////////////////////////////////////////////
+  // Get top novels by likes with limit
+  public List<NovelResponseDTO> getTopNovelsByLikes(int limit) {
+    PageRequest pageRequest = PageRequest.of(0, limit);
+    List<NovelEntity> result = novelRepository.findAllSortedByLikes(pageRequest);
+    return convertToResponseDTOList(result);
+  }
+  // Get top novels by likes with pagination
+  public Page<NovelResponseDTO> getNovelsPaginatedByLikes(Pageable pageable) {
+    Page<NovelEntity> novelPage = novelRepository.findTopByOrderByTotalLikesDesc(pageable);
+    return convertToResponseDTOPage(novelPage);
   }
 
-  // Get top novels by views
-  public Page<NovelResponseDTO> getTopNovelsByViews(int limit) {
-    return convertToResponseDTOPage(novelRepository.findTopByOrderByTotalViewsDesc(PageRequest.of(0, limit)));
+  /////////////////////////////////////////////////////////////////////
+  ////////////////////////////////////////////////////////////////////
+  // Get top novels by views with limit
+  public List<NovelResponseDTO> getTopNovelsByViews(int limit) {
+    PageRequest pageRequest = PageRequest.of(0, limit);
+    List<NovelEntity> result = novelRepository.findAllSortedByViews(pageRequest);
+    return convertToResponseDTOList(result);
   }
 
+  // Get top novels by views with pagination
+  public Page<NovelResponseDTO> getNovelsPaginatedByViews(Pageable pageable) {
+    Page<NovelEntity> novelPage = novelRepository.findTopByOrderByTotalViewsDesc(pageable);
+    return convertToResponseDTOPage(novelPage);
+  }
+  /////////////////////////////////////////////////////////////////////
+  ////////////////////////////////////////////////////////////////////
   // Get top novels by upvotes
-  public Page<NovelResponseDTO> getTopNovelsByUpvotes(int limit) {
-    return convertToResponseDTOPage(novelRepository.findTopByOrderByTotalUpvotesDesc(PageRequest.of(0, limit)));
+  public List<NovelResponseDTO> getTopNovelsByUpvotes(int limit) {
+    PageRequest pageRequest = PageRequest.of(0, limit);
+    List<NovelEntity> result = novelRepository.findAllSortedByUpvotes(pageRequest);
+    return convertToResponseDTOList(result);
+  }
+
+  // Get top novels by upvotes with pagination
+  public Page<NovelResponseDTO> getNovelsPaginatedByUpVotes(Pageable pageable) {
+    Page<NovelEntity> novelPage = novelRepository.findTopByOrderByTotalUpvotesDesc(pageable);
+    return convertToResponseDTOPage(novelPage);
+  }
+  ////////////////////////////////////////////////////////////////
+  // Get top novels by follows
+  public List<NovelResponseDTO> getTopNovelsByFollows(int limit) {
+    PageRequest pageRequest = PageRequest.of(0, limit);
+    List<NovelEntity> result = novelRepository.findAllSortedByFollows(pageRequest);
+    return convertToResponseDTOList(result);
+  }
+  // Get top novels by follows with pagination
+  public Page<NovelResponseDTO> getNovelsPaginatedByFollows(Pageable pageable) {
+    Page<NovelEntity> novelPage = novelRepository.findTopByOrderByTotalFollowDesc(pageable);
+    return convertToResponseDTOPage(novelPage);
   }
 
   // Get newbie recommendations

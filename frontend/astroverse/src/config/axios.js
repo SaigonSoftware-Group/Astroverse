@@ -9,8 +9,10 @@ instance.interceptors.request.use(
     (config) => {
         const token = localStorage.getItem('accessToken');
         if(token) {
+            config.headers['Accept'] = 'application/json';
             config.headers['Authorization'] = `Bearer ${token}`;
         }
+        // console.log('Request:', config);
         return config;
     },
     (error) => {

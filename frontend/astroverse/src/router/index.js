@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from "vue-router";
 import store from "../store";
+import { nextTick } from 'vue';
 
 import HomePage from "../views/contents/HomePage.vue";
 import LoginPage from "../views/LoginPage.vue";
@@ -8,7 +9,7 @@ import ReviewPage from "../views/contents/ReviewPage.vue";
 import HistoryPage from "../views/contents/HistoryPage.vue";
 import ContentPageTemplate from "../views/ContentPageTemplate.vue";
 import RatingPage from "../views/contents/RatingPage.vue";
-import FollowPage from "../views/contents/FollowPage.vue";
+import VerifyEmailState from "../components/authentication/VerifyEmailState.vue";
 
 import WritingPage from "../views/contents/WritingPage.vue";
 import ProfilePage from "../components/user/old/Profile.vue";
@@ -33,6 +34,12 @@ import EditVoucher from "../views/admin/EditVoucher.vue";
 import NotificationManagement from "../views/admin/NotificationManagement.vue";
 import SystemSettings from "../views/admin/SystemSettings.vue";
 import NotFound from "../views/admin/NotFound.vue";
+
+import OAuthCallback from "../components/authentication/OAuthCallback.vue";
+import FollowPage from "../views/contents/FollowPage.vue";
+import GenrePage from "../views/contents/GenrePage.vue";
+import SearchPage from "../views/contents/SearchPage.vue";
+
 // Author
 import AppAuthor from "../AppAuthor.vue"; // Import AppAuthor.vue
 import AuthorDashboard from "../views/author/Dashboard.vue";
@@ -51,6 +58,7 @@ import AuthorHelp from "../views/author/Help.vue"
 import AuthorSettings from "../views/author/Settings.vue"
 import { add } from "date-fns";
 
+
 const routes = [
   {
     path: "/",
@@ -62,21 +70,70 @@ const routes = [
     component: LoginPage,
   },
   {
+    path: "/verify-email",
+    name: "verify-email",
+    component: VerifyEmailState,
+    props: (route) => ({ state: route.query.state }),
+  },
+  {
+    path: "/oauth-callback",
+    name: "oauth-callback",
+    component: OAuthCallback,
+  },
+
+  {
     path: "/",
     component: ContentPageTemplate,
     children: [
       { path: "writing", name: "writing", component: WritingPage },
       { path: "accountold", name: "accountold", component: ProfilePage },
-      { path: "account", name: "account", component: AccountPage },
+      {
+        path: "accountProfile",
+        name: "accountProfile",
+        component: AccountPage,
+      },
       { path: "home", name: "home", component: HomePage },
       { path: "profile", name: "profile", component: UserProfile },
-      { path: "history", name: "history", component: HistoryPage },
-      { path: "review/:novelID", name: "ReviewPage", component: ReviewPage, props: true },
-      { path: ":novelTitle/chapter-:chapterNumber/:chapterID", name: "ReadingPage", component: ReadingPage, props: true },
+      {
+        path: "follows/:username",
+        name: "follows",
+        component: HistoryPage,
+        props: true,
+      },
+      {
+        path: "historys/:username",
+        name: "historys",
+        component: HistoryPage,
+        props: true,
+      },
+      {
+        path: "review/:novelId",
+        name: "ReviewPage",
+        component: ReviewPage,
+        props: true,
+      },
+      {
+        path: ":novelTitle/chapter-:chapterNumber/:chapterID",
+        name: "ReadingPage",
+        component: ReadingPage,
+        props: true,
+      },
       {
         path: "ranking/:rankingType",
         name: "RatingPage",
         component: RatingPage, // RatingPage đóng vai trò là template
+        props: true,
+      },
+      {
+        path: "/genre/:genreSlug",
+        name: "GenrePage",
+        component: GenrePage,
+        props: true,
+      },
+      {
+        path: "/search/:keyword",
+        name: "SearchPage",
+        component: SearchPage,
         props: true,
       },
       // Remove admin routes from here
@@ -89,28 +146,90 @@ const routes = [
     children: [
       { path: "Dashboard", name: "adminDashboard", component: AdminDashboard },
       // { path: "reports", name: "adminReports", component: ReportsManagement },
-      { path: "StoriesManagement", name: "adminStories", component: StoriesManagement },
-      { path: "StoriesManagement/add", name: "adminAddStory", component: addStory },
-      { path: "StoriesManagement/:novelID", name: "adminStoryDetail", component: StoryDetail, props: true },
+      {
+        path: "StoriesManagement",
+        name: "adminStories",
+        component: StoriesManagement,
+      },
+      {
+        path: "StoriesManagement/add",
+        name: "adminAddStory",
+        component: addStory,
+      },
+      {
+        path: "StoriesManagement/:novelId",
+        name: "adminStoryDetail",
+        component: StoryDetail,
+        props: true,
+      },
 
       { path: "UserManagement", name: "adminUsers", component: UserManagement },
-      { path: "UserManagement/:id", name: "adminUserDetail", component: UserDetail, props: true },
-      { path: "UserManagement/edit/:id", name: "adminEditUser", component: EditUser, props: true },
+      {
+        path: "UserManagement/:id",
+        name: "adminUserDetail",
+        component: UserDetail,
+        props: true,
+      },
+      {
+        path: "UserManagement/edit/:id",
+        name: "adminEditUser",
+        component: EditUser,
+        props: true,
+      },
 
       { path: "StoriesMod", name: "adminStoriesMod", component: StoriesMod },
-      { path: "StoriesMod/:id", name: "adminStoryModDetail", component: StoryModDetail, props: true },
-      { path: "StoriesMod/:id/:chapterId", name: "adminStoryChapterView", component: StoryChapterView, props: true },
+      {
+        path: "StoriesMod/:id",
+        name: "adminStoryModDetail",
+        component: StoryModDetail,
+        props: true,
+      },
+      {
+        path: "StoriesMod/:id/:chapterId",
+        name: "adminStoryChapterView",
+        component: StoryChapterView,
+        props: true,
+      },
 
-      { path: "TransactionManagement", name: "adminTransactions", component: TransactionManagement },
+      {
+        path: "TransactionManagement",
+        name: "adminTransactions",
+        component: TransactionManagement,
+      },
 
-      { path: "ReportsManagement", name: "adminReports", component: ReportsManagement },
+      {
+        path: "ReportsManagement",
+        name: "adminReports",
+        component: ReportsManagement,
+      },
 
-      { path: "VoucherManagement", name: "adminVouchers", component: VoucherManagement },
-      { path: "VoucherManagement/add", name: "adminAddVoucher", component: AddVoucher },
-      { path: "VoucherManagement/edit/:id", name: "adminEditVoucher", component: EditVoucher, props: true },
+      {
+        path: "VoucherManagement",
+        name: "adminVouchers",
+        component: VoucherManagement,
+      },
+      {
+        path: "VoucherManagement/add",
+        name: "adminAddVoucher",
+        component: AddVoucher,
+      },
+      {
+        path: "VoucherManagement/edit/:id",
+        name: "adminEditVoucher",
+        component: EditVoucher,
+        props: true,
+      },
 
-      { path: "NotificationManagement", name: "adminNotifications", component: NotificationManagement },
-      { path: "SystemSettings", name: "adminSettings", component: SystemSettings },
+      {
+        path: "NotificationManagement",
+        name: "adminNotifications",
+        component: NotificationManagement,
+      },
+      {
+        path: "SystemSettings",
+        name: "adminSettings",
+        component: SystemSettings,
+      },
       { path: "/:pathMatch(.*)*", name: "adminNotFound", component: NotFound },
       // Add other admin routes here
     ],
@@ -141,19 +260,47 @@ const router = createRouter({
   history: createWebHistory(),
   routes,
   scrollBehavior(to, from, savedPosition) {
-    // Kiểm tra xem có savedPosition không (nghĩa là người dùng quay lại trang trước)
+
+    console.log("to", to);
+    console.log("from", from);
+    console.log("savedPosition", savedPosition);
+    
+    // if (to.fullPath !== from.fullPath) {
+
+    // Nếu có savedPosition (người dùng quay lại trang trước)
     if (savedPosition) {
-      return savedPosition; // Quay lại vị trí cuộn trước đó
+      return savedPosition; // Quay lại vị trí cuộn đã lưu
     }
 
-    // Nếu không có savedPosition (trường hợp lần đầu tiên vào trang hoặc điều hướng mới)
-    if (to.hash) {
-      return { selector: to.hash };
+    // Kiểm tra nếu chuyển đến trang mới (không phải chỉ thay đổi ID hoặc subpage)
+    if (to.name !== from.name) {
+      // Cuộn về đầu trang ngay lập tức
+      nextTick(() => {
+        window.scrollTo(0, 0);
+      });
+      return { left: 0, top: 0 };
     }
 
-    // Cuộn lên đầu trang mượt mà khi không có hash
-    return { top: 0, left: 0 };
-  },
+    // Nếu quay lại trang trước, lưu vị trí cuộn vào sessionStorage
+    if (from.name) {
+      sessionStorage.setItem(
+        `scrollPosition-${from.name}`,
+        JSON.stringify({ x: window.scrollX, y: window.scrollY })
+      );
+    }
+
+    // Kiểm tra nếu có vị trí cuộn được lưu trong sessionStorage
+    const savedScrollPosition = sessionStorage.getItem(`scrollPosition-${to.name}`);
+    if (savedScrollPosition) {
+      const { x, y } = JSON.parse(savedScrollPosition);
+      return { left: x, top: y };
+    }
+
+    // Mặc định cuộn về đầu trang
+    return { left: 0, top: 0 };
+  }
+
+
 });
 
 export default router;

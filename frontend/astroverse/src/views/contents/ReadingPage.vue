@@ -208,7 +208,7 @@ export default {
                 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
                     <!-- BookCard -->
                     <router-link v-for="novel in novels.slice(0, 6)"
-                        :to="{ name: 'ReviewPage', params: { novelID: novel.id } }" class="block">
+                        :to="{ name: 'ReviewPage', params: { novelId: novel.novelId } }" class="block">
                         <YStoryCard :novel="novel" />
                     </router-link>
                 </div>
