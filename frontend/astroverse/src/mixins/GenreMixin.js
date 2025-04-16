@@ -22,7 +22,7 @@ export default {
 
         // console.log("Genres is: ", this.genres);
         // Store genreList in vuex
-        this.$store.dispatch("updateGenreList", this.genres);
+        
 
       } catch (error) {
         console.log("Get genre failed: ", error);
@@ -36,6 +36,7 @@ export default {
         const response = await getAllGenres();
         this.allGenres = response.payload;
         console.log("All genres: ", this.allGenres);
+        this.$store.dispatch("updateGenreList", this.genres);
 
       } catch (error) {
         console.log("Get all genres failed: ", error);

@@ -74,9 +74,9 @@ services:
       ctsv:
         condition: service_healthy
         restart: true
-      # rsv:
-      #   condition: service_healthy
-      #   restart: true
+      rsv:
+        condition: service_healthy
+        restart: true
       tsv:
         condition: service_healthy
         restart: true
