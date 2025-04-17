@@ -5,8 +5,8 @@ networks:
     driver: bridge
 
 volumes:
-  mongodb_data:
-    driver: local
+  # mongodb_data:
+  #   driver: local
   kafka_data:
     driver: local
   zookeeper_data:
@@ -17,36 +17,36 @@ volumes:
     driver: local
 
 services:
-  db:
-    build:
-      context: ./
-      dockerfile: ./docker/${ENVIRONMENT}/${PROJECT_NAME}_database/${DOCKERFILE}
-    image: ${PROJECT_NAME}-db
-    container_name: db
-    restart: always
-    networks:
-      - astro-network
-    healthcheck:
-      test: echo 'db.runCommand("ping").ok' | mongosh "mongodb://root:12345@localhost:27017/admin" --quiet
-      interval: 5s
-      timeout: 10s
-      retries: 10
-      start_period: 10s
-    env_file:
-      - ./docker/${ENVIRONMENT}/${PROJECT_NAME}_database/.env
-    ports:
-      - 27017:27017
-    volumes:
-      - mongodb_data:/data/db
-      - ./docker/${ENVIRONMENT}/${PROJECT_NAME}_database/init/initdb.js:/docker-entrypoint-initdb.d/initdb.js
-    # deploy:
-    #   resources:
-    #     limits:
-    #       cpus: '0.25'
-    #       memory: 512M
-    #     reservations:
-    #       cpus: '0.25'
-    #       memory: 512M
+  # db:
+  #   build:
+  #     context: ./
+  #     dockerfile: ./docker/${ENVIRONMENT}/${PROJECT_NAME}_database/${DOCKERFILE}
+  #   image: ${PROJECT_NAME}-db
+  #   container_name: db
+  #   restart: always
+  #   networks:
+  #     - astro-network
+  #   healthcheck:
+  #     test: echo 'db.runCommand("ping").ok' | mongosh "mongodb://root:12345@localhost:27017/admin" --quiet
+  #     interval: 5s
+  #     timeout: 10s
+  #     retries: 10
+  #     start_period: 10s
+  #   env_file:
+  #     - ./docker/${ENVIRONMENT}/${PROJECT_NAME}_database/.env
+  #   ports:
+  #     - 27017:27017
+  #   volumes:
+  #     - mongodb_data:/data/db
+  #     - ./docker/${ENVIRONMENT}/${PROJECT_NAME}_database/init/initdb.js:/docker-entrypoint-initdb.d/initdb.js
+  #   deploy:
+  #     resources:
+  #       limits:
+  #         cpus: '0.25'
+  #         memory: 512M
+  #       reservations:
+  #         cpus: '0.25'
+  #         memory: 512M
   gw:
     build:
       context: ./
@@ -77,9 +77,9 @@ services:
       # rsv:
       #   condition: service_healthy
       #   restart: true
-      # tsv:
-      #   condition: service_healthy
-      #   restart: true
+      tsv:
+        condition: service_healthy
+        restart: true
     # deploy:
     #   resources:
     #     limits:
@@ -103,10 +103,10 @@ services:
       start_period: 10s
     networks:
       - astro-network
-    depends_on:
-      db:
-        condition: service_healthy
-        restart: true
+    # depends_on:
+    #   db:
+    #     condition: service_healthy
+    #     restart: true
     # deploy:
     #   resources:
     #     limits:
