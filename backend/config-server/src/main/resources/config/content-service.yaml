@@ -20,7 +20,7 @@ spring:
       max-request-size: 10MB
   data:
     mongodb:
-      uri: mongodb://root:12345@db:27017/contentServiceDatabase?authSource=admin
+      uri: mongodb://root:astroverse%40bku@52.74.170.186:27017/contentServiceDatabase?authSource=admin
       authentication-database: admin
   threads:
     virtual:
