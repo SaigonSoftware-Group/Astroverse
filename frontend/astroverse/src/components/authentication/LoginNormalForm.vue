@@ -110,6 +110,8 @@ export default {
                 // Emit an event to the parent to close the modal
                 this.$emit('close');
 
+                window.location.reload(); // Reload the page after successful login
+
             } catch (error) {
                 this.errorMessage = "Sai tên đăng nhập hoặc mật khẩu!";
                 console.error("Login failed:", error);

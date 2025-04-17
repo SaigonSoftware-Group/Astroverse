@@ -108,7 +108,7 @@ export default {
         <img src="../../assets/images/bg-chapter6.jpg" alt="" class="w-full h-64 object-cover" />
 
         <div class="flex justify-center header mt-4 py-4 px-6 whitespace-nowrap">
-            <div class="xl:w-4/12 text-center rounded-lg border-2 border-black p-5">
+            <div class="text-center rounded-lg border-2 border-black p-5">
                 <h2 class="text-gray-500 text-xl font-semibold">
                     Tác giả: duynguyen38
                 </h2>

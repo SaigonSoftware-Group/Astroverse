@@ -153,10 +153,14 @@ def get_recommendations(title, cosine_sim, data, indices, top_n=10):
     novel_indices = [i[0] for i in sim_scores]
     similarity_scores = [i[1] for i in sim_scores]
     
+    print(f"data {data.iloc[novel_indices]}")
+    
     # Create DataFrame with recommendations
-    recommendations = data.iloc[novel_indices][['novel_id', 'title', 'author', 'genre', 'rating', 'description', 'url']].copy()
+    recommendations = data.iloc[novel_indices][['novel_id', 'title']].copy()
     recommendations['similarity'] = similarity_scores
 
+    print(f"Found {recommendations}")
+    
     return recommendations
 
 # Main function
@@ -180,10 +184,10 @@ def main():
     if not recommendations.empty:
         print(f"\nTop 10 recommendations for '{test_title}':")
         for i, (_, row) in enumerate(recommendations.iterrows(), 1):
-            print(f"{i}. {row['title']} by {row['author']}")
-            print(f"   Genre: {row['genre']}")
+            # print(f"{i}. {row['title']} by {row['author']}")
+            # print(f"   Genre: {row['genre']}")
             print(f"   Similarity: {row['similarity']:.2f}")
-            print(f"   Rating: {row['rating']}")
+            # print(f"   Rating: {row['rating']}")
             print()
     
     # Interactive mode
@@ -197,10 +201,10 @@ def main():
         if not recommendations.empty:
             print(f"\nTop 10 recommendations for '{query}':")
             for i, (_, row) in enumerate(recommendations.iterrows(), 1):
-                print(f"{i}. {row['title']} by {row['author']}")
-                print(f"   Genre: {row['genre']}")
+                # print(f"{i}. {row['title']} by {row['author']}")
+                # print(f"   Genre: {row['genre']}")
                 print(f"   Similarity: {row['similarity']:.2f}")
-                print(f"   Rating: {row['rating']}")
+                # print(f"   Rating: {row['rating']}")
                 print()
 
 if __name__ == "__main__":
