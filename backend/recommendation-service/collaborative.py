@@ -32,7 +32,7 @@ def create_collaborative_model(data_path='all_novels_info.csv', model_dir='colla
     # Create a simple user-item matrix with synthetic users
     # Let's create a utility matrix with 1000 synthetic users
     num_novels = len(data)
-    num_users = 6
+    num_users = 10000
     
     # Initialize rating matrix with zeros
     ratings_matrix = np.zeros((num_users, num_novels))
@@ -126,6 +126,7 @@ def create_collaborative_model(data_path='all_novels_info.csv', model_dir='colla
     print(f"Created prediction matrix with shape {predicted_ratings.shape}")
     
     utility_matrix.index = np.arange(num_users)  # Đặt index là user_id
+    print(f"Utility matrix index: {utility_matrix.index}")
     # Convert back to DataFrame
     predicted_df = pd.DataFrame(predicted_ratings, 
                               index=utility_matrix.index, 
@@ -196,21 +197,24 @@ def load_collaborative_model(model_dir='collaborative_model'):
         print("Creating new model...")
         return create_collaborative_model(model_dir=model_dir)
 
-def recommend_novels(user_id, predicted_ratings, novel_mapping, n=10):
+def recommend_novels(user_id, predicted_ratings, novel_mapping, limit=10):
     """
     Recommend novels for a user based on predicted ratings
     """
+    index = user_id
     if user_id not in predicted_ratings.index:
-        raise KeyError(f"User ID {user_id} not found in predicted_ratings.")
+        print("predicted_ratings.:" , predicted_ratings)
+        print(f"User ID {user_id} not found in predicted_ratings.")
+        index = predicted_ratings.index[0]  # Default to first user if not found
 
     # Get predicted ratings for this user
-    user_ratings = predicted_ratings.loc[user_id]
+    user_ratings = predicted_ratings.loc[index]
     
     # Sort by rating
     top_recommendations = user_ratings.sort_values(ascending=False)
     
     # Get top n novel IDs
-    top_novel_ids = top_recommendations.head(n).index.tolist()
+    top_novel_ids = top_recommendations.head(limit).index.tolist()
     
     # Ensure novel IDs are integers
     top_novel_ids = [int(novel_id) for novel_id in top_novel_ids]
@@ -228,7 +232,7 @@ def recommend_novels(user_id, predicted_ratings, novel_mapping, n=10):
 
     return recommended_novels
 
-def recommend_for_novel_readers(novel_title, data, predicted_ratings, novel_mapping, n=10):
+def recommend_for_novel_readers(novel_title, data, predicted_ratings, novel_mapping, limit=10):
     """
     Recommend novels for users who like a particular novel
     
@@ -305,7 +309,7 @@ def recommend_for_novel_readers(novel_title, data, predicted_ratings, novel_mapp
         # Sort by count (frequency of recommendation) and then by average rating
         top_recommendations = top_recommendations.sort_values(['count', 'rating'], ascending=False)
         
-        return top_recommendations.head(n)
+        return top_recommendations.head(limit)
         
     except Exception as e:
         print(f"Error recommending for novel readers: {e}")
@@ -321,7 +325,7 @@ if __name__ == "__main__":
     print("\n=== COLLABORATIVE FILTERING RECOMMENDATION SYSTEM ===")
     
     # Example 1: Recommend for a specific user
-    user_id = 1  # Example user ID
+    user_id = 199  # Example user ID
     print(f"\nTop recommendations for User {user_id}:")
     user_recommendations = recommend_novels(user_id, predicted_ratings, novel_mapping)
     

@@ -170,7 +170,7 @@ public class RecommendationKafkaClient {
                                         ResponseEntity<String> response = restTemplate.getForEntity(apiUrl,
                                                 String.class);
 
-                                        // log.debug("API response for novelId {}: {}", novelId, response);
+                                        log.debug("API response for novelId {}: {}", novelId, response);
 
                                         String title = (String) rec.get("title");
                                         Object scoreObj = rec.get("score");
@@ -193,6 +193,7 @@ public class RecommendationKafkaClient {
                                         dto.setTitle(title);
                                         dto.setScore(score);
                                         recommendations.add(dto);
+
                                     } catch (Exception e) {
                                         log.error("Novel ID {} not found in database, skipping recommendation: {}",
                                                 novelId, e.getMessage(), e);
@@ -207,8 +208,13 @@ public class RecommendationKafkaClient {
                                             recommendations.get(0).getTitle(),
                                             recommendations.get(0).getScore());
                                 }
-
-                                future.complete(recommendations);
+                                if (recommendations.size() < 10) {
+                                    future.complete(recommendations);
+                                }
+                                else {
+                                    log.warn("More than 10 recommendations received, returning only the first 10");
+                                    future.complete(recommendations.subList(0, 9));
+                                }
                             }
 
                             pendingRequests.remove(requestId);

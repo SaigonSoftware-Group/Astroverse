@@ -223,7 +223,7 @@ export default {
             else {
                 console.log("User is logged in. Fetching recommended novels for logged-in user.");
                 console.log("User is: ", this.user)
-                this.fetchRecommendedNovelsWithCondition(this.user.accountId, this.novel.title, 2);
+                this.fetchRecommendedNovelsWithCondition(this.user.accountId, this.novel.title, 9);
             }
         }
 

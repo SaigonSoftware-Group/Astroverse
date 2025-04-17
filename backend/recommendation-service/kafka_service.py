@@ -301,8 +301,10 @@ class RecommendationService:
     
     def get_hybrid_recommendations(self, user_id, novel_title, limit=10):
         """Get hybrid recommendations - PLACEHOLDER IMPLEMENTATION"""
-        logger.info(f"Getting hybrid recommendations for user {user_id} and novel {novel_title}")
-        recommendation = hybrid_recommendations(user_id, novel_title)
+        logger.info(f"Getting hybrid recommendations for user {user_id} and novel {novel_title} with limit {limit}")
+        recommendation = hybrid_recommendations(user_id, novel_title, limit)
+        
+        logger.info(f"Found hybrid recommendations: {recommendation}")
         return recommendation
     
     #Content-based recommendation
