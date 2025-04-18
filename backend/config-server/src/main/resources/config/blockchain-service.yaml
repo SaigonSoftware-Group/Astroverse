@@ -1,6 +1,10 @@
 server:
   port: 8082
 
+grpc:
+  server:
+    port: 6565
+
 info:
   app:
     name: Blockchain Microservice
@@ -16,6 +20,17 @@ spring:
   threads:
     virtual:
       enabled: true
+
+ethereum:
+  wallet:
+    directory: ./wallets
+  contract:
+  chainId: 9999
+  client:
+    url: http://localhost:8545
+    connection-type: http
+    icp-path:
+    http-timeout-seconds: 10
 
 eureka:
   client:
