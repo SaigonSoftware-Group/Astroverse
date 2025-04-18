@@ -1,19 +1,22 @@
 package com.account.account_service.services.impl;
 
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.Collectors;
 
 import org.modelmapper.ModelMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
 
 import com.account.account_service.dtos.request.AccountFullCreateReqDTO;
 import com.account.account_service.dtos.request.AccountFullUpdateReqDTO;
@@ -22,8 +25,8 @@ import com.account.account_service.exceptions.business.ResourceNotFoundException
 import com.account.account_service.models.AccountEntity;
 import com.account.account_service.repositories.AccountRepository;
 import com.account.account_service.services.AccountService;
+import com.account.account_service.services.ContentGrpcClientService;
 import com.account.account_service.services.EmailService;
-import com.account.account_service.services.S3Service;
 import com.account.account_service.services.SequenceGeneratorService;
 import com.account.account_service.utils.HashUtil;
 
@@ -45,7 +48,10 @@ public class AccountServiceImpl implements AccountService {
     private ModelMapper modelMapper;
 
     @Autowired
-    private S3Service s3Service;
+    private ContentGrpcClientService contentGrpcClientService;
+
+    // @Autowired
+    // private S3Service s3Service;
 
     @Override
     public <T> T save(AccountFullCreateReqDTO accountDTO, Class<T> responseType) {
@@ -326,24 +332,184 @@ public class AccountServiceImpl implements AccountService {
         }
     }
 
+    @Override
+    public Map<String, Object> watch(String accountId, String novelId, String chapterId) {
+        LOGGER.info("Adding watched chapter {} to account with ID: {}", chapterId, accountId);
+        try {
+            AccountEntity account = accountRepository.findOneByAccountId(accountId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Account not found"));
+
+            boolean isChapterExist = contentGrpcClientService.isChapterExist(novelId, chapterId);
+            if (!isChapterExist) {
+                LOGGER.warn("Chapter {} does not exist", chapterId);
+                return Map.of("status", "chapter_not_exist");
+            }
+            List<Map<String, Long>> watchedList = account.getHistoryList();
+            String key = novelId + "_" + chapterId;
+
+            long currentTime = new Date().getTime();
+
+            Optional<Map<String, Long>> existingEntry = watchedList.stream()
+                    .filter(map -> map.containsKey(key))
+                    .findFirst();
+            if (existingEntry.isPresent()) {
+                existingEntry.get().put(key, currentTime); // update the value
+            } else {
+                watchedList.add(Map.of(key, currentTime)); // add new map with the key-value
+            }
+
+            account.setHistoryList(watchedList);
+            accountRepository.save(account);
+            return Map.of("status", Pair.of("watched", key));
+        } catch (Exception e) {
+            LOGGER.error("Error adding watched chapter to account with ID: {}", accountId, e);
+            return Map.of("status", "error");
+        }
+    }
+
+    @Override
+    public Map<String, Object> like(String accountId, String novelId) {
+        LOGGER.info("Adding liked novel {} to account with ID: {}", novelId, accountId);
+        try {
+            AccountEntity account = accountRepository.findOneByAccountId(accountId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Account not found"));
+
+            boolean isNovelExist = contentGrpcClientService.isNovelExist(novelId);
+            if (!isNovelExist) {
+                LOGGER.warn("Novel {} does not exist", novelId);
+                return Map.of("status", "novel_not_exist");
+            }
+
+            List<String> likedList = account.getFavList();
+            if (likedList.contains(novelId)) {
+                LOGGER.warn("Novel {} already liked by account with ID: {}", novelId, accountId);
+                return Map.of("status", "already_liked");
+            }
+
+            likedList.add(novelId);
+            account.setFavList(likedList);
+            accountRepository.save(account);
+            return Map.of("status", Pair.of("liked", novelId));
+        } catch (Exception e) {
+            LOGGER.error("Error adding liked novel to account with ID: {}", accountId, e);
+            return Map.of("status", "error");
+        }
+    }
+
+    @Override
+    public Map<String, Object> unlike(String accountId, String novelId) {
+        LOGGER.info("Removing liked novel {} from account with ID: {}", novelId, accountId);
+        try {
+            AccountEntity account = accountRepository.findOneByAccountId(accountId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Account not found"));
+
+            boolean isNovelExist = contentGrpcClientService.isNovelExist(novelId);
+            if (!isNovelExist) {
+                LOGGER.warn("Novel {} does not exist", novelId);
+                return Map.of("status", "novel_not_exist");
+            }
+
+            List<String> likedList = account.getFavList();
+            if (!likedList.contains(novelId)) {
+                LOGGER.warn("Novel {} not liked by account with ID: {}", novelId, accountId);
+                return Map.of("status", "not_liked");
+            }
+
+            likedList.remove(novelId);
+            account.setFavList(likedList);
+            accountRepository.save(account);
+            return Map.of("status", Pair.of("unliked", novelId));
+        } catch (Exception e) {
+            LOGGER.error("Error removing liked novel from account with ID: {}", accountId, e);
+            return Map.of("status", "error");
+        }
+    }
+
+    /*
+     * Page<Map<String, Object>> watchedList(String accountId, Pageable pageable)
+     * ordered by time
+     * 
+     */
+    @Override
+    public Page<Map<String, Object>> watchedList(String accountId, Pageable pageable) {
+        LOGGER.info("Fetching watched list for account with ID: {}", accountId);
+        try {
+            AccountEntity account = accountRepository.findOneByAccountId(accountId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Account not found"));
+
+            List<Map<String, Long>> watchedList = account.getHistoryList();
+            List<Map<String, Object>> result = watchedList.stream()
+                    .map(map -> {
+                        Map<String, Object> newMap = new HashMap<>();
+                        map.forEach((key, value) -> {
+                            String[] keys = key.split("_");
+                            Pair<String, String> keyPair = Pair.of(keys[0], keys[1]);
+                            newMap.put("novelId", keyPair.getFirst());
+                            newMap.put("chapterId", keyPair.getSecond());
+                            newMap.put("time", value);
+                        });
+                        return newMap;
+                    })
+                    .collect(Collectors.toList());
+
+            // Sort the result by time
+            result.sort((o1, o2) -> Long.compare((Long) o2.get("time"), (Long) o1.get("time")));
+
+            // Paginate the result
+            int start = (int) pageable.getOffset();
+            int end = Math.min(start + pageable.getPageSize(), result.size());
+            return new PageImpl<>(result.subList(start, end), pageable, result.size());
+        } catch (Exception e) {
+            LOGGER.error("Error fetching watched list for account with ID: {}", accountId, e);
+            throw new ResourceNotFoundException("Failed to fetch watched list");
+        }
+
+    }
+
+    /*
+     * Page<Map<String, String>> likedList(String accountId, Pageable pageable)
+     */
+    @Override
+    public Page<Map<String, String>> likedList(String accountId, Pageable pageable) {
+        LOGGER.info("Fetching liked list for account with ID: {}", accountId);
+        try {
+            AccountEntity account = accountRepository.findOneByAccountId(accountId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Account not found"));
+
+            List<String> likedList = account.getFavList();
+            List<Map<String, String>> result = likedList.stream()
+                    .map(novelId -> Map.of("novelId", novelId))
+                    .collect(Collectors.toList());
+
+            // Paginate the result
+            int start = (int) pageable.getOffset();
+            int end = Math.min(start + pageable.getPageSize(), result.size());
+            return new PageImpl<>(result.subList(start, end), pageable, result.size());
+        } catch (Exception e) {
+            LOGGER.error("Error fetching liked list for account with ID: {}", accountId, e);
+            throw new ResourceNotFoundException("Failed to fetch liked list");
+        }
+    }
+
     /*
      * this function will upload image to s3 and return the url that can access
      */
     // @Override
     // public String uploadImage(MultipartFile file) {
-    //     LOGGER.info("Uploading image to S3");
-    //     try {
-    //         String originalFilename = file.getOriginalFilename();
-    //         String extension = originalFilename.substring(originalFilename.lastIndexOf(".") + 1);
+    // LOGGER.info("Uploading image to S3");
+    // try {
+    // String originalFilename = file.getOriginalFilename();
+    // String extension =
+    // originalFilename.substring(originalFilename.lastIndexOf(".") + 1);
 
-    //         String fileKey = "image/" + UUID.randomUUID() + "." + extension;
+    // String fileKey = "image/" + UUID.randomUUID() + "." + extension;
 
-    //         s3Service.uploadFile(fileKey, file.getInputStream(), file.getContentType());
+    // s3Service.uploadFile(fileKey, file.getInputStream(), file.getContentType());
 
-    //         return s3Service.getPublicUrl(fileKey);
-    //     } catch (Exception e) {
-    //         LOGGER.error("Error uploading image to S3", e);
-    //         throw new RuntimeException("Failed to upload image to S3", e);
-    //     }
+    // return s3Service.getPublicUrl(fileKey);
+    // } catch (Exception e) {
+    // LOGGER.error("Error uploading image to S3", e);
+    // throw new RuntimeException("Failed to upload image to S3", e);
+    // }
     // }
 }
