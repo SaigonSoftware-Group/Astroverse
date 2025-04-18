@@ -272,6 +272,16 @@ public class NovelController {
                                 .body(ApiResponse.created(created, request.getRequest().getRequestURI()));
         }
 
+        @GetMapping("/read")
+        public ResponseEntity<ApiResponse<Boolean>> readNovel(
+                        @Parameter(description = "Novel ID", required = true) @RequestParam String novelId,
+                        @Parameter(description = "Account ID", required = true) @RequestParam String accountId,
+                        ServletWebRequest request) {
+                log.info("GET /api/v1/novel/read?novelId={}&accountId?{}", novelId, accountId);
+                return ResponseEntity
+                                .ok(ApiResponse.success(novelService.readNovel(novelId,accountId), request.getRequest().getRequestURI()));
+        }
+
         @GetMapping("/{id}")
         public ResponseEntity<ApiResponse<NovelResponseDTO>> getNovel(
                         @Parameter(description = "Novel ID", required = true) @PathVariable String id,
