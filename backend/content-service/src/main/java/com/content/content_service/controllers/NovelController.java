@@ -2,6 +2,7 @@ package com.content.content_service.controllers;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -14,13 +15,17 @@ import org.springframework.web.context.request.ServletWebRequest;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.content.content_service.dtos.NovelDTO.NovelBaseDTO;
+import com.content.content_service.dtos.NovelDTO.NovelChapterTimeDTO;
 import com.content.content_service.dtos.NovelDTO.NovelCreateDTO;
 import com.content.content_service.dtos.NovelDTO.NovelResponseDTO;
 import com.content.content_service.responses.ApiResponse;
 import com.content.content_service.services.NovelService;
 import com.content.content_service.services.S3Service;
 
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
+import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -39,29 +44,28 @@ public class NovelController {
 
         @GetMapping("/search")
         public ResponseEntity<ApiResponse<Page<NovelResponseDTO>>> searchNovels(
-                @Parameter(description = "Search keyword", required = true)
-                @RequestParam String keyword,
-                @Parameter(description = "Pagination parameters")
-                @PageableDefault(size = 20) Pageable pageable,
-                ServletWebRequest request) {
+                        @Parameter(description = "Search keyword", required = true) @RequestParam String keyword,
+                        @Parameter(description = "Pagination parameters") @PageableDefault(size = 20) Pageable pageable,
+                        ServletWebRequest request) {
                 log.info("GET /api/v1/novel/search?keyword={}", keyword);
                 Page<NovelResponseDTO> novels = novelService.searchNovels(keyword, pageable);
                 return ResponseEntity
-                        .ok(ApiResponse.success(novels, request.getRequest().getRequestURI()));
+                                .ok(ApiResponse.success(novels, request.getRequest().getRequestURI()));
         }
 
-        @GetMapping("/genre/{genreId}")
-        public ResponseEntity<ApiResponse<Page<NovelResponseDTO>>> getNovelsByGenre(
-                @Parameter(description = "Genre Id", required = true)
-                @PathVariable String genreId,
-                @Parameter(description = "Pagination parameters")
-                @PageableDefault(size = 20) Pageable pageable,
-                ServletWebRequest request) {
-                log.info("GET /api/v1/novel/genre/{}", genreId);
-                Page<NovelResponseDTO> novels = novelService.getNovelsByGenrePaginated(genreId, pageable);
-                return ResponseEntity
-                        .ok(ApiResponse.success(novels, request.getRequest().getRequestURI()));
-        }
+        // @GetMapping("/genre/{genreId}")
+        // public ResponseEntity<ApiResponse<Page<NovelResponseDTO>>> getNovelsByGenre(
+        // @Parameter(description = "Genre Id", required = true)
+        // @PathVariable String genreId,
+        // @Parameter(description = "Pagination parameters")
+        // @PageableDefault(size = 20) Pageable pageable,
+        // ServletWebRequest request) {
+        // log.info("GET /api/v1/novel/genre/{}", genreId);
+        // Page<NovelResponseDTO> novels =
+        // novelService.getNovelsByGenrePaginated(genreId, pageable);
+        // return ResponseEntity
+        // .ok(ApiResponse.success(novels, request.getRequest().getRequestURI()));
+        // }
 
 
         // User endpoints
@@ -71,6 +75,17 @@ public class NovelController {
                         ServletWebRequest request) {
                 log.info("GET /api/v1/novel/paginated");
                 Page<NovelResponseDTO> novels = novelService.getNovelsPaginated(pageable);
+                return ResponseEntity
+                                .ok(ApiResponse.success(novels, request.getRequest().getRequestURI()));
+        }
+
+        @GetMapping("/genre/{genreName}")
+        public ResponseEntity<ApiResponse<Page<NovelResponseDTO>>> getNovelsByGenre(
+                        @Parameter(description = "Genre name", required = true) @PathVariable String genreName,
+                        @Parameter(description = "Pagination parameters") @PageableDefault(size = 20) Pageable pageable,
+                        ServletWebRequest request) {
+                log.info("GET /api/v1/novel/genre/{}", genreName);
+                Page<NovelResponseDTO> novels = novelService.getNovelsByGenrePaginated(genreName, pageable);
                 return ResponseEntity
                                 .ok(ApiResponse.success(novels, request.getRequest().getRequestURI()));
         }
@@ -136,107 +151,97 @@ public class NovelController {
                                 .ok(ApiResponse.success(novels, request.getRequest().getRequestURI()));
         }
 
-    @GetMapping("/top/likeList")
-    public ResponseEntity<ApiResponse<Page<NovelResponseDTO>>> getPaginatedTopNovelsByLikes(
-            @Parameter(description = "Pagination parameters")
-            @PageableDefault(size = 20) Pageable pageable,
-            ServletWebRequest request) {
-        log.info("GET /api/v1/novel/top/likeList");
-        Page<NovelResponseDTO> novels = novelService.getNovelsPaginatedByLikes(pageable);
-        return ResponseEntity
-                .ok(ApiResponse.success(novels, request.getRequest().getRequestURI()));
-    }
+        @GetMapping("/top/likeList")
+        public ResponseEntity<ApiResponse<Page<NovelResponseDTO>>> getPaginatedTopNovelsByLikes(
+                        @Parameter(description = "Pagination parameters") @PageableDefault(size = 20) Pageable pageable,
+                        ServletWebRequest request) {
+                log.info("GET /api/v1/novel/top/likeList");
+                Page<NovelResponseDTO> novels = novelService.getNovelsPaginatedByLikes(pageable);
+                return ResponseEntity
+                                .ok(ApiResponse.success(novels, request.getRequest().getRequestURI()));
+        }
 
-    @GetMapping("/top/likes")
-    public ResponseEntity<ApiResponse<List<NovelResponseDTO>>> getTopNovelsByLikes(
-            @Parameter(description = "Maximum number of results", required = false)
-            @RequestParam(defaultValue = "10") int limit,
-            ServletWebRequest request) {
-        log.info("GET /api/v1/novel/top/likes?limit={}", limit);
-        List<NovelResponseDTO> novels = novelService.getTopNovelsByLikes(limit);
-        return ResponseEntity
-                .ok(ApiResponse.success(novels, request.getRequest().getRequestURI()));
-    }
+        @GetMapping("/top/likes")
+        public ResponseEntity<ApiResponse<List<NovelResponseDTO>>> getTopNovelsByLikes(
+                        @Parameter(description = "Maximum number of results", required = false) @RequestParam(defaultValue = "10") int limit,
+                        ServletWebRequest request) {
+                log.info("GET /api/v1/novel/top/likes?limit={}", limit);
+                List<NovelResponseDTO> novels = novelService.getTopNovelsByLikes(limit);
+                return ResponseEntity
+                                .ok(ApiResponse.success(novels, request.getRequest().getRequestURI()));
+        }
 
+        @GetMapping("/top/viewList")
+        public ResponseEntity<ApiResponse<Page<NovelResponseDTO>>> getPaginatedTopNovelsByViews(
+                        @Parameter(description = "Pagination parameters") @PageableDefault(size = 20) Pageable pageable,
+                        ServletWebRequest request) {
+                log.info("GET /api/v1/novel/top/viewList");
+                Page<NovelResponseDTO> novels = novelService.getNovelsPaginatedByViews(pageable);
+                return ResponseEntity
+                                .ok(ApiResponse.success(novels, request.getRequest().getRequestURI()));
+        }
 
-    @GetMapping("/top/viewList")
-    public ResponseEntity<ApiResponse<Page<NovelResponseDTO>>> getPaginatedTopNovelsByViews(
-            @Parameter(description = "Pagination parameters")
-            @PageableDefault(size = 20) Pageable pageable,
-            ServletWebRequest request) {
-        log.info("GET /api/v1/novel/top/viewList");
-        Page<NovelResponseDTO> novels = novelService.getNovelsPaginatedByViews(pageable);
-        return ResponseEntity
-                .ok(ApiResponse.success(novels, request.getRequest().getRequestURI()));
-    }
+        @GetMapping("/top/views")
+        public ResponseEntity<ApiResponse<List<NovelResponseDTO>>> getTopNovelsByViews(
+                        @Parameter(description = "Maximum number of results", required = false) @RequestParam(defaultValue = "10") int limit,
+                        ServletWebRequest request) {
+                log.info("GET /api/v1/novel/top/views?limit={}", limit);
+                List<NovelResponseDTO> novels = novelService.getTopNovelsByViews(limit);
+                return ResponseEntity
+                                .ok(ApiResponse.success(novels, request.getRequest().getRequestURI()));
+        }
 
-    @GetMapping("/top/views")
-    public ResponseEntity<ApiResponse<List<NovelResponseDTO>>> getTopNovelsByViews(
-            @Parameter(description = "Maximum number of results", required = false)
-            @RequestParam(defaultValue = "10") int limit,
-            ServletWebRequest request) {
-        log.info("GET /api/v1/novel/top/views?limit={}", limit);
-        List<NovelResponseDTO> novels = novelService.getTopNovelsByViews(limit);
-        return ResponseEntity
-                .ok(ApiResponse.success(novels, request.getRequest().getRequestURI()));
-    }
+        @GetMapping("/top/upvoteList")
+        public ResponseEntity<ApiResponse<Page<NovelResponseDTO>>> getPaginatedTopNovelsByUpVotes(
+                        @Parameter(description = "Pagination parameters") @PageableDefault(size = 20) Pageable pageable,
+                        ServletWebRequest request) {
+                log.info("GET /api/v1/novel/top/upvoteList");
+                Page<NovelResponseDTO> novels = novelService.getNovelsPaginatedByUpVotes(pageable);
+                return ResponseEntity
+                                .ok(ApiResponse.success(novels, request.getRequest().getRequestURI()));
+        }
 
-    @GetMapping("/top/upvoteList")
-    public ResponseEntity<ApiResponse<Page<NovelResponseDTO>>> getPaginatedTopNovelsByUpVotes(
-            @Parameter(description = "Pagination parameters")
-            @PageableDefault(size = 20) Pageable pageable,
-            ServletWebRequest request) {
-        log.info("GET /api/v1/novel/top/upvoteList");
-        Page<NovelResponseDTO> novels = novelService.getNovelsPaginatedByUpVotes(pageable);
-        return ResponseEntity
-                .ok(ApiResponse.success(novels, request.getRequest().getRequestURI()));
-    }
+        @GetMapping("/top/upvotes")
+        public ResponseEntity<ApiResponse<List<NovelResponseDTO>>> getTopNovelsByUpvotes(
+                        @Parameter(description = "Maximum number of results", required = false) @RequestParam(defaultValue = "10") int limit,
+                        ServletWebRequest request) {
+                log.info("GET /api/v1/novel/top/upvotes?limit={}", limit);
+                List<NovelResponseDTO> novels = novelService.getTopNovelsByUpvotes(limit);
+                return ResponseEntity
+                                .ok(ApiResponse.success(novels, request.getRequest().getRequestURI()));
+        }
 
-    @GetMapping("/top/upvotes")
-    public ResponseEntity<ApiResponse<List<NovelResponseDTO>>> getTopNovelsByUpvotes(
-            @Parameter(description = "Maximum number of results", required = false)
-            @RequestParam(defaultValue = "10") int limit,
-            ServletWebRequest request) {
-        log.info("GET /api/v1/novel/top/upvotes?limit={}", limit);
-        List<NovelResponseDTO> novels = novelService.getTopNovelsByUpvotes(limit);
-        return ResponseEntity
-                .ok(ApiResponse.success(novels, request.getRequest().getRequestURI()));
-    }
+        @GetMapping("/top/followList")
+        public ResponseEntity<ApiResponse<Page<NovelResponseDTO>>> getPaginatedTopNovelsByFollows(
+                        @Parameter(description = "Pagination parameters") @PageableDefault(size = 20) Pageable pageable,
+                        ServletWebRequest request) {
+                log.info("GET /api/v1/novel/top/upvoteList");
+                Page<NovelResponseDTO> novels = novelService.getNovelsPaginatedByUpVotes(pageable);
+                return ResponseEntity
+                                .ok(ApiResponse.success(novels, request.getRequest().getRequestURI()));
+        }
 
-    @GetMapping("/top/followList")
-    public ResponseEntity<ApiResponse<Page<NovelResponseDTO>>> getPaginatedTopNovelsByFollows(
-            @Parameter(description = "Pagination parameters")
-            @PageableDefault(size = 20) Pageable pageable,
-            ServletWebRequest request) {
-        log.info("GET /api/v1/novel/top/upvoteList");
-        Page<NovelResponseDTO> novels = novelService.getNovelsPaginatedByUpVotes(pageable);
-        return ResponseEntity
-                .ok(ApiResponse.success(novels, request.getRequest().getRequestURI()));
-    }
+        @GetMapping("/top/follows")
+        public ResponseEntity<ApiResponse<List<NovelResponseDTO>>> getTopNovelsByFollow(
+                        @Parameter(description = "Maximum number of results", required = false) @RequestParam(defaultValue = "10") int limit,
+                        ServletWebRequest request) {
+                log.info("GET /api/v1/novel/top/follows?limit={}", limit);
+                List<NovelResponseDTO> novels = novelService.getTopNovelsByFollows(limit);
+                return ResponseEntity
+                                .ok(ApiResponse.success(novels, request.getRequest().getRequestURI()));
+        }
 
-    @GetMapping("/top/follows")
-    public ResponseEntity<ApiResponse<List<NovelResponseDTO>>> getTopNovelsByFollow(
-            @Parameter(description = "Maximum number of results", required = false)
-            @RequestParam(defaultValue = "10") int limit,
-            ServletWebRequest request) {
-        log.info("GET /api/v1/novel/top/follows?limit={}", limit);
-        List<NovelResponseDTO> novels = novelService.getTopNovelsByFollows(limit);
-        return ResponseEntity
-                .ok(ApiResponse.success(novels, request.getRequest().getRequestURI()));
-    }
-
-
-    // User interaction
-//     @PatchMapping("/{id}/view")
-//     public ResponseEntity<ApiResponse<NovelResponseDTO>> incrementViewCount(
-//             @Parameter(description = "Novel ID", required = true)
-//             @PathVariable String id,
-//             ServletWebRequest request) {
-//         log.info("PATCH /api/v1/novel/{}/view", id);
-//         NovelResponseDTO novel = novelService.incrementViewCount(id);
-//         return ResponseEntity
-//                 .ok(ApiResponse.success(novel, request.getRequest().getRequestURI()));
-//     }
+        // User interaction
+        // @PatchMapping("/{id}/view")
+        // public ResponseEntity<ApiResponse<NovelResponseDTO>> incrementViewCount(
+        // @Parameter(description = "Novel ID", required = true)
+        // @PathVariable String id,
+        // ServletWebRequest request) {
+        // log.info("PATCH /api/v1/novel/{}/view", id);
+        // NovelResponseDTO novel = novelService.incrementViewCount(id);
+        // return ResponseEntity
+        // .ok(ApiResponse.success(novel, request.getRequest().getRequestURI()));
+        // }
 
 
         // User interaction
@@ -324,5 +329,38 @@ public class NovelController {
                 return ResponseEntity
                                 .status(HttpStatus.NO_CONTENT)
                                 .body(ApiResponse.<Void>success(null, request.getRequest().getRequestURI()));
+        }
+
+        @Operation(summary = "Get multiple novel details by their IDs", description = "Retrieves a list of novels based on the provided list of novel IDs.")
+        @PostMapping("/by-ids")
+        public ResponseEntity<ApiResponse<List<NovelResponseDTO>>> getNovelsByIds(
+                        @Parameter(description = "List of objects containing novel IDs to fetch", required = true, content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, array = @ArraySchema(schema = @Schema(implementation = NovelChapterTimeDTO.class)))) @Valid @RequestBody List<NovelChapterTimeDTO> requestBody,
+                        ServletWebRequest request) {
+
+                log.info("POST /api/v1/novel/by-ids received request for {} novel IDs", requestBody.size());
+
+                // Extract only the novel IDs from the request body
+                List<String> novelIds = requestBody.stream()
+                                .map(NovelChapterTimeDTO::getNovelId)
+                                .filter(id -> id != null && !id.trim().isEmpty()) // Basic filtering
+                                .distinct() // Ensure uniqueness
+                                .collect(Collectors.toList());
+
+                if (novelIds.isEmpty()) {
+                        log.warn("POST /api/v1/novel/by-ids - No valid novel IDs provided in the request body.");
+                        // Return empty list or bad request depending on requirements
+                        return ResponseEntity.ok(ApiResponse.success(List.of(), request.getRequest().getRequestURI()));
+                }
+
+                List<NovelResponseDTO> novels = novelService.getNovelsByIds(novelIds);
+
+                // Optional: If you want to enrich the results with Genre/Tag names here
+                // List<NovelResponseDTO> enrichedNovels =
+                // novelService.enrichNovelListWithGenreAndTagNames(novels);
+                // return ResponseEntity.ok(ApiResponse.success(enrichedNovels,
+                // request.getRequest().getRequestURI()));
+
+                // Return the results directly from the service call
+                return ResponseEntity.ok(ApiResponse.success(novels, request.getRequest().getRequestURI()));
         }
 }
