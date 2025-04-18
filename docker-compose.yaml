@@ -48,6 +48,9 @@ services:
       tsv:
         condition: service_healthy
         restart: true
+      # tsv:
+      #   condition: service_healthy
+      #   restart: true
   cs:
     build:
       context: ./
@@ -158,9 +161,6 @@ services:
       sr:
         condition: service_healthy
         restart: true
-      # s3:
-      #   condition: service_healthy
-      #   restart: true
     ports:
       - 8083:8083
   rsv:
@@ -259,14 +259,6 @@ services:
       gw:
         condition: service_healthy
         restart: true
-    # deploy:
-    #   resources:
-    #     limits:
-    #       cpus: '0.25'
-    #       memory: 512M
-    #     reservations:
-    #       cpus: '0.25'
-    #       memory: 512M
   fe:
     build:
       context: ./
@@ -325,6 +317,7 @@ services:
       start_period: 30s
   redis:
     image: redis:alpine
+    container_name: redis
     ports:
       - "6379:6379"
     volumes:
