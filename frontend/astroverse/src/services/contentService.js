@@ -255,5 +255,16 @@ export const deleteGenreById = async (id) => {
     throw error;
   }
 };
+export const getNovelsByNovelIds = async (novelIdPayload) => {
+  try {
+      console.log("Sending payload to /novel/by-ids:", novelIdPayload); // Log the payload being sent
+      const response = await axios.post(`/novel/by-ids`, novelIdPayload);
+      console.log("Response from /novel/by-ids:", response.data); // Log the raw response
+      return response.data; // The backend returns the full ApiResponse structure
+  } catch (error) {
+      console.error("Error getting novels by IDs:", error.response?.data || error.message);
+      throw error.response?.data || { message: 'Error getting novels by IDs. Please try again.' };
+  }
+};
 
 

@@ -1,5 +1,6 @@
 package com.content.content_service.services;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
@@ -20,6 +21,7 @@ import com.content.content_service.dtos.RecommendationDTO;
 import com.content.content_service.dtos.NovelDTO.NovelBaseDTO;
 import com.content.content_service.dtos.NovelDTO.NovelCreateDTO;
 import com.content.content_service.dtos.NovelDTO.NovelResponseDTO;
+import com.content.content_service.dtos.NovelDTO.NovelChapterTimeDTO;
 import com.content.content_service.exceptions.DuplicateResourceException;
 import com.content.content_service.models.GenreEntity;
 import com.content.content_service.models.NovelEntity;
@@ -120,7 +122,34 @@ public class NovelService {
         .orElseThrow(() -> new ResourceNotFoundException("Novel", "id", id));
     return convertToResponseDTO(novel);
   }
+  public List<NovelResponseDTO> getNovelsByIds(List<String> novelIds) {
+      if (novelIds == null || novelIds.isEmpty()) {
+          log.info("Received empty or null list of novel IDs.");
+          return new ArrayList<>(); // Return empty list
+      }
 
+      // Remove potential duplicates and nulls/blanks just in case
+      List<String> distinctValidIds = novelIds.stream()
+                                              .filter(id -> id != null && !id.trim().isEmpty())
+                                              .distinct()
+                                              .collect(Collectors.toList());
+
+      if (distinctValidIds.isEmpty()) {
+          log.info("No valid novel IDs provided after filtering.");
+          return new ArrayList<>();
+      }
+
+
+      log.info("Fetching novels for IDs: {}", distinctValidIds);
+      List<NovelEntity> novels = novelRepository.findByNovelIdIn(distinctValidIds);
+
+      // Optional: Enrich with Genre/Tag Names if needed, like in getNovelsByGenrePaginated
+      // List<NovelResponseDTO> dtos = convertToResponseDTOList(novels);
+      // return enrichNovelListWithGenreAndTagNames(dtos);
+
+      // If enrichment is not needed here, just convert
+      return convertToResponseDTOList(novels);
+  }
   // Search and discovery
   public List<NovelResponseDTO> getAllNovels() {
     return convertToResponseDTOList(novelRepository.findAll());
