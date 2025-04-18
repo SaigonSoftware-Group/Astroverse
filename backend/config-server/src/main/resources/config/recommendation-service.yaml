@@ -11,7 +11,7 @@ info:
 spring:
   data:
     mongodb:
-      uri: mongodb://root:12345@db:27017/
+      uri: mongodb://root:astroverse%40bku@52.74.170.186:27017/
       authentication-database: admin
   threads:
     virtual:

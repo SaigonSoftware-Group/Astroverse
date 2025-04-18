@@ -118,13 +118,14 @@ public class ChapterController {
                         .ok(ApiResponse.success(chapter, request.getRequest().getRequestURI()));
         }
 
-    @PatchMapping("/{id}/view")
+    @PatchMapping("/{accountId}/view")
     public ResponseEntity<ApiResponse<ChapterResponseDTO>> incrementViewCount(
-            @Parameter(description = "Chapter ID", required = true)
-            @PathVariable String id,
+            @Parameter(description = "Account ID", required = true) @PathVariable(name = "accountId", required = true) String accountId,
+            @Parameter(description = "Novel ID", required = true) @RequestParam(name = "novelId", required = true) String novelId,
+            @Parameter(description = "Chapter ID", required = true) @RequestParam(name = "chapterId", required = true) String chapterId,
             ServletWebRequest request) {
-        log.info("PATCH /api/v1/chapter/{}/view", id);
-        ChapterResponseDTO chapter = chapterService.incrementViewCount(id);
+        log.info("PATCH /api/v1/chapter/{}/view?novelId={}&chapterId={}", accountId, novelId, chapterId);
+                ChapterResponseDTO chapter = chapterService.incrementViewCount(accountId, novelId, chapterId);
         return ResponseEntity
                 .ok(ApiResponse.success(chapter, request.getRequest().getRequestURI()));
     }
