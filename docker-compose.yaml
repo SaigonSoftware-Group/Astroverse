@@ -169,9 +169,9 @@ services:
       sr:
         condition: service_healthy
         restart: true
-      s3:
-        condition: service_healthy
-        restart: true
+      # s3:
+      #   condition: service_healthy
+      #   restart: true
     ports:
       - 8081:8081
     # deploy:
@@ -237,9 +237,9 @@ services:
       sr:
         condition: service_healthy
         restart: true
-      s3:
-        condition: service_healthy
-        restart: true
+      # s3:
+      #   condition: service_healthy
+      #   restart: true
     ports:
       - 8083:8083
     # deploy:
@@ -457,34 +457,34 @@ services:
     #     reservations:
     #       cpus: '0.25'
     #       memory: 512M
-  s3:
-    image: gresau/localstack-persist
-    container_name: s3
-    restart: always
-    networks:
-      - astro-network
-    ports:
-      - "4566:4566" # LocalStack edge endpoint
-      # - "4510-4559:4510-4559"  # Dynamic port range for services
-    environment:
-      - DEBUG=1
-      - SERVICES=s3
-      - AWS_DEFAULT_REGION=ap-southeast-1
-      - AWS_ACCESS_KEY_ID=test
-      - AWS_SECRET_ACCESS_KEY=test
-      - PERSIST_DEFAULT=0
-      - PERSIST_S3=1
-    volumes:
-      - ./docker/${ENVIRONMENT}/${PROJECT_NAME}_s3/data:/persisted-data
-      - ./docker/${ENVIRONMENT}/${PROJECT_NAME}_s3/data:/var/lib/localstack
-      - ./docker/${ENVIRONMENT}/${PROJECT_NAME}_s3/init.d:/etc/localstack/init/ready.d
-      - /var/run/docker.sock:/var/run/docker.sockcreate_s3_bucket.sh"
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:4566/_localstack/health"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-      start_period: 10s
+  # s3:
+  #   image: gresau/localstack-persist
+  #   container_name: s3
+  #   restart: always
+  #   networks:
+  #     - astro-network
+  #   ports:
+  #     - "4566:4566" # LocalStack edge endpoint
+  #     # - "4510-4559:4510-4559"  # Dynamic port range for services
+  #   environment:
+  #     - DEBUG=1
+  #     - SERVICES=s3
+  #     - AWS_DEFAULT_REGION=ap-southeast-1
+  #     - AWS_ACCESS_KEY_ID=test
+  #     - AWS_SECRET_ACCESS_KEY=test
+  #     - PERSIST_DEFAULT=0
+  #     - PERSIST_S3=1
+  #   volumes:
+  #     - ./docker/${ENVIRONMENT}/${PROJECT_NAME}_s3/data:/persisted-data
+  #     - ./docker/${ENVIRONMENT}/${PROJECT_NAME}_s3/data:/var/lib/localstack
+  #     - ./docker/${ENVIRONMENT}/${PROJECT_NAME}_s3/init.d:/etc/localstack/init/ready.d
+  #     - /var/run/docker.sock:/var/run/docker.sockcreate_s3_bucket.sh"
+  #   healthcheck:
+  #     test: ["CMD", "curl", "-f", "http://localhost:4566/_localstack/health"]
+  #     interval: 5s
+  #     timeout: 5s
+  #     retries: 10
+  #     start_period: 10s
     # deploy:
     #   resources:
     #     limits:
