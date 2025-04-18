@@ -5,8 +5,6 @@ networks:
     driver: bridge
 
 volumes:
-  # mongodb_data:
-  #   driver: local
   kafka_data:
     driver: local
   zookeeper_data:
@@ -17,36 +15,6 @@ volumes:
     driver: local
 
 services:
-  # db:
-  #   build:
-  #     context: ./
-  #     dockerfile: ./docker/${ENVIRONMENT}/${PROJECT_NAME}_database/${DOCKERFILE}
-  #   image: ${PROJECT_NAME}-db
-  #   container_name: db
-  #   restart: always
-  #   networks:
-  #     - astro-network
-  #   healthcheck:
-  #     test: echo 'db.runCommand("ping").ok' | mongosh "mongodb://root:12345@localhost:27017/admin" --quiet
-  #     interval: 5s
-  #     timeout: 10s
-  #     retries: 10
-  #     start_period: 10s
-  #   env_file:
-  #     - ./docker/${ENVIRONMENT}/${PROJECT_NAME}_database/.env
-  #   ports:
-  #     - 27017:27017
-  #   volumes:
-  #     - mongodb_data:/data/db
-  #     - ./docker/${ENVIRONMENT}/${PROJECT_NAME}_database/init/initdb.js:/docker-entrypoint-initdb.d/initdb.js
-  #   deploy:
-  #     resources:
-  #       limits:
-  #         cpus: '0.25'
-  #         memory: 512M
-  #       reservations:
-  #         cpus: '0.25'
-  #         memory: 512M
   gw:
     build:
       context: ./
@@ -80,14 +48,6 @@ services:
       tsv:
         condition: service_healthy
         restart: true
-    # deploy:
-    #   resources:
-    #     limits:
-    #       cpus: '0.25'
-    #       memory: 512M
-    #     reservations:
-    #       cpus: '0.25'
-    #       memory: 512M
   cs:
     build:
       context: ./
@@ -103,18 +63,6 @@ services:
       start_period: 10s
     networks:
       - astro-network
-    # depends_on:
-    #   db:
-    #     condition: service_healthy
-    #     restart: true
-    # deploy:
-    #   resources:
-    #     limits:
-    #       cpus: '0.25'
-    #       memory: 512M
-    #     reservations:
-    #       cpus: '0.25'
-    #       memory: 512M
   sr:
     build:
       context: ./
@@ -136,14 +84,6 @@ services:
       cs:
         condition: service_healthy
         restart: true
-    # deploy:
-    #   resources:
-    #     limits:
-    #       cpus: '0.25'
-    #       memory: 512M
-    #     reservations:
-    #       cpus: '0.25'
-    #       memory: 512M
   asv:
     build:
       context: ./
@@ -169,19 +109,8 @@ services:
       sr:
         condition: service_healthy
         restart: true
-      # s3:
-      #   condition: service_healthy
-      #   restart: true
     ports:
       - 8081:8081
-    # deploy:
-    #   resources:
-    #     limits:
-    #       cpus: '0.25'
-    #       memory: 512M
-    #     reservations:
-    #       cpus: '0.25'
-    #       memory: 512M
   bsv:
     build:
       context: ./
@@ -201,14 +130,6 @@ services:
       sr:
         condition: service_healthy
         restart: true
-    # deploy:
-    #   resources:
-    #     limits:
-    #       cpus: '0.25'
-    #       memory: 512M
-    #     reservations:
-    #       cpus: '0.25'
-    #       memory: 512M
   ctsv:
     build:
       context: ./
@@ -242,14 +163,6 @@ services:
       #   restart: true
     ports:
       - 8083:8083
-    # deploy:
-    #   resources:
-    #     limits:
-    #       cpus: '0.25'
-    #       memory: 512M
-    #     reservations:
-    #       cpus: '0.25'
-    #       memory: 512M
   rsv:
     build:
       context: ./
@@ -284,14 +197,14 @@ services:
       timeout: 10s
       retries: 10
       start_period: 10s
-    # deploy:
-    #   resources:
-    #     limits:
-    #       cpus: '0.25'
-    #       memory: 512M
-    #     reservations:
-    #       cpus: '0.25'
-    #       memory: 512M
+    deploy:
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 256M
+        reservations:
+          cpus: '0.25'
+          memory: 256M
   tsv:
     build:
       context: ./
@@ -328,14 +241,6 @@ services:
     volumes:
       - /etc/localtime:/etc/localtime:ro
       - /etc/timezone:/etc/timezone:ro
-    # deploy:
-    #   resources:
-    #     limits:
-    #       cpus: '0.25'
-    #       memory: 512M
-    #     reservations:
-    #       cpus: '0.25'
-    #       memory: 512M
   px:
     build:
       context: ./
@@ -392,14 +297,6 @@ services:
       timeout: 10s
       retries: 3
       start_period: 10s
-    # deploy:
-    #   resources:
-    #     limits:
-    #       cpus: '0.25'
-    #       memory: 512M
-    #     reservations:
-    #       cpus: '0.25'
-    #       memory: 512M
   kafka:
     image: wurstmeister/kafka
     container_name: kafka
@@ -426,14 +323,6 @@ services:
       timeout: 10s
       retries: 3
       start_period: 30s
-    # deploy:
-    #   resources:
-    #     limits:
-    #       cpus: '0.25'
-    #       memory: 512M
-    #     reservations:
-    #       cpus: '0.25'
-    #       memory: 512M
   redis:
     image: redis:alpine
     ports:
@@ -449,68 +338,3 @@ services:
       start_period: 10s
     networks:
       - astro-network
-    # deploy:
-    #   resources:
-    #     limits:
-    #       cpus: '0.25'
-    #       memory: 512M
-    #     reservations:
-    #       cpus: '0.25'
-    #       memory: 512M
-  # s3:
-  #   image: gresau/localstack-persist
-  #   container_name: s3
-  #   restart: always
-  #   networks:
-  #     - astro-network
-  #   ports:
-  #     - "4566:4566" # LocalStack edge endpoint
-  #     # - "4510-4559:4510-4559"  # Dynamic port range for services
-  #   environment:
-  #     - DEBUG=1
-  #     - SERVICES=s3
-  #     - AWS_DEFAULT_REGION=ap-southeast-1
-  #     - AWS_ACCESS_KEY_ID=test
-  #     - AWS_SECRET_ACCESS_KEY=test
-  #     - PERSIST_DEFAULT=0
-  #     - PERSIST_S3=1
-  #   volumes:
-  #     - ./docker/${ENVIRONMENT}/${PROJECT_NAME}_s3/data:/persisted-data
-  #     - ./docker/${ENVIRONMENT}/${PROJECT_NAME}_s3/data:/var/lib/localstack
-  #     - ./docker/${ENVIRONMENT}/${PROJECT_NAME}_s3/init.d:/etc/localstack/init/ready.d
-  #     - /var/run/docker.sock:/var/run/docker.sockcreate_s3_bucket.sh"
-  #   healthcheck:
-  #     test: ["CMD", "curl", "-f", "http://localhost:4566/_localstack/health"]
-  #     interval: 5s
-  #     timeout: 5s
-  #     retries: 10
-  #     start_period: 10s
-    # deploy:
-    #   resources:
-    #     limits:
-    #       cpus: '0.5'
-    #       memory: 1G
-    #     reservations:
-    #       cpus: '0.25'
-    #       memory: 512M
-  # geth:
-  #   image: ethereum/client-go:stable
-  #   container_name: geth
-  #   volumes:
-  #     - geth-data:/root/.ethereum
-  #     - ./docker/${ENVIRONMENT}/${PROJECT_NAME}_geth/config/genesis.json:/genesis.json
-  #     - ./docker/${ENVIRONMENT}/${PROJECT_NAME}_geth/scripts:/scripts:x
-  #   # command: ["--config", "/genesis.json"]
-  #   ports:
-  #     - "8545:8545"
-  #     - "30303:30303"
-  #   networks:
-  #     - astro-network
-  #   deploy:
-  #     resources:
-  #       limits:
-  #         cpus: "0.5"
-  #         memory: 1G
-  #       reservations:
-  #         cpus: "0.25"
-  #         memory: 512M
