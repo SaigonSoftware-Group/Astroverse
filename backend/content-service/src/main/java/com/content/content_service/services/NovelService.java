@@ -122,39 +122,6 @@ public class NovelService {
     return convertToResponseDTO(novel);
   }
 
-  /*
-   * This method is called when user stay in page for at least 30s
-   * If the invocation gap btw 2 times of this method with the same accountId and
-   * novelId
-   * in less than 1 min, it will not be counted
-   * Use redis with ttl=60s to store the last invocation accountId and novelId
-   */
-  public boolean readNovel(String novelId, String accountId) {
-    if (novelId == null || novelId.trim().isEmpty()) {
-      throw new ValidationException("Novel ID cannot be empty");
-    }
-    if (accountId == null || accountId.trim().isEmpty()) {
-      throw new ValidationException("Account ID cannot be empty");
-    }
-
-    boolean isLegal = redisService.recordAccountReadNovel(accountId, novelId);
-
-    if (!isLegal) {
-      log.info("Novel {} has been read by account {} in less than 1 min", novelId, accountId);
-      return false;
-    }
-
-    // Check if the novel exists
-    NovelEntity novel = novelRepository.findOneByNovelId(novelId)
-        .orElseThrow(() -> new ResourceNotFoundException("Novel", "id", novelId));
-
-    // Increment the read count
-    novel.setTotalViews(novel.getTotalViews() + 1);
-    log.info("Incrementing read count for novel: {}", novelId);
-    return true;
-
-  }
-
   // Search and discovery
   public List<NovelResponseDTO> getAllNovels() {
     return convertToResponseDTOList(novelRepository.findAll());

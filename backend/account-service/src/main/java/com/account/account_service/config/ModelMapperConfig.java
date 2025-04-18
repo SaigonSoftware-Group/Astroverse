@@ -5,6 +5,10 @@ import org.modelmapper.ModelMapper;
 import org.modelmapper.convention.MatchingStrategies;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.convert.ConversionService;
+import org.springframework.core.convert.support.DefaultConversionService;
+import org.springframework.core.convert.support.GenericConversionService;
+import org.springframework.data.util.Pair;
 
 import com.account.account_service.dtos.request.AccountFullCreateReqDTO;
 import com.account.account_service.dtos.request.AccountFullUpdateReqDTO;
@@ -14,6 +18,17 @@ import com.account.account_service.models.dependence.BasicInfoEntity;
 
 @Configuration
 public class ModelMapperConfig {
+
+        // @Bean
+        // public ConversionService conversionService() {
+        //         GenericConversionService service = new DefaultConversionService();
+        //         service.addConverter(Long.class, Pair.class, source -> {
+        //                 // Implement your conversion logic here
+        //                 // For example, if you need to convert a Long to a Pair<String, Integer>:
+        //                 return Pair.of(source.toString(), source.intValue());
+        //         });
+        //         return service;
+        // }
 
         @Bean
         public ModelMapper modelMapper() {

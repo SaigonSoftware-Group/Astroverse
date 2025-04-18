@@ -1,18 +1,21 @@
 package com.content.content_service.services;
 
+import java.time.Duration;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
 @Service
 public class RedisService {
     @Autowired
-    private RedisTemplate<String, Object> redisTemplate;
+    private StringRedisTemplate redisTemplate;
 
-    private static final int REDIS_SPAM_GAP = 60;
+    private static final Duration REDIS_SPAM_GAP = Duration.ofSeconds(60);
 
-    public boolean recordAccountReadNovel(String accountId, String novelId) {
-        String key = "novel:read:" + accountId + ":" + novelId;
+    public boolean recordAccountReadChapter(String accountId, String novelId, String chapterId) {
+        String key = "novel:read:" + accountId + ":" + novelId + ":" + chapterId;
 
         // Check if the account has already read the novel
 
@@ -21,7 +24,7 @@ public class RedisService {
         }
 
         // Record the read event with a TTL of REDIS_SPAM_GAP seconds
-        redisTemplate.opsForValue().set(key, true, REDIS_SPAM_GAP);
+        redisTemplate.opsForValue().set(key, "1", REDIS_SPAM_GAP);
         return true;
     }
 
