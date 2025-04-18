@@ -77,9 +77,9 @@ services:
       # rsv:
       #   condition: service_healthy
       #   restart: true
-      tsv:
-        condition: service_healthy
-        restart: true
+      # tsv:
+      #   condition: service_healthy
+      #   restart: true
     # deploy:
     #   resources:
     #     limits:
@@ -107,14 +107,6 @@ services:
     #   db:
     #     condition: service_healthy
     #     restart: true
-    # deploy:
-    #   resources:
-    #     limits:
-    #       cpus: '0.25'
-    #       memory: 512M
-    #     reservations:
-    #       cpus: '0.25'
-    #       memory: 512M
   sr:
     build:
       context: ./
@@ -136,14 +128,6 @@ services:
       cs:
         condition: service_healthy
         restart: true
-    # deploy:
-    #   resources:
-    #     limits:
-    #       cpus: '0.25'
-    #       memory: 512M
-    #     reservations:
-    #       cpus: '0.25'
-    #       memory: 512M
   asv:
     build:
       context: ./
@@ -174,14 +158,6 @@ services:
       #   restart: true
     ports:
       - 8081:8081
-    # deploy:
-    #   resources:
-    #     limits:
-    #       cpus: '0.25'
-    #       memory: 512M
-    #     reservations:
-    #       cpus: '0.25'
-    #       memory: 512M
   bsv:
     build:
       context: ./
@@ -201,14 +177,14 @@ services:
       sr:
         condition: service_healthy
         restart: true
-    # deploy:
-    #   resources:
-    #     limits:
-    #       cpus: '0.25'
-    #       memory: 512M
-    #     reservations:
-    #       cpus: '0.25'
-    #       memory: 512M
+    deploy:
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 256M
+        reservations:
+          cpus: '0.25'
+          memory: 256M
   ctsv:
     build:
       context: ./
@@ -242,14 +218,6 @@ services:
       #   restart: true
     ports:
       - 8083:8083
-    # deploy:
-    #   resources:
-    #     limits:
-    #       cpus: '0.25'
-    #       memory: 512M
-    #     reservations:
-    #       cpus: '0.25'
-    #       memory: 512M
   rsv:
     build:
       context: ./
@@ -284,14 +252,14 @@ services:
       timeout: 10s
       retries: 10
       start_period: 10s
-    # deploy:
-    #   resources:
-    #     limits:
-    #       cpus: '0.25'
-    #       memory: 512M
-    #     reservations:
-    #       cpus: '0.25'
-    #       memory: 512M
+    deploy:
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 256M
+        reservations:
+          cpus: '0.25'
+          memory: 256M
   tsv:
     build:
       context: ./
@@ -328,14 +296,6 @@ services:
     volumes:
       - /etc/localtime:/etc/localtime:ro
       - /etc/timezone:/etc/timezone:ro
-    # deploy:
-    #   resources:
-    #     limits:
-    #       cpus: '0.25'
-    #       memory: 512M
-    #     reservations:
-    #       cpus: '0.25'
-    #       memory: 512M
   px:
     build:
       context: ./
@@ -436,6 +396,7 @@ services:
     #       memory: 512M
   redis:
     image: redis:alpine
+    container_name: redis
     ports:
       - "6379:6379"
     volumes:
@@ -493,24 +454,24 @@ services:
     #     reservations:
     #       cpus: '0.25'
     #       memory: 512M
-  # geth:
-  #   image: ethereum/client-go:stable
-  #   container_name: geth
-  #   volumes:
-  #     - geth-data:/root/.ethereum
-  #     - ./docker/${ENVIRONMENT}/${PROJECT_NAME}_geth/config/genesis.json:/genesis.json
-  #     - ./docker/${ENVIRONMENT}/${PROJECT_NAME}_geth/scripts:/scripts:x
-  #   # command: ["--config", "/genesis.json"]
-  #   ports:
-  #     - "8545:8545"
-  #     - "30303:30303"
-  #   networks:
-  #     - astro-network
-  #   deploy:
-  #     resources:
-  #       limits:
-  #         cpus: "0.5"
-  #         memory: 1G
-  #       reservations:
-  #         cpus: "0.25"
-  #         memory: 512M
+  geth:
+    image: ethereum/client-go:stable
+    container_name: geth
+    volumes:
+      - geth-data:/root/.ethereum
+      - ./docker/${ENVIRONMENT}/${PROJECT_NAME}_geth/config/genesis.json:/genesis.json
+      - ./docker/${ENVIRONMENT}/${PROJECT_NAME}_geth/scripts:/scripts:x
+    # command: ["--config", "/genesis.json"]
+    ports:
+      - "8545:8545"
+      - "30303:30303"
+    networks:
+      - astro-network
+    # deploy:
+    #   resources:
+    #     limits:
+    #       cpus: "0.5"
+    #       memory: 1G
+    #     reservations:
+    #       cpus: "0.25"
+    #       memory: 512M

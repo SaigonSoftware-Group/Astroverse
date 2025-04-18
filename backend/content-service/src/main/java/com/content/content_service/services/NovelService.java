@@ -43,6 +43,7 @@ public class NovelService {
   private final TagRepository tagRepository;
   private final GenreRepository genreRepository;
   private final SequenceGeneratorServiceClient sequenceGeneratorService;
+  private final RedisService redisService;
 
   // Author operations//
   public NovelResponseDTO createNovel(NovelCreateDTO dto) {
@@ -121,6 +122,39 @@ public class NovelService {
     return convertToResponseDTO(novel);
   }
 
+  /*
+   * This method is called when user stay in page for at least 30s
+   * If the invocation gap btw 2 times of this method with the same accountId and
+   * novelId
+   * in less than 1 min, it will not be counted
+   * Use redis with ttl=60s to store the last invocation accountId and novelId
+   */
+  public boolean readNovel(String novelId, String accountId) {
+    if (novelId == null || novelId.trim().isEmpty()) {
+      throw new ValidationException("Novel ID cannot be empty");
+    }
+    if (accountId == null || accountId.trim().isEmpty()) {
+      throw new ValidationException("Account ID cannot be empty");
+    }
+
+    boolean isLegal = redisService.recordAccountReadNovel(accountId, novelId);
+
+    if (!isLegal) {
+      log.info("Novel {} has been read by account {} in less than 1 min", novelId, accountId);
+      return false;
+    }
+
+    // Check if the novel exists
+    NovelEntity novel = novelRepository.findOneByNovelId(novelId)
+        .orElseThrow(() -> new ResourceNotFoundException("Novel", "id", novelId));
+
+    // Increment the read count
+    novel.setTotalViews(novel.getTotalViews() + 1);
+    log.info("Incrementing read count for novel: {}", novelId);
+    return true;
+
+  }
+
   // Search and discovery
   public List<NovelResponseDTO> getAllNovels() {
     return convertToResponseDTOList(novelRepository.findAll());
@@ -138,23 +172,24 @@ public class NovelService {
     }
 
     log.info("Searching novels with keyword: {}", keyword);
-    return convertToResponseDTOPage(novelRepository.findByTitleContainingOrDescriptionContaining(keyword, keyword, pageable));
+    return convertToResponseDTOPage(
+        novelRepository.findByTitleContainingOrDescriptionContaining(keyword, keyword, pageable));
   }
 
   public Page<NovelResponseDTO> getNovelsByGenrePaginated(String genreId, Pageable pageable) {
     if (genreId == null || genreId.trim().isEmpty()) {
-        throw new ValidationException("Genre Id cannot be empty");
+      throw new ValidationException("Genre Id cannot be empty");
     }
 
     // Find the genre entity first to verify it exists
     Optional<GenreEntity> genre = genreRepository.findByGenreId(genreId);
     if (genre.isEmpty()) {
 
-        throw new ResourceNotFoundException("Genre", "Id", genreId);
+      throw new ResourceNotFoundException("Genre", "Id", genreId);
     }
     log.info("Finding novels by genre: {}", genreId);
     Page<NovelEntity> novelPage = novelRepository.findByGenreListContaining(genreId, pageable);
-    
+
     // Convert to DTOs and enrich with genre and tag names
     return enrichNovelPageWithGenreAndTagNames(convertToResponseDTOPage(novelPage));
   }
@@ -171,7 +206,6 @@ public class NovelService {
     return convertToResponseDTOPage(novelRepository.findTopByOrderByUpdatedDesc(PageRequest.of(0, limit)));
   }
 
-  
   // Trending and popularity
   public Page<NovelResponseDTO> getTrendingNovels(Pageable pageable) {
     return convertToResponseDTOPage(novelRepository.findTopByOrderByTotalViewsDesc(pageable));
@@ -204,6 +238,7 @@ public class NovelService {
     List<NovelEntity> result = novelRepository.findAllSortedByLikes(pageRequest);
     return convertToResponseDTOList(result);
   }
+
   // Get top novels by likes with pagination
   public Page<NovelResponseDTO> getNovelsPaginatedByLikes(Pageable pageable) {
     Page<NovelEntity> novelPage = novelRepository.findTopByOrderByTotalLikesDesc(pageable);
@@ -224,6 +259,7 @@ public class NovelService {
     Page<NovelEntity> novelPage = novelRepository.findTopByOrderByTotalViewsDesc(pageable);
     return convertToResponseDTOPage(novelPage);
   }
+
   /////////////////////////////////////////////////////////////////////
   ////////////////////////////////////////////////////////////////////
   // Get top novels by upvotes
@@ -238,6 +274,7 @@ public class NovelService {
     Page<NovelEntity> novelPage = novelRepository.findTopByOrderByTotalUpvotesDesc(pageable);
     return convertToResponseDTOPage(novelPage);
   }
+
   ////////////////////////////////////////////////////////////////
   // Get top novels by follows
   public List<NovelResponseDTO> getTopNovelsByFollows(int limit) {
@@ -245,6 +282,7 @@ public class NovelService {
     List<NovelEntity> result = novelRepository.findAllSortedByFollows(pageRequest);
     return convertToResponseDTOList(result);
   }
+
   // Get top novels by follows with pagination
   public Page<NovelResponseDTO> getNovelsPaginatedByFollows(Pageable pageable) {
     Page<NovelEntity> novelPage = novelRepository.findTopByOrderByTotalFollowDesc(pageable);
@@ -510,6 +548,7 @@ public class NovelService {
   public Page<NovelResponseDTO> convertToResponseDTOPage(Page<NovelEntity> novelPage) {
     return novelPage.map(novelMapper::toResponseDTO);
   }
+
   public List<RecommendationDTO> convertToRecommendationDTOList(List<NovelEntity> novels) {
     return novelMapper.toRecommendationDTOList(novels);
   }
