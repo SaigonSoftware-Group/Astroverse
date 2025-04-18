@@ -35,8 +35,6 @@ public class AccountServiceImpl implements AccountService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(AccountServiceImpl.class);
 
-    private final int MAX_HISTORY_SIZE = 50;
-
     @Autowired
     private AccountRepository accountRepository;
 
@@ -335,7 +333,7 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Override
-    public Map<String, Object> watch(String accountId, String novelId, String chapterId) {
+    public Map<String, Object> addHistory(String accountId, String novelId, String chapterId) {
         LOGGER.info("Adding watched chapter {} to account with ID: {}", chapterId, accountId);
         try {
             AccountEntity account = accountRepository.findOneByAccountId(accountId)
@@ -346,25 +344,18 @@ public class AccountServiceImpl implements AccountService {
                 LOGGER.warn("Chapter {} does not exist", chapterId);
                 return Map.of("status", "chapter_not_exist");
             }
-            List<Map<String, Long>> watchedList = account.getHistoryList();
-            String key = novelId + "_" + chapterId;
+            List<Map<String, Pair<String,Long>>> watchedList = account.getHistoryList();
+            String key = novelId;
 
             long currentTime = new Date().getTime();
 
-            Optional<Map<String, Long>> existingEntry = watchedList.stream()
+            Optional<Map<String, Pair<String,Long>>> existingEntry = watchedList.stream()
                     .filter(map -> map.containsKey(key))
                     .findFirst();
             if (existingEntry.isPresent()) {
-                existingEntry.get().put(key, currentTime); // update the value
+                existingEntry.get().put(key, Pair.of(chapterId, currentTime)); // update the value
             } else {
-                if (watchedList.size() >= MAX_HISTORY_SIZE) {
-                    // remove which have the smallest time
-                    watchedList.remove(watchedList.stream()
-                            .min((map1, map2) -> Long.compare(map1.values().iterator().next(),
-                                    map2.values().iterator().next()))
-                            .orElseThrow(() -> new ResourceNotFoundException("No entry found")));
-                }
-                watchedList.add(Map.of(key, currentTime)); // add new map with the key-value
+                watchedList.add(Map.of(key, Pair.of(chapterId, currentTime))); // add new map with the key-value
             }
 
             account.setHistoryList(watchedList);
@@ -446,18 +437,16 @@ public class AccountServiceImpl implements AccountService {
             AccountEntity account = accountRepository.findOneByAccountId(accountId)
                     .orElseThrow(() -> new ResourceNotFoundException("Account not found"));
 
-            List<Map<String, Long>> watchedList = account.getHistoryList();
+            List<Map<String, Pair<String,Long>>> watchedList = account.getHistoryList();
             List<Map<String, Object>> result = watchedList.stream()
                     .map(map -> {
-                        Map<String, Object> newMap = new HashMap<>();
-                        map.forEach((key, value) -> {
-                            String[] keys = key.split("_");
-                            Pair<String, String> keyPair = Pair.of(keys[0], keys[1]);
-                            newMap.put("novelId", keyPair.getFirst());
-                            newMap.put("chapterId", keyPair.getSecond());
-                            newMap.put("time", value);
-                        });
-                        return newMap;
+                        String key = map.keySet().iterator().next();
+                        Pair<String, Long> value = map.get(key);
+                        Map<String, Object> resultMap = new HashMap<>();
+                        resultMap.put("novelId", key);
+                        resultMap.put("chapterId", value.getFirst());
+                        resultMap.put("time", value.getSecond());
+                        return resultMap;
                     })
                     .collect(Collectors.toList());
 

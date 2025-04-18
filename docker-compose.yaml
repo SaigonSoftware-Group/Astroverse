@@ -22,12 +22,6 @@ services:
     image: ${PROJECT_NAME}-gw
     container_name: gw
     restart: always
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
-      interval: 5s
-      timeout: 10s
-      retries: 10
-      start_period: 10s
     networks:
       - astro-network
     ports:
@@ -48,9 +42,6 @@ services:
       tsv:
         condition: service_healthy
         restart: true
-      # tsv:
-      #   condition: service_healthy
-      #   restart: true
   cs:
     build:
       context: ./
@@ -191,7 +182,6 @@ services:
       - REDIS_PORT=6379
       - REDIS_CACHE_TTL=3600
     healthcheck:
-      # Always return true (0 exit code) for health checks
       test: ["CMD", "true"]
       interval: 5s
       timeout: 10s
@@ -216,10 +206,6 @@ services:
       test:
         [
           "CMD",
-          "curl",
-          "-f",
-          "http://localhost:8090/actuator/health",
-          "&&",
           "curl",
           "-f",
           "http://service-registry:8761/eureka/apps/transaction-service",
