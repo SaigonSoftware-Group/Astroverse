@@ -1,5 +1,6 @@
 package com.content.content_service.config;
 
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -24,28 +25,29 @@ public class GrpcClientConfiguration {
     @Value("${grpc.server.port:6565}")
     private int grpcAccountServerPort;
 
-    @Bean
+    @Bean(name = "seqChannel")
     public ManagedChannel managedChannel() {
         return ManagedChannelBuilder.forAddress(grpcServerHost, grpcServerPort)
                 .usePlaintext()
                 .build();
     }
-    
-    @Bean
-    public SequenceGeneratorServiceGrpc.SequenceGeneratorServiceBlockingStub sequenceGeneratorServiceStub(
-            ManagedChannel managedChannel) {
-        return SequenceGeneratorServiceGrpc.newBlockingStub(managedChannel);
-    }
 
-    @Bean
+    @Bean(name = "accountChannel")
     public ManagedChannel managedAccountChannel() {
         return ManagedChannelBuilder.forAddress(grpcAccountServerHost, grpcAccountServerPort)
                 .usePlaintext()
                 .build();
     }
+    
+    @Bean
+    public SequenceGeneratorServiceGrpc.SequenceGeneratorServiceBlockingStub sequenceGeneratorServiceStub( 
+        @Qualifier("seqChannel") ManagedChannel managedChannel) {
+        return SequenceGeneratorServiceGrpc.newBlockingStub(managedChannel);
+    }
+
     @Bean
     public ContentToAccountServiceGrpc.ContentToAccountServiceBlockingStub contentToAccountServiceStub(
-            ManagedChannel managedAccountChannel) {
+            @Qualifier("accountChannel") ManagedChannel managedAccountChannel) {
         return ContentToAccountServiceGrpc.newBlockingStub(managedAccountChannel);
     }
 }

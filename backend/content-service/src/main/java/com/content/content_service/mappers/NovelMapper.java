@@ -105,6 +105,8 @@ public class NovelMapper {
                         .collect(Collectors.toList()) : null)
                 .tagList(entity.getTagList() != null ? entity.getTagList().stream()
                         .collect(Collectors.toList()) : null)
+                .chapterList(entity.getChapterList() != null ? entity.getChapterList().stream()
+                        .collect(Collectors.toList()) : null)
                 .description(entity.getDescription())
                 .source(entity.getSource())
                 .wordCount(entity.getWordCount())

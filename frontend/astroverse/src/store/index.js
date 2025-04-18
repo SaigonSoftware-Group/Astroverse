@@ -15,24 +15,34 @@ const store = createStore({
       topUpVotes: [], // totalUpVotes
     },
 
-    recentList: [],
-    recommendList: [],
+    recentList: {},
+    recommendList: {},
 
     genreId: null,
+    genreList: [],
+
     chapters: [],
+
+
 
   },
   mutations: {
 
     SET_RECENT_LIST(state, recentList) {
+      console.log("updateRecentList", recentList);
       state.recentList = recentList;
     },
     SET_RECOMMEND_LIST(state, recommendList) {
+      console.log("updateRecommendList", recommendList);
       state.recommendList = recommendList;
     },
 
     SET_GENRE_ID(state, genreId) {
       state.genreId = genreId;
+    },
+
+    SET_GENRE_LIST(state, genreList) {
+      state.genreList = genreList;
     },
 
     SET_CHAPTERS(state, chapters) {
@@ -67,6 +77,10 @@ const store = createStore({
 
     updateGenreId({ commit }, genreId) {
       commit("SET_GENRE_ID", genreId);
+    },
+
+    updateGenreList({ commit }, genreList) {
+      commit("SET_GENRE_LIST", genreList);
     },
 
     updateChapters({ commit }, chapters) {
@@ -120,7 +134,8 @@ const store = createStore({
 
     chapters: (state) => state.chapters,
     genreId: (state) => state.genreId,
- 
+    genreList: (state) => state.genreList,
+
     recentList: (state) => state.recentList,
     recommendList: (state) => state.recommendList,
   },

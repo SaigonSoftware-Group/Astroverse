@@ -1,6 +1,5 @@
 package com.account.account_service.models;
 
-import static io.grpc.MethodDescriptor.newBuilder;
 
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -18,8 +17,6 @@ import com.account.account_service.enums.AccountLevel;
 import com.account.account_service.enums.AccountStatus;
 import com.account.account_service.enums.Gender;
 import com.account.account_service.models.dependence.BasicInfoEntity;
-import com.account.account_service.models.dependence.SettingEntity;
-import com.account.account_service.models.dependence.WalletEntity;
 import com.account.account_service.utils.DateUtil;
 
 import jakarta.validation.Valid;
@@ -111,7 +108,7 @@ public class AccountEntity {
 
     // key: novelId_chapterId
     @Builder.Default
-    private List<Map<String, Long>> historyList = new ArrayList<>();
+    private List<Map<String, Pair<String,Long>>> historyList = new ArrayList<>();
 
     @Builder.Default
     private List<String> publishedList = new ArrayList<>();

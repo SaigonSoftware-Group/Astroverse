@@ -20,7 +20,7 @@ export default {
                     const userData = await getAccountById(accountId);
                     console.log('User information:', userData); // Log the user information for debugging
 
-                    window.location.reload(); // Reload the page to apply changes
+                    // window.location.reload(); // Reload the page to apply changes
 
                     // Store the token and user info in Vuex
                     this.$store.dispatch('login', {

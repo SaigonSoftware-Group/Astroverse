@@ -1,4 +1,5 @@
 import { getNovels, getNovelsByGenre, getNovelsByTopViewsWithLimit, getNovelsByTopLikesWithLimit } from "../services/contentService";
+import { getRecommendedNovels, getRecommendedNovelsWithCondition } from "../services/recommendService";
 
 export default {
     data() {
@@ -10,6 +11,8 @@ export default {
                 topRecommends: [],
             },
             novels: [],
+
+            recommendedNovels: [],
         };
     },
 
@@ -62,7 +65,37 @@ export default {
                 console.error("Get list Novel by top failed:", error);
 
             }
+        },
+
+
+        /// AI recommend novels
+        async fetchRecommendedNovelsWithLimit(limit) {
+            try {
+                const response = await getRecommendedNovels(limit);
+                console.log("Fetch recommended novels is successfully", response);
+
+                this.recommendedNovels = response.payload;
+                
+            } catch (error) {
+                console.error("Get recommended novels failed:", error);
+                
+            }
+        },
+
+        async fetchRecommendedNovelsWithCondition(userId, novelTitle, limit) {
+            try {
+                const response = await getRecommendedNovelsWithCondition(userId, novelTitle, limit);
+                console.log("Fetch recommended novels with condition is successfully", response);
+
+                this.recommendedNovels = response.payload;
+                
+            } catch (error) {
+                console.error("Get recommended novels with condition failed:", error);
+                
+            }
         }
+
     },
+
 
 };

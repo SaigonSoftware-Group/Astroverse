@@ -236,12 +236,15 @@ class RecommendationService:
                     
                     request_id = request_data.get("request_id")
                     request_type = request_data.get("type", "hybrid")
-                    if request_data.get("user_id") is not None:
-                        user_id = int(request_data.get("user_id"))
+                    
+                    user_id_str = request_data.get("user_id")
+                    if user_id_str is not None:
+                        user_id = int(''.join(filter(str.isdigit, user_id_str)))
                     else: # Default to user ID 1
                         user_id = None
+                        
                     novel_title = request_data.get("novel_title")
-                    limit = request_data.get("limit", 10)
+                    limit = request_data.get("limit")
                     
                     # Try to get recommendations from cache first
                     cache_key = self.generate_cache_key(request_type, user_id, novel_title, limit)
@@ -298,8 +301,10 @@ class RecommendationService:
     
     def get_hybrid_recommendations(self, user_id, novel_title, limit=10):
         """Get hybrid recommendations - PLACEHOLDER IMPLEMENTATION"""
-        logger.info(f"Getting hybrid recommendations for user {user_id} and novel {novel_title}")
-        recommendation = hybrid_recommendations(user_id, novel_title)
+        logger.info(f"Getting hybrid recommendations for user {user_id} and novel {novel_title} with limit {limit}")
+        recommendation = hybrid_recommendations(user_id, novel_title, limit)
+        
+        logger.info(f"Found hybrid recommendations: {recommendation}")
         return recommendation
     
     #Content-based recommendation

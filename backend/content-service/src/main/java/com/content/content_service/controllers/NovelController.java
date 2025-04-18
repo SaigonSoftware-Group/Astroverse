@@ -67,6 +67,7 @@ public class NovelController {
         // .ok(ApiResponse.success(novels, request.getRequest().getRequestURI()));
         // }
 
+
         // User endpoints
         @GetMapping("/paginated")
         public ResponseEntity<ApiResponse<Page<NovelResponseDTO>>> getPaginatedNovels(
@@ -241,6 +242,7 @@ public class NovelController {
         // return ResponseEntity
         // .ok(ApiResponse.success(novel, request.getRequest().getRequestURI()));
         // }
+
 
         // User interaction
         @PatchMapping("/{id}/view")
