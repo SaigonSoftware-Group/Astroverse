@@ -113,7 +113,7 @@ const routes = [
         props: true,
       },
       {
-        path: ":novelTitle/chapter-:chapterNumber/:chapterID",
+        path: ":novelTitle/chapter-:chapterNumber/:chapterId",
         name: "ReadingPage",
         component: ReadingPage,
         props: true,
@@ -261,9 +261,9 @@ const router = createRouter({
   routes,
   scrollBehavior(to, from, savedPosition) {
 
-    console.log("to", to);
-    console.log("from", from);
-    console.log("savedPosition", savedPosition);
+    // console.log("to", to);
+    // console.log("from", from);
+    // console.log("savedPosition", savedPosition);
     
     // if (to.fullPath !== from.fullPath) {
 

@@ -32,7 +32,7 @@ public interface AccountService {
 
     <T> T findOneByEmail(String email, Class<T> responseType);
 
-    Map<String, Object> watch(String accountId, String novelId, String chapterId);
+    Map<String, Object> addHistory(String accountId, String novelId, String chapterId);
 
     Map<String, Object> like(String accountId, String novelId);
 
