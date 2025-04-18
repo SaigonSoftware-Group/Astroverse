@@ -21,8 +21,6 @@ public class NovelMapper {
                 .authorId(new ObjectId(dto.getAuthorId()))
                 .description(dto.getDescription())
                 .source(dto.getSource())
-                .wordCount(0)
-                .chapterCount( 0)
                 .language(dto.getLanguage())
                 .status(dto.getStatus())
                 .targetAudience(dto.getTargetAudience())
