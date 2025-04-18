@@ -2,17 +2,6 @@ export default {
     data() {
         return {
             pagination: {
-                recentList: {
-                    currentPage: 1,
-                    rowsPerPage: 1,
-                    numberOfItems: 6,
-                },
-                recommendList: {
-                    currentPage: 1,
-                    rowsPerPage: 1, 
-                    numberOfItems: 4,
-                },
-
                 chapterList: {
                     currentPage: 1,
                     rowsPerPage: 1,

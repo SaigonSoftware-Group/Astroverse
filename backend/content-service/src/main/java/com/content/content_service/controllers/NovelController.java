@@ -37,31 +37,32 @@ public class NovelController {
 
         private final S3Service s3Service;
 
-    @GetMapping("/search")
-    public ResponseEntity<ApiResponse<Page<NovelResponseDTO>>> searchNovels(
-            @Parameter(description = "Search keyword", required = true)
-            @RequestParam String keyword,
-            @Parameter(description = "Pagination parameters")
-            @PageableDefault(size = 20) Pageable pageable,
-            ServletWebRequest request) {
-        log.info("GET /api/v1/novel/search?keyword={}", keyword);
-        Page<NovelResponseDTO> novels = novelService.searchNovels(keyword, pageable);
-        return ResponseEntity
-                .ok(ApiResponse.success(novels, request.getRequest().getRequestURI()));
-    }
+        @GetMapping("/search")
+        public ResponseEntity<ApiResponse<Page<NovelResponseDTO>>> searchNovels(
+                @Parameter(description = "Search keyword", required = true)
+                @RequestParam String keyword,
+                @Parameter(description = "Pagination parameters")
+                @PageableDefault(size = 20) Pageable pageable,
+                ServletWebRequest request) {
+                log.info("GET /api/v1/novel/search?keyword={}", keyword);
+                Page<NovelResponseDTO> novels = novelService.searchNovels(keyword, pageable);
+                return ResponseEntity
+                        .ok(ApiResponse.success(novels, request.getRequest().getRequestURI()));
+        }
 
-//     @GetMapping("/genre/{genreId}")
-//     public ResponseEntity<ApiResponse<Page<NovelResponseDTO>>> getNovelsByGenre(
-//             @Parameter(description = "Genre Id", required = true)
-//             @PathVariable String genreId,
-//             @Parameter(description = "Pagination parameters")
-//             @PageableDefault(size = 20) Pageable pageable,
-//             ServletWebRequest request) {
-//         log.info("GET /api/v1/novel/genre/{}", genreId);
-//         Page<NovelResponseDTO> novels = novelService.getNovelsByGenrePaginated(genreId, pageable);
-//         return ResponseEntity
-//                 .ok(ApiResponse.success(novels, request.getRequest().getRequestURI()));
-//     }
+        @GetMapping("/genre/{genreId}")
+        public ResponseEntity<ApiResponse<Page<NovelResponseDTO>>> getNovelsByGenre(
+                @Parameter(description = "Genre Id", required = true)
+                @PathVariable String genreId,
+                @Parameter(description = "Pagination parameters")
+                @PageableDefault(size = 20) Pageable pageable,
+                ServletWebRequest request) {
+                log.info("GET /api/v1/novel/genre/{}", genreId);
+                Page<NovelResponseDTO> novels = novelService.getNovelsByGenrePaginated(genreId, pageable);
+                return ResponseEntity
+                        .ok(ApiResponse.success(novels, request.getRequest().getRequestURI()));
+        }
+
 
         // User endpoints
         @GetMapping("/paginated")
@@ -70,18 +71,6 @@ public class NovelController {
                         ServletWebRequest request) {
                 log.info("GET /api/v1/novel/paginated");
                 Page<NovelResponseDTO> novels = novelService.getNovelsPaginated(pageable);
-                return ResponseEntity
-                                .ok(ApiResponse.success(novels, request.getRequest().getRequestURI()));
-        }
-
-
-        @GetMapping("/genre/{genreName}")
-        public ResponseEntity<ApiResponse<Page<NovelResponseDTO>>> getNovelsByGenre(
-                        @Parameter(description = "Genre name", required = true) @PathVariable String genreName,
-                        @Parameter(description = "Pagination parameters") @PageableDefault(size = 20) Pageable pageable,
-                        ServletWebRequest request) {
-                log.info("GET /api/v1/novel/genre/{}", genreName);
-                Page<NovelResponseDTO> novels = novelService.getNovelsByGenrePaginated(genreName, pageable);
                 return ResponseEntity
                                 .ok(ApiResponse.success(novels, request.getRequest().getRequestURI()));
         }
@@ -248,6 +237,7 @@ public class NovelController {
 //         return ResponseEntity
 //                 .ok(ApiResponse.success(novel, request.getRequest().getRequestURI()));
 //     }
+
 
         // User interaction
         @PatchMapping("/{id}/view")
