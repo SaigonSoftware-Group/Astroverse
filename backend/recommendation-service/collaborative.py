@@ -32,7 +32,7 @@ def create_collaborative_model(data_path='all_novels_info.csv', model_dir='colla
     # Create a simple user-item matrix with synthetic users
     # Let's create a utility matrix with 1000 synthetic users
     num_novels = len(data)
-    num_users = 1000
+    num_users = 10000
     
     # Initialize rating matrix with zeros
     ratings_matrix = np.zeros((num_users, num_novels))
@@ -72,16 +72,29 @@ def create_collaborative_model(data_path='all_novels_info.csv', model_dir='colla
     # Convert to a DataFrame for easier manipulation
     ratings_df = pd.DataFrame({
         'user_id': np.repeat(user_ids, num_novels),
-        'novel_id': np.tile(np.arange(num_novels), num_users),
+        'novel_id': np.tile(data['novel_id'].str.extract(r'(\d+)').astype(int).values.flatten(), num_users),
         'rating': ratings_matrix.flatten()
     })
-    
+
+    print(data['novel_id'].str.extract(r'(\d+)').astype(int).values.flatten())
     # Remove zero ratings
     ratings_df = ratings_df[ratings_df['rating'] > 0]
     print(f"Created ratings dataframe with {len(ratings_df)} non-zero ratings")
     
+    print(f"RatingDf shape: {ratings_df}")
+    
+    duplicates = ratings_df[ratings_df.duplicated(subset=['user_id', 'novel_id'], keep=False)]
+    print(f"Found {len(duplicates)} duplicate entries in ratings_df:")
+    print(duplicates)
+    
+    ratings_df = ratings_df.groupby(['user_id', 'novel_id'], as_index=False)['rating'].mean()
+    
+    print(f"Number of unique user-novel pairs: {len(ratings_df)}")
+    
     # Create user-item matrix for SVD
     utility_matrix = ratings_df.pivot(index='user_id', columns='novel_id', values='rating').fillna(0)
+    
+    print(f"\nUtility matrix shape: {utility_matrix.shape}")
     
     # Fix the error in the SVD part of create_collaborative_model()
     print("\nPerforming SVD...")
@@ -91,8 +104,18 @@ def create_collaborative_model(data_path='all_novels_info.csv', model_dir='colla
     utility_matrix_mean_np = utility_matrix_mean.to_numpy()
     utility_matrix_demeaned = utility_matrix.values - utility_matrix_mean_np.reshape(-1, 1)
     
+    print(f"Utility matrix:", utility_matrix)
+    
+    print(f"Utility matrix shape:", utility_matrix_demeaned.shape)
+    
     # SVD decomposition
-    U, sigma, Vt = svds(utility_matrix_demeaned, k=50)  # Use 50 latent factors
+    num_users, num_novels = utility_matrix_demeaned.shape
+    k = min(50, num_users, num_novels)  # Đảm bảo k không vượt quá kích thước nhỏ nhất
+    if k <= 0:
+        raise ValueError("The value of k must be greater than 0.")
+    print(f"Performing SVD with k={k}...")
+    
+    U, sigma, Vt = svds(utility_matrix_demeaned, k=k-1)  # Use 50 latent factors
     
     # Convert sigma to diagonal matrix
     sigma_diag = np.diag(sigma)
@@ -102,6 +125,8 @@ def create_collaborative_model(data_path='all_novels_info.csv', model_dir='colla
     predicted_ratings = np.dot(np.dot(U, sigma_diag), Vt) + utility_matrix_mean_np.reshape(-1, 1)
     print(f"Created prediction matrix with shape {predicted_ratings.shape}")
     
+    utility_matrix.index = np.arange(num_users)  # Đặt index là user_id
+    print(f"Utility matrix index: {utility_matrix.index}")
     # Convert back to DataFrame
     predicted_df = pd.DataFrame(predicted_ratings, 
                               index=utility_matrix.index, 
@@ -122,14 +147,22 @@ def create_collaborative_model(data_path='all_novels_info.csv', model_dir='colla
     # Save prediction matrix
     predicted_df.to_pickle(os.path.join(model_dir, 'predicted_ratings.pkl'))
     
+    
     # Save novel ID mapping
     novel_mapping = pd.DataFrame({
-        'novel_id': np.arange(num_novels),
+        'novel_id_str': data['novel_id'].values,
         'title': data['title'].values,
         'author': data['author'].values,
         'genre': data['genre'].values,
         'rating': data['rating'].values
     })
+
+    # Extract numeric part from novel_id
+    novel_mapping['novel_id'] = novel_mapping['novel_id_str'].str.extract(r'(\d+)').astype(int)
+
+    print(f"Novel mapping: {novel_mapping}")
+
+    # Save the mapping
     novel_mapping.to_pickle(os.path.join(model_dir, 'novel_mapping.pkl'))
     
     print("Collaborative filtering model saved successfully!")
@@ -164,27 +197,27 @@ def load_collaborative_model(model_dir='collaborative_model'):
         print("Creating new model...")
         return create_collaborative_model(model_dir=model_dir)
 
-def recommend_novels(user_id, predicted_ratings, novel_mapping, n=10):
+def recommend_novels(user_id, predicted_ratings, novel_mapping, limit=10):
     """
     Recommend novels for a user based on predicted ratings
-    
-    Args:
-        user_id (int): User ID
-        predicted_ratings (DataFrame): Matrix of predicted ratings
-        novel_mapping (DataFrame): Mapping between novel IDs and metadata
-        n (int): Number of recommendations to return
-        
-    Returns:
-        DataFrame: Top n recommended novels
     """
+    index = user_id
+    if user_id not in predicted_ratings.index:
+        print("predicted_ratings.:" , predicted_ratings)
+        print(f"User ID {user_id} not found in predicted_ratings.")
+        index = predicted_ratings.index[0]  # Default to first user if not found
+
     # Get predicted ratings for this user
-    user_ratings = predicted_ratings.loc[user_id]
+    user_ratings = predicted_ratings.loc[index]
     
     # Sort by rating
     top_recommendations = user_ratings.sort_values(ascending=False)
     
     # Get top n novel IDs
-    top_novel_ids = top_recommendations.head(n).index.tolist()
+    top_novel_ids = top_recommendations.head(limit).index.tolist()
+    
+    # Ensure novel IDs are integers
+    top_novel_ids = [int(novel_id) for novel_id in top_novel_ids]
     
     # Map back to novel information
     recommended_novels = novel_mapping[novel_mapping['novel_id'].isin(top_novel_ids)].copy()
@@ -192,12 +225,14 @@ def recommend_novels(user_id, predicted_ratings, novel_mapping, n=10):
     # Add predicted rating
     recommended_novels['predicted_rating'] = [top_recommendations[novel_id] for novel_id in recommended_novels['novel_id']]
     
+    recommended_novels['novel_id_str'] = novel_mapping['novel_id_str']
+    
     # Sort by predicted rating
     recommended_novels = recommended_novels.sort_values('predicted_rating', ascending=False)
 
     return recommended_novels
 
-def recommend_for_novel_readers(novel_title, data, predicted_ratings, novel_mapping, n=10):
+def recommend_for_novel_readers(novel_title, data, predicted_ratings, novel_mapping, limit=10):
     """
     Recommend novels for users who like a particular novel
     
@@ -211,6 +246,9 @@ def recommend_for_novel_readers(novel_title, data, predicted_ratings, novel_mapp
     Returns:
         DataFrame: Top n recommended novels
     """
+    
+    print("DN1 - Recommending novels for readers of a specific novel...")
+    
     # Find the novel ID
     try:
         # First try exact match
@@ -271,7 +309,7 @@ def recommend_for_novel_readers(novel_title, data, predicted_ratings, novel_mapp
         # Sort by count (frequency of recommendation) and then by average rating
         top_recommendations = top_recommendations.sort_values(['count', 'rating'], ascending=False)
         
-        return top_recommendations.head(n)
+        return top_recommendations.head(limit)
         
     except Exception as e:
         print(f"Error recommending for novel readers: {e}")
@@ -287,7 +325,7 @@ if __name__ == "__main__":
     print("\n=== COLLABORATIVE FILTERING RECOMMENDATION SYSTEM ===")
     
     # Example 1: Recommend for a specific user
-    user_id = 42  # Example user ID
+    user_id = 199  # Example user ID
     print(f"\nTop recommendations for User {user_id}:")
     user_recommendations = recommend_novels(user_id, predicted_ratings, novel_mapping)
     

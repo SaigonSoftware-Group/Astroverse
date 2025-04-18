@@ -118,6 +118,8 @@ public class NovelService {
     // NovelEntity novel = novelRepository.findOneById(id)
     NovelEntity novel = novelRepository.findOneByNovelId(id)
         .orElseThrow(() -> new ResourceNotFoundException("Novel", "id", id));
+
+    log.info("Novel found: {}", novel);    
     return convertToResponseDTO(novel);
   }
 
