@@ -38,7 +38,7 @@
                 </div>
                 <div class="flex items-center gap-2">
                     <i class="fas fa-book-open"></i>
-                    <span>{{ novel.chapterCount }} chương</span>
+                    <span>{{ novel.chapterList !== null ? novel.chapterList.length : novel.chapterCount }} chương</span>
                 </div>
             </div>
 

@@ -1,6 +1,7 @@
 package com.content.content_service.dtos.NovelDTO;
 
 import java.util.Date;
+import java.util.List;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -26,6 +27,9 @@ public class NovelResponseDTO extends NovelBaseDTO {
     private int totalComments;
     private int totalUpvotes;
     private int totalFollow;
+
+    private List<String> chapterList;
+
     private Date created;
     private Date updated;
 }

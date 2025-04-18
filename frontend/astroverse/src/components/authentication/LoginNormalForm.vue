@@ -97,8 +97,6 @@ export default {
         async handleLogin() {
             try {
 
-
-
                 const response = await login({
                     username: this.username,
                     password: this.password,
@@ -109,9 +107,10 @@ export default {
                 await this.handleAuthResponse(response); // Call the mixin method to handle the response
 
 
-
                 // Emit an event to the parent to close the modal
                 this.$emit('close');
+
+                window.location.reload(); // Reload the page after successful login
 
             } catch (error) {
                 this.errorMessage = "Sai tên đăng nhập hoặc mật khẩu!";
