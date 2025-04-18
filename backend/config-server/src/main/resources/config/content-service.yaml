@@ -13,6 +13,9 @@ info:
     type: Spring Boot
 
 spring:
+  redis:
+    host: redis
+    port: 6379
   servlet:
     multipart:
       enabled: true
