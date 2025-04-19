@@ -245,6 +245,20 @@ export const getGenreBySlug = async (slug) => {
   }
 }
 
+
+// Update a genre by id
+export const updateGenreById = async (id, genreData) => {
+  console.log("Genre update data:", genreData); // Log the genre data
+  try {
+    const response = await axios.put(`/genre/${id}`, genreData);
+    return response.data;
+  } catch (error) {
+    console.error("Error updating genre:", error);
+    throw error;
+  }
+}
+
+
 // Delete a genre by id
 export const deleteGenreById = async (id) => {
   try {

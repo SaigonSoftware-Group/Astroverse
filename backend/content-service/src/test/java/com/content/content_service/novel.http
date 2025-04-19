@@ -1,7 +1,6 @@
 ### AUTHOR
-@token = eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJBQ0MwMDAwMDAwIiwicm9sZXMiOlsie1wiX2lkXCI6IHtcIiRvaWRcIjogXCI2N2VlOGY4MmQ5MGY3YTc3ZjU2YjE0MGJcIn0sIFwicm9sZUlkXCI6IFwiUk9MMDAwMVwiLCBcInJvbGVOYW1lXCI6IFwiQURNSU5cIiwgXCJkZXNjcmlwdGlvblwiOiBcIkFkbWluIHJvbGUgd2l0aCBmdWxsIHBlcm1pc3Npb25zXCIsIFwiY3JlYXRlZFwiOiB7XCIkZGF0ZVwiOiBcIjIwMjUtMDMtMTBUMDQ6MzQ6MDcuNTQ3WlwifSwgXCJ1cGRhdGVkXCI6IHtcIiRkYXRlXCI6IFwiMjAyNS0wMy0xMFQwNDozNDowNy41NDdaXCJ9LCBcIl9jbGFzc1wiOiBcImNvbS5hY2NvdW50LmFjY291bnRfc2VydmljZS5tb2RlbHMuUm9sZUVudGl0eVwifSJdLCJpYXQiOjE3NDM5NjE5MzcsImV4cCI6MTc0Mzk2NTUzN30.IQxhFVMWWJdv5m6L2Bloxd9kRHRep4GAV7gUwOe6zvE
+@token = eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJBQ0MwMDAwMDM5Iiwicm9sZXMiOlsie1wiX2lkXCI6IHtcIiRvaWRcIjogXCI2N2Y2ODEzNmIwNmYxY2M5ZmQ2YjE0MGNcIn0sIFwicm9sZUlkXCI6IFwiUk9MMDAwMlwiLCBcInJvbGVOYW1lXCI6IFwiVVNFUlwiLCBcImRlc2NyaXB0aW9uXCI6IFwiU3RhbmRhcmQgdXNlciB3aXRoIGxpbWl0ZWQgcGVybWlzc2lvbnNcIiwgXCJjcmVhdGVkXCI6IHtcIiRkYXRlXCI6IFwiMjAyNS0wMy0xMVQwMjo1MTo0Ni4zNDZaXCJ9LCBcInVwZGF0ZWRcIjoge1wiJGRhdGVcIjogXCIyMDI1LTAzLTExVDAyOjUxOjQ2LjM0NlpcIn0sIFwiX2NsYXNzXCI6IFwiY29tLmFjY291bnQuYWNjb3VudF9zZXJ2aWNlLm1vZGVscy5Sb2xlRW50aXR5XCJ9Il0sImlhdCI6MTc0NTA0ODYzMiwiZXhwIjoxNzQ1MDUyMjMyfQ.sgn8s3QV0_9Xofm8RxZGuRf3jx2I4Ql9r_XtLRdCmQ0
 POST http://localhost:8080/api/v1/novel
-Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJBQ0MwMDAwMDAxIiwicm9sZXMiOlsie1wiX2lkXCI6IHtcIiRvaWRcIjogXCI2N2Y2ODEzNmIwNmYxY2M5ZmQ2YjE0MGNcIn0sIFwicm9sZUlkXCI6IFwiUk9MMDAwMlwiLCBcInJvbGVOYW1lXCI6IFwiVVNFUlwiLCBcImRlc2NyaXB0aW9uXCI6IFwiU3RhbmRhcmQgdXNlciB3aXRoIGxpbWl0ZWQgcGVybWlzc2lvbnNcIiwgXCJjcmVhdGVkXCI6IHtcIiRkYXRlXCI6IFwiMjAyNS0wMy0xMVQwMjo1MTo0Ni4zNDZaXCJ9LCBcInVwZGF0ZWRcIjoge1wiJGRhdGVcIjogXCIyMDI1LTAzLTExVDAyOjUxOjQ2LjM0NlpcIn0sIFwiX2NsYXNzXCI6IFwiY29tLmFjY291bnQuYWNjb3VudF9zZXJ2aWNlLm1vZGVscy5Sb2xlRW50aXR5XCJ9Il0sImlhdCI6MTc0NDMwNzc0MSwiZXhwIjoxNzQ0MzExMzQxfQ.PjCqZAVNyQGUd8wN9QH5YqKgr6P6G19wFcE81xojv4w
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
@@ -14,21 +13,16 @@ Authorization: Bearer {{token}}
     "wordCount": 105000,
     "chapterCount": 35,
     "genreList": [
-      "Phiêu lưu",
-      "Bí ẩn"
-    ],
-    "tagList": [
-      "bí ẩn",
-      "tương lai",
-      "người ngoài hành tinh"
+      "Meomeo",
+      "Hành động"
     ],
     "language": "Tiếng Việt",
-    "status": "Đang tiến hành",
+    "status": "ongoing",
     "targetAudience": "Trưởng thành",
     "publisher": "Nhà Xuất Bản Việt Nam",
-    "coverArt": "https://i.pinimg.com/736x/f2/0d/04/f20d04283f8c8ae2e5ac77829ccbe97f.jpg",
+    "coverArt": "http://image.astroverse.online:4566/astroverse-resources/image/1.jpg",
     "publicationDate": "2025-01-15T00:00:00Z",
-    "authorId": "65f45a7812c123456789abcd"
+    "authorId": "ACC0000038"
   }
 
 ### Update novel

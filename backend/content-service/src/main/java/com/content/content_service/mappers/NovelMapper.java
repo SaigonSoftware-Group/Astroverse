@@ -5,7 +5,6 @@ import com.content.content_service.dtos.NovelDTO.NovelResponseDTO;
 import com.content.content_service.dtos.RecommendationDTO;
 import com.content.content_service.dtos.NovelDTO.NovelBaseDTO;
 import com.content.content_service.models.NovelEntity;
-import org.bson.types.ObjectId;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -18,7 +17,7 @@ public class NovelMapper {
         return NovelEntity.builder()
                 .title(dto.getTitle())
                 .altTitle(dto.getAltTitle())
-                .authorId(new ObjectId(dto.getAuthorId()))
+                .authorId(dto.getAuthorId())
                 .description(dto.getDescription())
                 .source(dto.getSource())
                 .wordCount(0)

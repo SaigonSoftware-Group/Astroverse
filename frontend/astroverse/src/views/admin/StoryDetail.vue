@@ -1,12 +1,14 @@
 <script>
-import { reactive } from 'vue';
-import { defineAsyncComponent } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
-import { Badge } from '../../components/ui/badge';
-import { Input } from '../../components/ui/input';
-import { Label } from '../../components/ui/label';
-import { Textarea } from '../../components/ui/textarea';
-import { Button } from '../../components/ui/button';
+import { reactive } from "vue";
+import { List, MessageCircle, Pencil, Trash2 } from 'lucide-vue-next'
+
+import { defineAsyncComponent } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import { Badge } from "../../components/ui/badge";
+import { Input } from "../../components/ui/input";
+import { Label } from "../../components/ui/label";
+import { Textarea } from "../../components/ui/textarea";
+import { Button } from "../../components/ui/button";
 import {
   Card,
   CardContent,
@@ -14,7 +16,7 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from '../../components/ui/card';
+} from "../../components/ui/card";
 import {
   Table,
   TableBody,
@@ -22,8 +24,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '../../components/ui/table';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/tabs';
+} from "../../components/ui/table";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../components/ui/tabs";
 import {
   ArrowLeft,
   BookOpen,
@@ -38,7 +40,7 @@ import {
   Check,
   XCircle,
   FileText,
-} from 'lucide-vue-next';
+} from "lucide-vue-next";
 import {
   Dialog,
   DialogContent,
@@ -47,7 +49,7 @@ import {
   DialogFooter,
   DialogTitle,
   DialogClose,
-} from '../../components/ui/dialog';
+} from "../../components/ui/dialog";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -57,20 +59,28 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '../../components/ui/alert';
-import { useToast } from '../../components/ui/toast';
-import { storiesData } from '../../data/storiesData';
-import { getNovelById, deleteNovelById, createChapter, updateNovelById, deleteChapterById, updateChapterById } from '../../services/contentService';
-import GenreMixin from '../../mixins/GenreMixin';
-import DateFormatMixin from '../../mixins/DateFormatMixin';
-import ChapterMixin from '../../mixins/ChapterMixin';
+} from "../../components/ui/alert";
+import { useToast } from "../../components/ui/toast";
+import { storiesData } from "../../data/storiesData";
+import {
+  getNovelById,
+  deleteNovelById,
+  createChapter,
+  updateNovelById,
+  deleteChapterById,
+  updateChapterById,
+} from "../../services/contentService";
+import GenreMixin from "../../mixins/GenreMixin";
+import DateFormatMixin from "../../mixins/DateFormatMixin";
+import ChapterMixin from "../../mixins/ChapterMixin";
+import NovelMixin from "../../mixins/NovelMixin";
 
 const StoryStatusBadge = defineAsyncComponent(() =>
-  import('../../components/stories/StoryStatusBadge.vue')
+  import("../../components/stories/StoryStatusBadge.vue")
 );
 
 export default {
-  mixins: [GenreMixin, DateFormatMixin, ChapterMixin],
+  mixins: [GenreMixin, DateFormatMixin, NovelMixin, ChapterMixin],
   props: {
     novelId: {
       type: String,
@@ -78,6 +88,10 @@ export default {
     },
   },
   components: {
+    Trash2,
+    Pencil,
+    List,
+    MessageCircle,
     Input,
     Label,
     Textarea,
@@ -131,12 +145,12 @@ export default {
   },
   data() {
     return {
-      activeTab: 'overview',
+      activeTab: "overview",
       selectedChapter: null,
       openDialog: false,
       openUpdateDialog: false,
       openDeleteDialog: false,
-      actionTarget: 'story',
+      actionTarget: "story",
       selectedChapterId: null,
       stories: storiesData,
       toast: useToast().toast,
@@ -146,8 +160,8 @@ export default {
       openAddChapterModal: false,
       chapterData: {
         novelId: this.novelId,
-        title: '',
-        content: '',
+        title: "",
+        content: "",
         chapterNumber: 0,
         isPremium: false,
       },
@@ -162,55 +176,39 @@ export default {
 
   methods: {
 
-    async fetchNovelById() {
-      try {
+    async fetchNovel() {
+      this.story = await this.fetchNovelById(this.novelId)
 
-        console.log('Fetch novel by ID: ', this.novelId);
-        const res = await getNovelById(this.novelId);
-        this.story = res.payload;
-
-        if (!this.story.chapterList) {
-          this.story.chapterList = [];
-        }
-
-        this.fetchGenreById(this.story.genreList);
-        this.fetchChapterById(this.story.chapterList);
-
-        console.log('Fetch novel by ID: ', this.story);
-        
-      } catch (error) {
-        console.log('Get novel failed: ', error);
+      if (!this.story.chapterList) {
+        this.story.chapterList = [];
       }
+      this.fetchGenreById(this.story.genreList);
+      this.fetchChapterById(this.story.chapterList);
+      console.log("Fetch novel by ID: ", this.story);
+    },
+
+    handleEditNovel() {
+      this.$router.push(`/admin/StoriesManagement/${this.novelId}/edit`);
     },
 
     async handleDeleteStory() {
       try {
-        // Gọi API để xóa truyện
         const response = await deleteNovelById(this.story.id);
-
-        console.log('Delete story response:', response);
-
-
-        // Hiển thị thông báo thành công
+        console.log("Delete story response:", response);
         this.toast({
-          title: 'Thành công',
+          title: "Thành công",
           description: `Truyện "${this.story.title}" đã được xóa.`,
-          variant: 'success',
+          variant: "success",
         });
-
-
-        // Đóng pop-up và chuyển hướng về danh sách truyện
+        // Close modal
         this.openDeleteDialog = false;
-        this.$router.push('/admin/StoriesManagement');
-
+        this.$router.push("/admin/StoriesManagement");
       } catch (error) {
-        console.error('Error deleting story:', error);
-
-        // Hiển thị thông báo lỗi
+        console.error("Error deleting story:", error);
         this.toast({
-          title: 'Lỗi',
-          description: 'Không thể xóa truyện. Vui lòng thử lại sau.',
-          variant: 'destructive',
+          title: "Lỗi",
+          description: "Không thể xóa truyện. Vui lòng thử lại sau.",
+          variant: "destructive",
         });
       }
     },
@@ -218,14 +216,13 @@ export default {
     ///////////////////////////////////////////////////////////////////////////////
     // Handle for CHAPTERS
     async handleAddChapter() {
-
-      console.log('Chapter data is:', this.chapterData);
+      console.log("Chapter data is:", this.chapterData);
 
       if (!this.chapterData.title.trim() || !this.chapterData.content.trim()) {
         this.toast({
-          title: 'Lỗi',
-          description: 'Vui lòng nhập đầy đủ thông tin chương.',
-          variant: 'destructive',
+          title: "Lỗi",
+          description: "Vui lòng nhập đầy đủ thông tin chương.",
+          variant: "destructive",
         });
         return;
       }
@@ -234,7 +231,7 @@ export default {
         // Gọi API để thêm chương mới (giả sử bạn có API addChapter)
         const response = await createChapter(this.chapterData);
 
-        console.log('Add chapter response:', response.payload);
+        console.log("Add chapter response:", response.payload);
         // Thêm chương mới vào danh sách chương
         this.story.chapterList.push(response.payload.id);
 
@@ -243,12 +240,11 @@ export default {
           chapterList: this.story.chapterList,
         });
 
-
         // Hiển thị thông báo thành công
         this.toast({
-          title: 'Thành công',
+          title: "Thành công",
           description: `Chương "${this.chapterData.title}" đã được thêm.`,
-          variant: 'success',
+          variant: "success",
         });
 
         // Fetch lại danh sách chương
@@ -257,8 +253,8 @@ export default {
         // Reset dữ liệu chương mới
         this.chapterData = {
           novelId: this.novelId,
-          title: '',
-          content: '',
+          title: "",
+          content: "",
           chapterNumber: 0,
           isPremium: false,
         };
@@ -267,18 +263,17 @@ export default {
         this.openAddChapterModal = false;
         // this.newChapter = { title: '', content: '', chapterNumber: 0, isPremium: false };
       } catch (error) {
-        console.error('Error adding chapter:', error);
+        console.error("Error adding chapter:", error);
         this.toast({
-          title: 'Lỗi',
-          description: 'Không thể thêm chương. Vui lòng thử lại sau.',
-          variant: 'destructive',
+          title: "Lỗi",
+          description: "Không thể thêm chương. Vui lòng thử lại sau.",
+          variant: "destructive",
         });
       }
     },
 
     async handleUpdateChapter(chapterId) {
       try {
-
         const chapterUpdateData = {
           title: this.currentChapter.title,
           chapterNumber: this.currentChapter.chapterNumber,
@@ -287,17 +282,16 @@ export default {
           isPremium: this.currentChapter.premium,
         };
 
-
         // Gọi API để cập nhật chương
         const response = await updateChapterById(chapterId, chapterUpdateData);
 
-        console.log('Update chapter response:', response);
+        console.log("Update chapter response:", response);
 
         // Hiển thị thông báo thành công
         this.toast({
-          title: 'Thành công',
+          title: "Thành công",
           description: `Chương "${this.currentChapter.title}" đã được cập nhật.`,
-          variant: 'success',
+          variant: "success",
         });
 
         // Fetch lại danh sách chương
@@ -307,11 +301,11 @@ export default {
         this.openUpdateDialog = false;
         this.openDialog = false;
       } catch (error) {
-        console.error('Error updating chapter:', error);
+        console.error("Error updating chapter:", error);
         this.toast({
-          title: 'Lỗi',
-          description: 'Không thể cập nhật chương. Vui lòng thử lại sau.',
-          variant: 'destructive',
+          title: "Lỗi",
+          description: "Không thể cập nhật chương. Vui lòng thử lại sau.",
+          variant: "destructive",
         });
       }
     },
@@ -321,17 +315,19 @@ export default {
         // Gọi API để xóa chương
         const response = await deleteChapterById(chapterId);
 
-        console.log('Delete chapter response:', response);
+        console.log("Delete chapter response:", response);
 
         // Hiển thị thông báo thành công
         this.toast({
-          title: 'Thành công',
+          title: "Thành công",
           description: `Chương "${this.currentChapter.title}" đã được xóa.`,
-          variant: 'success',
+          variant: "success",
         });
 
         // Xóa chương khỏi danh sách chương
-        this.story.chapterList = this.story.chapterList.filter((cId) => cId !== chapterId);
+        this.story.chapterList = this.story.chapterList.filter(
+          (cId) => cId !== chapterId
+        );
 
         // Fetch lại danh sách chương
         this.fetchChapterById(this.story.chapterList);
@@ -340,11 +336,11 @@ export default {
         this.openDeleteDialog = false;
         this.openDialog = false;
       } catch (error) {
-        console.error('Error deleting chapter:', error);
+        console.error("Error deleting chapter:", error);
         this.toast({
-          title: 'Lỗi',
-          description: 'Không thể xóa chương. Vui lòng thử lại sau.',
-          variant: 'destructive',
+          title: "Lỗi",
+          description: "Không thể xóa chương. Vui lòng thử lại sau.",
+          variant: "destructive",
         });
       }
     },
@@ -361,7 +357,7 @@ export default {
 
     handleUpdateRequest(target, chapterId) {
       this.actionTarget = target;
-      if (target === 'chapter' && chapterId) {
+      if (target === "chapter" && chapterId) {
         this.selectedChapterId = chapterId;
       }
       this.openUpdateDialog = false;
@@ -371,7 +367,7 @@ export default {
     },
     handleDeleteRequest(target, chapterId) {
       this.actionTarget = target;
-      if (target === 'chapter' && chapterId) {
+      if (target === "chapter" && chapterId) {
         this.selectedChapterId = chapterId;
       }
       this.openDeleteDialog = false;
@@ -379,45 +375,50 @@ export default {
         this.openDeleteDialog = true;
       });
     },
+
     handleApproveStory() {
-      if (this.actionTarget === 'story') {
+      if (this.actionTarget === "story") {
         this.toast({
-          title: 'Đã duyệt truyện',
+          title: "Đã duyệt truyện",
           description: `Truyện "${this.story?.title}" đã được duyệt thành công.`,
         });
       } else {
-        const chapter = this.story?.chapterList?.find((c) => c.id === this.selectedChapterId);
+        const chapter = this.story?.chapterList?.find(
+          (c) => c.id === this.selectedChapterId
+        );
         if (chapter) {
           this.toast({
-            title: 'Đã duyệt chương',
+            title: "Đã duyệt chương",
             description: `Chương "${chapter.title}" đã được duyệt thành công.`,
           });
         }
       }
       this.openApproveDialog = false;
-      if (this.openDialog && this.actionTarget === 'chapter') {
+      if (this.openDialog && this.actionTarget === "chapter") {
         this.openDialog = false;
       }
     },
     handleRejectStory() {
-      if (this.actionTarget === 'story') {
+      if (this.actionTarget === "story") {
         this.toast({
-          title: 'Đã từ chối truyện',
+          title: "Đã từ chối truyện",
           description: `Truyện "${this.story?.title}" đã bị từ chối.`,
-          variant: 'destructive',
+          variant: "destructive",
         });
       } else {
-        const chapter = this.story?.chapterList?.find((c) => c.id === this.selectedChapterId);
+        const chapter = this.story?.chapterList?.find(
+          (c) => c.id === this.selectedChapterId
+        );
         if (chapter) {
           this.toast({
-            title: 'Đã từ chối chương',
+            title: "Đã từ chối chương",
             description: `Chương "${chapter.title}" đã bị từ chối.`,
-            variant: 'destructive',
+            variant: "destructive",
           });
         }
       }
       this.openDeleteDialog = false;
-      if (this.openDialog && this.actionTarget === 'chapter') {
+      if (this.openDialog && this.actionTarget === "chapter") {
         this.openDialog = false;
       }
     },
@@ -435,47 +436,58 @@ export default {
     },
     getStatusLabel(status) {
       switch (status) {
-        case 'Completed':
-          return 'Đã hoàn tất';
-        case 'Ongoing':
-          return 'Đang hoàn thiện';
-        case 'Hidden':
-          return 'Đã ẩn';
-        // default:
-        //   return status.charAt(0).toUpperCase() + status.slice(1);
+        case "completed":
+          return "Đã hoàn thành";
+        case "ongoing":
+          return "Đang tiến hành";
+        case "hidden":
+          return "Đã ẩn";
       }
     },
   },
   mounted() {
-    this.fetchNovelById();
+    this.fetchNovel();
   },
 };
 </script>
 <template>
-  <div v-if="!story" class="flex flex-col items-center justify-center h-[70vh]">
-    <h2 class="text-2xl font-bold">Truyện không tồn tại</h2>
-    <p class="text-muted-foreground mb-4">Truyện bạn đang tìm kiếm không tồn tại hoặc đã bị xóa</p>
-    <Button @click="this.$router.push('/admin/StoriesManagement')">
+  <div v-if="!story" class="flex flex-col items-center justify-center h-[70vh] text-center space-y-4">
+    <h2 class="text-2xl font-semibold text-red-600">Truyện không tồn tại</h2>
+    <p class="text-sm text-muted-foreground max-w-md">
+      Truyện bạn đang tìm kiếm không tồn tại hoặc đã bị xóa. Vui lòng kiểm tra lại đường
+      dẫn hoặc quay lại danh sách.
+    </p>
+    <Button @click="this.$router.push('/admin/StoriesManagement')" class="bg-blue-600 hover:bg-blue-700 text-white">
       Quay lại danh sách truyện
     </Button>
   </div>
 
   <div v-else class="space-y-6 animate-fadeIn">
-    <div class="flex items-center gap-2">
+    <div class="flex items-center gap-4 flex-wrap">
       <Button variant="outline" size="icon" @click="this.$router.push('/admin/StoriesManagement')">
         <ArrowLeft class="h-4 w-4" />
       </Button>
-      <h1 class="text-3xl font-bold tracking-tight">{{ story.title }}</h1>
+      <h1 class="text-2xl md:text-3xl font-bold">{{ story.title }}</h1>
       <StoryStatusBadge :status="story.status" :label="getStatusLabel(story.status)" />
+      <div class="ml-auto flex gap-2">
+        <!-- Nút chỉnh sửa truyện -->
+        <Button variant="outline"
+          class="text-blue-600 border-blue-600 hover:text-white hover:bg-blue-600 hover:border-blue-600 transition"
+          @click="handleEditNovel">
+          <Pencil class="mr-2 h-4 w-4" />
+          Chỉnh sửa truyện
+        </Button>
 
-      <!-- Delete button -->
-      <Button variant="outline"
-        class="text-red-500 hover:text-red-700 hover:bg-red-50 border-red-500 hover:border-red-700 ml-auto"
-        @click="openDeleteDialog = true">
-        Xóa truyện
-      </Button>
+        <!-- Nút xóa truyện -->
+        <Button variant="outline"
+          class="text-red-500 border-red-500 hover:text-white hover:bg-red-600 hover:border-red-600 transition"
+          @click="openDeleteDialog = true">
+          <Trash2 class="mr-2 h-4 w-4" />
+          Xóa truyện
+        </Button>
+      </div>
+
     </div>
-
 
     <!-- Pop-up xác nhận xóa -->
     <AlertDialog :open="openDeleteDialog" @update:open="openDeleteDialog = $event">
@@ -508,14 +520,13 @@ export default {
           <CardTitle>Thông tin chung</CardTitle>
         </CardHeader>
         <CardContent class="space-y-4">
-
           <!-- CoverArt -->
-          <div class="flex flex-shrink-0 h-96 justify-center">
-            <img :src="story.coverArt" :alt="story.title" class="rounded-md w-full max-w-xs object-cover shadow-md" />
+          <div class="flex justify-center">
+            <img :src="story.coverArt" :alt="story.title"
+              class="rounded-lg w-full max-w-xs aspect-[3/4] object-cover shadow-lg ring-1 ring-gray-200" />
           </div>
 
           <div class="space-y-2 pt-4">
-
             <!-- Author -->
             <div class="flex items-start gap-2">
               <User class="h-4 w-4 mt-1 text-muted-foreground" />
@@ -524,7 +535,6 @@ export default {
                 <p class="text-base font-normal">{{ story.authors }}</p>
               </div>
             </div>
-
 
             <!-- Create at -->
             <div class="flex items-start gap-2">
@@ -557,25 +567,22 @@ export default {
                 </div>
               </div>
             </div>
-
           </div>
         </CardContent>
-        <CardFooter class="flex justify-center gap-4">
+        <CardFooter class="flex justify-around pt-6 border-t text-center">
           <div class="flex flex-col items-center">
             <Eye class="h-5 w-5 text-muted-foreground" />
-            <p class="text-lg font-bold">{{ story.totalViews }}</p>
+            <p class="text-lg font-semibold">{{ story.totalViews }}</p>
             <p class="text-xs text-muted-foreground">Lượt xem</p>
           </div>
-
           <div class="flex flex-col items-center">
             <Heart class="h-5 w-5 text-muted-foreground" />
-            <p class="text-lg font-bold">{{ story.totalLikes }}</p>
+            <p class="text-lg font-semibold">{{ story.totalLikes }}</p>
             <p class="text-xs text-muted-foreground">Lượt thích</p>
           </div>
-
           <div class="flex flex-col items-center">
             <MessageSquare class="h-5 w-5 text-muted-foreground" />
-            <p class="text-lg font-bold">{{ story.totalComments }}</p>
+            <p class="text-lg font-semibold">{{ story.totalComments }}</p>
             <p class="text-xs text-muted-foreground">Bình luận</p>
           </div>
         </CardFooter>
@@ -586,16 +593,24 @@ export default {
         <Tabs :default-value="activeTab" :value="activeTab" @update:value="setActiveTab">
           <CardHeader>
             <TabsList>
-              <TabsTrigger value="overview">Tổng quan</TabsTrigger>
-              <TabsTrigger value="chapters">Danh sách chương</TabsTrigger>
-              <TabsTrigger value="comments">Bình luận</TabsTrigger>
+              <TabsTrigger value="overview">
+                <FileText class="mr-1 h-4 w-4" /> Tổng quan
+              </TabsTrigger>
+              <TabsTrigger value="chapters">
+                <List class="mr-1 h-4 w-4" /> Danh sách chương
+              </TabsTrigger>
+              <TabsTrigger value="comments">
+                <MessageCircle class="mr-1 h-4 w-4" /> Bình luận
+              </TabsTrigger>
             </TabsList>
           </CardHeader>
           <CardContent class="p-6">
             <TabsContent value="overview" class="space-y-6">
               <div>
                 <h3 class="text-xl font-bold mb-2">Mô tả truyện</h3>
-                <p class="text-muted-foreground whitespace-pre-wrap">{{ story.description }}</p>
+                <p class="text-muted-foreground whitespace-pre-wrap">
+                  {{ story.description }}
+                </p>
               </div>
 
               <div>
@@ -606,7 +621,9 @@ export default {
                       <CardTitle class="text-base">Tổng số chương</CardTitle>
                     </CardHeader>
                     <CardContent>
-                      <p class="text-3xl font-bold">{{ story.chapterList?.length || 0 }}</p>
+                      <p class="text-3xl font-bold">
+                        {{ story.chapterList?.length || 0 }}
+                      </p>
                     </CardContent>
                   </Card>
 
@@ -615,7 +632,16 @@ export default {
                       <CardTitle class="text-base">Tỉ lệ hoàn thành</CardTitle>
                     </CardHeader>
                     <CardContent>
-                      <p class="text-3xl font-bold">{{ story.chapterCount > 0 ? (story.chapterList.length / story.chapterCount * 100).toFixed(2) : 0}}%</p>
+                      <p class="text-3xl font-bold">
+                        {{
+                          story.chapterCount > 0
+                            ? (
+                              (story.chapterList.length / story.chapterCount) *
+                              100
+                            ).toFixed(2)
+                            : 0
+                        }}%
+                      </p>
                     </CardContent>
                   </Card>
 
@@ -642,7 +668,9 @@ export default {
 
             <TabsContent value="chapters" class="space-y-4">
               <div class="flex justify-between items-center">
-                <h3 class="text-xl font-bold">Danh sách chương ({{ story.chapterList?.length || 0 }})</h3>
+                <h3 class="text-xl font-bold">
+                  Danh sách chương ({{ story.chapterList?.length || 0 }})
+                </h3>
 
                 <div class="flex gap-1">
                   <!-- Nút Thêm chương -->
@@ -653,7 +681,6 @@ export default {
                     Thêm chương
                   </Button>
                 </div>
-
 
                 <!-- Modal Thêm chương -->
                 <Dialog :open="openAddChapterModal" @update:open="openAddChapterModal = $event">
@@ -713,7 +740,6 @@ export default {
                   </DialogContent>
                 </Dialog>
 
-
                 <!-- <div class="flex gap-2">
                   <Button 
                     variant="outline" 
@@ -751,15 +777,16 @@ export default {
                         Chưa có chương nào
                       </TableCell>
                     </TableRow>
-                    <TableRow v-else
-                      v-for="(chapter, index) in chapters.sort((a, b) => a.chapterNumber - b.chapterNumber)"
-                      :key="chapter.id">
+                    <TableRow v-else v-for="(chapter, index) in chapters.sort(
+                      (a, b) => a.chapterNumber - b.chapterNumber
+                    )" :key="chapter.id" class="hover:bg-gray-50 even:bg-gray-50/50 transition">
                       <TableCell>{{ chapter.chapterNumber }}</TableCell>
                       <TableCell class="font-medium">{{ chapter.title }}</TableCell>
-                      <TableCell>{{ formatedDate(chapter.created) || 'N/A' }}</TableCell>
+                      <TableCell>{{ formatedDate(chapter.created) || "N/A" }}</TableCell>
                       <TableCell>
-                        <Badge class="flex whitespace-nowrap w-fit" :variant="chapter.premium ? 'secondary' : 'default'">
-                          {{ chapter.premium ? 'Premium' : 'Công khai' }}
+                        <Badge class="flex whitespace-nowrap w-fit"
+                          :variant="chapter.premium ? 'secondary' : 'default'">
+                          {{ chapter.premium ? "Premium" : "Công khai" }}
                         </Badge>
                       </TableCell>
                       <TableCell class="text-right">
@@ -817,7 +844,10 @@ export default {
                     </div>
                   </CardHeader>
                   <CardContent class="py-2">
-                    <p>Truyện hay quá! Cảm ơn tác giả đã cho ra mắt một tác phẩm tuyệt vời như vậy.</p>
+                    <p>
+                      Truyện hay quá! Cảm ơn tác giả đã cho ra mắt một tác phẩm tuyệt vời
+                      như vậy.
+                    </p>
                   </CardContent>
                 </Card>
               </div>
@@ -851,7 +881,6 @@ export default {
     <Dialog :open="openDialog" @update:open="setOpenDialog">
       <DialogContent class="max-w-3xl max-h-[80vh] overflow-y-auto">
         <DialogHeader>
-
           <DialogTitle>
             <div class="flex items-center gap-2">
               <FileText class="h-5 w-5 text-muted-foreground" />
@@ -908,9 +937,11 @@ export default {
         <AlertDialogHeader>
           <AlertDialogTitle>Xác nhận lưu thay đổi</AlertDialogTitle>
           <AlertDialogDescription>
-            {{ actionTarget === 'story' ?
-              `Bạn có chắc chắn muốn duyệt truyện "${story.title}"?` :
-              `Bạn có chắc chắn muốn duyệt chương "${currentChapter?.title}" này?` }}
+            {{
+              actionTarget === "story"
+                ? `Bạn có chắc chắn muốn duyệt truyện "${story.title}"?`
+                : `Bạn có chắc chắn muốn duyệt chương "${currentChapter?.title}" này?`
+            }}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -928,9 +959,11 @@ export default {
         <AlertDialogHeader>
           <AlertDialogTitle>Xác nhận xoá</AlertDialogTitle>
           <AlertDialogDescription>
-            {{ actionTarget === 'story' ?
-              `Bạn có chắc chắn muốn từ chối truyện "${story.title}"?` :
-              `Bạn có chắc chắn muốn xoá chương "${currentChapter?.title}" này? Hành động này không thể hoàn tác.` }}
+            {{
+              actionTarget === "story"
+                ? `Bạn có chắc chắn muốn từ chối truyện "${story.title}"?`
+                : `Bạn có chắc chắn muốn xoá chương "${currentChapter?.title}" này? Hành động này không thể hoàn tác.`
+            }}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -942,7 +975,6 @@ export default {
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
-
   </div>
 </template>
 

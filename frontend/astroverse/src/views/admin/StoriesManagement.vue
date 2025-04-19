@@ -27,6 +27,9 @@ import {
 } from '../../components/ui/pagination';
 import { storiesData } from '../../data/storiesData';
 import GenreMixin from '../../mixins/GenreMixin';
+import PaginationBeMixin from '../../mixins/PaginationBeMixin';
+
+import PagePagination from "../../components/PagePagination.vue";
 
 const StoryStatusBadge = defineAsyncComponent(() =>
   import('../../components/stories/StoryStatusBadge.vue')
@@ -36,8 +39,9 @@ const StoryApprovalBadge = defineAsyncComponent(() =>
 );
 
 export default {
-  mixins: [GenreMixin],
+  mixins: [GenreMixin, PaginationBeMixin],
   components: {
+    PagePagination,
     Button,
     Input,
     Search,
@@ -65,11 +69,9 @@ export default {
   },
   data() {
     return {
-      currentPage: 1,
+      indexOfFirstNovel: 0,
       searchQuery: '',
-      itemsPerPage: 8,
-      novels: [], // Danh sách truyện
-      storiesData, // Dữ liệu truyện mẫu
+      novels: [],
     };
   },
   computed: {
@@ -81,60 +83,29 @@ export default {
           story.genre.toLowerCase().includes(this.searchQuery.toLowerCase())
       );
     },
-    indexOfLastStory() {
-      return this.currentPage * this.itemsPerPage;
-    },
-    indexOfFirstStory() {
-      return this.indexOfLastStory - this.itemsPerPage;
-    },
-    currentStories() {
-      return this.filteredStories.slice(this.indexOfFirstStory, this.indexOfLastStory);
-    },
-    totalPages() {
-      return Math.ceil(this.filteredStories.length / this.itemsPerPage);
-    },
+
+    startIndex() {
+      const currentPage = this.pagination.novelsManagement.currentPage; 
+      const numberOfItems = this.pagination.novelsManagement.numberOfItems;
+      return (currentPage - 1) * numberOfItems;
+    }
   },
   methods: {
-
-    async fetchNovels() {
-      try {
-        const response = await getNovels();
-        console.log('Fetch all novels is successfully', response);
-
-        this.novels = await Promise.all(
-          response.payload.map(async (novel) => {
-            await this.fetchGenreById(novel.genreList);
-            const genres = this.genres;
-            return {
-              ...novel,
-              genres
-            };
-          })
-        )
-        console.log('Novels:', this.novels);
-      } catch (error) {
-        console.error('Get list Novel failed:', error);
-      }
-    },
 
     handleAddNovel() {
       this.$router.push('/admin/StoriesManagement/add');
     },
 
-
-    handlePageChange(pageNumber) {
-      this.currentPage = pageNumber;
-    },
     handleStoryClick(id) {
       this.$router.push(`/admin/StoriesManagement/${id}`);
     },
-    
+
     getStatusLabel(status) {
       switch (status) {
-        case 'Completed':
-          return 'Đã hoàn tất';
-        case 'in progress':
-          return 'Đang hoàn thiện';
+        case 'completed':
+          return 'Đã hoàn thành';
+        case 'ongoing':
+          return 'Đang tiến hành';
         case 'hidden':
           return 'Đã ẩn';
         default:
@@ -142,9 +113,11 @@ export default {
       }
     },
   },
-  mounted() {
-    this.fetchNovels();
-    this.fetchGenreById(this.novel)
+
+  async mounted() {
+    await this.fetchNovelsPaginated('novelsManagement');
+
+    // this.fetchGenreById(this.novel)
   },
 };
 </script>
@@ -155,7 +128,7 @@ export default {
       <div>
         <h1 class="text-3xl font-bold tracking-tight">Quản lý Truyện</h1>
         <p class="text-muted-foreground">
-          Tổng số truyện: {{ novels.length }}
+          Tổng số truyện: {{ pagination.novelsManagement.totalElements }}
         </p>
       </div>
       <Button @click="handleAddNovel" class="flex items-center gap-2">
@@ -180,31 +153,34 @@ export default {
             <TableHeader>
               <TableRow>
                 <TableHead class="w-12">STT</TableHead>
+                <TableHead class="w-12">ID</TableHead>
                 <TableHead>Tên truyện</TableHead>
                 <TableHead>Tác giả</TableHead>
-                <TableHead>Thể loại</TableHead>
-                <TableHead>Lượt đọc</TableHead>
+                <!-- <TableHead>Thể loại</TableHead> -->
+                <!-- <TableHead>Lượt đọc</TableHead> -->
                 <TableHead>Trạng thái</TableHead>
                 <TableHead>Tình trạng</TableHead>
                 <TableHead class="text-right pr-6">Chi tiết</TableHead>
               </TableRow>
             </TableHeader>
-            <TableBody>
-              <TableRow v-for="(novel, index) in novels" :key="novel.novelId" class="cursor-pointer hover:bg-muted/50"
+            <TableBody> 
+              <TableRow v-for="(novel, index) in pagination.novelsManagement.items" :key="novel.novelId" class="cursor-pointer hover:bg-muted/50"
                 @click="handleStoryClick(novel.novelId)">
-                <TableCell>{{ indexOfFirstStory + index + 1 }}</TableCell>
+                <TableCell>{{ startIndex + index + 1 }}</TableCell>
+                <TableCell>{{ novel.novelId }}</TableCell>
                 <TableCell class="font-medium">{{ novel.title }}</TableCell>
                 <TableCell>Author</TableCell>
-                <TableCell>
+                <!-- <TableCell>
                   <div class="flex flex-wrap gap-2">
                     <span v-for="genre in novel.genres" :key="genre" class="text-sm">
                       {{ genre }}
                     </span>
                   </div>
-                </TableCell>
-                <TableCell>{{ novel.totalViews }}</TableCell>
+                </TableCell> -->
+                <!-- <TableCell>{{ novel.totalViews }}</TableCell> -->
                 <TableCell>
-                  <StoryStatusBadge class="whitespace-nowrap" :status="novel.status" :label="getStatusLabel(novel.status)" />
+                  <StoryStatusBadge class="whitespace-nowrap" :status="novel.status"
+                    :label="getStatusLabel(novel.status)" />
                 </TableCell>
                 <TableCell>
                   <StoryApprovalBadge class="whitespace-nowrap" :status="novel.pendingApproval ? 'pending' : 'approved'"
@@ -217,36 +193,21 @@ export default {
                 </TableCell>
               </TableRow>
 
-              <TableRow v-if="novels.length === 0">
+              <TableRow v-if="pagination.novelsManagement.items.length === 0">
                 <TableCell :colspan="8" class="text-center py-10 text-gray-500">
                   Không tìm thấy truyện nào
                 </TableCell>
               </TableRow>
             </TableBody>
+
+
           </Table>
         </div>
 
-        <div v-if="totalPages > 1" class="mt-4 flex justify-end">
-          <Pagination>
-            <PaginationContent>
-              <PaginationItem>
-                <PaginationPrevious @click="handlePageChange(Math.max(1, currentPage - 1))"
-                  :class="currentPage === 1 ? 'pointer-events-none opacity-50' : 'cursor-pointer'" />
-              </PaginationItem>
+        <PagePagination :currentPage="pagination['novelsManagement'].currentPage"
+          :totalPages="pagination['novelsManagement'].totalPages" @previousPage="previousPage('novelsManagement')"
+          @nextPage="nextPage('novelsManagement')" />
 
-              <PaginationItem v-for="i in totalPages" :key="i">
-                <PaginationLink @click="handlePageChange(i)" :is-active="currentPage === i">
-                  {{ i }}
-                </PaginationLink>
-              </PaginationItem>
-
-              <PaginationItem>
-                <PaginationNext @click="handlePageChange(Math.min(totalPages, currentPage + 1))"
-                  :class="currentPage === totalPages ? 'pointer-events-none opacity-50' : 'cursor-pointer'" />
-              </PaginationItem>
-            </PaginationContent>
-          </Pagination>
-        </div>
       </CardContent>
     </Card>
   </div>

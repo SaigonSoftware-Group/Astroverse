@@ -88,5 +88,5 @@ public interface NovelRepository extends MongoRepository<NovelEntity, ObjectId> 
   @Query(value = "{}", fields = "{ 'viewsThisYear' : 0 }")
   void resetAllYearlyViewCounts();
 
-  boolean existsByTitleAndAuthorId(String title, ObjectId authorId);
+  boolean existsByTitleAndAuthorId(String title, String authorId);
 }

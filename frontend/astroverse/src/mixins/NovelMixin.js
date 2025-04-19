@@ -1,4 +1,4 @@
-import { getNovels, getNovelsByGenre, getNovelsByTopViewsWithLimit, getNovelsByTopLikesWithLimit } from "../services/contentService";
+import { getNovels, getNovelById, getNovelsByGenre, getNovelsByTopViewsWithLimit, getNovelsByTopLikesWithLimit } from "../services/contentService";
 import { getRecommendedNovels, getRecommendedNovelsWithCondition } from "../services/recommendService";
 
 export default {
@@ -32,6 +32,17 @@ export default {
 
             } catch (error) {
                 console.error("Get list Novel failed:", error);
+            }
+        },
+
+        async fetchNovelById(novelId) {
+            try {
+                console.log("Fetch novel by ID: ", novelId);
+                const response = await getNovelById(novelId);
+                return response.payload;
+
+            } catch (error) {
+                console.log("Get novel failed: ", error);
             }
         },
 
@@ -75,10 +86,10 @@ export default {
                 console.log("Fetch recommended novels is successfully", response);
 
                 this.recommendedNovels = response.payload;
-                
+
             } catch (error) {
                 console.error("Get recommended novels failed:", error);
-                
+
             }
         },
 
@@ -88,10 +99,10 @@ export default {
                 console.log("Fetch recommended novels with condition is successfully", response);
 
                 this.recommendedNovels = response.payload;
-                
+
             } catch (error) {
                 console.error("Get recommended novels with condition failed:", error);
-                
+
             }
         }
 

@@ -43,3 +43,21 @@ export const getRoleById = async (roleId) => {
         throw error.response?.data || { message: 'Get role failed. Please try again.' };
     }
 }
+
+// Upload avatar
+export const uploadImage = async (file) => {
+    try {
+        const response = await axios.post('/account/upload', file, {
+            headers: {
+                'Content-Type': 'multipart/form-data',
+            },
+        })
+
+        console.log('Response:', response.data); // Log the response data
+
+        return response.data;
+    } catch (error) {
+        console.error('Upload image failed:', error);
+        throw error.response?.data || { message: 'Upload image failed. Please try again.' };
+    }
+}
