@@ -1,4 +1,4 @@
-import { getAccount } from "../../services/contentService";
+import { uploadImage } from "../../services/accountService";
 
 export default {
     data() {
@@ -23,6 +23,19 @@ export default {
 
             } catch (error) {
                 console.error("Get list Novel failed:", error);
+            }
+        },
+
+        async uploadImage(file) {
+            try {
+                const response = await uploadImage(file);
+                console.log("Upload image is successfully", response);
+
+                return response.payload; // Assuming the response contains the uploaded image URL
+
+            } catch (error) {
+                console.error("Upload image failed:", error);
+                throw error;
             }
         },
     },

@@ -1,6 +1,12 @@
 import { createStore } from "vuex";
 import createPersistedState from "vuex-persistedstate";
 
+const roleMap = {
+  "ROL0001": "admin",
+  "ROL0002": "user",
+  "ROL0003": "moderator",
+};
+
 const store = createStore({
   state: {
 
@@ -138,6 +144,20 @@ const store = createStore({
 
     recentList: (state) => state.recentList,
     recommendList: (state) => state.recommendList,
+
+    isAdmin: (state) => {
+      if (!state.user || !state.user.roleIdList) {
+        return false;
+      }
+      return state.user.roleIdList.some((roleId) => roleMap[roleId] === "admin");
+    },
+
+    isAuthor: (state) => {
+      if (!state.user || !state.user.roleIdList) {
+        return false;
+      }
+      return state.user.roleIdList.some((roleId) => roleMap[roleId] === "author");
+    }
   },
 
   plugins: [createPersistedState()],

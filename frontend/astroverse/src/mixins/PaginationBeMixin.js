@@ -45,8 +45,15 @@ export default {
                     numberOfItems: 15,
                     totalPages: 0,
                     items: [],
-                }
+                },
 
+                novelsManagement: {
+                    currentPage: 1,
+                    numberOfItems: 10,
+                    totalElements: 0,
+                    totalPages: 0,
+                    items: [],
+                }
             },
         };
     },
@@ -85,6 +92,9 @@ export default {
 
                 const data = response.payload;
                 this.pagination[listType].items = data.content; // Items for the current page
+                if (listType === 'novelsManagement') {
+                    this.pagination[listType].totalElements = data.totalElements; // Total elements for management
+                }
 
                 // Sắp xếp nếu là recommendList
                 if (listType === 'recommendList') {
@@ -93,7 +103,8 @@ export default {
 
                 this.pagination[listType].totalPages = data.totalPages; // Total pages
 
-                console.log("This list will be stored in VUEX", this.pagination[listType]);
+                console.log("Pagination data:", this.pagination[listType]);
+                // console.log("This list will be stored in VUEX", this.pagination[listType]);
 
                 // Lưu vào Vuex
                 if (listType === 'recentList') {
