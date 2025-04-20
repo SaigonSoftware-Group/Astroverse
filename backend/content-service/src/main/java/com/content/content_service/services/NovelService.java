@@ -95,6 +95,11 @@ public class NovelService {
       throw new DuplicateResourceException("Novel", "title", dto.getTitle());
     }
 
+    // Check ChapterList
+    if (dto.getChapterList() != null) {
+      existing.setChapterList(dto.getChapterList());
+    }
+
     // Update entity fields from DTO (only non-null fields)
     novelMapper.updateEntityFromDTO(dto, existing);
 
@@ -325,7 +330,7 @@ public class NovelService {
   }
 
   // Admin operations
-  public boolean deleteNovel(String id) {
+  public void deleteNovel(String id) {
     if (id == null || id.trim().isEmpty()) {
       throw new ValidationException("Novel ID cannot be empty");
     }
@@ -333,10 +338,20 @@ public class NovelService {
     // NovelEntity novel = novelRepository.findOneById(id)
     NovelEntity novel = novelRepository.findOneByNovelId(id)
         .orElseThrow(() -> new ResourceNotFoundException("Novel", "id", id));
+
+    try {
+      log.info("Deleting chapters for novel with ID: {}", id);
+      chapterRepository.deleteByNovelId(id);
+      log.info("Chapters deleted successfully for novel with ID: {}", id);
+    } catch (Exception e) {
+      log.error("Error occurred while deleting chapters for novel with ID: {}", id, e);
+      // throw e;
+    }
+
+    log.info("Deleting novel: {}", id);
     novelRepository.delete(novel);
-    chapterRepository.deleteByNovelId(id);
-    log.info("Novel deleted: {}", id);
-    return true;
+    log.info("Novel entity deleted successfully with ID: {}", id);
+    // return true;
   }
 
   public void deleteAllNovels() {

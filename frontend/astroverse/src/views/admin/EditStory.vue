@@ -7,7 +7,7 @@ import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
 import { Textarea } from '../../components/ui/textarea';
 import { ArrowLeft, Save } from 'lucide-vue-next';
-import { createNovel, deleteGenreById, updateGenreById } from '../../services/contentService';
+import { deleteGenreById, updateGenreById } from '../../services/contentService';
 import { useToast } from '../../components/ui/toast/use-toast';
 import {
     AlertDialog,
@@ -106,9 +106,14 @@ export default {
                 tagList: this.novel.tagList,
                 status: this.novel.status,
                 targetAudience: this.novel.targetAudience,
+                authorId: this.novel.authorId,
                 publisher: this.novel.publisher,
-                publicationDate: this.novel.publicationDate,
+                publicationDate: this.novel.publicationDate
+                    ? this.novel.publicationDate.split('T')[0]
+                    : '',
             };
+
+            console.log("current data is: ", this.formData);
         },
 
 
@@ -234,7 +239,7 @@ export default {
             }
         },
 
-        // SUBMIT CREATE NOVEL FORM FUNCTION
+        // EDIT NOVEL FORM FUNCTION
         async handleSubmit(event) {
             event.preventDefault();
             // Basic validation
@@ -247,20 +252,20 @@ export default {
                 return;
             }
             try {
-                console.log('Form data before submission:', this.formData);
-                const response = await createNovel(this.formData);
-                if (response.status === 201) {
+                console.log('Form data before submission edit:', this.formData);
+                const response = await this.editNovel(this.novelId, this.formData);
+                if (response.status === 200) {
                     this.toast({
                         title: 'Thành công',
-                        description: 'Truyện đã được thêm thành công',
+                        description: 'Truyện đã được chỉnh sửa thành công',
                     });
 
-                    this.$router.push('/admin/StoriesManagement');
-                }
+                    this.$router.push(`/admin/StoriesManagement/${this.novelId}`);
+                }   
             } catch (error) {
                 this.toast({
                     title: 'Lỗi',
-                    description: 'Không thể thêm truyện. Vui lòng thử lại sau.',
+                    description: 'Không thể chỉnh sửa truyện. Vui lòng thử lại sau.',
                     variant: 'destructive',
                 });
             }
@@ -278,10 +283,8 @@ export default {
     },
 
     async mounted() {
-        this.fetchNovel(); // Fetch the novel data when the component is mounted
-        
-
-        this.fetchAllGenres(); // Fetch genres when the component is mounted
+        this.fetchNovel();
+        this.fetchAllGenres(); 
     },
 };
 </script>
@@ -303,6 +306,12 @@ export default {
                 <form @submit="handleSubmit" class="space-y-6">
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div class="space-y-4">
+
+
+                            <div>
+                                <Label for="novelId">ID truyện</Label>
+                                <Input id="novelId" type="text" v-model="this.novelId" disabled />
+                            </div>
 
                             <div>
                                 <Label for="coverArt">Ảnh bìa</Label>
@@ -330,12 +339,6 @@ export default {
                                 <Textarea id="description" name="description"
                                     placeholder="Nhập mô tả chi tiết về truyện" v-model="formData.description"
                                     @input="handleInputChange" rows="5" required />
-                            </div>
-
-                            <div>
-                                <Label for="source">Nguồn</Label>
-                                <Input id="source" name="source" placeholder="Nhập nguồn truyện"
-                                    v-model="formData.source" @input="handleInputChange" />
                             </div>
 
                             <!-- <div>
@@ -372,9 +375,9 @@ export default {
                                     @change="handleInputChange"
                                     class="border border-gray-300 rounded-md p-2 w-full focus:outline-none focus:ring focus:ring-blue-400">
                                     <option disabled value="">-- Chọn đối tượng --</option>
-                                    <option value="18">18+</option>
-                                    <option value="16">16+</option>
-                                    <!-- <option value="15"><16</option> -->
+                                    <option value="18+">18+</option>
+                                    <option value="16+">16+</option>
+                                    <option value="all">Mọi lứa tuổi</option>
                                 </select>
                             </div>
 
@@ -401,6 +404,12 @@ export default {
                                 <Input id="chapterCount" name="chapterCount" type="number" placeholder="Nhập số chương"
                                     v-model="formData.chapterCount" @input="handleNumberInputChange" />
                             </div>
+
+                            <div>
+                                <Label for="source">Nguồn</Label>
+                                <Input id="source" name="source" placeholder="Nhập nguồn truyện"
+                                    v-model="formData.source" @input="handleInputChange" />
+                            </div>
                         </div>
                     </div>
 
@@ -411,8 +420,8 @@ export default {
 
                             <!-- Danh sách checkbox chọn thể loại -->
                             <div class="grid grid-cols-4 gap-2 mt-2">
-                                <label v-for="genre in allGenres" :key="genre.id" class="flex items-center gap-2">
-                                    <input type="checkbox" :value="genre.name" v-model="formData.genreList"
+                                <label v-for="genre in allGenres" :key="genre.genreId" class="flex items-center gap-2">
+                                    <input type="checkbox" :value="genre.genreId" v-model="formData.genreList"
                                         class="accent-blue-600 w-4 h-4" />
                                     <span class="text-sm">{{ genre.name }}</span>
                                 </label>
@@ -420,11 +429,11 @@ export default {
 
                             <!-- Nút Thêm và Chỉnh sửa -->
                             <div class="flex justify-start mt-4 gap-2">
-                                <button @click="showEditGenreModal = true"
+                                <button type="button" @click="showEditGenreModal = true"
                                     class="px-4 py-2 bg-yellow-500 text-white rounded-md hover:bg-yellow-600">
                                     Chỉnh sửa
                                 </button>
-                                <button @click="showAddGenreModal = true"
+                                <button type="button" @click="showAddGenreModal = true"
                                     class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
                                     + Thêm thể loại
                                 </button>
@@ -446,11 +455,11 @@ export default {
                                             class="w-full p-2 border border-gray-300 rounded mb-4"></textarea>
 
                                         <div class="flex justify-end gap-2">
-                                            <button @click="showAddGenreModal = false"
+                                            <button type="button" @click="showAddGenreModal = false"
                                                 class="px-3 py-1 bg-gray-400 text-white rounded hover:bg-gray-500">
                                                 Hủy
                                             </button>
-                                            <button @click="submitNewGenre"
+                                            <button type="button" @click="submitNewGenre"
                                                 class="px-3 py-1 bg-green-600 text-white rounded hover:bg-green-700">
                                                 Lưu
                                             </button>
@@ -481,11 +490,11 @@ export default {
 
                                                 <!-- Action buttons -->
                                                 <div class="flex justify-end gap-3">
-                                                    <button @click="confirmDeleteGenre(genre)"
+                                                    <button type="button" @click="confirmDeleteGenre(genre)"
                                                         class="px-4 py-2 bg-red-500 text-white text-sm rounded hover:bg-red-600 transition duration-200">
                                                         Xóa
                                                     </button>
-                                                    <button @click="confirmEditGenre(genre)"
+                                                    <button type="button" @click="confirmEditGenre(genre)"
                                                         class="px-4 py-2 bg-green-500 text-white text-sm rounded hover:bg-green-600 transition duration-200">
                                                         Lưu
                                                     </button>
@@ -496,7 +505,7 @@ export default {
 
 
                                     <div class="flex justify-end mt-4">
-                                        <button @click="showEditGenreModal = false"
+                                        <button type="button" @click="showEditGenreModal = false"
                                             class="px-3 py-1 bg-gray-400 text-white rounded hover:bg-gray-500">
                                             Đóng
                                         </button>
@@ -527,7 +536,8 @@ export default {
 
 
                     <div class="flex justify-end gap-4">
-                        <Button type="button" variant="outline" @click="router.push('/admin/StoriesManagement')">
+                        <Button type="button" variant="outline"
+                            @click="router.push(`/admin/StoriesManagement/${novelId}`)">
                             Hủy
                         </Button>
                         <Button type="submit" class="bg-green-500 hover:bg-green-600 gap-2">

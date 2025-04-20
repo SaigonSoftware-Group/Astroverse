@@ -26,13 +26,12 @@ Authorization: Bearer {{token}}
   }
 
 ### Update novel
-PATCH http://localhost:8080/api/v1/novel/NOV0000010
+PATCH http://localhost:8080/api/v1/novel/NOV0000067
 Content-Type: application/json
 
 {
-  "title": "The Astral Chronicles: Revised Edition 5",
-  "description": "An epic journey through distant galaxies and beyond",
-  "status": "PUBLISHED"
+  "title": "Hành Trình Sao Trời",
+  "chapterList": [],
 }
 
 ### Delete novel
