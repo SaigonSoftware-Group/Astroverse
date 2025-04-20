@@ -14,45 +14,67 @@ usage() {
     echo "  install - Only build the code with Maven (mvn clean install)"
     echo "  build   - Stop containers, build code, and build Docker image but don't start"
     echo "  down    - Stop the specified containers without rebuilding"
+    echo ""
+    echo "Running without arguments: Will install proto-lib first, then rebuild all components and start gateway"
     exit 1
 }
 
-# Default action
-ACTION="up"
-CONTAINERS=()
+# Check if no arguments provided - execute the default comprehensive flow
+if [ $# -eq 0 ]; then
+    echo "Executing default comprehensive build and startup..."
+    
+    # First install proto-lib
+    echo "Building proto-lib dependency first..."
+    PROTO_DIR="$SCRIPT_DIR/backend/proto-lib"
+    if [ -d "$PROTO_DIR" ]; then
+        (cd "$PROTO_DIR" && mvn clean install -DskipTests)
+    else
+        echo "Warning: Proto-lib directory not found: $PROTO_DIR"
+    fi
+    
+    # Set containers to all available components
+    CONTAINERS=("asv" "gw" "bsv" "ctsv" "tsv" "cs" "sr")
+    ACTION="up"
+    
+    echo "Rebuilding all components and starting gateway..."
+else
+    # Default action
+    ACTION="up"
+    CONTAINERS=()
 
-# Parse arguments
-while [[ $# -gt 0 ]]; do
-    case "$1" in
-        -c)
-            shift
-            # Collect container names until we hit another flag or end of args
-            while [[ $# -gt 0 && ! "$1" == -* ]]; do
-                CONTAINERS+=("$1")
+    # Parse arguments
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            -c)
                 shift
-            done
-            ;;
-        -a)
-            shift
-            if [[ "$1" == "up" || "$1" == "install" || "$1" == "build" || "$1" == "down" ]]; then
-                ACTION="$1"
+                # Collect container names until we hit another flag or end of args
+                while [[ $# -gt 0 && ! "$1" == -* ]]; do
+                    CONTAINERS+=("$1")
+                    shift
+                done
+                ;;
+            -a)
                 shift
-            else
-                echo "Error: Invalid action '$1'"
+                if [[ "$1" == "up" || "$1" == "install" || "$1" == "build" || "$1" == "down" ]]; then
+                    ACTION="$1"
+                    shift
+                else
+                    echo "Error: Invalid action '$1'"
+                    usage
+                fi
+                ;;
+            *)
+                echo "Error: Unknown option '$1'"
                 usage
-            fi
-            ;;
-        *)
-            echo "Error: Unknown option '$1'"
-            usage
-            ;;
-    esac
-done
+                ;;
+        esac
+    done
 
-# Validate containers
-if [ ${#CONTAINERS[@]} -eq 0 ]; then
-    echo "Error: No containers specified"
-    usage
+    # Validate containers
+    if [ ${#CONTAINERS[@]} -eq 0 ]; then
+        echo "Error: No containers specified"
+        usage
+    fi
 fi
 
 # Main execution
@@ -76,7 +98,6 @@ if [[ "$ACTION" == "up" || "$ACTION" == "build" ]]; then
 fi
 
 # Process each container
-
 for CONTAINER in "${CONTAINERS[@]}"; do
     # Map container names to directory names
     case "$CONTAINER" in
@@ -137,6 +158,5 @@ if [ "$ACTION" == "up" ]; then
     echo "Starting containers: ${CONTAINERS[*]}"
     docker-compose -f "$DOCKER_COMPOSE_FILE" up -d gw
 fi
-
 
 echo "Done."
