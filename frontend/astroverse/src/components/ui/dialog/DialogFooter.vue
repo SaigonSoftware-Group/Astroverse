@@ -17,3 +17,7 @@ const footerClass = computed(() => cn(
     <slot />
   </div>
 </template>
+
+<style>
+
+</style>

@@ -44,6 +44,25 @@ export const getRoleById = async (roleId) => {
     }
 }
 
+
+// Upload avatar
+export const uploadImage = async (file) => {
+    try {
+        const response = await axios.post('/account/upload', file, {
+            headers: {
+                'Content-Type': 'multipart/form-data',
+            },
+        })
+
+        console.log('Response:', response.data); // Log the response data
+
+        return response.data;
+    } catch (error) {
+        console.error('Upload image failed:', error);
+        throw error.response?.data || { message: 'Upload image failed. Please try again.' };
+    }
+}
+
 export const getWatchedHistory = async (accountId, page = 0, size = 10) => {
     try {
         const response = await axios.get(`/account/watched/${accountId}`, {
@@ -59,3 +78,4 @@ export const getWatchedHistory = async (accountId, page = 0, size = 10) => {
         throw error.response?.data || { message: 'Get watched history failed. Please try again.' };
     }
 };
+
