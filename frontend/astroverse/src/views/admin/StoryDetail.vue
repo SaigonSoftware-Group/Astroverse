@@ -159,12 +159,15 @@ export default {
       currentChapter: {},
       openAddChapterModal: false,
       chapterData: {
+        chapterId: "",
         novelId: this.novelId,
         title: "",
         content: "",
         chapterNumber: 0,
         isPremium: false,
       },
+      deleteTarget: "",
+      errorMessage: "",
     };
   },
   computed: {
@@ -193,7 +196,8 @@ export default {
 
     async handleDeleteStory() {
       try {
-        const response = await deleteNovelById(this.story.id);
+        console.log("Deleting novel with ID:", this.novelId);
+        const response = await deleteNovelById(this.novelId);
         console.log("Delete story response:", response);
         this.toast({
           title: "Thành công",
@@ -215,6 +219,26 @@ export default {
 
     ///////////////////////////////////////////////////////////////////////////////
     // Handle for CHAPTERS
+    isDuplicateChapterNumber(chapterNumber) {
+      return this.chapters.some(
+        (chapter) => chapter.chapterNumber === chapterNumber
+      );
+    },
+
+    validateChapterNumber() {
+      if (this.chapterData.chapterNumber <= 0) {
+        this.errorMessage = "Số chương phải lớn hơn 0.";
+        return true;
+      }
+      if (this.isDuplicateChapterNumber(this.chapterData.chapterNumber)) {
+        this.errorMessage = `Chương số ${this.chapterData.chapterNumber} đã tồn tại.`;
+        return true;
+      }
+      // If no error, reset error message
+      this.errorMessage = "";
+      return false;
+    },
+
     async handleAddChapter() {
       console.log("Chapter data is:", this.chapterData);
 
@@ -227,31 +251,30 @@ export default {
         return;
       }
 
-      try {
-        // Gọi API để thêm chương mới (giả sử bạn có API addChapter)
-        const response = await createChapter(this.chapterData);
+      if (this.validateChapterNumber()) return;
 
+      try {
+        const response = await createChapter(this.chapterData);
         console.log("Add chapter response:", response.payload);
-        // Thêm chương mới vào danh sách chương
-        this.story.chapterList.push(response.payload.id);
+        this.story.chapterList.push(response.payload.chapterId);
 
         await updateNovelById(this.novelId, {
           title: this.story.title,
           chapterList: this.story.chapterList,
         });
 
-        // Hiển thị thông báo thành công
         this.toast({
           title: "Thành công",
           description: `Chương "${this.chapterData.title}" đã được thêm.`,
           variant: "success",
         });
 
-        // Fetch lại danh sách chương
+        // Fetch chapter list again
         this.fetchChapterById(this.story.chapterList);
 
-        // Reset dữ liệu chương mới
+        // Reset data to default
         this.chapterData = {
+          
           novelId: this.novelId,
           title: "",
           content: "",
@@ -259,9 +282,8 @@ export default {
           isPremium: false,
         };
 
-        // Đóng modal và reset dữ liệu
+        // close modal
         this.openAddChapterModal = false;
-        // this.newChapter = { title: '', content: '', chapterNumber: 0, isPremium: false };
       } catch (error) {
         console.error("Error adding chapter:", error);
         this.toast({
@@ -297,7 +319,7 @@ export default {
         // Fetch lại danh sách chương
         this.fetchChapterById(this.story.chapterList);
 
-        // Đóng modal và reset dữ liệu
+        // close modal
         this.openUpdateDialog = false;
         this.openDialog = false;
       } catch (error) {
@@ -312,27 +334,29 @@ export default {
 
     async handleDeleteChapter(chapterId) {
       try {
-        // Gọi API để xóa chương
         const response = await deleteChapterById(chapterId);
-
         console.log("Delete chapter response:", response);
-
-        // Hiển thị thông báo thành công
         this.toast({
           title: "Thành công",
           description: `Chương "${this.currentChapter.title}" đã được xóa.`,
           variant: "success",
         });
-
-        // Xóa chương khỏi danh sách chương
+        // delete chapter from list
         this.story.chapterList = this.story.chapterList.filter(
           (cId) => cId !== chapterId
         );
 
-        // Fetch lại danh sách chương
-        this.fetchChapterById(this.story.chapterList);
+        // console.log("Updated chapter list:", this.story.chapterList);
 
-        // Đóng modal và reset dữ liệu
+        // update story with new chapter list
+        await updateNovelById(this.novelId, {
+          title: this.story.title,
+          chapterList: this.story.chapterList,
+        });
+
+        // fetch chapterlist again
+        this.fetchChapterById(this.story.chapterList);
+        // close modal
         this.openDeleteDialog = false;
         this.openDialog = false;
       } catch (error) {
@@ -347,81 +371,34 @@ export default {
 
     handleViewChapter(chapterId) {
       this.selectedChapter = chapterId;
-
       const chapter = this.chapters?.find((c) => c.id === chapterId);
       // Copy
       this.currentChapter = chapter ? { ...chapter } : null;
-
       this.openDialog = true;
     },
 
+    // UPDATE
     handleUpdateRequest(target, chapterId) {
       this.actionTarget = target;
       if (target === "chapter" && chapterId) {
         this.selectedChapterId = chapterId;
+        this.handleUpdateChapter(this.selectedChapterId);
       }
       this.openUpdateDialog = false;
       this.$nextTick(() => {
         this.openUpdateDialog = true;
       });
     },
-    handleDeleteRequest(target, chapterId) {
-      this.actionTarget = target;
-      if (target === "chapter" && chapterId) {
-        this.selectedChapterId = chapterId;
+
+    // DELETE
+    handleDelete() {
+      if (this.deleteTarget === 'novel') {
+        this.handleDeleteStory();
+      } else if (this.deleteTarget === 'chapter') {
+        this.handleDeleteChapter(this.selectedChapterId);
       }
-      this.openDeleteDialog = false;
-      this.$nextTick(() => {
-        this.openDeleteDialog = true;
-      });
     },
 
-    handleApproveStory() {
-      if (this.actionTarget === "story") {
-        this.toast({
-          title: "Đã duyệt truyện",
-          description: `Truyện "${this.story?.title}" đã được duyệt thành công.`,
-        });
-      } else {
-        const chapter = this.story?.chapterList?.find(
-          (c) => c.id === this.selectedChapterId
-        );
-        if (chapter) {
-          this.toast({
-            title: "Đã duyệt chương",
-            description: `Chương "${chapter.title}" đã được duyệt thành công.`,
-          });
-        }
-      }
-      this.openApproveDialog = false;
-      if (this.openDialog && this.actionTarget === "chapter") {
-        this.openDialog = false;
-      }
-    },
-    handleRejectStory() {
-      if (this.actionTarget === "story") {
-        this.toast({
-          title: "Đã từ chối truyện",
-          description: `Truyện "${this.story?.title}" đã bị từ chối.`,
-          variant: "destructive",
-        });
-      } else {
-        const chapter = this.story?.chapterList?.find(
-          (c) => c.id === this.selectedChapterId
-        );
-        if (chapter) {
-          this.toast({
-            title: "Đã từ chối chương",
-            description: `Chương "${chapter.title}" đã bị từ chối.`,
-            variant: "destructive",
-          });
-        }
-      }
-      this.openDeleteDialog = false;
-      if (this.openDialog && this.actionTarget === "chapter") {
-        this.openDialog = false;
-      }
-    },
     setOpenDialog(value) {
       this.openDialog = value;
     },
@@ -481,37 +458,13 @@ export default {
         <!-- Nút xóa truyện -->
         <Button variant="outline"
           class="text-red-500 border-red-500 hover:text-white hover:bg-red-600 hover:border-red-600 transition"
-          @click="openDeleteDialog = true">
+          @click="() => { deleteTarget = 'novel', openDeleteDialog = true }">
           <Trash2 class="mr-2 h-4 w-4" />
           Xóa truyện
         </Button>
       </div>
 
     </div>
-
-    <!-- Pop-up xác nhận xóa -->
-    <AlertDialog :open="openDeleteDialog" @update:open="openDeleteDialog = $event">
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Xác nhận xóa truyện</AlertDialogTitle>
-          <AlertDialogDescription>
-            Bạn có chắc chắn muốn xóa truyện "{{ story.title }}"?
-            <br />
-            Hành động này không thể hoàn tác.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>Hủy</AlertDialogCancel>
-          <AlertDialogAction class="bg-red-600 hover:bg-red-700" @click="handleDeleteStory">
-            <XCircle class="mr-2 h-4 w-4" />
-            Xác nhận xóa
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
-
-    <!-- Added test button for debugging toast -->
-    <!-- <Button @click="testToast" variant="outline" class="text-sm">Test Toast</Button> -->
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
       <!-- Story Info Card -->
@@ -634,12 +587,12 @@ export default {
                     <CardContent>
                       <p class="text-3xl font-bold">
                         {{
-                          story.chapterCount > 0
-                            ? (
-                              (story.chapterList.length / story.chapterCount) *
-                              100
-                            ).toFixed(2)
-                            : 0
+                        story.chapterCount > 0
+                        ? (
+                        (story.chapterList.length / story.chapterCount) *
+                        100
+                        ).toFixed(2)
+                        : 0
                         }}%
                       </p>
                     </CardContent>
@@ -692,6 +645,11 @@ export default {
                       </DialogDescription>
                     </DialogHeader>
 
+                    <!-- Hiển thị thông báo lỗi -->
+                    <div v-if="errorMessage" class="text-red-500 text-sm mb-4 border border-red-500 rounded-md p-2">
+                      <XCircle class="inline-block mr-1" /> {{ errorMessage }}
+                    </div>
+
                     <!-- Form Fields -->
                     <div class="space-y-4">
                       <!-- Chương số -->
@@ -727,37 +685,19 @@ export default {
 
                     <!-- Footer -->
                     <DialogFooter class="mt-6 flex justify-end gap-3">
-                      <Button variant="ghost" class="text-gray-600 hover:text-black"
+                      <Button type="button" variant="ghost" class="text-gray-600 hover:text-black"
                         @click="openAddChapterModal = false">
                         Hủy
                       </Button>
 
-                      <Button class="bg-green-600 hover:bg-green-700 text-white" @click="handleAddChapter">
+                      <Button type="button" class="bg-green-600 hover:bg-green-700 text-white"
+                        @click="handleAddChapter">
                         <Check class="mr-2 h-4 w-4" />
                         Thêm chương
                       </Button>
                     </DialogFooter>
                   </DialogContent>
                 </Dialog>
-
-                <!-- <div class="flex gap-2">
-                  <Button 
-                    variant="outline" 
-                    class="text-green-600 hover:text-green-700 hover:bg-green-50 border-green-600 hover:border-green-700" 
-                    @click="handleApproveStory"
-                  >
-                    <Check class="mr-2 h-4 w-4" /> 
-                    Duyệt truyện
-                  </Button>
-                  <Button 
-                    variant="outline" 
-                    class="text-red-500 hover:text-red-700 hover:bg-red-50 border-red-500 hover:border-red-700"
-                    @click="handleRejectStory"
-                  >
-                    <XCircle class="mr-2 h-4 w-4" /> 
-                    Từ chối
-                  </Button>
-                </div> -->
               </div>
 
               <div class="rounded-md border">
@@ -784,32 +724,16 @@ export default {
                       <TableCell class="font-medium">{{ chapter.title }}</TableCell>
                       <TableCell>{{ formatedDate(chapter.created) || "N/A" }}</TableCell>
                       <TableCell>
-                        <Badge class="flex whitespace-nowrap w-fit"
-                          :variant="chapter.premium ? 'secondary' : 'default'">
-                          {{ chapter.premium ? "Premium" : "Công khai" }}
+                        <Badge class="flex items-center justify-center whitespace-nowrap w-max-fit"
+                          :class="chapter.premium ? 'bg-yellow-500' : 'default'">
+                          {{ chapter.premium ? "Premium" : "Public" }}
                         </Badge>
                       </TableCell>
                       <TableCell class="text-right">
                         <div class="flex justify-end gap-2">
-                          <Button variant="outline" size="icon" @click="handleViewChapter(chapter.id)">
+                          <Button type="button" variant="outline" size="icon" @click="handleViewChapter(chapter.id)">
                             <FileText :size="16" />
                           </Button>
-                          <!-- <Button 
-                            variant="outline" 
-                            size="icon"
-                            class="text-green-600 hover:text-green-700 hover:bg-green-50" 
-                            @click="handleApproveStory"
-                          >
-                            <Check :size="16" />
-                          </Button>
-                          <Button 
-                            variant="outline" 
-                            size="icon"
-                            class="text-red-500 hover:text-red-700 hover:bg-red-50" 
-                            @click="handleRejectStory"
-                          >
-                            <XCircle :size="16" />
-                          </Button> -->
                         </div>
                       </TableCell>
                     </TableRow>
@@ -852,30 +776,12 @@ export default {
                 </Card>
               </div>
             </TabsContent>
+
           </CardContent>
         </Tabs>
       </Card>
     </div>
 
-    <!-- <div class="flex justify-end gap-4">
-      <Button 
-        variant="outline" 
-        class="text-green-600 hover:text-green-700 hover:bg-green-50 border-green-600 hover:border-green-700"
-        @click="handleApproveStory"
-      >
-        <Check class="mr-2 h-4 w-4" /> 
-        Duyệt truyện
-      </Button>
-      
-      <Button 
-        variant="outline" 
-        class="text-red-500 hover:text-red-700 hover:bg-red-50 border-red-500 hover:border-red-700"
-        @click="handleRejectStory"
-      >
-        <XCircle class="mr-2 h-4 w-4" /> 
-        Từ chối
-      </Button>
-    </div> -->
 
     <!-- Chapter Content Dialog -->
     <Dialog :open="openDialog" @update:open="setOpenDialog">
@@ -884,12 +790,21 @@ export default {
           <DialogTitle>
             <div class="flex items-center gap-2">
               <FileText class="h-5 w-5 text-muted-foreground" />
-              <span class="text-lg font-bold">Tên chương số:</span>
+              <span class="text-lg font-bold">Chương số:</span>
               <Input v-model="currentChapter.chapterNumber" type="number" min="1"
                 class="w-16 text-center border rounded-md p-1" />
             </div>
-            <Input v-model="currentChapter.title" placeholder="Nhập tiêu đề chương"
-              class="w-full border rounded-md p-2 mt-1" />
+            <!-- ID -->
+            <div>
+              <Label for="chapterId" class="text-sm font-bold text-gray-700">ID Chương</Label>
+              <Input id="chapterTitle" v-model="currentChapter.chapterId" disabled
+                class="w-full mt-1 p-2 border rounded-md focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div class="mt-2">
+              <Label for="chapterId" class="text-sm font-bold text-gray-700">Tên chương:</Label>
+              <Input v-model="currentChapter.title" placeholder="Nhập tiêu đề chương"
+                class="w-full border rounded-md p-2 mt-1" />
+            </div>
           </DialogTitle>
 
           <DialogDescription v-if="currentChapter?.created">
@@ -899,8 +814,8 @@ export default {
 
         <!-- Nội dung chương -->
         <div class="mt-4">
-          <Textarea v-model="currentChapter.content" rows="8" placeholder="Nhập nội dung chương"
-            class="w-full border rounded-md p-2 resize-none" />
+          <Textarea v-model="currentChapter.content" rows="10" placeholder="Nhập nội dung chương"
+            class="w-full border rounded-md p-2" />
         </div>
 
         <!-- Nút bật/tắt isPremium -->
@@ -909,68 +824,51 @@ export default {
           <label for="isPremium" class="text-sm text-gray-700">Chương trả phí (Premium)</label>
         </div>
 
-        <DialogFooter class="mt-6 flex justify-end gap-2">
+        <DialogFooter class="mt-6 flex justify-end gap-2 z-0">
           <!-- Nút Lưu -->
-          <Button variant="outline" class="text-green-600 hover:text-green-700 hover:bg-green-50 border-green-600"
-            @click="handleUpdateRequest('chapter', currentChapter?.id)">
+          <Button type="button" variant="outline"
+            class="text-green-600 hover:text-green-700 hover:bg-green-50 border-green-600"
+            @click="handleUpdateRequest('chapter', currentChapter?.chapterId)">
             <Check class="mr-2 h-4 w-4" />
             Lưu thay đổi
           </Button>
 
           <!-- Nút Xóa -->
-          <Button variant="outline" class="text-red-500 hover:text-red-700 hover:bg-red-50 border-red-500"
-            @click="handleDeleteRequest('chapter', currentChapter?.id)">
+          <Button type="button" variant="outline" class="text-red-500 hover:text-red-700 hover:bg-red-50 border-red-500"
+            @click="() => { deleteTarget = 'chapter', selectedChapterId = currentChapter.chapterId; openDeleteDialog = true; }">
             <XCircle class="mr-2 h-4 w-4" />
             Xoá chương này
           </Button>
 
           <!-- Nút Đóng -->
           <DialogClose as-child>
-            <Button variant="outline">Đóng</Button>
+            <Button type="button" variant="outline">Đóng</Button>
           </DialogClose>
         </DialogFooter>
       </DialogContent>
     </Dialog>
-    <!-- Approve Confirmation Dialog -->
-    <AlertDialog :open="openUpdateDialog" @update:open="setOpenUpdateDialog">
+
+    <!-- Pop-up verify DELETE -->
+    <AlertDialog :open="openDeleteDialog" @update:open="openDeleteDialog = $event" class="alert-dialog">
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Xác nhận lưu thay đổi</AlertDialogTitle>
+          <AlertDialogTitle>Xác nhận xóa</AlertDialogTitle>
           <AlertDialogDescription>
-            {{
-              actionTarget === "story"
-                ? `Bạn có chắc chắn muốn duyệt truyện "${story.title}"?`
-                : `Bạn có chắc chắn muốn duyệt chương "${currentChapter?.title}" này?`
-            }}
+            <template v-if="deleteTarget === 'novel'">
+              Bạn có chắc chắn muốn xóa truyện "{{ story.title }}"?
+            </template>
+            <template v-else-if="deleteTarget === 'chapter'">
+              Bạn có chắc chắn muốn xoá chương "{{ currentChapter.title }}"?
+            </template>
+            <br />
+            Hành động này không thể hoàn tác.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Hủy</AlertDialogCancel>
-          <AlertDialogAction class="bg-green-600 hover:bg-green-700" @click="handleUpdateChapter(currentChapter?.id)">
-            <Check class="mr-2 h-4 w-4" />
-            Xác nhận
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
-    <!-- Reject Confirmation Dialog -->
-    <AlertDialog :open="openDeleteDialog" @update:open="setOpenDeleteDialog">
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Xác nhận xoá</AlertDialogTitle>
-          <AlertDialogDescription>
-            {{
-              actionTarget === "story"
-                ? `Bạn có chắc chắn muốn từ chối truyện "${story.title}"?`
-                : `Bạn có chắc chắn muốn xoá chương "${currentChapter?.title}" này? Hành động này không thể hoàn tác.`
-            }}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>Hủy</AlertDialogCancel>
-          <AlertDialogAction class="bg-red-600 hover:bg-red-700" @click="handleDeleteChapter(currentChapter?.id)">
+          <AlertDialogAction class="bg-red-600 hover:bg-red-700" @click="handleDelete">
             <XCircle class="mr-2 h-4 w-4" />
-            Xác nhận từ chối
+            Xác nhận xóa
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -981,6 +879,18 @@ export default {
 <style>
 .animate-fadeIn {
   animation: fadeIn 0.5s ease-in-out;
+}
+
+.alert-dialog {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1050;
+}
+
+.zdialog {
+  z-index: 1040;
 }
 
 @keyframes fadeIn {

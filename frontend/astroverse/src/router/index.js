@@ -59,175 +59,80 @@ import AuthorPrivacy from "../views/author/Privacy.vue"
 import AuthorCopyright from "../views/author/Copyright.vue"
 import AuthorHelp from "../views/author/Help.vue"
 import AuthorSettings from "../views/author/Settings.vue"
-import { add } from "date-fns";
 
 
-const routes = [{
-    path: "/",
-    redirect: "/home",
-},
-{
-    path: "/login",
-    name: "login",
-    component: LoginPage,
-},
-{
-    path: "/verify-email",
-    name: "verify-email",
-    component: VerifyEmailState,
-    props: (route) => ({ state: route.query.state }),
-},
-{
-    path: "/oauth-callback",
-    name: "oauth-callback",
-    component: OAuthCallback,
-},
+const routes = [
+    { path: "/", redirect: "/home" },
+    { path: "/login", name: "login", component: LoginPage },
+    { path: "/verify-email", name: "verify-email", component: VerifyEmailState, props: (route) => ({ state: route.query.state }) },
+    { path: "/oauth-callback", name: "oauth-callback", component: OAuthCallback },
+    {
+        path: "/",
+        component: ContentPageTemplate,
+        children: [
+            { path: "accountold", name: "accountold", component: ProfilePage },
+            { path: "accountProfile", name: "accountProfile", component: AccountPage },
+            { path: "home", name: "home", component: HomePage },
+            { path: "profile", name: "profile", component: UserProfile },
+            { path: "follows/:username", name: "follows", component: HistoryPage, props: true },
+            { path: "historys/:username", name: "historys", component: HistoryPage, props: true },
+            { path: "review/:novelId", name: "ReviewPage", component: ReviewPage, props: true },
+            { path: ":novelTitle/chapter-:chapterNumber/:chapterId", name: "ReadingPage", component: ReadingPage, props: true },
+            { path: "ranking/:rankingType", name: "RatingPage", component: RatingPage, props: true },
+            { path: "/genre/:genreSlug", name: "GenrePage", component: GenrePage, props: true },
+            { path: "/search/:keyword", name: "SearchPage", component: SearchPage, props: true },
+            { path: '/author-permission-required', name: 'AuthorPermissionRequired', component: AuthorPermissionRequired },
+        ],
+    },
+    {
+        path: "/admin",
+        component: AppAdmin, // Use AppAdmin.vue as the parent component
+        children: [
+            { path: "Dashboard", name: "adminDashboard", component: AdminDashboard },
+            // { path: "reports", name: "adminReports", component: ReportsManagement },
+            { path: "StoriesManagement", name: "adminStories", component: StoriesManagement },
+            { path: "StoriesManagement/add", name: "adminAddStory", component: addStory },
+            { path: "StoriesManagement/:novelId", name: "adminStoryDetail", component: StoryDetail, props: true },
+            { path: "StoriesManagement/:novelId/edit", name: "adminEditStory", component: editStory, props: true },
 
-{
-    path: "/",
-    component: ContentPageTemplate,
-    children: [
-        { path: "accountold", name: "accountold", component: ProfilePage },
-        { path: "accountProfile", name: "accountProfile", component: AccountPage },
-        { path: "home", name: "home", component: HomePage },
-        { path: "profile", name: "profile", component: UserProfile },
-        { path: "follows/:username", name: "follows", component: HistoryPage, props: true },
-        {
-            path: "historys/:username", name: "historys", component: HistoryPage, props: true
-        },
-        {
-            path: "review/:novelId",
-            name: "ReviewPage",
-            component: ReviewPage,
-            props: true,
-        },
-        {
-            path: ":novelTitle/chapter-:chapterNumber/:chapterId",
-            name: "ReadingPage",
-            component: ReadingPage,
-            props: true,
-        },
-        {
-            path: "ranking/:rankingType",
-            name: "RatingPage",
-            component: RatingPage, // RatingPage đóng vai trò là template
-            props: true,
-        },
-        {
-            path: "/genre/:genreSlug",
-            name: "GenrePage",
-            component: GenrePage,
-            props: true,
-        },
-        {
-            path: "/search/:keyword",
-            name: "SearchPage",
-            component: SearchPage,
-            props: true,
-        },
-        // Remove admin routes from here
+            { path: "UserManagement", name: "adminUsers", component: UserManagement },
+            { path: "UserManagement/:id", name: "adminUserDetail", component: UserDetail, props: true },
+            { path: "UserManagement/edit/:id", name: "adminEditUser", component: EditUser, props: true },
 
-        {
-            path: '/author-permission-required',
-            name: 'AuthorPermissionRequired',
-            component: AuthorPermissionRequired,
-        },
-    ],
-},
-// Add new admin route group
-{
-    path: "/admin",
-    component: AppAdmin, // Use AppAdmin.vue as the parent component
-    children: [
-        { path: "Dashboard", name: "adminDashboard", component: AdminDashboard },
-        // { path: "reports", name: "adminReports", component: ReportsManagement },
-        { path: "StoriesManagement", name: "adminStories", component: StoriesManagement },
-        { path: "StoriesManagement/add", name: "adminAddStory", component: addStory },
-        { path: "StoriesManagement/:novelId", name: "adminStoryDetail", component: StoryDetail, props: true },
-        { path: "StoriesManagement/:novelId/edit", name: "adminEditStory", component: editStory, props: true },
-       
-        { path: "UserManagement", name: "adminUsers", component: UserManagement },
-        { path: "UserManagement/:id", name: "adminUserDetail", component: UserDetail, props: true },
-        { path: "UserManagement/edit/:id", name: "adminEditUser", component: EditUser, props: true },
-
-        { path: "StoriesMod", name: "adminStoriesMod", component: StoriesMod },
-        {
-            path: "StoriesMod/:id",
-            name: "adminStoryModDetail",
-            component: StoryModDetail,
-            props: true,
-        },
-        {
-            path: "StoriesMod/:id/:chapterId",
-            name: "adminStoryChapterView",
-            component: StoryChapterView,
-            props: true,
-        },
-
-        {
-            path: "TransactionManagement",
-            name: "adminTransactions",
-            component: TransactionManagement,
-        },
-
-        {
-            path: "ReportsManagement",
-            name: "adminReports",
-            component: ReportsManagement,
-        },
-
-        {
-            path: "VoucherManagement",
-            name: "adminVouchers",
-            component: VoucherManagement,
-        },
-        {
-            path: "VoucherManagement/add",
-            name: "adminAddVoucher",
-            component: AddVoucher,
-        },
-        {
-            path: "VoucherManagement/edit/:id",
-            name: "adminEditVoucher",
-            component: EditVoucher,
-            props: true,
-        },
-
-        {
-            path: "NotificationManagement",
-            name: "adminNotifications",
-            component: NotificationManagement,
-        },
-        {
-            path: "SystemSettings",
-            name: "adminSettings",
-            component: SystemSettings,
-        },
-        { path: "/:pathMatch(.*)*", name: "adminNotFound", component: NotFound },
-        // Add other admin routes here
-    ],
-},
-{
-    path: "/author",
-    component: AppAuthor,
-    children: [
-        { path: "writing", name: "writing", component: WritingPage },
-        { path: "Dashboard", name: "authorDashboard", component: AuthorDashboard },
-        { path: "NovelsManagement", name: "authorNovelsManagement", component: AuthorNovelManagement },
-        { path: "Statistics", name: "authorStatistics", component: AuthorStatistics },
-        { path: "Ratings", name: "authorRatings", component: AuthorRatings },
-        { path: "Likes", name: "authorLikes", component: AuthorLikes },
-        { path: "Earnings", name: "authorEarnings", component: AuthorEarnings },
-        { path: "Vouchers", name: "authorVouchers", component: AuthorVouchers },
-        { path: "Messages", name: "authorMessages", component: AuthorMessages },
-        { path: "Notifications", name: "authorNotifications", component: AuthorNotifications },
-        { path: "Terms", name: "authorTerms", component: AuthorTerms },
-        { path: "Privacy", name: "authorPrivacy", component: AuthorPrivacy },
-        { path: "Copyright", name: "authorCopyright", component: AuthorCopyright },
-        { path: "Help", name: "authorHelp", component: AuthorHelp },
-        { path: "Settings", name: "authorSettings", component: AuthorSettings },
-    ]
-}
+            { path: "StoriesMod", name: "adminStoriesMod", component: StoriesMod },
+            { path: "StoriesMod/:id", name: "adminStoryModDetail", component: StoryModDetail, props: true },
+            { path: "StoriesMod/:id/:chapterId", name: "adminStoryChapterView", component: StoryChapterView, props: true },
+            { path: "TransactionManagement", name: "adminTransactions", component: TransactionManagement },
+            { path: "ReportsManagement", name: "adminReports", component: ReportsManagement },
+            { path: "VoucherManagement", name: "adminVouchers", component: VoucherManagement },
+            { path: "VoucherManagement/add", name: "adminAddVoucher", component: AddVoucher },
+            { path: "VoucherManagement/edit/:id", name: "adminEditVoucher", component: EditVoucher, props: true },
+            { path: "NotificationManagement", name: "adminNotifications", component: NotificationManagement },
+            { path: "SystemSettings", name: "adminSettings", component: SystemSettings },
+            { path: "/:pathMatch(.*)*", name: "adminNotFound", component: NotFound },
+        ],
+    },
+    {
+        path: "/author",
+        component: AppAuthor,
+        children: [
+            { path: "writing", name: "writing", component: WritingPage },
+            { path: "Dashboard", name: "authorDashboard", component: AuthorDashboard },
+            { path: "NovelsManagement", name: "authorNovelsManagement", component: AuthorNovelManagement },
+            { path: "Statistics", name: "authorStatistics", component: AuthorStatistics },
+            { path: "Ratings", name: "authorRatings", component: AuthorRatings },
+            { path: "Likes", name: "authorLikes", component: AuthorLikes },
+            { path: "Earnings", name: "authorEarnings", component: AuthorEarnings },
+            { path: "Vouchers", name: "authorVouchers", component: AuthorVouchers },
+            { path: "Messages", name: "authorMessages", component: AuthorMessages },
+            { path: "Notifications", name: "authorNotifications", component: AuthorNotifications },
+            { path: "Terms", name: "authorTerms", component: AuthorTerms },
+            { path: "Privacy", name: "authorPrivacy", component: AuthorPrivacy },
+            { path: "Copyright", name: "authorCopyright", component: AuthorCopyright },
+            { path: "Help", name: "authorHelp", component: AuthorHelp },
+            { path: "Settings", name: "authorSettings", component: AuthorSettings },
+        ]
+    }
 ];
 
 const router = createRouter({

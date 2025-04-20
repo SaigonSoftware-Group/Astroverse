@@ -1,4 +1,4 @@
-import { getNovels, getNovelById, getNovelsByGenre, getNovelsByTopViewsWithLimit, getNovelsByTopLikesWithLimit } from "../services/contentService";
+import { getNovels, getNovelById, getNovelsByGenre, getNovelsByTopViewsWithLimit, getNovelsByTopLikesWithLimit, updateNovelById } from "../services/contentService";
 import { getRecommendedNovels, getRecommendedNovelsWithCondition } from "../services/recommendService";
 
 export default {
@@ -75,6 +75,16 @@ export default {
             } catch (error) {
                 console.error("Get list Novel by top failed:", error);
 
+            }
+        },
+
+        async editNovel(novelId, novelData) {
+            try {
+                const response = await updateNovelById(novelId, novelData);
+                console.log("Edit novel is successfully", response);
+                return response;
+            } catch (error) {
+                console.error("Edit novel failed:", error);
             }
         },
 

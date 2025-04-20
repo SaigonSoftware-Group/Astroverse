@@ -127,6 +127,8 @@ public class ChapterService {
         .orElseThrow(() -> new ResourceNotFoundException("Chapter", "id", id));
 
     chapterRepository.delete(chapter);
+    // Update the novel's chapter list
+    // NovelEntity novel = novelRepository.findOneById()
     log.info("Deleted chapter with ID: {}", id);
   }
 

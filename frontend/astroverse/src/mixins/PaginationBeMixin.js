@@ -103,7 +103,7 @@ export default {
 
                 this.pagination[listType].totalPages = data.totalPages; // Total pages
 
-                console.log("Pagination data:", this.pagination[listType]);
+                // console.log("Pagination data:", this.pagination[listType]);
                 // console.log("This list will be stored in VUEX", this.pagination[listType]);
 
                 // Lưu vào Vuex

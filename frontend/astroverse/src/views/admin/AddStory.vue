@@ -85,7 +85,7 @@ export default {
     // UPLOAD IMAGE FUNCTION
     async handleFileUpload(event) {
       const file = event.target.files[0];
-      if(!file) return;
+      if (!file) return;
       const formData = new FormData();
       formData.append('file', file);
       try {
@@ -121,7 +121,7 @@ export default {
           name: this.newGenre.name,
           description: this.newGenre.description,
         };
-        const response = await this.createNewGenre(genreData); 
+        const response = await this.createNewGenre(genreData);
         if (response.status === 201) {
           this.allGenres.push(response.data);
           this.toast({
@@ -129,7 +129,7 @@ export default {
             description: 'Thể loại đã được thêm thành công',
           });
           // Fetch all genres again to update the list
-          await this.fetchAllGenres(); 
+          await this.fetchAllGenres();
         } else {
           this.toast({
             title: 'Lỗi',
@@ -217,7 +217,7 @@ export default {
       }
       try {
         console.log('Form data before submission:', this.formData);
-        const response = await createNovel(this.formData); 
+        const response = await createNovel(this.formData);
         if (response.status === 201) {
           this.toast({
             title: 'Thành công',
@@ -227,11 +227,19 @@ export default {
           this.$router.push('/admin/StoriesManagement');
         }
       } catch (error) {
-        this.toast({
-          title: 'Lỗi',
-          description: 'Không thể thêm truyện. Vui lòng thử lại sau.',
-          variant: 'destructive',
-        });
+        if (error.response && error.response.status === 409) {
+          this.toast({
+            title: 'Lỗi',
+            description: 'Truyện đã tồn tại. Vui lòng kiểm tra lại tiêu đề truyện',
+            variant: 'destructive',
+          });
+        } else {
+          this.toast({
+            title: 'Lỗi',
+            description: 'Không thể thêm truyện. Vui lòng thử lại sau.',
+            variant: 'destructive',
+          });
+        }
       }
     },
 
@@ -338,6 +346,7 @@ export default {
                   <option disabled value="">-- Chọn đối tượng --</option>
                   <option value="18">18+</option>
                   <option value="16">16+</option>
+                  <option value="all">Mọi lứa tuổi</option>
                   <!-- <option value="15"><16</option> -->
                 </select>
               </div>
@@ -384,11 +393,11 @@ export default {
 
               <!-- Nút Thêm và Chỉnh sửa -->
               <div class="flex justify-start mt-4 gap-2">
-                <button @click="showEditGenreModal = true"
+                <button type="button" @click="showEditGenreModal = true"
                   class="px-4 py-2 bg-yellow-500 text-white rounded-md hover:bg-yellow-600">
                   Chỉnh sửa
                 </button>
-                <button @click="showAddGenreModal = true"
+                <button type="button" @click="showAddGenreModal = true"
                   class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
                   + Thêm thể loại
                 </button>
@@ -410,11 +419,11 @@ export default {
                       class="w-full p-2 border border-gray-300 rounded mb-4"></textarea>
 
                     <div class="flex justify-end gap-2">
-                      <button @click="showAddGenreModal = false"
+                      <button type="button" @click="showAddGenreModal = false"
                         class="px-3 py-1 bg-gray-400 text-white rounded hover:bg-gray-500">
                         Hủy
                       </button>
-                      <button @click="submitNewGenre"
+                      <button type="button" @click="submitNewGenre"
                         class="px-3 py-1 bg-green-600 text-white rounded hover:bg-green-700">
                         Lưu
                       </button>
@@ -430,7 +439,7 @@ export default {
                 class="fixed inset-0 bg-black bg-opacity-40 z-40 flex items-center justify-center">
                 <div class="bg-white rounded-lg shadow-xl w-full max-w-md p-6 z-50">
                   <h3 class="text-xl font-semibold mb-4 text-center">Chỉnh sửa thể loại</h3>
-                
+
                   <div class="max-h-96 overflow-y-auto flex justify-center px-4 py-4">
                     <ul class="w-[60vw] space-y-6">
                       <li v-for="genre in allGenres" :key="genre.id"
@@ -445,11 +454,11 @@ export default {
 
                         <!-- Action buttons -->
                         <div class="flex justify-end gap-3">
-                          <button @click="confirmDeleteGenre(genre)"
+                          <button type="button" @click="confirmDeleteGenre(genre)"
                             class="px-4 py-2 bg-red-500 text-white text-sm rounded hover:bg-red-600 transition duration-200">
                             Xóa
                           </button>
-                          <button @click="confirmEditGenre(genre)"
+                          <button type="button" @click="confirmEditGenre(genre)"
                             class="px-4 py-2 bg-green-500 text-white text-sm rounded hover:bg-green-600 transition duration-200">
                             Lưu
                           </button>
@@ -460,7 +469,7 @@ export default {
 
 
                   <div class="flex justify-end mt-4">
-                    <button @click="showEditGenreModal = false"
+                    <button type="button" @click="showEditGenreModal = false"
                       class="px-3 py-1 bg-gray-400 text-white rounded hover:bg-gray-500">
                       Đóng
                     </button>

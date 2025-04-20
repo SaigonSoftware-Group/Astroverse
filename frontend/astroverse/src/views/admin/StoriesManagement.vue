@@ -70,27 +70,38 @@ export default {
   data() {
     return {
       indexOfFirstNovel: 0,
-      searchQuery: '',
+
       novels: [],
+
+      isUserSearch: false,
+      searchQuery: '',
+
     };
   },
   computed: {
-    filteredStories() {
-      return this.storiesData.filter(
-        (story) =>
-          story.title.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
-          story.author.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
-          story.genre.toLowerCase().includes(this.searchQuery.toLowerCase())
-      );
-    },
-
+    // calculate the start index
     startIndex() {
-      const currentPage = this.pagination.novelsManagement.currentPage; 
+      const currentPage = this.pagination.novelsManagement.currentPage;
       const numberOfItems = this.pagination.novelsManagement.numberOfItems;
       return (currentPage - 1) * numberOfItems;
     }
   },
   methods: {
+
+    async searchByKeyword(keyword) {
+      if (keyword !== '') {
+        this.isUserSearch = true;
+      } else {
+        this.isUserSearch = false;
+      }
+      if (this.isUserSearch) {
+        this.fetchNovelsByKeyWord(keyword);
+        this.pagination.novelsManagement = this.pagination.searchNovels;
+        this.pagination.novelsManagement.numberOfItems = 10;
+      } else {
+        await this.fetchNovelsPaginated('novelsManagement');
+      }
+    },
 
     handleAddNovel() {
       this.$router.push('/admin/StoriesManagement/add');
@@ -114,9 +125,17 @@ export default {
     },
   },
 
+  watch: {
+    searchQuery: function (newValue) {
+      if (newValue === '') {
+        console.log("Keyword is null!!!!")
+        this.fetchNovelsPaginated('novelsManagement');
+      }
+    },
+  },
+
   async mounted() {
     await this.fetchNovelsPaginated('novelsManagement');
-
     // this.fetchGenreById(this.novel)
   },
 };
@@ -143,7 +162,7 @@ export default {
           <CardTitle>DANH SÁCH TRUYỆN</CardTitle>
           <div class="relative w-full sm:w-64">
             <Search class="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input placeholder="Tìm kiếm truyện..." class="pl-8" v-model="searchQuery" />
+            <Input placeholder="Tìm kiếm truyện..." class="pl-8" v-model="searchQuery" @keydown.enter="searchByKeyword(searchQuery)" />
           </div>
         </div>
       </CardHeader>
@@ -163,9 +182,9 @@ export default {
                 <TableHead class="text-right pr-6">Chi tiết</TableHead>
               </TableRow>
             </TableHeader>
-            <TableBody> 
-              <TableRow v-for="(novel, index) in pagination.novelsManagement.items" :key="novel.novelId" class="cursor-pointer hover:bg-muted/50"
-                @click="handleStoryClick(novel.novelId)">
+            <TableBody>
+              <TableRow v-for="(novel, index) in pagination.novelsManagement.items" :key="novel.novelId"
+                class="cursor-pointer hover:bg-muted/50" @click="handleStoryClick(novel.novelId)">
                 <TableCell>{{ startIndex + index + 1 }}</TableCell>
                 <TableCell>{{ novel.novelId }}</TableCell>
                 <TableCell class="font-medium">{{ novel.title }}</TableCell>

@@ -26,5 +26,6 @@ public interface ChapterRepository extends MongoRepository<ChapterEntity, String
 
     // Get the first chapter for a novel
     ChapterEntity findFirstByNovelIdOrderByChapterNumberAsc(String novelId);
+    
     Void deleteByNovelId(String novelId);
 }
