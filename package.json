@@ -1,6 +1,0 @@
-{
-  "dependencies": {
-    "@headlessui/vue": "^1.7.23",
-    "vuex-persistedstate": "^4.1.0"
-  }
-}

@@ -1,5 +1,6 @@
 package com.content.content_service.services;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
@@ -20,6 +21,7 @@ import com.content.content_service.dtos.RecommendationDTO;
 import com.content.content_service.dtos.NovelDTO.NovelBaseDTO;
 import com.content.content_service.dtos.NovelDTO.NovelCreateDTO;
 import com.content.content_service.dtos.NovelDTO.NovelResponseDTO;
+import com.content.content_service.dtos.NovelDTO.NovelChapterTimeDTO;
 import com.content.content_service.exceptions.DuplicateResourceException;
 import com.content.content_service.models.GenreEntity;
 import com.content.content_service.models.NovelEntity;
@@ -43,6 +45,7 @@ public class NovelService {
   private final TagRepository tagRepository;
   private final GenreRepository genreRepository;
   private final SequenceGeneratorServiceClient sequenceGeneratorService;
+  private final RedisService redisService;
 
   // Author operations//
   public NovelResponseDTO createNovel(NovelCreateDTO dto) {
@@ -127,7 +130,34 @@ public class NovelService {
     log.info("Novel found: {}", novel);    
     return convertToResponseDTO(novel);
   }
+  public List<NovelResponseDTO> getNovelsByIds(List<String> novelIds) {
+      if (novelIds == null || novelIds.isEmpty()) {
+          log.info("Received empty or null list of novel IDs.");
+          return new ArrayList<>(); // Return empty list
+      }
 
+      // Remove potential duplicates and nulls/blanks just in case
+      List<String> distinctValidIds = novelIds.stream()
+                                              .filter(id -> id != null && !id.trim().isEmpty())
+                                              .distinct()
+                                              .collect(Collectors.toList());
+
+      if (distinctValidIds.isEmpty()) {
+          log.info("No valid novel IDs provided after filtering.");
+          return new ArrayList<>();
+      }
+
+
+      log.info("Fetching novels for IDs: {}", distinctValidIds);
+      List<NovelEntity> novels = novelRepository.findByNovelIdIn(distinctValidIds);
+
+      // Optional: Enrich with Genre/Tag Names if needed, like in getNovelsByGenrePaginated
+      // List<NovelResponseDTO> dtos = convertToResponseDTOList(novels);
+      // return enrichNovelListWithGenreAndTagNames(dtos);
+
+      // If enrichment is not needed here, just convert
+      return convertToResponseDTOList(novels);
+  }
   // Search and discovery
   public List<NovelResponseDTO> getAllNovels() {
     return convertToResponseDTOList(novelRepository.findAll());
@@ -145,23 +175,24 @@ public class NovelService {
     }
 
     log.info("Searching novels with keyword: {}", keyword);
-    return convertToResponseDTOPage(novelRepository.findByTitleContainingOrDescriptionContaining(keyword, keyword, pageable));
+    return convertToResponseDTOPage(
+        novelRepository.findByTitleContainingOrDescriptionContaining(keyword, keyword, pageable));
   }
 
   public Page<NovelResponseDTO> getNovelsByGenrePaginated(String genreId, Pageable pageable) {
     if (genreId == null || genreId.trim().isEmpty()) {
-        throw new ValidationException("Genre Id cannot be empty");
+      throw new ValidationException("Genre Id cannot be empty");
     }
 
     // Find the genre entity first to verify it exists
     Optional<GenreEntity> genre = genreRepository.findByGenreId(genreId);
     if (genre.isEmpty()) {
 
-        throw new ResourceNotFoundException("Genre", "Id", genreId);
+      throw new ResourceNotFoundException("Genre", "Id", genreId);
     }
     log.info("Finding novels by genre: {}", genreId);
     Page<NovelEntity> novelPage = novelRepository.findByGenreListContaining(genreId, pageable);
-    
+
     // Convert to DTOs and enrich with genre and tag names
     return enrichNovelPageWithGenreAndTagNames(convertToResponseDTOPage(novelPage));
   }
@@ -178,7 +209,6 @@ public class NovelService {
     return convertToResponseDTOPage(novelRepository.findTopByOrderByUpdatedDesc(PageRequest.of(0, limit)));
   }
 
-  
   // Trending and popularity
   public Page<NovelResponseDTO> getTrendingNovels(Pageable pageable) {
     return convertToResponseDTOPage(novelRepository.findTopByOrderByTotalViewsDesc(pageable));
@@ -211,6 +241,7 @@ public class NovelService {
     List<NovelEntity> result = novelRepository.findAllSortedByLikes(pageRequest);
     return convertToResponseDTOList(result);
   }
+
   // Get top novels by likes with pagination
   public Page<NovelResponseDTO> getNovelsPaginatedByLikes(Pageable pageable) {
     Page<NovelEntity> novelPage = novelRepository.findTopByOrderByTotalLikesDesc(pageable);
@@ -231,6 +262,7 @@ public class NovelService {
     Page<NovelEntity> novelPage = novelRepository.findTopByOrderByTotalViewsDesc(pageable);
     return convertToResponseDTOPage(novelPage);
   }
+
   /////////////////////////////////////////////////////////////////////
   ////////////////////////////////////////////////////////////////////
   // Get top novels by upvotes
@@ -245,6 +277,7 @@ public class NovelService {
     Page<NovelEntity> novelPage = novelRepository.findTopByOrderByTotalUpvotesDesc(pageable);
     return convertToResponseDTOPage(novelPage);
   }
+
   ////////////////////////////////////////////////////////////////
   // Get top novels by follows
   public List<NovelResponseDTO> getTopNovelsByFollows(int limit) {
@@ -252,6 +285,7 @@ public class NovelService {
     List<NovelEntity> result = novelRepository.findAllSortedByFollows(pageRequest);
     return convertToResponseDTOList(result);
   }
+
   // Get top novels by follows with pagination
   public Page<NovelResponseDTO> getNovelsPaginatedByFollows(Pageable pageable) {
     Page<NovelEntity> novelPage = novelRepository.findTopByOrderByTotalFollowDesc(pageable);
@@ -527,6 +561,7 @@ public class NovelService {
   public Page<NovelResponseDTO> convertToResponseDTOPage(Page<NovelEntity> novelPage) {
     return novelPage.map(novelMapper::toResponseDTO);
   }
+
   public List<RecommendationDTO> convertToRecommendationDTOList(List<NovelEntity> novels) {
     return novelMapper.toRecommendationDTOList(novels);
   }

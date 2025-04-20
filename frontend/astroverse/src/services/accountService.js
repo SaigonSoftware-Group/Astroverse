@@ -44,6 +44,7 @@ export const getRoleById = async (roleId) => {
     }
 }
 
+
 // Upload avatar
 export const uploadImage = async (file) => {
     try {
@@ -61,3 +62,20 @@ export const uploadImage = async (file) => {
         throw error.response?.data || { message: 'Upload image failed. Please try again.' };
     }
 }
+
+export const getWatchedHistory = async (accountId, page = 0, size = 10) => {
+    try {
+        const response = await axios.get(`/account/watched/${accountId}`, {
+            params: {
+                page: page,
+                size: size,
+            },
+        });
+        console.log(`Response from /account/watched/${accountId}:`, response.data); // Log the raw response
+        return response.data; // The backend returns the full ApiResponse structure
+    } catch (error) {
+        console.error(`Error getting watched history for ${accountId}:`, error.response?.data || error.message);
+        throw error.response?.data || { message: 'Get watched history failed. Please try again.' };
+    }
+};
+

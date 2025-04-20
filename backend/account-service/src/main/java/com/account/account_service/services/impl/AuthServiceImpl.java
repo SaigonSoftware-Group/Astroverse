@@ -243,6 +243,7 @@ public class AuthServiceImpl implements AuthService {
 
         // validate new password ensure it is not the same as old password in last 3
         // months
+        // also check new pwd with the current pwd have to be different
         /*
          * will be implemented in the future
          */

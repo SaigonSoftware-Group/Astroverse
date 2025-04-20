@@ -45,7 +45,7 @@ public class RecommendationKafkaClient {
     private volatile boolean isRunning = true;
 
     public RecommendationKafkaClient(
-            @Value("${kafka.bootstrap-servers:localhost:9092}") String bootstrapServers,
+            @Value("${kafka.bootstrap-servers:13.228.80.23:9093}") String bootstrapServers,
             @Value("${kafka.recommendation.request-topic:recommendation-requests}") String requestTopic,
             @Value("${kafka.recommendation.response-topic:recommendation-responses}") String responseTopic,
             @Value("${kafka.consumer.group-id:content-service-consumer}") String consumerGroupId) {
