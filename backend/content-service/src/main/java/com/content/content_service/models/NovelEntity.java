@@ -33,8 +33,12 @@ public class NovelEntity {
   // Content Detail
   private String description;
   private String source;
-  private int wordCount;
-  private int chapterCount;
+  @Builder.Default
+  private int wordCount = 0;
+  @Builder.Default
+  private int chapterCount = 0;
+  @Builder.Default
+  private int chapterPrice = 0;
 
   @Builder.Default
   private List<String> chapterList = new ArrayList<>();

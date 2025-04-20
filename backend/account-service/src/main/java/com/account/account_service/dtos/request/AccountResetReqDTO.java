@@ -11,6 +11,5 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class AccountResetReqDTO {
     private String accountId;
-    private String oldPassword;
     private String newPassword;
 }

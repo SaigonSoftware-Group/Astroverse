@@ -18,6 +18,10 @@ public interface NovelRepository extends MongoRepository<NovelEntity, ObjectId> 
 
   List<NovelEntity> findAll();
 
+  // *** ADD THIS METHOD ***
+  List<NovelEntity> findByNovelIdIn(List<String> novelIds);
+  // **********************
+
   // Find novel methods
   @Query(value = "{ $or: [ { 'title': { $regex: ?0, $options: 'i' } }, { 'description': { $regex: ?1, $options: 'i' } } ] }")
   Page<NovelEntity> findByTitleContainingOrDescriptionContaining(String title, String description, Pageable pageable);
@@ -90,3 +94,4 @@ public interface NovelRepository extends MongoRepository<NovelEntity, ObjectId> 
 
   boolean existsByTitleAndAuthorId(String title, String authorId);
 }
+

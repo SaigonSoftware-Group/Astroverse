@@ -1,16 +1,12 @@
 package com.account.account_service.controllers;
 
 import java.io.IOException;
-import java.util.HashMap;
 import java.util.Map;
-import java.util.UUID;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.util.Pair;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -146,8 +142,8 @@ public class AccountController {
                                 .body(ApiResponse.success(result, request.getRequest().getRequestURI()));
         }
 
-        @GetMapping("/watch/{accountId}")
-        public ResponseEntity<ApiResponse<Map<String, Object>>> like(
+        @GetMapping("/addHistory/{accountId}")
+        public ResponseEntity<ApiResponse<Map<String, Object>>> addHistory(
                         @Parameter(description = "Account ID like novel", required = true) @PathVariable(name = "accountId", required = true) String accountId,
                         @Parameter(description = "Which novelId", required = true) @RequestParam(name = "novelId", required = true) String novelId,
                         @Parameter(description = "Which chapterId", required = true) @RequestParam(name = "chapterId", required = true) String chapterId,
@@ -156,7 +152,7 @@ public class AccountController {
 
                 return ResponseEntity
                                 .status(HttpStatus.OK)
-                                .body(ApiResponse.success(accountService.watch(accountId, novelId, chapterId),
+                                .body(ApiResponse.success(accountService.addHistory(accountId, novelId, chapterId),
                                                 request.getRequest().getRequestURI()));
         }
 
@@ -186,12 +182,12 @@ public class AccountController {
                                                 request.getRequest().getRequestURI()));
         }
 
-        @GetMapping("/watched/{accountId}")
+        @GetMapping("/history/{accountId}")
         public ResponseEntity<ApiResponse<Page<Map<String, Object>>>> watched(
                         @Parameter(description = "Account ID unlike novel", required = true) @PathVariable(name = "accountId", required = true) String accountId,
                         @Parameter(description = "Pagination parameters") @PageableDefault(size = 20, page = 0) Pageable pageable,
                         ServletWebRequest request) {
-                LOGGER.info("GET /watched/{}", accountId);
+                LOGGER.info("GET /history/{}", accountId);
 
                 return ResponseEntity
                                 .status(HttpStatus.OK)

@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
+import org.springframework.web.context.request.ServletWebRequest;
 
 import com.content.content_service.dtos.ChapterDTO.ChapterBaseDTO;
 import com.content.content_service.dtos.ChapterDTO.ChapterCreateDTO;
@@ -30,6 +31,7 @@ public class ChapterService {
   private final NovelRepository novelRepository;
   private final ChapterMapper chapterMapper;
   private final SequenceGeneratorServiceClient sequenceGeneratorService;
+  private final RedisService redisService;
 
   public ChapterResponseDTO createChapter(ChapterCreateDTO dto) {
     // Validate required fields - already handled by @NotBlank annotations
@@ -48,11 +50,12 @@ public class ChapterService {
 
     log.info("Creating new chapter: {}", chapter.getTitle());
     ChapterEntity savedChapter = chapterRepository.save(chapter);
-    // Update the novel's ChapterList, the chapter count and word count will recalculate
+    // Update the novel's ChapterList, the chapter count and word count will
+    // recalculate
     // when the chapter is approved or disapproved
     NovelEntity novel = novelRepository.findOneByNovelId(chapter.getNovelId())
         .orElseThrow(() -> new ResourceNotFoundException("Novel", "id", chapter.getNovelId()));
-    if(novel.getChapterList() == null) {
+    if (novel.getChapterList() == null) {
       novel.setChapterList(new ArrayList<>());
     }
     novel.getChapterList().add(savedChapter.getChapterId());
@@ -151,14 +154,21 @@ public class ChapterService {
   }
 
   // Increment view count
-  public ChapterResponseDTO incrementViewCount(String id) {
-    if (id == null || id.trim().isEmpty()) {
+  public ChapterResponseDTO incrementViewCount(String accountId, String novelId, String chapterId) {
+    if (chapterId == null || chapterId.trim().isEmpty() || accountId == null || accountId.trim().isEmpty()) {
       throw new ValidationException("Chapter ID cannot be empty");
     }
 
+    boolean isLegal = redisService.recordAccountReadChapter(accountId, novelId, chapterId);
+
+    if (!isLegal) {
+      log.info("Chapter {} has been read by account {} in less than 1 min", chapterId, accountId);
+      return null; // or throw an exception if you want to enforce the rule strictly
+    }
+
     // ChapterEntity chapter = chapterRepository.findById(new ObjectId(id))
-    ChapterEntity chapter = chapterRepository.findByChapterId(id)
-        .orElseThrow(() -> new ResourceNotFoundException("Chapter", "id", id));
+    ChapterEntity chapter = chapterRepository.findByChapterId(chapterId)
+        .orElseThrow(() -> new ResourceNotFoundException("Chapter", "id", chapterId));
 
     chapter.setViewCount(chapter.getViewCount() + 1);
     ChapterEntity updatedChapter = chapterRepository.save(chapter);
@@ -226,7 +236,8 @@ public class ChapterService {
 
     return chapterMapper.toResponseDTO(updatedChapter);
   }
-    // Approved chapters to false
+
+  // Approved chapters to false
   public ChapterResponseDTO disapproveChapter(String id) {
     if (id == null || id.trim().isEmpty()) {
       throw new ValidationException("Chapter ID cannot be empty");
@@ -320,6 +331,7 @@ public class ChapterService {
     }
     return chapterMapper.toResponseDTO(chapter);
   }
+
   public void refreshChapterCount(String novelId) {
     if (novelId == null || novelId.trim().isEmpty()) {
       throw new ValidationException("Story ID cannot be empty");
@@ -337,5 +349,5 @@ public class ChapterService {
     novel.setChapterCount(chapters.size());
     novelRepository.save(novel);
     log.info("Updated chapter count for novel with ID: {}", novelId);
-}
+  }
 }

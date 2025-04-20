@@ -4,9 +4,6 @@ volumes:
   geth-data:
     driver: local
 
-networks:
-  
-
 services:
   geth:
     image: ethereum/client-go:stable
