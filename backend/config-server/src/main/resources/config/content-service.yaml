@@ -14,7 +14,7 @@ info:
 
 spring:
   redis:
-    host: redis
+    host: 13.228.80.23
     port: 6379
   servlet:
     multipart:
