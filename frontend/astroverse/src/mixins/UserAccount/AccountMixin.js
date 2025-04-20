@@ -1,4 +1,4 @@
-import { uploadImage } from "../../services/accountService";
+import { uploadImage, getAccountById } from "../../services/accountService";
 
 export default {
     data() {
@@ -38,6 +38,19 @@ export default {
                 throw error;
             }
         },
+
+        async fetchAuthorById(authorId) {
+            try {
+                const response = await getAccountById(authorId);
+                console.log("Get author by ID is successfully", response);
+
+                return response.payload; // Assuming the response contains the author data
+
+            } catch (error) {
+                console.error("Get author by ID failed:", error);
+                throw error;
+            }
+        }
     },
 
 };

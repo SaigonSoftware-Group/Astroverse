@@ -29,10 +29,15 @@ const store = createStore({
 
     chapters: [],
 
-
+    authors: {},
 
   },
   mutations: {
+
+    SET_AUTHOR(state, authors) {
+      console.log("updateAuthor", authors);
+      state.authors = authors;
+    },
 
     SET_RECENT_LIST(state, recentList) {
       console.log("updateRecentList", recentList);
@@ -73,6 +78,10 @@ const store = createStore({
     },
   },
   actions: {
+
+    updateAuthors({ commit }, authors) {
+      commit('SET_AUTHOR', authors)
+    },
 
     updateRecentList({ commit }, recentList) {
       commit('SET_RECENT_LIST', recentList);
@@ -133,7 +142,8 @@ const store = createStore({
   getters: {
     isLoggedIn: (state) => state.isLoggedIn,
     user: (state) => state.user,
-
+    authors: (state) => state.authors,
+    
     getRanking: (state) => (type) => {
       return state.rankings[type] || [];
     },

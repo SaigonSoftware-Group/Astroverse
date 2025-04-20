@@ -74,13 +74,14 @@ import GenreMixin from "../../mixins/GenreMixin";
 import DateFormatMixin from "../../mixins/DateFormatMixin";
 import ChapterMixin from "../../mixins/ChapterMixin";
 import NovelMixin from "../../mixins/NovelMixin";
+import AccountMixin from "../../mixins/UserAccount/AccountMixin";
 
 const StoryStatusBadge = defineAsyncComponent(() =>
   import("../../components/stories/StoryStatusBadge.vue")
 );
 
 export default {
-  mixins: [GenreMixin, DateFormatMixin, NovelMixin, ChapterMixin],
+  mixins: [GenreMixin, DateFormatMixin, NovelMixin, ChapterMixin, AccountMixin],
   props: {
     novelId: {
       type: String,
@@ -175,6 +176,9 @@ export default {
       const route = useRoute();
       return route.params.id;
     },
+    getAuthorName() {
+      return this.$store.getters.authors[this.story.authorId];
+    }
   },
 
   methods: {
@@ -188,6 +192,7 @@ export default {
       this.fetchGenreById(this.story.genreList);
       this.fetchChapterById(this.story.chapterList);
       console.log("Fetch novel by ID: ", this.story);
+      console.log("Author is ", this.story.authorId);
     },
 
     handleEditNovel() {
@@ -485,7 +490,7 @@ export default {
               <User class="h-4 w-4 mt-1 text-muted-foreground" />
               <div>
                 <p class="text-xl font-bold">Tác giả</p>
-                <p class="text-base font-normal">{{ story.authors }}</p>
+                <p class="text-base font-normal">{{ getAuthorName || 'Đang tải' }}</p>
               </div>
             </div>
 

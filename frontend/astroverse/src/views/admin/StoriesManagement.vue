@@ -25,11 +25,12 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from '../../components/ui/pagination';
-import { storiesData } from '../../data/storiesData';
+
 import GenreMixin from '../../mixins/GenreMixin';
 import PaginationBeMixin from '../../mixins/PaginationBeMixin';
 
 import PagePagination from "../../components/PagePagination.vue";
+import AccountMixin from '../../mixins/UserAccount/AccountMixin';
 
 const StoryStatusBadge = defineAsyncComponent(() =>
   import('../../components/stories/StoryStatusBadge.vue')
@@ -39,7 +40,7 @@ const StoryApprovalBadge = defineAsyncComponent(() =>
 );
 
 export default {
-  mixins: [GenreMixin, PaginationBeMixin],
+  mixins: [GenreMixin, PaginationBeMixin, AccountMixin],
   components: {
     PagePagination,
     Button,
@@ -76,6 +77,8 @@ export default {
       isUserSearch: false,
       searchQuery: '',
 
+      authors: {},
+      
     };
   },
   computed: {
@@ -87,6 +90,21 @@ export default {
     }
   },
   methods: {
+
+    async getAuthorName(authorId) {
+      if (!this.authors[authorId]) {
+        try {
+          const response = await this.fetchAuthorById(authorId);
+          this.authors[authorId] = response.alias;
+
+          // store in vuex
+          this.$store.dispatch('updateAuthors', this.authors);
+        } catch (error) {
+          console.log("Error fetching author name:", error);
+        }
+      }
+      return this.authors[authorId];
+    },
 
     async searchByKeyword(keyword) {
       if (keyword !== '') {
@@ -136,6 +154,12 @@ export default {
 
   async mounted() {
     await this.fetchNovelsPaginated('novelsManagement');
+
+    // Get author Alias
+    const authorIds = this.pagination.novelsManagement.items.map(novel => novel.authorId);
+    for (const authorId of authorIds) {
+      this.getAuthorName(authorId);
+    }
     // this.fetchGenreById(this.novel)
   },
 };
@@ -162,7 +186,8 @@ export default {
           <CardTitle>DANH SÁCH TRUYỆN</CardTitle>
           <div class="relative w-full sm:w-64">
             <Search class="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input placeholder="Tìm kiếm truyện..." class="pl-8" v-model="searchQuery" @keydown.enter="searchByKeyword(searchQuery)" />
+            <Input placeholder="Tìm kiếm truyện..." class="pl-8" v-model="searchQuery"
+              @keydown.enter="searchByKeyword(searchQuery)" />
           </div>
         </div>
       </CardHeader>
@@ -188,7 +213,7 @@ export default {
                 <TableCell>{{ startIndex + index + 1 }}</TableCell>
                 <TableCell>{{ novel.novelId }}</TableCell>
                 <TableCell class="font-medium">{{ novel.title }}</TableCell>
-                <TableCell>Author</TableCell>
+                <TableCell>{{ authors[novel.authorId]  || 'Đang tải'}}</TableCell>
                 <!-- <TableCell>
                   <div class="flex flex-wrap gap-2">
                     <span v-for="genre in novel.genres" :key="genre" class="text-sm">
