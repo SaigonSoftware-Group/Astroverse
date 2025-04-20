@@ -132,6 +132,7 @@ export const updateNovelById = async (id, novelData) => {
   console.log("Novel update data:", novelData); // Log the novel data
   try {
     const response = await axios.patch(`/novel/${id}`, novelData);
+    console.log("Novel updated response:", response.data); // Log the updated novel response
     return response.data;
   } catch (error) {
     console.error("Error updating novel:", error);
@@ -244,6 +245,20 @@ export const getGenreBySlug = async (slug) => {
     throw error;
   }
 }
+
+
+// Update a genre by id
+export const updateGenreById = async (id, genreData) => {
+  console.log("Genre update data:", genreData); // Log the genre data
+  try {
+    const response = await axios.put(`/genre/${id}`, genreData);
+    return response.data;
+  } catch (error) {
+    console.error("Error updating genre:", error);
+    throw error;
+  }
+}
+
 
 // Delete a genre by id
 export const deleteGenreById = async (id) => {

@@ -1,4 +1,5 @@
 import { getGenreById, getAllGenres, getGenreBySlug } from "../services/contentService";
+import { createGenre } from "../services/contentService";
 
 export default {
   data() {
@@ -57,6 +58,19 @@ export default {
         return;
       }
     },
+
+
+    async createNewGenre(genreData) {
+      try {
+        const response = await createGenre(genreData);
+        console.log("Create genre successfully: ", response);
+        return response; // Assuming the response contains the created genre data
+        
+      } catch (error) {
+        console.error("Create genre failed: ", error);
+        throw error;
+      }
+    }
 
   },
 };
