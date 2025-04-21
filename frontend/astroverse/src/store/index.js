@@ -1,6 +1,12 @@
 import { createStore } from "vuex";
 import createPersistedState from "vuex-persistedstate";
 
+const roleMap = {
+  "ROL0001": "admin",
+  "ROL0002": "user",
+  "ROL0003": "moderator",
+};
+
 const store = createStore({
   state: {
 
@@ -23,10 +29,15 @@ const store = createStore({
 
     chapters: [],
 
-
+    authors: {},
 
   },
   mutations: {
+
+    SET_AUTHOR(state, authors) {
+      console.log("updateAuthor", authors);
+      state.authors = authors;
+    },
 
     SET_RECENT_LIST(state, recentList) {
       console.log("updateRecentList", recentList);
@@ -67,6 +78,10 @@ const store = createStore({
     },
   },
   actions: {
+
+    updateAuthors({ commit }, authors) {
+      commit('SET_AUTHOR', authors)
+    },
 
     updateRecentList({ commit }, recentList) {
       commit('SET_RECENT_LIST', recentList);
@@ -127,7 +142,8 @@ const store = createStore({
   getters: {
     isLoggedIn: (state) => state.isLoggedIn,
     user: (state) => state.user,
-
+    authors: (state) => state.authors,
+    
     getRanking: (state) => (type) => {
       return state.rankings[type] || [];
     },
@@ -138,6 +154,20 @@ const store = createStore({
 
     recentList: (state) => state.recentList,
     recommendList: (state) => state.recommendList,
+
+    isAdmin: (state) => {
+      if (!state.user || !state.user.roleIdList) {
+        return false;
+      }
+      return state.user.roleIdList.some((roleId) => roleMap[roleId] === "admin");
+    },
+
+    isAuthor: (state) => {
+      if (!state.user || !state.user.roleIdList) {
+        return false;
+      }
+      return state.user.roleIdList.some((roleId) => roleMap[roleId] === "author");
+    }
   },
 
   plugins: [createPersistedState()],

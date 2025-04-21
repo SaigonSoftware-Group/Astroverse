@@ -104,7 +104,7 @@ export default {
                 },
                 { menu: "Tủ truyện của tôi", icon: "fa-solid fa-book", action: "account" },
                 { menu: "Lịch sử giao dịch", icon: "fa-solid fa-receipt", action: "account" },
-                { menu: "Đăng truyện", icon: "fa-solid fa-upload", action: "writing" },
+                { menu: "Đăng truyện", icon: "fa-solid fa-upload", action: "author/writing" },
                 { menu: "Hỗ trợ", icon: "fa-solid fa-headset", action: "account" },
                 { menu: "Đăng xuất", icon: "fa-solid fa-sign-out-alt", action: "logout" },
             ],
@@ -132,6 +132,7 @@ export default {
         },
 
         navigateTo(path) {
+            console.log("Navigating to:", path);
             window.location.href = path; // Điều hướng đến URL
         },
 
