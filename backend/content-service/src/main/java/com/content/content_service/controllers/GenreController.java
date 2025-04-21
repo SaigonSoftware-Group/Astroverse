@@ -48,7 +48,7 @@ public class GenreController {
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<GenreResponseDTO>> getGenreById(
             @Parameter(description = "Genre ID", required = true)
-            @PathVariable String id,
+            @PathVariable(name = "id", required = true) String id,
             ServletWebRequest request) {
         log.info("GET /api/v1/genre/{}", id);
         GenreResponseDTO genre = genreService.getGenreById(id);

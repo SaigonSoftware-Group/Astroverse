@@ -29,7 +29,7 @@ public class NovelEntity {
   private String title;
   private String altTitle;
   private String slug;
-  private ObjectId authorId;
+  private String authorId;
   private List<String> genreList;
   private List<String> tagList;
   // Content Detail

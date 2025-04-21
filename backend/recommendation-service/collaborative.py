@@ -224,7 +224,7 @@ def recommend_novels(user_id, predicted_ratings, novel_mapping, limit=10):
     
     # Add predicted rating
     recommended_novels['predicted_rating'] = [top_recommendations[novel_id] for novel_id in recommended_novels['novel_id']]
-    
+    print("novel_mapping:", novel_mapping)
     recommended_novels['novel_id_str'] = novel_mapping['novel_id_str']
     
     # Sort by predicted rating

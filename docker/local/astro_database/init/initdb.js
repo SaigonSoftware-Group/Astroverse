@@ -1,4 +1,4 @@
-db = connect("mongodb://root:12345@localhost:27017");
+db = connect("mongodb://root:astroverse%40bku@52.74.170.186:27017/");
 
 db = db.getSiblingDB("accountServiceDatabase");
 db.createCollection("role");
