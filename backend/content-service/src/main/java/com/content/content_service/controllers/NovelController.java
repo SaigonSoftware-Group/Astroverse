@@ -355,12 +355,12 @@ public class NovelController {
                 List<NovelResponseDTO> novels = novelService.getNovelsByIds(novelIds);
 
                 // Optional: If you want to enrich the results with Genre/Tag names here
-                // List<NovelResponseDTO> enrichedNovels =
-                // novelService.enrichNovelListWithGenreAndTagNames(novels);
-                // return ResponseEntity.ok(ApiResponse.success(enrichedNovels,
-                // request.getRequest().getRequestURI()));
+                List<NovelResponseDTO> enrichedNovels =
+                novelService.enrichNovelListWithGenreAndTagNames(novels);
+                return ResponseEntity.ok(ApiResponse.success(enrichedNovels,
+                request.getRequest().getRequestURI()));
 
-                // Return the results directly from the service call
-                return ResponseEntity.ok(ApiResponse.success(novels, request.getRequest().getRequestURI()));
+                // // Return the results directly from the service call
+                // return ResponseEntity.ok(ApiResponse.success(novels, request.getRequest().getRequestURI()));
         }
 }

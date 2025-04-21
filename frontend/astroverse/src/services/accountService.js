@@ -46,16 +46,31 @@ export const getRoleById = async (roleId) => {
 
 export const getWatchedHistory = async (accountId, page = 0, size = 10) => {
     try {
-        const response = await axios.get(`/account/watched/${accountId}`, {
+        const response = await axios.get(`/account/history/${accountId}`, {
             params: {
                 page: page,
                 size: size,
             },
         });
-        console.log(`Response from /account/watched/${accountId}:`, response.data); // Log the raw response
+        console.log(`Response from /account/history/${accountId}:`, response.data); // Log the raw response
         return response.data; // The backend returns the full ApiResponse structure
     } catch (error) {
         console.error(`Error getting watched history for ${accountId}:`, error.response?.data || error.message);
         throw error.response?.data || { message: 'Get watched history failed. Please try again.' };
+    }
+};
+export const getLikedNovel = async (accountId, page = 0, size = 10) => {
+    try {
+        const response = await axios.get(`/account/liked/${accountId}`, {
+            params: {
+                page: page,
+                size: size,
+            },
+        });
+        console.log(`Response from /account/liked/${accountId}:`, response.data); // Log the raw response
+        return response.data; // The backend returns the full ApiResponse structure
+    } catch (error) {
+        console.error(`Error getting liked novel for ${accountId}:`, error.response?.data || error.message);
+        throw error.response?.data || { message: 'Get liked novel failed. Please try again.' };
     }
 };
