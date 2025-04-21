@@ -1,17 +1,16 @@
 <script setup lang="ts">
 defineProps<{
-  type: 'Premium' | 'Basic';
+  type: boolean;
 }>();
 
-const getStyles = (type: string) => {
-  switch (type) {
-    case 'Premium':
-      return 'bg-yellow-100 text-yellow-800 border border-yellow-200';
-    case 'Basic':
-      return 'bg-gray-100 text-gray-700 border border-gray-200';
-    default:
-      return 'bg-gray-100 text-gray-800 border border-gray-200';
-  }
+const getStyles = (type: boolean) => {
+  return type
+    ? 'bg-yellow-100 text-yellow-800 border border-yellow-200'
+    : 'bg-blue-100 text-gray-700 border border-gray-200';
+};
+
+const getLabel = (type: boolean) => {
+  return type ? 'Premium' : 'Basic';
 };
 </script>
 
@@ -20,6 +19,6 @@ const getStyles = (type: string) => {
     class="inline-flex items-center rounded-full px-3 py-1 text-xs font-medium"
     :class="getStyles(type)"
   >
-    {{ type }}
+    {{ getLabel(type) }}
   </span>
 </template>
