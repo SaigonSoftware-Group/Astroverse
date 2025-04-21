@@ -87,25 +87,11 @@ const routes = [
     children: [
       { path: "writing", name: "writing", component: WritingPage },
       { path: "accountold", name: "accountold", component: ProfilePage },
-      {
-        path: "accountProfile",
-        name: "accountProfile",
-        component: AccountPage,
-      },
+      { path: "accountProfile", name: "accountProfile", component: AccountPage,},
       { path: "home", name: "home", component: HomePage },
       { path: "profile", name: "profile", component: UserProfile },
-      {
-        path: "follows/:username",
-        name: "follows",
-        component: HistoryPage,
-        props: true,
-      },
-      {
-        path: "historys/:username",
-        name: "historys",
-        component: HistoryPage,
-        props: true,
-      },
+      { path: "follows/:username", name: "follows", component: FollowPage, props: true,},
+      { path: "historys/:username", name: "historys", component: HistoryPage, props: true,},
       {
         path: "review/:novelId",
         name: "ReviewPage",
@@ -234,26 +220,26 @@ const routes = [
       // Add other admin routes here
     ],
   },
-    {
-        path: "/author",
-        component: AppAuthor,
-        children: [
-            { path: "Dashboard", name: "authorDashboard", component: AuthorDashboard },
-            { path: "NovelsManagement", name: "authorNovelsManagement", component: AuthorNovelManagement },
-            { path: "Statistics", name: "authorStatistics", component: AuthorStatistics },
-            { path: "Ratings", name: "authorRatings", component: AuthorRatings },
-            { path: "Likes", name: "authorLikes", component: AuthorLikes },
-            { path: "Earnings", name: "authorEarnings", component: AuthorEarnings },
-            { path: "Vouchers", name: "authorVouchers", component: AuthorVouchers },
-            { path: "Messages", name: "authorMessages", component: AuthorMessages },
-            { path: "Notifications", name: "authorNotifications", component: AuthorNotifications},
-            { path: "Terms", name: "authorTerms", component: AuthorTerms },
-            { path: "Privacy", name: "authorPrivacy", component: AuthorPrivacy },
-            { path: "Copyright", name: "authorCopyright", component: AuthorCopyright },
-            { path: "Help", name: "authorHelp", component: AuthorHelp },
-            { path: "Settings", name: "authorSettings", component: AuthorSettings },
-        ]
-    }
+  {
+    path: "/author",
+    component: AppAuthor,
+    children: [
+      { path: "Dashboard", name: "authorDashboard", component: AuthorDashboard },
+      { path: "NovelsManagement", name: "authorNovelsManagement", component: AuthorNovelManagement },
+      { path: "Statistics", name: "authorStatistics", component: AuthorStatistics },
+      { path: "Ratings", name: "authorRatings", component: AuthorRatings },
+      { path: "Likes", name: "authorLikes", component: AuthorLikes },
+      { path: "Earnings", name: "authorEarnings", component: AuthorEarnings },
+      { path: "Vouchers", name: "authorVouchers", component: AuthorVouchers },
+      { path: "Messages", name: "authorMessages", component: AuthorMessages },
+      { path: "Notifications", name: "authorNotifications", component: AuthorNotifications },
+      { path: "Terms", name: "authorTerms", component: AuthorTerms },
+      { path: "Privacy", name: "authorPrivacy", component: AuthorPrivacy },
+      { path: "Copyright", name: "authorCopyright", component: AuthorCopyright },
+      { path: "Help", name: "authorHelp", component: AuthorHelp },
+      { path: "Settings", name: "authorSettings", component: AuthorSettings },
+    ]
+  }
 ];
 
 const router = createRouter({
@@ -264,7 +250,7 @@ const router = createRouter({
     // console.log("to", to);
     // console.log("from", from);
     // console.log("savedPosition", savedPosition);
-    
+
     // if (to.fullPath !== from.fullPath) {
 
     // Nếu có savedPosition (người dùng quay lại trang trước)
