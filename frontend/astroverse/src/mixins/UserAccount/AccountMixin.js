@@ -39,15 +39,15 @@ export default {
             }
         },
 
-        async fetchAuthorById(authorId) {
+        async fetchAccountById(id) {
             try {
-                const response = await getAccountById(authorId);
-                console.log("Get author by ID is successfully", response);
+                const response = await getAccountById(id);
+                console.log("Get user by ID is successfully", response);
 
                 return response.payload; // Assuming the response contains the author data
 
             } catch (error) {
-                console.error("Get author by ID failed:", error);
+                console.error("Get user by ID failed:", error);
                 throw error;
             }
         }

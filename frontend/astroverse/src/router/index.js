@@ -96,8 +96,8 @@ const routes = [
             { path: "StoriesManagement/:novelId/edit", name: "adminEditStory", component: editStory, props: true },
 
             { path: "UserManagement", name: "adminUsers", component: UserManagement },
-            { path: "UserManagement/:id", name: "adminUserDetail", component: UserDetail, props: true },
-            { path: "UserManagement/edit/:id", name: "adminEditUser", component: EditUser, props: true },
+            { path: "UserManagement/:accountId", name: "adminUserDetail", component: UserDetail, props: true },
+            { path: "UserManagement/edit/:accountId", name: "adminEditUser", component: EditUser, props: true },
 
             { path: "StoriesMod", name: "adminStoriesMod", component: StoriesMod },
             { path: "StoriesMod/:id", name: "adminStoryModDetail", component: StoryModDetail, props: true },
