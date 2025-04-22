@@ -1,57 +1,118 @@
-<script setup lang="ts">
-import { ref, computed, defineAsyncComponent } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
-import { 
-  ChevronLeft, Mail, Phone, User as UserIcon, Edit, Shield, 
-  Lock, BookOpen, Heart, Bell, ArrowLeft 
-} from 'lucide-vue-next';
-import { Button } from '../../components/ui/button';
-import { 
-  Tabs, 
-  TabsContent, 
-  TabsList, 
-  TabsTrigger 
-} from '../../components/ui/tabs';
-import { 
-  Card, 
-  CardContent, 
-  CardHeader, 
-  CardTitle 
-} from '../../components/ui/card';
-import { users, type User } from '../../data/userData';
+<script>
+import { defineComponent, ref, computed, defineAsyncComponent } from 'vue';
 
-const UserStatusBadge = defineAsyncComponent(() => 
+import {
+  ChevronLeft, Mail, Phone, User as UserIcon, Edit, Shield,
+  Lock, BookOpen, Heart, Bell, ArrowLeft
+} from 'lucide-vue-next';
+
+import { Button } from '../../components/ui/button';
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger
+} from '../../components/ui/tabs';
+
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle
+} from '../../components/ui/card';
+
+import { InfoRow, ContactItem, StatItem } from '../../components/users';
+
+import AccountMixin from '../../mixins/UserAccount/AccountMixin';
+import DateFormatMixin from '../../mixins/DateFormatMixin';
+const UserStatusBadge = defineAsyncComponent(() =>
   import('../../components/users/UserStatusBadge.vue')
 );
-const MembershipBadge = defineAsyncComponent(() => 
+const MembershipBadge = defineAsyncComponent(() =>
   import('../../components/users/MembershipBadge.vue')
 );
 
-const route = useRoute();
-const router = useRouter();
+export default defineComponent({
+  name: 'UserDetailPage',
+  mixins: [AccountMixin, DateFormatMixin],
+  props: {
+    accountId: {
+      type: String,
+      required: true
+    }
+  },
+  components: {
+    InfoRow,
+    ContactItem,
+    StatItem,
+    ChevronLeft,
+    Mail,
+    Phone,
+    UserIcon,
+    Edit,
+    Shield,
+    Lock,
+    BookOpen,
+    Heart,
+    Bell,
+    ArrowLeft,
+    Button,
+    Tabs,
+    TabsContent,
+    TabsList,
+    TabsTrigger,
+    Card,
+    CardContent,
+    CardHeader,
+    CardTitle,
+    UserStatusBadge,
+    MembershipBadge
+  },
+  data() {
+    return {
+      activeTab: 'info',
 
-// Get user ID from route params and find the user
-const id = computed(() => route.params.id as string);
-const user = computed(() => users.find(u => u.id === id.value));
+      user: {},
+    };
+  },
+  computed: {
+  },
+  methods: {
 
-// Default active tab
-const activeTab = ref('info');
+    getRoles(roleIdList) {
+      const roles = Array.isArray(roleIdList)
+        ? roleIdList
+        : roleIdList ? [roleIdList] : [];
 
-// Handle user status toggle
-const toggleUserStatus = () => {
-  // This would typically make an API call
-  alert(`User status would be updated to: ${user.value?.status === 'Hoạt động' ? 'Bị khóa' : 'Hoạt động'}`);
-};
+      const roleNames = [];
 
-const handleEditUser = (user: User) => {
-  // To be implemented: handle editing a user
-  // alert(`Edit user: ${user.username}`);
-   router.push(`/admin/UserManagement/edit/${user.id}`);
-};
+      if (roles.includes('ROL0001')) roleNames.push('ADMIN');
+      if (roles.includes('ROL0003')) roleNames.push('AUTHOR');
+      if (roles.includes('ROL0002')) roleNames.push('USER');
+
+      return roleNames.length > 0 ? roleNames : ['UNKNOWN'];
+    },
+
+    toggleUserStatus() {
+      alert(`User status would be updated to: ${this.user?.status === 'Hoạt động' ? 'Bị khóa' : 'Hoạt động'}`);
+    },
+    handleEditUser(user) {
+      this.$router.push(`/admin/UserManagement/edit/${user.id}`);
+    }
+  },
+
+  async mounted() {
+    console.log('UserDetailPage mounted');
+    this.user = await this.fetchAccountById(this.accountId);
+    console.log('User data:', this.user);
+
+  }
+});
 </script>
 
+
 <template>
-  <div v-if="!user" class="space-y-4">
+  <!-- <div v-if="!user" class="space-y-4">
     <div class="flex justify-between items-center">
       <h2 class="text-2xl font-bold">Không tìm thấy người dùng</h2>
     </div>
@@ -59,16 +120,12 @@ const handleEditUser = (user: User) => {
       <ChevronLeft :size="16" />
       <span>Quay lại danh sách người dùng</span>
     </router-link>
-  </div>
+  </div> -->
 
-  <div v-else class="space-y-6 animate-fadeIn">
+  <div class="space-y-6 animate-fadeIn">
     <div class="flex justify-between items-center">
       <div class="flex items-center gap-2">
-        <Button 
-          variant="outline" 
-          size="icon" 
-          @click="router.push('/admin/UserManagement')"
-        >
+        <Button variant="outline" size="icon" @click="$router.push('/admin/UserManagement')">
           <ArrowLeft class="h-4 w-4" />
         </Button>
         <h1 class="text-3xl font-bold tracking-tight">Quản lý người dùng</h1>
@@ -86,28 +143,17 @@ const handleEditUser = (user: User) => {
         <h1 class="text-2xl font-bold">Quản lý người dùng</h1>
       </div> -->
       <div class="flex space-x-2">
-        <Button 
-          class="bg-blue-500 hover:bg-blue-700"
-          @click="handleEditUser(user)"
-        >
+        <Button class="bg-blue-500 hover:bg-blue-700" @click="handleEditUser(user)">
           <Edit :size="16" class="mr-2" />
           Chỉnh sửa
         </Button>
-        <Button 
-          v-if="user.status === 'Hoạt động'" 
-          variant="outline" 
-          class="border-red-500 text-red-500 hover:bg-red-50"
-          @click="toggleUserStatus"
-        >
+        <Button v-if="user?.status === 'Hoạt động'" variant="outline"
+          class="border-red-500 text-red-500 hover:bg-red-50" @click="toggleUserStatus">
           <Lock :size="16" class="mr-2" />
           Khóa tài khoản
         </Button>
-        <Button 
-          v-else 
-          variant="outline" 
-          class="border-green-500 text-green-500 hover:bg-green-50"
-          @click="toggleUserStatus"
-        >
+        <Button v-else variant="outline" class="border-green-500 text-green-500 hover:bg-green-50"
+          @click="toggleUserStatus">
           <Shield :size="16" class="mr-2" />
           Mở khóa tài khoản
         </Button>
@@ -120,137 +166,103 @@ const handleEditUser = (user: User) => {
         <TabsTrigger value="info">Thông tin người dùng</TabsTrigger>
         <TabsTrigger value="transactions">Giao dịch</TabsTrigger>
       </TabsList>
-      
-      <!-- User Information Tab Content -->
-      <TabsContent value="info" class="space-y-6">
+
+      <TabsContent value="info" class="space-y-4">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           <!-- Left Column -->
-          <div class="md:col-span-2">
-            <Card>
-              <CardHeader>
-                <CardTitle>Thông tin người dùng</CardTitle>
+          <div class="md:col-span-2 space-y-6">
+            <Card class="shadow-md border-gray-200">
+
+              <CardHeader class="border-b">
+                <CardTitle class="text-lg font-semibold text-gray-800">
+                  Thông tin người dùng
+                </CardTitle>
               </CardHeader>
-              <CardContent class="space-y-4">
+
+              <CardContent class="space-y-6 pt-6">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <p class="text-sm font-medium text-gray-500">ID:</p>
-                    <p class="mt-1 text-sm font-medium text-gray-900">{{ user.id }}</p>
-                  </div>
-                  <div>
-                    <p class="text-sm font-medium text-gray-500">Username:</p>
-                    <p class="mt-1 text-sm font-medium text-gray-900">{{ user.username }}</p>
-                  </div>
-                  <div>
-                    <p class="text-sm font-medium text-gray-500">Họ và tên:</p>
-                    <p class="mt-1 text-sm font-medium text-gray-900">{{ user.fullName }}</p>
-                  </div>
-                  <div>
-                    <p class="text-sm font-medium text-gray-500">Ngày sinh:</p>
-                    <p class="mt-1 text-sm font-medium text-gray-900">{{ user.birthDate }}</p>
-                  </div>
-                  <div>
-                    <p class="text-sm font-medium text-gray-500">Email:</p>
-                    <p class="mt-1 text-sm font-medium text-gray-900">{{ user.email }}</p>
-                  </div>
-                  <div>
-                    <p class="text-sm font-medium text-gray-500">Phone:</p>
-                    <p class="mt-1 text-sm font-medium text-gray-900">{{ user.phone }}</p>
-                  </div>
+                  <InfoRow label="ID" :value="user.accountId" />
+                  <InfoRow label="Username" :value="user.username" />
+                  <InfoRow label="Họ và tên" :value="user.alias" />
+                  <InfoRow label="Ngày sinh" :value="user.birthDate || 'Đang cập nhật'" />
+
+                  <!-- Vai trò -->
                   <div>
                     <p class="text-sm font-medium text-gray-500">Vai trò:</p>
-                    <p class="mt-1 text-sm font-medium text-gray-900">{{ user.role }}</p>
+                    <div class="mt-1 flex flex-wrap gap-2">
+                      <span v-for="role in getRoles(user.roleIdList)" :key="role"
+                        class="text-xs font-semibold px-3 py-1 rounded-full shadow" :class="{
+                          'bg-blue-500 text-white': role === 'ADMIN',
+                          'bg-green-500 text-white': role === 'AUTHOR',
+                          'bg-gray-500 text-white': role === 'USER',
+                          'bg-red-500 text-white': role === 'UNKNOWN'
+                        }">
+                        {{ role }}
+                      </span>
+                    </div>
                   </div>
-                  <div>
-                    <p class="text-sm font-medium text-gray-500">Hạng thành viên:</p>
-                    <MembershipBadge :type="user.membership" />
-                  </div>
-                  <div>
-                    <p class="text-sm font-medium text-gray-500">Trạng thái:</p>
-                    <UserStatusBadge :status="user.status" />
-                  </div>
-                  <div>
-                    <p class="text-sm font-medium text-gray-500">Xác thực:</p>
-                    <p class="mt-1 text-sm font-medium text-gray-900">
-                      {{ user.isVerified ? 'Đã xác thực' : 'Chưa xác thực' }}
-                    </p>
-                  </div>
+
+                  <InfoRow label="Hạng thành viên">
+                    <MembershipBadge :type="user?.isPremium" />
+                  </InfoRow>
+
+                  <InfoRow label="Trạng thái">
+                    <UserStatusBadge :status="user?.status" />
+                  </InfoRow>
+
+                  <InfoRow label="Xác thực" :value="user?.status === 'ACTIVE' ? 'Đã xác thực' : 'Chưa xác thực'" />
+
+                  <InfoRow label="Quốc gia" :value="user.country || 'Đang cập nhật'" />
+
+                  <InfoRow label="Giới tính" :value="user.gender || 'Đang cập nhật'" />
+
+                  <InfoRow label="Số dư" :value="user.balance || 0 "/>
+
+                  <InfoRow label="Đăng nhập lần cuối" :value="formatedDate(user.lastLogin)" />
+                  <InfoRow label="Ngày tạo tài khoản" :value="formatedDate(user.created)" />
+                  <InfoRow label="Ngày cập nhật tài khoản" :value="formatedDate(user.updated)" />
                 </div>
               </CardContent>
             </Card>
           </div>
-          
-          <!-- Right Column - Contact Information -->
+
+          <!-- Right Column -->
           <div class="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Thông tin liên hệ</CardTitle>
+            <!-- Contact Info -->
+            <Card class="shadow-md border-gray-200">
+              <CardHeader class="border-b">
+                <CardTitle class="text-lg font-semibold text-gray-800">
+                  Thông tin liên hệ
+                </CardTitle>
               </CardHeader>
-              <CardContent class="space-y-4">
-                <div class="flex items-center gap-3">
-                  <div class="bg-blue-100 rounded-full p-2">
-                    <Mail class="h-5 w-5 text-blue-500" />
-                  </div>
-                  <div>
-                    <p class="text-xs text-gray-500">Email</p>
-                    <p class="text-sm font-medium">{{ user.email }}</p>
-                  </div>
-                </div>
-                <div class="flex items-center gap-3">
-                  <div class="bg-green-100 rounded-full p-2">
-                    <Phone class="h-5 w-5 text-green-600" />
-                  </div>
-                  <div>
-                    <p class="text-xs text-gray-500">Số điện thoại</p>
-                    <p class="text-sm font-medium">{{ user.phone }}</p>
-                  </div>
-                </div>
+              <CardContent class="space-y-4 pt-4">
+                <ContactItem icon="Mail" label="Email" :value="user.email || 'Đang cập nhật'" color="blue" />
+                <ContactItem icon="Phone" label="Số điện thoại" :value="user.phone || 'Đang cập nhật'" color="green" />
               </CardContent>
             </Card>
-            
-            <Card v-if="user.stats">
-              <CardHeader>
-                <CardTitle>Thống kê hoạt động</CardTitle>
+
+            <!-- Stats -->
+            <Card v-if="user?.stats" class="shadow-md border-gray-200">
+              <CardHeader class="border-b">
+                <CardTitle class="text-lg font-semibold text-gray-800">📊 Thống kê hoạt động</CardTitle>
               </CardHeader>
               <CardContent class="space-y-4">
-                <div class="grid grid-cols-1 gap-4">
-                  <div class="flex items-center gap-3">
-                    <div class="bg-purple-100 rounded-full p-3">
-                      <BookOpen class="h-6 w-6 text-purple-600" />
-                    </div>
-                    <div>
-                      <p class="text-sm font-medium">Số truyện đã đọc</p>
-                      <p class="text-2xl font-bold">{{ user.stats.storiesRead }}</p>
-                    </div>
-                  </div>
-                  <div class="flex items-center gap-3">
-                    <div class="bg-red-100 rounded-full p-3">
-                      <Heart class="h-6 w-6 text-red-600" />
-                    </div>
-                    <div>
-                      <p class="text-sm font-medium">Số truyện đã thích</p>
-                      <p class="text-2xl font-bold">{{ user.stats.storiesLiked }}</p>
-                    </div>
-                  </div>
-                  <div class="flex items-center gap-3">
-                    <div class="bg-blue-100 rounded-full p-3">
-                      <Bell class="h-6 w-6 text-blue-500" />
-                    </div>
-                    <div>
-                      <p class="text-sm font-medium">Số truyện theo dõi</p>
-                      <p class="text-2xl font-bold">{{ user.stats.storiesFollowed }}</p>
-                    </div>
-                  </div>
+                <div class="grid gap-4">
+                  <StatItem icon="BookOpen" label="Số truyện đã đọc" :value="user.stats.read || 0" color="purple" />
+                  <StatItem icon="Heart" label="Số truyện đã thích" :value="user.stats.liked || 0" color="red" />
+                  <StatItem icon="Bell" label="Số truyện theo dõi" :value="user.stats.followed || 0" color="blue" />
                 </div>
               </CardContent>
             </Card>
           </div>
         </div>
       </TabsContent>
-      
+
+
       <!-- Transactions Tab Content -->
-      <TabsContent value="transactions" class="space-y-6">
+      <!-- <TabsContent value="transactions" class="space-y-6">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <!-- Left Column - Transactions -->
+          
           <div class="md:col-span-2">
             <Card>
               <CardHeader>
@@ -300,7 +312,7 @@ const handleEditUser = (user: User) => {
             </Card>
           </div>
 
-          <!-- Right Column - Transaction Summary -->
+          
           <div class="space-y-6">
             <Card>
               <CardHeader>
@@ -326,10 +338,10 @@ const handleEditUser = (user: User) => {
                     {{
                       user.transactions 
                         ? user.transactions.reduce((sum, t) => {
-                            // Loại bỏ phần 'VND' và chuyển đổi phần số thành kiểu số
+                            
                             const amount = parseFloat(t.amount.replace(/[^\d.-]/g, ''));
                             
-                            // Kiểm tra nếu giá trị amount là NaN, nếu có thì không cộng vào tổng
+                            
                             return isNaN(amount) ? sum : sum + amount;
                           }, 0).toLocaleString()
                         : 0
@@ -341,7 +353,7 @@ const handleEditUser = (user: User) => {
             </Card>
           </div>
         </div>
-      </TabsContent>
+      </TabsContent> -->
     </Tabs>
 
     <!-- <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -531,7 +543,12 @@ const handleEditUser = (user: User) => {
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 </style>
