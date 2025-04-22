@@ -5,6 +5,7 @@ import Navigation from "../../components/Navigation.vue";
 
 import { mapGetters } from "vuex";
 import { getChapterById } from "../../services/contentService";
+import { watchNovel } from "../../services/accountService";
 import NovelMixin from "../../mixins/NovelMixin";
 
 export default {
@@ -34,6 +35,7 @@ export default {
                 { id: 2, user: "Người dùng 2", text: "Mong chương tiếp theo!" },
             ],
             newComment: "",
+            accountId: this.$store.state.user.accountId,
         };
     },
     computed: {
@@ -57,7 +59,16 @@ export default {
             return this.currentChapterIndex < this.chapters.length - 1
                 ? this.chapters[this.currentChapterIndex + 1].chapterId
                 : null;
+        },        
+        isLoggedIn() {
+            // Check if user is logged in
+            return this.$store.state.user.accountId;
         },
+        
+        novelId() {
+            // Extract novel ID from chapter data
+            return this.chapterData?.novelId;
+        }
     },
 
     methods: {
@@ -69,6 +80,33 @@ export default {
                 this.chapterNumber = response.payload.chapterNumber;
             } catch (error) {
                 console.error("Error fetching chapter data:", error);
+            }
+        },
+        startReadingTimer() {
+            // Clear any existing timer
+            if (this.readingTimer) {
+                clearTimeout(this.readingTimer);
+            }
+            
+            this.hasRecordedRead = false;
+            // Set a timer to mark the chapter as read after 30 seconds
+            this.readingTimer = setTimeout(() => {
+                this.recordChapterRead();
+            }, 5000); // 30 seconds
+        },
+        
+        async recordChapterRead() {
+            console.log(this.$store.state.user);
+            
+            // Only proceed if user is logged in, has novel/chapter IDs, and hasn't recorded yet
+            if (this.accountId && this.novelId && this.chapterId && !this.hasRecordedRead) {
+                try {                    
+                    await watchNovel(this.accountId, this.novelId, this.chapterId);
+                    this.hasRecordedRead = true;
+                    console.log("Successfully recorded chapter read");
+                } catch (error) {
+                    console.error("Failed to record chapter read:", error);
+                }
             }
         },
 
@@ -97,6 +135,17 @@ export default {
 
         // this.fetchNovels();
         // this.fetchBookData(this.bookID);
+    },
+    beforeUnmount() {
+        // Clear the timer when component is destroyed
+        if (this.readingTimer) {
+            clearTimeout(this.readingTimer);
+        }
+        
+        // If the user hasn't stayed long enough but is leaving, still record the read
+        if (!this.hasRecordedRead && this.isLoggedIn && this.novelId && this.chapterId) {
+            this.recordChapterRead();
+        }
     },
 };
 </script>

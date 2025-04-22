@@ -23,7 +23,7 @@ export default {
             totalPages: 0,
             pageSize: 10,
             totalElements: 0,
-            currentAccountId: "ACC0000001", // <<<--- !!! REPLACE WITH ACTUAL ACCOUNT ID !!!
+            currentAccountId: this.$store.state.user.accountId, // <<<--- !!! REPLACE WITH ACTUAL ACCOUNT ID !!!
         };
     },
 

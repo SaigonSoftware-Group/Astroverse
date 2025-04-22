@@ -26,7 +26,7 @@ export default {
             totalElements: 0,
             // --- IMPORTANT: You need to get the actual accountId ---
             // Replace this with how you actually get the logged-in user's ID
-            currentAccountId: "ACC0000001", // <<<--- !!! REPLACE WITH ACTUAL ACCOUNT ID !!!
+            currentAccountId: this.$store.state.user.accountId, // <<<--- !!! REPLACE WITH ACTUAL ACCOUNT ID !!!
 
             // Remove or comment out dummy data if not needed elsewhere
             // chapters: [ ... ],
