@@ -15,7 +15,7 @@ export const getRecommendedNovels = async (limit) => {
 // Get recommended novels based on user preferences (logged in users)
 export const getRecommendedNovelsWithCondition = async (userId, novelTitle, limit) => {
     try {
-        const response = await axios.get(`/recommendations/hybrid?userId=${userId}&novelTitle=${novelTitle}&limit=${limit}`);
+        const response = await axios.get(`/recommendations/hybrid?accountId=${userId}&novelTitle=${novelTitle}&limit=${limit}`);
         return response.data;
     } catch (error) {
         console.error("Error getting recommended novels:", error);

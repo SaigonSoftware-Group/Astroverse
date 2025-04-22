@@ -94,7 +94,7 @@ export default {
     async getAuthorName(authorId) {
       if (!this.authors[authorId]) {
         try {
-          const response = await this.fetchAuthorById(authorId);
+          const response = await this.fetchAccountById(authorId);
           this.authors[authorId] = response.alias;
 
           // store in vuex

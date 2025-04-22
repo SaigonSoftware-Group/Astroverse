@@ -13,6 +13,23 @@ export const getAccountById = async (accountId) => {
     }
 }
 
+// Get all user accounts with pagination
+export const getUsersPaginated = async (page = 0, size = 10) => {
+    try {
+        const response = await axios.get('/account/list', {
+            params: {
+                page: page,
+                size: size,
+            },
+        });
+        console.log('Response from /account/list:', response.data); // Log the raw response
+        return response.data; // The backend returns the full ApiResponse structure
+    } catch (error) {
+        console.error('Get users failed:', error.response?.data || error.message);
+        throw error.response?.data || { message: 'Get users failed. Please try again.' };
+    }
+}
+
 // Get all roles
 export const getRoleList = async () => {
     try {
