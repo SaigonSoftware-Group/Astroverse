@@ -37,7 +37,7 @@ export default {
 
         // Fetch recentList novels with pagination
         fetchRecentList() {
-            if (this.$store.getters.recentList.items.length > 0) {
+            if (this.$store.getters.recentList.items?.length > 0) {
                 console.log("recentList was stored in Vuex store");
                 // console.log(this.$store.getters.recentList)
 
@@ -51,7 +51,7 @@ export default {
 
         // Fetch recommendList novels with pagination
         fetchRecommendList() {
-            if (this.$store.getters.recommendList.items.length > 0) {
+            if (this.$store.getters.recommendList.items?.length > 0) {
                 console.log("recommendList was stored in Vuex store");
                 // console.log(this.$store.getters.recommendList)
 

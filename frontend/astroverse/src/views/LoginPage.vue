@@ -1,143 +1,155 @@
-<script>
-// import { ref } from "vue";
-import Navbar from "../components/Navbar.vue";
-import LoginNavbar from "../components/authentication/LoginNavbar.vue";
-import Footer from "../components/Footer.vue";
-import AuthMain from "../components/authentication/AuthMain.vue";
-export default {
-    components: {
-        Navbar,
-        Footer,
-        LoginNavbar,
-        AuthMain
-    },
-    data() {
-        return {
-            currentForm: 'oauth',
-            images: [
-                "https://r4.wallpaperflare.com/wallpaper/1000/269/216/naruto-shippuuden-masashi-kishimoto-uzumaki-naruto-haruno-sakura-wallpaper-66cff36f670b3d59d36c1341853565ad.jpg",
-                "https://r4.wallpaperflare.com/wallpaper/337/871/597/naruto-shippuuden-anime-uzumaki-naruto-uchiha-sasuke-wallpaper-db96bc1db3214f591524cb392d6c0c70.jpg",
-                "https://r4.wallpaperflare.com/wallpaper/590/506/446/dragon-ball-son-goku-ultra-instict-multiple-display-wallpaper-e1b47abae09e9572a0f2c344deae50bd.jpg",
-                // new URL("../assets/images/slide/demo1.jfif", import.meta.url).href,
-                // new URL("../assets/images/slide/demo2.jfif", import.meta.url).href,
-                // new URL("../assets/images/slide/demo3.jfif", import.meta.url).href,
-            ],
-            currentIndex: 0
-        };
-    },
-    methods: {
-        setCurrentIndex(index) {
-            this.currentIndex = index;
-        },
-        nextSlide() {
-            this.currentIndex = (this.currentIndex + 1) % this.images.length;
-        },
-        prevSlide() {
-            this.currentIndex = (this.currentIndex - 1 + this.images.length) % this.images.length;
-        },
-        
-
-    },
-    mounted() {
-        setInterval(() => {
-            this.nextSlide();
-        }, 5000);
-        this.currentForm = 'oauth';
-    }
-
-};
-</script>
 <template>
-    <div class="loginpage min-h-screen flex flex-col">
-        <!-- Navbar -->
-        <LoginNavbar />
-
-        <!-- Main Content, centered between Navbar and Footer -->
-        <div class="flex-grow flex items-center justify-center w-11/12 mx-auto">
-            <!-- Left Side Slideshow (3/5 of the 80%) -->
-            <!-- Carousel -->
-            <div class="w-4/6 mx-auto">
-                <!-- Carousel container -->
-                <div id="carousel" class="relative w-full overflow-hidden rounded-lg shadow-lg">
-                    <!-- Carousel items -->
-                    <div class="carousel-images flex transition-transform duration-700"
-                        :style="{ transform: `translateX(-${currentIndex * 100}%)` }">
-                        <div v-for="(image, index) in images" :key="index" class="w-full flex-shrink-0">
-                            <img :src="image" class="w-full object-cover h-full" alt="Carousel Image" />
-                        </div>
-                    </div>
-
-                    <!-- Pagination dots -->
-                    <div class="absolute bottom-2 left-1/2 transform -translate-x-1/2 flex space-x-2">
-                        <button v-for="(image, index) in images" :key="index" class="w-3 h-3 rounded-full bg-gray-300"
-                            :class="{ 'bg-gray-600': currentIndex === index }" @click="setCurrentIndex(index)"></button>
-                    </div>
-
-                    <!-- Navigation controls -->
-                    <button class="absolute top-1/2 left-0 transform -translate-y-1/2 bg-gray-100 p-2 rounded-full"
-                        @click="prevSlide">
-                        <span class="sr-only">Previous</span>
-                        <svg class="h-5 w-5 text-gray-800" fill="none" xmlns="http://www.w3.org/2000/svg"
-                            viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-                        </svg>
-                    </button>
-                    <button class="absolute top-1/2 right-0 transform -translate-y-1/2 bg-gray-100 p-2 rounded-full"
-                        @click="nextSlide">
-                        <span class="sr-only">Next</span>
-                        <svg class="h-5 w-5 text-gray-800" fill="none" xmlns="http://www.w3.org/2000/svg"
-                            viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                        </svg>
-                    </button>
-                </div>
+    <div
+        class="min-h-screen flex flex-col justify-center items-center bg-gradient-to-b from-blue-50 via-purple-50 to-pink-50 px-4">
+        <div class="w-full max-w-md bg-white rounded-xl shadow-xl p-8">
+            <!-- Logo + Title -->
+            <div class="flex flex-col items-center mb-6">
+                <img src="../assets//logo//AstroVerse_transparent.png" alt="AstroVerse" class="h-24 mb-2" />
+                <h1 class="text-2xl font-bold">Đăng nhập AstroVerse</h1>
+                <p class="text-gray-500 text-sm mt-1">Khám phá thế giới truyện không giới hạn!</p>
             </div>
 
-            <!-- Right Side Forms -->
-            <AuthMain/>
+            <!-- Google Sign In -->
+            <button @click="handleLoginWithGoogle"
+                class="w-full flex items-center justify-center gap-3 border border-gray-300 rounded-lg py-2 px-4 text-sm font-medium text-gray-700 hover:bg-gray-50 transition">
+                <img src="https://www.svgrepo.com/show/475656/google-color.svg" class="w-5 h-5" alt="Google icon" />
+                Đăng nhập bằng Google
+            </button>
+
+            <!-- Separator -->
+            <div class="my-5 flex items-center justify-between">
+                <div class="h-px flex-1 bg-gray-200"></div>
+                <span class="mx-2 text-sm text-gray-400">hoặc</span>
+                <div class="h-px flex-1 bg-gray-200"></div>
+            </div>
+
+            <!-- Email/password form -->
+            <form @submit.prevent="handleLogin" class="space-y-4">
+
+                <!-- Error Message -->
+                <div v-if="errorMessage" class="text-red-500 text-sm mb-4">{{ errorMessage }}</div>
+
+                <div>
+                    <label for="email" class="block text-sm font-medium text-gray-700">Tên đăng nhập</label>
+                    <input type="text" id="email" v-model="username" required
+                        class="mt-1 w-full px-4 py-2 border rounded-lg focus:ring-blue-500 focus:border-blue-500" />
+                </div>
+                <div>
+                    <label for="password" class="text-sm font-medium text-gray-700 flex justify-between">
+                        <span>Mật khẩu</span>
+                        <a href="#" class="text-sm text-blue-500 hover:underline">Quên mật khẩu?</a>
+                    </label>
+                    <input type="password" id="password" v-model="password" required
+                        class="mt-1 w-full px-4 py-2 border rounded-lg focus:ring-blue-500 focus:border-blue-500" />
+                </div>
+                <!-- Nút Đăng nhập -->
+                <button type="submit" :disabled="isLoading"
+                    class="w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 rounded-lg transition disabled:opacity-50">
+                    <svg v-if="isLoading" class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg"
+                        fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
+                        </circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+                    </svg>
+                    <span>{{ isLoading ? 'Đang đăng nhập...' : 'Đăng nhập' }}</span>
+                </button>
+            </form>
+
+            <!-- Đăng ký -->
+            <p class="text-sm text-center text-gray-500 mt-4">
+                Chưa có tài khoản?
+                <router-link to="/register" class="text-blue-600 hover:underline font-medium">
+                    Đăng ký
+                </router-link>
+
+            </p>
+
+            <!-- Demo -->
+            <!-- <div class="bg-gray-50 border border-gray-200 rounded-md p-4 mt-6 text-sm text-gray-600">
+                <p class="font-medium text-gray-700 mb-2">Tài khoản demo:</p>
+                <ul class="list-disc pl-5 space-y-1">
+                    <li>Email: demo@astroverse.vn</li>
+                    <li>Mật khẩu: <span class="italic">password</span></li>
+                </ul>
+            </div> -->
         </div>
 
         <!-- Footer -->
-        <Footer />
+        <p class="mt-6 text-sm text-gray-400">© 2025 AstroVerse - Nền tảng đọc truyện hiện đại</p>
     </div>
 </template>
+<script>
+import { login } from "../services/authService.js"; // Import the login function from authService
+import AuthMixin from '../mixins/UserAccount/AuthMixin.js'; // Import the authMixin
 
+export default {
+    mixins: [AuthMixin],
+    data() {
+        return {
+            username: '',
+            password: '',
+            isLoading: false,
+            errorMessage: "",
+        }
+    },
+    methods: {
 
+        async handleLogin() {
+            if (this.isLoading) return;
+            this.isLoading = true;
 
-<style scoped>
-.mySlides {
-    display: none;
-}
+            try {
+                const response = await login({
+                    username: this.username,
+                    password: this.password,
+                });
+                console.log("Login successful:", response);
+                // console.log("Token will be saved:", response.payload.accessToken);
 
-.fade {
-    animation: fadeEffect 1.5s ease-in-out;
-}
+                await this.handleAuthResponse(response); // Call the mixin method to handle the response
 
-@keyframes fadeEffect {
-    from {
-        opacity: 0.4;
+                window.location.href = '/'; // Redirect to the home page after successful login
+
+            } catch (error) {
+                this.errorMessage = "Sai tên đăng nhập hoặc mật khẩu!";
+                console.error("Login failed:", error);
+            } finally {
+                this.isLoading = false;
+            }
+        },
+
+        handleLoginWithGoogle() {
+            if (this.isLoading) return;
+            this.isLoading = true;
+
+            // Handle OAuth login logic
+            try {
+                // Giả lập đăng nhập Google
+                window.location.href = "https://accounts.google.com/o/oauth2/auth/oauthchooseaccount?client_id=148077091226-kre8m92kiblq3s3krpkhls87jnc15udl.apps.googleusercontent.com&redirect_uri=http://localhost:5173/oauth-callback&response_type=code&scope=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.profile%20https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email&access_type=offline&service=lso&o2v=1&ddm=1&flowName=GeneralOAuthFlow"
+                console.log('Đăng nhập bằng Google');
+            } catch (err) {
+                alert('Đăng nhập Google thất bại');
+            } finally {
+                this.isLoading = false;
+            }
+
+        },
+
+        async signInWithGoogle() {
+            if (this.isLoading) return;
+            this.isLoading = true;
+
+            try {
+                // Giả lập đăng nhập Google
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                console.log('Đăng nhập bằng Google');
+            } catch (err) {
+                alert('Đăng nhập Google thất bại');
+            } finally {
+                this.isLoading = false;
+            }
+        }
     }
-
-    to {
-        opacity: 1;
-    }
 }
 
-.prev,
-.next {
-    padding: 16px;
-    font-size: 18px;
-    color: white;
-    background-color: rgba(0, 0, 0, 0.5);
-    border-radius: 3px;
-}
-
-.prev:hover,
-.next:hover {
-    background-color: rgba(0, 0, 0, 0.8);
-}
-
-.loginpage {
-    background-color: #ffffff;
-}
-</style>
+</script>

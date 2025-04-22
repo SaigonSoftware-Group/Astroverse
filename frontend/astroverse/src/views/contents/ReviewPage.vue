@@ -1,6 +1,7 @@
 <script>
 import { getNovelById, getGenreById } from '../../services/contentService';
 import PagePagination from "../../components/PagePagination.vue";
+import PaymentModal from '../../components/PaymentModal.vue'
 
 import DateFormatMixin from '../../mixins/DateFormatMixin';
 import ChapterMixin from '../../mixins/ChapterMixin';
@@ -13,6 +14,7 @@ export default {
     mixins: [DateFormatMixin, NovelMixin, ChapterMixin, PaginationMixin, ScrollToTop],
     components: {
         PagePagination,
+        PaymentModal,
     },
     props: {
         novelId: {
@@ -25,8 +27,16 @@ export default {
         return {
             novel: {},
             genres: [],
-
             selectedFilter: "all",
+
+            isPaymentModalOpen: false,
+            userBalance: 1000,
+            chapterPrice: 20000,
+            isPaying: false,
+            toast: {
+                type: '', // success | error
+                message: ''
+            },
 
             comments: [
                 {
@@ -95,7 +105,7 @@ export default {
         };
     },
 
-    computed: { 
+    computed: {
         ...mapGetters(['isLoggedIn', 'user']), // Lấy getter từ Vuex
 
         filteredChapters() {
@@ -113,6 +123,12 @@ export default {
             }
         },
 
+        toastClass() {
+            return {
+                'bg-green-500 text-white': this.toast.type === 'success',
+                'bg-red-500 text-white': this.toast.type === 'error'
+            }
+        }
     },
 
     methods: {
@@ -216,7 +232,7 @@ export default {
         },
 
         fetchRecommendedNovels(isLoggedIn) {
-            if(!isLoggedIn) {
+            if (!isLoggedIn) {
                 console.log("User is not logged in. Fetching recommended novels for guest.");
                 this.fetchRecommendedNovelsWithLimit(9);
             }
@@ -225,6 +241,46 @@ export default {
                 console.log("User is: ", this.user)
                 this.fetchRecommendedNovelsWithCondition(this.user.accountId, this.novel.title, 9);
             }
+        },
+
+        requirePayment() {
+            this.isPaymentModalOpen = true
+        },
+        handlePay() {
+            if (this.isPaying) return
+
+            if (this.userBalance < this.chapterPrice) {
+                this.showToast('Không đủ số dư để thanh toán.', 'error')
+                return
+            }
+
+            this.isPaying = true
+
+            // Giả lập thanh toán delay
+            setTimeout(() => {
+                this.userBalance -= this.chapterPrice
+                this.isPaying = false
+                this.isPaymentModalOpen = false
+                this.showToast('Thanh toán thành công! Chương đã được mở khóa.', 'success')
+            }, 1500)
+        },
+        redirectToTopup() {
+            this.isPaymentModalOpen = false
+            this.showToast('Chuyển đến trang nạp tiền...', 'success')
+            // Chuyển hướng (giả lập)
+            setTimeout(() => {
+                window.location.href = '/nap-tien'
+            }, 1000)
+        },
+
+        showToast(message, type = 'success') {
+            this.toast.message = message
+            this.toast.type = type
+
+            setTimeout(() => {
+                this.toast.message = ''
+                this.toast.type = ''
+            }, 3000)
         }
 
     },
@@ -418,11 +474,16 @@ export default {
 
                 <div class="flex flex-col h-85c">
                     <!-- Danh sách chapter -->
-                    <div class="md:grid grid-cols-1 lg:grid-cols-2 gap-4 h-fit">
+                    <div class="md:grid grid-cols-1 lg:grid-cols-2 gap-4 h-fit flex-1 overflow-auto">
                         <div v-for="chapter in paginatedList('chapterList')" :key="chapter.chapterId"
-                            @click="goToChapter(chapter.chapterNumber, chapter.chapterId)"
-                            class="bg-gray-100 p-4 max-md:mb-3 rounded-lg shadow hover:bg-blue-50 transition-colors cursor-pointer">
-                            <div class="flex flex-row">
+                            @click="!chapter.premium || user?.isPremium ? goToChapter(chapter.chapterNumber, chapter.chapterId) : requirePayment()"
+                            :class="{
+                                'bg-gray-100': !chapter.premium || user?.isPremium,
+                                'bg-yellow-100': chapter.premium && !user?.isPremium,
+                                'cursor-pointer': !chapter.premium || user?.isPremium,
+                                'cursor-not-allowed': chapter.premium && !user?.isPremium,
+                            }" class="p-4 h-fit max-md:mb-3 rounded-lg shadow hover:bg-blue-50 transition-colors">
+                            <div class="flex flex-row items-center">
                                 <div class="chap-text-color font-semibold sm:text-lg whitespace-nowrap">
                                     Chương {{ chapter.chapterNumber }}
                                 </div>
@@ -430,18 +491,39 @@ export default {
                                     class="text-black font-medium sm:text-lg overflow-hidden overflow-ellipsis whitespace-nowrap">
                                     : {{ chapter.title }}
                                 </div>
+                                <!-- Hiển thị giá nếu chương là premium và user không có premium -->
+                                <span v-if="chapter.premium && !user?.isPremium"
+                                    class="ml-auto flex items-center text-yellow-500 font-medium text-sm">
+                                    100
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1" fill="none"
+                                        viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+                                    </svg>
+                                </span>
                             </div>
                             <p class="text-sm text-gray-500">{{ formatedDate(chapter.updated) }}</p>
                         </div>
                     </div>
 
-                    <!-- Pagination -->
-                    <div class="mt-auto">
+                    <!-- Pagination luôn ở dưới cùng -->
+                    <div class="mt-auto pt-4">
                         <PagePagination :currentPage="this.pagination.chapterList.currentPage"
                             :totalPages="calculateTotalPages('chapterList')" @previousPage="previousPage('chapterList')"
                             @nextPage="nextPage('chapterList')" />
                     </div>
                 </div>
+
+                <!-- Modal thanh toán -->
+                <PaymentModal v-model="isPaymentModalOpen" :balance="userBalance" @pay="handlePay"
+                    @topup="redirectToTopup" />
+
+            </div>
+
+            <!-- Toast -->
+            <div v-if="toast.message" :class="toastClass"
+                class="fixed bottom-4 right-4 px-4 py-2 rounded shadow-md z-[1050]">
+                {{ toast.message }}
             </div>
 
             <!-- RecommendedStories -->

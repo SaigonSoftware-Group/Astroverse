@@ -6,9 +6,9 @@ defineProps<{
 
 const getStyles = (status: string) => {
   switch (status) {
-    case 'Hoạt động':
+    case 'ACTIVE':
       return 'bg-green-100 text-green-800 border border-green-200';
-    case 'Bị khóa':
+    case 'LOCKED':
       return 'bg-red-100 text-red-800 border border-red-200';
     default:
       return 'bg-gray-100 text-gray-800 border border-gray-200';

@@ -4,6 +4,7 @@ import { nextTick } from 'vue';
 
 import HomePage from "../views/contents/HomePage.vue";
 import LoginPage from "../views/LoginPage.vue";
+import RegisterPage from "../views/RegisterPage.vue";
 import ReadingPage from "../views/contents/ReadingPage.vue";
 import ReviewPage from "../views/contents/ReviewPage.vue";
 import HistoryPage from "../views/contents/HistoryPage.vue";
@@ -64,6 +65,7 @@ import AuthorSettings from "../views/author/Settings.vue"
 const routes = [
     { path: "/", redirect: "/home" },
     { path: "/login", name: "login", component: LoginPage },
+    { path: "/register", name: "register", component: RegisterPage },
     { path: "/verify-email", name: "verify-email", component: VerifyEmailState, props: (route) => ({ state: route.query.state }) },
     { path: "/oauth-callback", name: "oauth-callback", component: OAuthCallback },
     {
@@ -96,8 +98,8 @@ const routes = [
             { path: "StoriesManagement/:novelId/edit", name: "adminEditStory", component: editStory, props: true },
 
             { path: "UserManagement", name: "adminUsers", component: UserManagement },
-            { path: "UserManagement/:id", name: "adminUserDetail", component: UserDetail, props: true },
-            { path: "UserManagement/edit/:id", name: "adminEditUser", component: EditUser, props: true },
+            { path: "UserManagement/:accountId", name: "adminUserDetail", component: UserDetail, props: true },
+            { path: "UserManagement/edit/:accountId", name: "adminEditUser", component: EditUser, props: true },
 
             { path: "StoriesMod", name: "adminStoriesMod", component: StoriesMod },
             { path: "StoriesMod/:id", name: "adminStoryModDetail", component: StoryModDetail, props: true },

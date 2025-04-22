@@ -41,6 +41,7 @@
                             v-model="password" placeholder="Mật Khẩu" required />
                         <!-- Eye Icon Button inside the input -->
                         <button
+                            type="button"
                             class="absolute inset-y-5 right-3 flex items-center text-gray-500 focus:outline-none transform translate-y-1/2"
                             @click="togglePasswordVisibility">
                             <!-- Show Password Icon -->
