@@ -1,7 +1,7 @@
 import { getNovelsPaginated, getNovelsByGenre, getNovelsByKeyWord } from '../services/contentService'; // Adjust the import path as necessary
-import {getNovelsByTopViews, getNovelsByTopLikes, getNovelsByTopUpVotes, getNovelsByTopFollows } from '../services/contentService'; // Adjust the import path as necessary
+import { getNovelsByTopViews, getNovelsByTopLikes, getNovelsByTopUpVotes, getNovelsByTopFollows } from '../services/contentService'; // Adjust the import path as necessary
 import ScrollSmooth from './Behavior/ScrollSmooth';
-
+import { getUsersPaginated } from '../services/accountService'
 
 export default {
     mixins: [ScrollSmooth], // Include the ScrollSmooth mixin for smooth scrolling behavior
@@ -53,7 +53,15 @@ export default {
                     totalElements: 0,
                     totalPages: 0,
                     items: [],
-                }
+                },
+
+                usersManagement: {
+                    currentPage: 1,
+                    numberOfItems: 10,
+                    totalElements: 0,
+                    totalPages: 0,
+                    items: [],
+                },
             },
         };
     },
@@ -161,7 +169,6 @@ export default {
             }
         },
 
-
         async fetchNovelsByKeyWord(searchKeyword) {
             const { currentPage, numberOfItems } = this.pagination['searchNovels'];
             try {
@@ -176,6 +183,22 @@ export default {
                 console.error(`Error fetching searchNovels:`, error);
             }
         },
+
+        async fetchUsersPaginated() {
+            const { currentPage, numberOfItems } = this.pagination['usersManagement'];
+            try {
+                console.log(`Fetching usersManagement...`);
+                const response = await getUsersPaginated(currentPage - 1, numberOfItems);
+                console.log(`Fetched usersManagement:`, response.payload);
+
+                const data = response.payload;
+                this.pagination['usersManagement'].items = data.content; // Items for the current page
+                this.pagination['usersManagement'].totalPages = data.totalPages; // Total pages
+            } catch (error) {
+                console.error(`Error fetching usersManagement:`, error);
+            }
+        },
+
 
         async nextPage(listType) {
             if (listType === 'novelByGenre') {

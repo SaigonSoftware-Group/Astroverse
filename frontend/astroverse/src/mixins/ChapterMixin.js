@@ -20,7 +20,7 @@ export default {
                 const responses = await Promise.all(promises);
                 this.chapters = responses.map((response) => response.payload);
 
-                // console.log("Chapters: ", this.chapters);
+                console.log("Chapters: ", this.chapters);
 
             } catch (error) {
                 console.log("Get chapter failed: ", error);
