@@ -2,7 +2,7 @@
 import { getNovelById, getGenreById } from '../../services/contentService';
 import PagePagination from "../../components/PagePagination.vue";
 import PaymentModal from '../../components/PaymentModal.vue'
-
+import { getLikedNovel, likeNovel, unlikeNovel } from '../../services/accountService';
 import DateFormatMixin from '../../mixins/DateFormatMixin';
 import ChapterMixin from '../../mixins/ChapterMixin';
 import PaginationMixin from '../../mixins/PaginationMixin';
@@ -28,7 +28,6 @@ export default {
             novel: {},
             genres: [],
             selectedFilter: "all",
-
             isPaymentModalOpen: false,
             userBalance: 1000,
             chapterPrice: 20000,
@@ -37,6 +36,9 @@ export default {
                 type: '', // success | error
                 message: ''
             },
+            isLiked: false, // Track if novel is liked
+            isLiking: false, // Track if like operation is in progress
+            likedNovels: [], // Store user's liked novels
 
             comments: [
                 {
@@ -132,6 +134,76 @@ export default {
     },
 
     methods: {
+        async fetchUserLikedNovels() {
+            console.log("Fetching user liked novels...");
+            if (!this.isLoggedIn || !this.user || !this.user.accountId) {
+                console.log("User not logged in, can't fetch liked novels");
+                return;
+            }
+            try {
+                const response = await getLikedNovel(this.user.accountId, 0, 999);
+                console.log("User liked novels response:", response);
+                if (response && response.payload && response.payload.content) {
+                    this.likedNovels = response.payload.content;
+                    
+                    // Check if current novel is in liked novels
+                    this.isLiked = this.likedNovels.some(item => item.novelId === this.novelId);
+                    console.log(`Current novel ${this.novelId} is liked: ${this.isLiked}`);
+                }
+            } catch (error) {
+                console.error("Error fetching liked novels:", error);
+            }
+        },
+        async handleLikeNovel() {
+    // Check if user is logged in
+    if (!this.isLoggedIn) {
+        this.showToast('Bạn cần đăng nhập để theo dõi truyện này.', 'error');
+        return;
+    }
+
+    // Prevent multiple clicks
+    if (this.isLiking) return;
+
+    this.isLiking = true;
+
+    try {
+        const accountId = this.user.accountId;
+        const novelId = this.novelId;
+        let response;
+
+        if (this.isLiked) {
+            // If already liked, call unlikeNovel
+            console.log(`Unliking novel ${novelId} for account ${accountId}`);
+            response = await unlikeNovel(accountId, novelId);
+            console.log('Unlike novel response:', response);
+        } else {
+            // If not liked, call likeNovel
+            console.log(`Liking novel ${novelId} for account ${accountId}`);
+            response = await likeNovel(accountId, novelId);
+            console.log('Like novel response:', response);
+        }
+        console.log('Like/Unlike novel response:', response);
+        if (response && response.status == 200) {
+            // Toggle the like status
+            this.isLiked = !this.isLiked;
+            
+            // Update UI with toast message
+            const message = this.isLiked 
+                ? 'Đã thêm truyện vào danh sách theo dõi!' 
+                : 'Đã bỏ theo dõi truyện!';
+            this.showToast(message, 'success');
+        } else {
+            this.showToast('Không thể thực hiện. Vui lòng thử lại.', 'error');
+        }
+    } catch (error) {
+        console.error('Like/Unlike novel error:', error);
+        const action = this.isLiked ? 'bỏ theo dõi' : 'theo dõi';
+        this.showToast(`Không thể ${action} truyện lúc này.`, 'error');
+    } finally {
+        this.isLiking = false;
+    }
+},
+
         applyFilter() {
             console.log(`Đã chọn bộ lọc: ${this.selectedFilter}`);
             this.filteredChapters;
@@ -293,7 +365,12 @@ export default {
                 this.fetchGenreById();
                 await this.fetchChapterById(this.novel.chapterList);
                 this.applyFilter();
+
+                if (this.isLoggedIn) {
+                    this.fetchUserLikedNovels();
+                }
             }
+            
         }
     },
 
@@ -402,10 +479,12 @@ export default {
                         <div class="flex flex-col gap-2 w-full mt-4">
                             <!-- Action Buttons -->
                             <div class="flex gap-2 w-full whitespace-nowrap">
-                                <button
-                                    class=" flex-1 flex items-center justify-center gap-2 px-1 py-2 bg-heart text-white rounded-md transition">
-                                    <i class="fas fa-heart text-white"></i>
-                                    <span>Theo Dõi</span>
+                                <button class="flex-1 flex items-center justify-center gap-2 px-1 py-2"
+                                    :class="[isLiked ? 'bg-red-600 hover:bg-red-700' : 'bg-heart hover:bg-heart']"
+                                    :disabled="isLiking" @click="handleLikeNovel">
+                                    <i class="fas" :class="[isLiked ? 'fa-heart-circle-check' : 'fa-heart']"
+                                        className="text-white"></i>
+                                    <span>{{ isLiked ? 'Đã Theo Dõi' : 'Theo Dõi' }}</span>
                                 </button>
                                 <button
                                     class="flex-1 flex items-center justify-center gap-2 px-1 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition">
