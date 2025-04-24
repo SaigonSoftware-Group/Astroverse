@@ -9,9 +9,10 @@ import PaginationMixin from '../../mixins/PaginationMixin';
 import NovelMixin from '../../mixins/NovelMixin';
 import ScrollToTop from '../../mixins/Behavior/ScrollToTop';
 import { mapGetters } from 'vuex';
+import AccountMixin from '../../mixins/UserAccount/AccountMixin';
 
 export default {
-    mixins: [DateFormatMixin, NovelMixin, ChapterMixin, PaginationMixin, ScrollToTop],
+    mixins: [DateFormatMixin, NovelMixin, ChapterMixin, AccountMixin, PaginationMixin, ScrollToTop],
     components: {
         PagePagination,
         PaymentModal,
@@ -30,7 +31,7 @@ export default {
             selectedFilter: "all",
 
             isPaymentModalOpen: false,
-            userBalance: 1000,
+            userBalance: 0,
             chapterPrice: 20000,
             isPaying: false,
             toast: {
@@ -267,10 +268,7 @@ export default {
         redirectToTopup() {
             this.isPaymentModalOpen = false
             this.showToast('Chuyển đến trang nạp tiền...', 'success')
-            // Chuyển hướng (giả lập)
-            setTimeout(() => {
-                window.location.href = '/nap-tien'
-            }, 1000)
+            this.$router.push('/payment')
         },
 
         showToast(message, type = 'success') {
@@ -303,6 +301,13 @@ export default {
         await this.fetchChapterById(this.novel.chapterList);
         this.applyFilter();
         this.fetchRecommendedNovels(this.isLoggedIn);
+
+        // Update Info User when mounted if logged in
+        if (this.isLoggedIn) {
+            const user = await this.fetchAccountById(this.user.accountId);
+            this.$store.dispatch('updateUser', user);
+            this.userBalance = this.user?.balance || 0;
+        }
     },
 };
 </script>
@@ -477,12 +482,7 @@ export default {
                     <div class="md:grid grid-cols-1 lg:grid-cols-2 gap-4 h-fit flex-1 overflow-auto">
                         <div v-for="chapter in paginatedList('chapterList')" :key="chapter.chapterId"
                             @click="!chapter.premium || user?.isPremium ? goToChapter(chapter.chapterNumber, chapter.chapterId) : requirePayment()"
-                            :class="{
-                                'bg-gray-100': !chapter.premium || user?.isPremium,
-                                'bg-yellow-100': chapter.premium && !user?.isPremium,
-                                'cursor-pointer': !chapter.premium || user?.isPremium,
-                                'cursor-not-allowed': chapter.premium && !user?.isPremium,
-                            }" class="p-4 h-fit max-md:mb-3 rounded-lg shadow hover:bg-blue-50 transition-colors">
+                            class="cursor-pointer p-4 h-fit max-md:mb-3 rounded-lg bg-gray-100 shadow hover:bg-blue-50 transition-colors">
                             <div class="flex flex-row items-center">
                                 <div class="chap-text-color font-semibold sm:text-lg whitespace-nowrap">
                                     Chương {{ chapter.chapterNumber }}
@@ -494,6 +494,7 @@ export default {
                                 <!-- Hiển thị giá nếu chương là premium và user không có premium -->
                                 <span v-if="chapter.premium && !user?.isPremium"
                                     class="ml-auto flex items-center text-yellow-500 font-medium text-sm">
+                                    <i class="fas fa-lock mr-1"></i>
                                     100
                                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1" fill="none"
                                         viewBox="0 0 24 24" stroke="currentColor">

@@ -155,7 +155,7 @@ export default defineComponent({
         </div>
       </CardHeader>
       <CardContent>
-        <div class="rounded-md border overflow-hidden">
+        <div class="rounded-md border overflow-hidden mb-4">
           <Table>
             <TableHeader>
               <TableRow>
@@ -230,9 +230,6 @@ export default defineComponent({
                     <Button size="sm" variant="ghost" class="hover:bg-blue-100 text-blue-600"
                       @click="navigateToUserDetail(user.accountId)">
                       Chi tiết
-                    </Button>
-                    <Button size="sm" class="bg-amber-500 text-white hover:bg-amber-600" @click="handleEditUser(user)">
-                      Chỉnh sửa
                     </Button>
                   </div>
                 </TableCell>

@@ -192,7 +192,7 @@ export default {
         </div>
       </CardHeader>
       <CardContent>
-        <div class="rounded-md border overflow-hidden">
+        <div class="rounded-md border overflow-hidden mb-4">
           <Table>
             <TableHeader>
               <TableRow>
@@ -243,8 +243,6 @@ export default {
                 </TableCell>
               </TableRow>
             </TableBody>
-
-
           </Table>
         </div>
 

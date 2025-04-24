@@ -116,7 +116,10 @@ public class AccountServiceImpl implements AccountService {
 
         // Set additional properties
         existingAccount.setUpdated(new Date());
-        existingAccount.setPassword(HashUtil.hashPassword(accountDTO.getPassword()));
+        
+        if (accountDTO.getPassword() != null) {
+            existingAccount.setPassword(HashUtil.hashPassword(accountDTO.getPassword()));
+        }
 
         // Save and return
         AccountEntity saved = accountRepository.save(existingAccount);
