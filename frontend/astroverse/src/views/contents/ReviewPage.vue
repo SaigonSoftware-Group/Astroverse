@@ -1,5 +1,7 @@
 <script>
-import { getNovelById, getGenreById } from '../../services/contentService';
+import { getNovelById, getGenreById, getChapterById } from '../../services/contentService';
+import { createTransferBill } from '../../services/transactionService';
+
 import PagePagination from "../../components/PagePagination.vue";
 import PaymentModal from '../../components/PaymentModal.vue'
 
@@ -31,14 +33,17 @@ export default {
             author: "",
             selectedFilter: "all",
             showFullDescription: false,
-            isPaymentModalOpen: false,
             userBalance: 0,
-            chapterPrice: 20000,
-            isPaying: false,
+            chapterPrice: 100,
             toast: {
                 type: '', // success | error
                 message: ''
             },
+            
+            // Payment var
+            selectedChapter: null,
+            isPaymentModalOpen: false,
+            isPaying: false,
 
             comments: [
                 {
@@ -245,10 +250,16 @@ export default {
             }
         },
 
-        requirePayment() {
-            this.isPaymentModalOpen = true
+        requirePayment(chapter) {
+            this.isPaymentModalOpen = true;
+            this.selectedChapter = chapter;
         },
-        handlePay() {
+
+        getChapterById(chapterNumber){
+            return chapterId =  this.chapters.find(chapter => chapter.chapterNumber === chapterNumber)?.chapterId
+        },
+
+        async handlePay() {
             if (this.isPaying) return
 
             if (this.userBalance < this.chapterPrice) {
@@ -258,13 +269,31 @@ export default {
 
             this.isPaying = true
 
-            // Giả lập thanh toán delay
-            setTimeout(() => {
-                this.userBalance -= this.chapterPrice
+            const paymentBillData = {
+                fromAccountId: this.user.accountId,
+                toAccountId: this.novel.authorId,
+                amount: this.chapterPrice,
+                productId: this.selectedChapter.chapterId, // Sử dụng chapterId từ selectedChapter
+                productType: 1, // Transfer
+                description: `Thanh toán chương ${this.selectedChapter.chapterNumber} của truyện ${this.novel.title}`,
+            };
+
+            try {
+                console.log("Payment bill data: ", paymentBillData)
+                // call API transfer money
+                const res = await createTransferBill(paymentBillData);
+
+                if(res) {
+                    this.showToast('Thanh toán thành công! Chương đã được mở khóa.', 'success');
+                    window.location.reload(); // Reload the page to reflect the changes
+                }
+            } catch (error) {
+                console.error("Error during payment: ", error)
+                this.showToast('Đã xảy ra lỗi trong quá trình thanh toán.', 'error')
+            } finally {
                 this.isPaying = false
-                this.isPaymentModalOpen = false
-                this.showToast('Thanh toán thành công! Chương đã được mở khóa.', 'success')
-            }, 1500)
+                
+            }
         },
         redirectToTopup() {
             this.isPaymentModalOpen = false
@@ -297,6 +326,18 @@ export default {
                 console.log("No author found")
             }
         },
+
+        handleChapterClick(chapter) {
+            const isPremiumChapter = chapter.premium
+            const isUserPremium = this.user?.isPremium
+            const isChapterBought = this.user?.boughtList?.includes(chapter.chapterId)
+
+            if (!isPremiumChapter || isUserPremium || isChapterBought) {
+                this.goToChapter(chapter.chapterNumber, chapter.chapterId)
+            } else {
+                this.requirePayment(chapter)
+            }
+        }
     },
 
     watch: {
@@ -531,7 +572,7 @@ export default {
                     <!-- Danh sách chapter -->
                     <div class="md:grid grid-cols-1 lg:grid-cols-2 gap-4 h-fit flex-1 overflow-auto">
                         <div v-for="chapter in paginatedList('chapterList')" :key="chapter.chapterId"
-                            @click="!chapter.premium || user?.isPremium ? goToChapter(chapter.chapterNumber, chapter.chapterId) : requirePayment()"
+                            @click="handleChapterClick(chapter)"
                             class="cursor-pointer p-4 h-fit max-md:mb-3 rounded-lg bg-gray-100 shadow hover:bg-blue-50 transition-colors">
                             <div class="flex flex-row items-center">
                                 <div class="chap-text-color font-semibold sm:text-lg whitespace-nowrap">
@@ -542,7 +583,9 @@ export default {
                                     : {{ chapter.title }}
                                 </div>
                                 <!-- Hiển thị giá nếu chương là premium và user không có premium -->
-                                <span v-if="chapter.premium && !user?.isPremium"
+                                <!-- Nếu chưa mua chương premium -->
+                                <span
+                                    v-if="chapter.premium && !user?.isPremium && !user?.boughtList.includes(chapter.chapterId)"
                                     class="ml-auto flex items-center text-yellow-500 font-medium text-sm">
                                     <i class="fas fa-lock mr-1"></i>
                                     100
@@ -552,6 +595,13 @@ export default {
                                             d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
                                     </svg>
                                 </span>
+
+                                <!-- Nếu đã mua chương premium -->
+                                <span v-if="chapter.premium && user?.boughtList.includes(chapter.chapterId)"
+                                    class="ml-auto flex items-center text-green-500 font-medium text-sm">
+                                    <i class="fas fa-lock-open mr-1"></i>
+                                </span>
+
                             </div>
                             <p class="text-sm text-gray-500">{{ formatedDate(chapter.updated) }}</p>
                         </div>
