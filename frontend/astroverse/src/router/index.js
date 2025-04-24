@@ -60,6 +60,7 @@ import AuthorPrivacy from "../views/author/Privacy.vue"
 import AuthorCopyright from "../views/author/Copyright.vue"
 import AuthorHelp from "../views/author/Help.vue"
 import AuthorSettings from "../views/author/Settings.vue"
+import PaymentPage from "../components/common/PaymentPage.vue";
 
 
 const routes = [
@@ -68,6 +69,7 @@ const routes = [
     { path: "/register", name: "register", component: RegisterPage },
     { path: "/verify-email", name: "verify-email", component: VerifyEmailState, props: (route) => ({ state: route.query.state }) },
     { path: "/oauth-callback", name: "oauth-callback", component: OAuthCallback },
+    { path: "/payment", name: "payment", component: PaymentPage },
     {
         path: "/",
         component: ContentPageTemplate,
@@ -193,7 +195,7 @@ router.beforeEach((to, from, next) => {
             if (to.path === '/author-permission-required') {
                 next();
             } else {
-                next('/author-permission-required');
+                next();
             }
         } else {
             next();

@@ -34,6 +34,11 @@ const store = createStore({
   },
   mutations: {
 
+    SET_USER(state, user) {
+      console.log("updateUser", user);
+      state.user = user;
+    },
+
     SET_AUTHOR(state, authors) {
       console.log("updateAuthor", authors);
       state.authors = authors;
@@ -78,6 +83,10 @@ const store = createStore({
     },
   },
   actions: {
+
+    updateUser({ commit }, user) {
+      commit("SET_USER", user);
+    },
 
     updateAuthors({ commit }, authors) {
       commit('SET_AUTHOR', authors)
@@ -143,7 +152,7 @@ const store = createStore({
     isLoggedIn: (state) => state.isLoggedIn,
     user: (state) => state.user,
     authors: (state) => state.authors,
-    
+
     getRanking: (state) => (type) => {
       return state.rankings[type] || [];
     },

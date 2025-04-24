@@ -11,9 +11,10 @@ import { mapGetters } from "vuex";
 import PaginationBeMixin from "../../mixins/PaginationBeMixin";
 import NovelMixin from "../../mixins/NovelMixin";
 import Carousel from "../../components/Carousel.vue";
+import AccountMixin from "../../mixins/UserAccount/AccountMixin";
 
 export default {
-    mixins: [PaginationBeMixin, NovelMixin],
+    mixins: [PaginationBeMixin, NovelMixin, AccountMixin],
     components: {
         Carousel,
         Navbar,
@@ -106,13 +107,9 @@ export default {
         this.updateRecentList();
         window.addEventListener("resize", this.updateRecentList);
 
-        // this.fetchNovelsPaginated('recentList');
-        this.fetchRecentList(); 
-
-        // this.fetchNovelsPaginated('recommendList');
-        this.fetchRecommendList(); 
-
-        this.fetchTop(); 
+        this.fetchRecentList();
+        this.fetchRecommendList();
+        this.fetchTop();
 
 
 
@@ -134,7 +131,7 @@ export default {
             <div class="w-full max-w-6xl sm:mx-auto py-1">
 
                 <div v-if="isLoggedIn" class="text-left mb-4 max-sm:ml-2">
-                    <h2 class="text-xl font-bold">Hi, {{ user?.alias.toUpperCase() }}</h2>
+                    <h2 class="text-xl font-bold">Hi, {{ user?.alias?.toUpperCase() || 'username' }}</h2>
                     <p class="text-gray-500">Sẵn sàng bước vào thế giới truyện chưa?</p>
                 </div>
 
@@ -161,7 +158,7 @@ export default {
                     </div>
                 </div>
                 <!-- Card -->
-                <div class="container mx-auto px-2">
+                <div class="container mx-auto px-2 mb-4">
                     <!-- Grid layout cho các thẻ truyện -->
                     <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
                         <!-- novelCard -->
@@ -187,7 +184,7 @@ export default {
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 grid-cols-2-custom gap-6 px-4">
+                <div class="grid grid-cols-1 grid-cols-2-custom gap-6 px-4 mb-4">
                     <XStoryCard v-for="novel in pagination.recommendList.items" :key="novel.id" :novel="novel" />
                 </div>
                 <PagePagination :currentPage="pagination['recommendList'].currentPage"
@@ -270,7 +267,6 @@ export default {
                     </ul>
                 </div>
             </div>
-
         </div>
     </div>
 </template>

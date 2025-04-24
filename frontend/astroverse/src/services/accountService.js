@@ -22,8 +22,7 @@ export const getUsersPaginated = async (page = 0, size = 10) => {
                 size: size,
             },
         });
-        console.log('Response from /account/list:', response.data); // Log the raw response
-        return response.data; // The backend returns the full ApiResponse structure
+        return response.data;
     } catch (error) {
         console.error('Get users failed:', error.response?.data || error.message);
         throw error.response?.data || { message: 'Get users failed. Please try again.' };
@@ -96,3 +95,16 @@ export const getWatchedHistory = async (accountId, page = 0, size = 10) => {
     }
 };
 
+
+
+// Update account information
+export const updateAccount = async (data) => {
+    try {
+        const response = await axios.patch('/account/update', data);
+        // console.log('Response:', response.data); // Log the response data
+        return response.data;
+    } catch (error) {
+        console.error('Update user info failed:', error);
+        throw error.response?.data || { message: 'Update user info failed. Please try again.' };
+    }
+}

@@ -167,7 +167,6 @@ public class TransactionService {
         if ("SUCCESS".equalsIgnoreCase(status)) {
             accountGrpcService.deposit(transaction.getUserId(), Long.valueOf(transaction.getAmount() / RAITO));
         }
-
         return transactionRepository.save(transaction);
     }
 
