@@ -162,7 +162,7 @@ export default {
                     <!-- Grid layout cho các thẻ truyện -->
                     <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
                         <!-- novelCard -->
-                        <router-link v-for="novel in pagination.recentList.items" :key="novel.novelId"
+                        <router-link v-for="novel in pagination.recentList.items"
                             :to="{ name: 'ReviewPage', params: { novelId: novel.novelId } }" class="block">
                             <YStoryCard :novel="novel" />
                         </router-link>
