@@ -93,9 +93,15 @@ export default {
         async fetchNovelsPaginated(listType) {
             const { currentPage, numberOfItems } = this.pagination[listType];
             try {
-
+                let response;
                 // console.log(`Fetching ${listType}...`);
-                const response = await getNovelsPaginated(currentPage - 1, numberOfItems);
+                if (listType === 'recentList') {
+                    response = await getNovelsPaginated(currentPage - 1, numberOfItems, ['updated', 'desc']);
+                    // console.log(`Fetched ${listType}:`, response.payload);
+                } else {
+                    response = await getNovelsPaginated(currentPage - 1, numberOfItems);
+                }
+                    
                 // console.log(`Fetched ${listType}:`, response.payload);
 
                 const data = response.payload;

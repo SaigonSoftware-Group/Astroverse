@@ -28,8 +28,9 @@ export default {
         return {
             novel: {},
             genres: [],
+            author: "",
             selectedFilter: "all",
-
+            showFullDescription: false,
             isPaymentModalOpen: false,
             userBalance: 0,
             chapterPrice: 20000,
@@ -279,8 +280,23 @@ export default {
                 this.toast.message = ''
                 this.toast.type = ''
             }, 3000)
-        }
+        },
 
+        getAuthorName() {
+            if (this.novel && this.novel.authorId) {
+                this.fetchAccountById(this.novel.authorId)
+                    .then((author) => {
+                        console.log("Author name: ", author.alias);
+                        this.author = author.alias;
+                    })
+                    .catch((error) => {
+                        console.error("Error fetching author name:", error);
+                    })
+            }
+            else {
+                console.log("No author found")
+            }
+        },
     },
 
     watch: {
@@ -289,6 +305,7 @@ export default {
             async handler(newNovelId) {
                 await this.fetchNovelById();
                 this.fetchGenreById();
+                this.getAuthorName();
                 await this.fetchChapterById(this.novel.chapterList);
                 this.applyFilter();
             }
@@ -298,6 +315,7 @@ export default {
     async mounted() {
         await this.fetchNovelById();
         this.fetchGenreById();
+        this.getAuthorName();
         await this.fetchChapterById(this.novel.chapterList);
         this.applyFilter();
         this.fetchRecommendedNovels(this.isLoggedIn);
@@ -342,12 +360,38 @@ export default {
                                 <h2 class="text-lg font-semibold text-blue-600">Thông Tin</h2>
                                 <p class="my-2"><strong class="text-gray-800">Tên khác: </strong>{{ novel.altTitle }}
                                 </p>
-                                <p class="my-2"><strong class="text-gray-800">Tác giả: </strong>{{ }}</p>
-                                <p class="my-2"><strong class="text-gray-800">Trạng thái: </strong>{{ novel.status }}
+                                <p class="my-2"><strong class="text-gray-800">Tác giả: </strong>{{ author }}</p>
+                                <p class="my-2"><strong class="text-gray-800">Trạng thái: </strong>{{
+                                    novel.status === 'ongoing' ? 'Đang phát hành' : 'Hoàn thành' }}
                                 </p>
                             </div>
                         </div>
-                        <p class="block mx-3 text-gray-600 leading-relaxed">{{ novel.description }}</p>
+
+                        <div>
+                            <p class="block mx-3 text-gray-600 leading-relaxed line-clamp-4">
+                                {{ novel?.description }}
+                            </p>
+
+                            <button v-if="novel.description?.length > 0" @click="showFullDescription = true"
+                                class="text-blue-500 hover:underline my-1 ml-3">
+                                Xem thêm
+                            </button>
+                            <div v-if="showFullDescription"
+                                class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                                <div class="bg-white rounded-lg shadow-lg p-6 max-w-2xl w-full">
+                                    <h2 class="text-xl font-bold mb-4">Mô tả</h2>
+                                    <p class="text-gray-600 leading-relaxed">
+                                        {{ novel.description }}
+                                    </p>
+                                    <div class="flex justify-end mt-4">
+                                        <button @click="showFullDescription = false"
+                                            class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600">
+                                            Đóng
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
 
                         <!-- Tags -->
                         <div class="flex flex-wrap text-sm mx-2 my-2">
@@ -424,8 +468,14 @@ export default {
                                 <button
                                     class="flex-1 flex items-center justify-center gap-2 px-1 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-lg transition"
                                     @click="goToChapter(1, chapters[0]?.chapterId)">
-                                    <i class="fas fa-book-open"></i>
+                                    <!-- <i class="fas fa-book-open"></i> -->
                                     <span>Đọc từ đầu</span>
+                                </button>
+                                <button
+                                    class="flex-1 flex items-center justify-center gap-2 px-1 py-2 bg-yellow-500 hover:bg-yellow-600 text-white rounded-lg transition"
+                                    @click="goToChapter(chapters?.length, chapters[chapters?.length - 1]?.chapterId)">
+                                    <!-- <i class="fas fa-book-open"></i> -->
+                                    <span>Đọc mới nhất</span>
                                 </button>
                             </div>
 
@@ -507,7 +557,6 @@ export default {
                         </div>
                     </div>
 
-                    <!-- Pagination luôn ở dưới cùng -->
                     <div class="mt-auto pt-4">
                         <PagePagination :currentPage="this.pagination.chapterList.currentPage"
                             :totalPages="calculateTotalPages('chapterList')" @previousPage="previousPage('chapterList')"
@@ -635,6 +684,14 @@ export default {
     height: 86%;
 }
 
+.line-clamp-4 {
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    /* Giới hạn 4 dòng */
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
 
 @media screen and (max-width: 768px) {
     .custom-size {
