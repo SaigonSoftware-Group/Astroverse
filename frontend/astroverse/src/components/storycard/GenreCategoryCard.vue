@@ -1,6 +1,5 @@
 <template>
-    <div
-        @click="this.$router.push('/genre/' + genre.slug)"
+    <div @click="this.$router.push('/genre/' + genre.slug)"
         class="flex flex-col items-start gap-2 p-5 rounded-xl border shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 bg-white cursor-pointer">
         <!-- Icon + Title -->
         <div class="flex items-center gap-2">
