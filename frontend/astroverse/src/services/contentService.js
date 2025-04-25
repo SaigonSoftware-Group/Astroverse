@@ -281,5 +281,36 @@ export const getNovelsByNovelIds = async (novelIdPayload) => {
       throw error.response?.data || { message: 'Error getting novels by IDs. Please try again.' };
   }
 };
-
+export const getCommentTreeByTarget = async (targetId, targetType) => {
+  try {
+    console.log("Fetching comment tree for targetId:", targetId, "and targetType:", targetType); // Log the parameters
+    const response = await axios.get(`/comment/target/${targetId}/type/${targetType}/tree`);
+    return response.data;
+  } catch (error) {
+    console.error("Error getting comment tree:", error);
+    throw error;
+  }
+}
+export const createComment = async (commentData) => {
+  try {
+    console.log("Comment data:", commentData); // Log the comment data
+    const response = await axios.post("/comment", commentData);
+    return response.data;
+  } catch (error) {
+    console.error("Error creating comment:", error);
+    throw error;
+  }
+}
+export const increaseChapterView = async (accountId, novelId, chapterId) => {
+  try {
+      // Using query parameters instead of request body
+      const response = await axios.patch(`/chapter/${accountId}/view?novelId=${novelId}&chapterId=${chapterId}`);
+      
+      console.log(`Response from /chapter/${accountId}/view:`, response.data);
+      return response.data;
+  } catch (error) {
+      console.error(`Error increasing chapter view for ${accountId}:`, error.response?.data || error.message);
+      throw error.response?.data || { message: 'Increase chapter view failed. Please try again.' };
+  }
+}
 
