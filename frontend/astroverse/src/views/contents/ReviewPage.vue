@@ -15,7 +15,7 @@ import AccountMixin from '../../mixins/UserAccount/AccountMixin';
 import PaymentMixin from '../../mixins/PaymentMixin';
 
 export default {
-    mixins: [PaymentMixin , DateFormatMixin, NovelMixin, ChapterMixin, AccountMixin, PaginationMixin, ScrollToTop],
+    mixins: [PaymentMixin, DateFormatMixin, NovelMixin, ChapterMixin, AccountMixin, PaginationMixin, ScrollToTop],
     components: {
         PagePagination,
         PaymentModal,
@@ -33,8 +33,8 @@ export default {
             genres: [],
             author: "",
             selectedFilter: "all",
-            showFullDescription: false,          
-            
+            showFullDescription: false,
+
             comments: [
                 {
                     username: "Hàm Ngư",
@@ -107,7 +107,7 @@ export default {
                 fromAccountId: null,
                 toAccountId: null,
                 amount: null,
-                
+
                 isPaying: false,
                 userBalance: 0,
                 chapterPrice: 100,
@@ -155,17 +155,6 @@ export default {
                 .toLowerCase(); // Chuyển tất cả thành chữ thường
         },
 
-        goToChapter(chapterNumber, chapterId) {
-            // Điều hướng đến trang đọc chương
-            // const chapNumberOnly = chapNumber.replace(/\D/g, "");
-            // const novelTitle = this.removeVietnameseTones(this.novel.title);
-            const novelTitle = this.novel.title;
-            // console.log("Novel Title: ", novelTitle);
-
-            this.$store.dispatch("updateChapters", this.chapters);
-
-            this.$router.push({ name: "ReadingPage", params: { novelTitle, chapterNumber, chapterId } });
-        },
 
         scrollToComment() {
             const commentSection = this.$refs.commentSection;
@@ -216,24 +205,23 @@ export default {
             }
         },
 
-        async fetchAuthorOfNovel() {
-            try {
-                if (!this.novel || !this.novel.authorId) {
-                    console.log("No author found")
-                }
-
-                const res = await getAuthorById(this.novel.authorId);
-                this.author = res.payload.name;
-
-            } catch (error) {
-                console.log("Get author failed: ", error);
-            }
-        },
 
         goToReviewPage(novelId) {
             // Điều hướng đến trang review của truyện
             this.$router.push({ name: "ReviewPage", params: { novelId } });
             this.scrollToTop();
+        },
+
+                goToChapter(chapterNumber, chapterId) {
+            // Điều hướng đến trang đọc chương
+            // const chapNumberOnly = chapNumber.replace(/\D/g, "");
+            // const novelTitle = this.removeVietnameseTones(this.novel.title);
+            const novelTitle = this.novel.title;
+            // console.log("Novel Title: ", novelTitle);
+
+            this.$store.dispatch("updateChapters", this.chapters);
+
+            this.$router.push({ name: "ReadingPage", params: { novelTitle, chapterNumber, chapterId }, query: { authorName: this.author } });
         },
 
         fetchRecommendedNovels(isLoggedIn) {

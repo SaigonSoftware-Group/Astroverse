@@ -11,6 +11,9 @@
                         chapterNumber: chapterNumber - 1,
                         chapterId: previousChapterId,
                     },
+                    query: {
+                        authorName: authorName,
+                    }
                 })
                 ">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
@@ -49,6 +52,9 @@
                     chapterNumber: chapterNumber + 1,
                     chapterId: nextChapterId,
                 },
+                query: {
+                    authorName: authorName,
+                }
             })
             ">
             <span class="font-semibold max-sm:hidden">CHƯƠNG SAU</span>
@@ -83,6 +89,11 @@ export default {
         nextChapterId: {
             type: String,
             // required: true,
+        },
+        authorName: {
+            type: String,
+            required: true,
+            default: "duynguyen38"
         },
     },
 
