@@ -27,6 +27,11 @@ export default {
             type: String,
             required: true,
         },
+        authorName: {
+            type: String,
+            required: false,
+            default: "duynguyen38"
+        }
     },
     data() {
         return {
@@ -44,6 +49,7 @@ export default {
     },
     computed: {
         ...mapGetters(["chapters", "user", "objectToHandlePay"]),
+
 
         currentChapterIndex() {
             // console.log("Chapter ID:", this.chapterID);
@@ -161,7 +167,7 @@ export default {
         <div class="flex justify-center header mt-4 py-4 px-6 whitespace-nowrap">
             <div class="text-center rounded-lg border-2 border-black p-5">
                 <h2 class="text-gray-500 text-xl font-semibold">
-                    Tác giả: duynguyen38
+                    Tác giả: {{ authorName }}
                 </h2>
                 <h1 class="text-3xl font-bold cursor-pointer" @click="navigateToReview">{{ novelTitle }}</h1>
                 <p class="text-gray-700 text-xl mt-1">
@@ -202,7 +208,7 @@ export default {
 
         <!-- Điều hướng chương -->
         <Navigation :novelTitle="novelTitle" :chapterNumber="chapterNumber" :chaptersLength="chapters.length"
-            :previousChapterId="previousChapterId" :nextChapterId="nextChapterId" />
+            :previousChapterId="previousChapterId" :nextChapterId="nextChapterId" :authorName="authorName" />
 
         <!-- Nội dung chương -->
         <div class="content p-6 md:mx-20 lg:mx-40 border-t-2">

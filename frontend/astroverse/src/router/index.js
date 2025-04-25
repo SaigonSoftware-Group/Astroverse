@@ -82,7 +82,12 @@ const routes = [
             { path: "follows/:username", name: "follows", component: HistoryPage, props: true },
             { path: "historys/:username", name: "historys", component: HistoryPage, props: true },
             { path: "review/:novelId", name: "ReviewPage", component: ReviewPage, props: true },
-            { path: ":novelTitle/chapter-:chapterNumber/:chapterId", name: "ReadingPage", component: ReadingPage, props: true },
+            {
+                path: ":novelTitle/chapter-:chapterNumber/:chapterId", name: "ReadingPage", component: ReadingPage, props: route => ({
+                    ...route.params,
+                    authorName: route.query.authorName
+                })
+            },
             { path: "ranking/:rankingType", name: "RatingPage", component: RatingPage, props: true },
             { path: "/genre/:genreSlug", name: "GenrePage", component: GenrePage, props: true },
             { path: "/all/:type", name: "AllNovelPage", component: AllNovelPage, props: true },
