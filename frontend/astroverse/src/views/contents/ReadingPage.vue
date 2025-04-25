@@ -4,7 +4,7 @@ import PagePagination from "../../components/PagePagination.vue";
 import Navigation from "../../components/Navigation.vue";
 
 import { mapGetters } from "vuex";
-import { getChapterById } from "../../services/contentService";
+import { getChapterById, increaseChapterView } from "../../services/contentService";
 import { watchNovel } from "../../services/accountService";
 import NovelMixin from "../../mixins/NovelMixin";
 
@@ -36,6 +36,9 @@ export default {
             ],
             newComment: "",
             accountId: this.$store.state.user.accountId,
+            readingTimer: null,  // Add this
+            hasRecordedRead: false,  // Add this
+
         };
     },
     computed: {
@@ -59,12 +62,12 @@ export default {
             return this.currentChapterIndex < this.chapters.length - 1
                 ? this.chapters[this.currentChapterIndex + 1].chapterId
                 : null;
-        },        
+        },
         isLoggedIn() {
             // Check if user is logged in
             return this.$store.state.user.accountId;
         },
-        
+
         novelId() {
             // Extract novel ID from chapter data
             return this.chapterData?.novelId;
@@ -78,32 +81,36 @@ export default {
 
                 this.chapterData = response.payload;
                 this.chapterNumber = response.payload.chapterNumber;
+
+                this.startReadingTimer();
             } catch (error) {
                 console.error("Error fetching chapter data:", error);
             }
         },
+        // Your existing startReadingTimer method
         startReadingTimer() {
             // Clear any existing timer
             if (this.readingTimer) {
                 clearTimeout(this.readingTimer);
             }
-            
+
             this.hasRecordedRead = false;
             // Set a timer to mark the chapter as read after 30 seconds
             this.readingTimer = setTimeout(() => {
                 this.recordChapterRead();
-            }, 5000); // 30 seconds
+            }, 10000); // 30 seconds
         },
-        
         async recordChapterRead() {
             console.log(this.$store.state.user);
-            
+
             // Only proceed if user is logged in, has novel/chapter IDs, and hasn't recorded yet
             if (this.accountId && this.novelId && this.chapterId && !this.hasRecordedRead) {
-                try {                    
+                try {
                     await watchNovel(this.accountId, this.novelId, this.chapterId);
                     this.hasRecordedRead = true;
                     console.log("Successfully recorded chapter read");
+                    await increaseChapterView(this.accountId, this.novelId, this.chapterId);
+                    console.log("Successfully recorded chapter view");
                 } catch (error) {
                     console.error("Failed to record chapter read:", error);
                 }
@@ -141,7 +148,7 @@ export default {
         if (this.readingTimer) {
             clearTimeout(this.readingTimer);
         }
-        
+
         // If the user hasn't stayed long enough but is leaving, still record the read
         if (!this.hasRecordedRead && this.isLoggedIn && this.novelId && this.chapterId) {
             this.recordChapterRead();
@@ -159,9 +166,9 @@ export default {
         <div class="flex justify-center header mt-4 py-4 px-6 whitespace-nowrap">
             <div class="text-center rounded-lg border-2 border-black p-5">
                 <h2 class="text-gray-500 text-xl font-semibold">
-                    Tác giả: duynguyen38
+                    {{ chapterData.authorName }}
                 </h2>
-                <h1 class="text-3xl font-bold">{{ novelTitle }}</h1>
+                <h1 class="text-3xl font-bold">{{ chapterData.novelTitle }}</h1>
                 <p class="text-gray-700 text-xl mt-1">
                     Chương {{ chapterData.chapterNumber }}: {{ chapterData.title }}
                 </p>
@@ -195,7 +202,7 @@ export default {
         <Navigation :novelTitle="novelTitle" :chapterNumber="chapterNumber" :chaptersLength="chapters.length"
             :previousChapterId="previousChapterId" :nextChapterId="nextChapterId" />
 
-            
+
         <!-- Recent Update Story Card -->
         <section class="main-content p-10">
             <div class="px-5 pb-2">

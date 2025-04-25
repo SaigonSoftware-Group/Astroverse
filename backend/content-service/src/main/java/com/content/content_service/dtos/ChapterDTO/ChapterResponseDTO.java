@@ -15,6 +15,10 @@ public class ChapterResponseDTO {
     private String id;
     private String chapterId;
     private String novelId;
+    @Builder.Default
+    private String novelTitle = "";
+    @Builder.Default
+    private String authorName = "";
     private String title;
     private String altTitle;
     private String content;

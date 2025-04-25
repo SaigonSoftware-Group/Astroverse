@@ -8,6 +8,7 @@ option java_package = "com.astro.shared.grpc";
 service ContentToAccountService{
   rpc addRatingToAccount(RatingRequest) returns (RatingResponse) {};
   rpc deleteRatingFromAccount(RatingRequest) returns (RatingResponse) {};
+  rpc getAccountsInfo(AccountInfoRequests) returns (AccountInfoResponses) {};
 }
 
 message RatingRequest{
@@ -17,5 +18,17 @@ message RatingRequest{
 
 message RatingResponse{
     string response = 1;
+}
+message AccountInfoRequests{
+  repeated string accountId = 1;
+}
+message AccountInfoResponse{
+  string accountId = 1;
+  string accountName = 2;
+  string accountAlias = 3;
+  string accountAvatar = 4;
+}
+message AccountInfoResponses{
+  repeated AccountInfoResponse accountInfo = 1;
 }
 

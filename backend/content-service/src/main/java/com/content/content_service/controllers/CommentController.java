@@ -55,6 +55,22 @@ public class CommentController {
         return ResponseEntity
                 .ok(ApiResponse.success(comment, request.getRequest().getRequestURI()));
     }
+    
+    @GetMapping("/target/{targetId}/type/{targetType}/tree")
+    public ResponseEntity<ApiResponse<List<CommentResponseDTO>>> getCommentsTreeByTarget(
+            @Parameter(description = "Target ID (e.g. novel ID, chapter ID)", required = true)
+            @PathVariable String targetId,
+            @Parameter(description = "Target type (e.g. NOVEL, CHAPTER)", required = true)
+            @PathVariable String targetType,
+            ServletWebRequest request) {
+        
+        log.info("GET /api/v1/comment/target/{}/type/{}/tree", targetId, targetType);
+        
+        List<CommentResponseDTO> commentTree = commentService.getCommentsTreeByTarget(targetId, targetType);
+        
+        return ResponseEntity
+                .ok(ApiResponse.success(commentTree, request.getRequest().getRequestURI()));
+    }
 
     @GetMapping("/target/{targetId}/type/{targetType}")
     public ResponseEntity<ApiResponse<Page<CommentResponseDTO>>> getCommentsByTarget(
