@@ -43,6 +43,7 @@ import OAuthCallback from "../components/authentication/OAuthCallback.vue";
 import FollowPage from "../views/contents/FollowPage.vue";
 import GenrePage from "../views/contents/GenrePage.vue";
 import SearchPage from "../views/contents/SearchPage.vue";
+import AllNovelPage from "../views/contents/AllNovelPage.vue";
 
 // Author
 import AppAuthor from "../AppAuthor.vue"; // Import AppAuthor.vue
@@ -84,6 +85,7 @@ const routes = [
             { path: ":novelTitle/chapter-:chapterNumber/:chapterId", name: "ReadingPage", component: ReadingPage, props: true },
             { path: "ranking/:rankingType", name: "RatingPage", component: RatingPage, props: true },
             { path: "/genre/:genreSlug", name: "GenrePage", component: GenrePage, props: true },
+            { path: "/all/:type", name: "AllNovelPage", component: AllNovelPage, props: true },
             { path: "/search/:keyword", name: "SearchPage", component: SearchPage, props: true },
             { path: '/author-permission-required', name: 'AuthorPermissionRequired', component: AuthorPermissionRequired },
         ],

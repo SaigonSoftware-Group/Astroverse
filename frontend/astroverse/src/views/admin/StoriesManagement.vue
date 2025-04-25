@@ -228,7 +228,7 @@ export default {
                 <TableCell>{{ startIndex + index + 1 }}</TableCell>
                 <TableCell>{{ novel.novelId }}</TableCell>
                 <TableCell class="font-medium">{{ novel.title }}</TableCell>
-                <TableCell>{{ authors[novel.authorId]  || 'Đang tải'}}</TableCell>
+                <TableCell>{{ authors[novel.authorId] || 'Đang tải'}}</TableCell>
                 <!-- <TableCell>
                   <div class="flex flex-wrap gap-2">
                     <span v-for="genre in novel.genres" :key="genre" class="text-sm">
@@ -263,7 +263,7 @@ export default {
 
         <PagePagination :currentPage="pagination['novelsManagement'].currentPage"
           :totalPages="pagination['novelsManagement'].totalPages" @previousPage="previousPage('novelsManagement')"
-          @nextPage="nextPage('novelsManagement')" />
+          @nextPage="nextPage('novelsManagement')" @goToPage="goToPage('novelsManagement', $event)" />
 
       </CardContent>
     </Card>

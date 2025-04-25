@@ -750,7 +750,7 @@ export default {
                 <div class="pt-4 mb-2">
                   <PagePagination :currentPage="this.pagination.chapterList.currentPage"
                     :totalPages="calculateTotalPages('chapterList')" @previousPage="previousPage('chapterList')"
-                    @nextPage="nextPage('chapterList')" />
+                    @nextPage="nextPage('chapterList')" @goToPage="goToPage('chapterList', $event)" />
                 </div>
               </div>
             </TabsContent>

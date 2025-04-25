@@ -1,6 +1,6 @@
 <script>
 import { getNovelById, getGenreById, getChapterById } from '../../services/contentService';
-import { createTransferBill } from '../../services/transactionService';
+
 
 import PagePagination from "../../components/PagePagination.vue";
 import PaymentModal from '../../components/PaymentModal.vue'
@@ -12,9 +12,10 @@ import NovelMixin from '../../mixins/NovelMixin';
 import ScrollToTop from '../../mixins/Behavior/ScrollToTop';
 import { mapGetters } from 'vuex';
 import AccountMixin from '../../mixins/UserAccount/AccountMixin';
+import PaymentMixin from '../../mixins/PaymentMixin';
 
 export default {
-    mixins: [DateFormatMixin, NovelMixin, ChapterMixin, AccountMixin, PaginationMixin, ScrollToTop],
+    mixins: [PaymentMixin , DateFormatMixin, NovelMixin, ChapterMixin, AccountMixin, PaginationMixin, ScrollToTop],
     components: {
         PagePagination,
         PaymentModal,
@@ -32,19 +33,8 @@ export default {
             genres: [],
             author: "",
             selectedFilter: "all",
-            showFullDescription: false,
-            userBalance: 0,
-            chapterPrice: 100,
-            toast: {
-                type: '', // success | error
-                message: ''
-            },
+            showFullDescription: false,          
             
-            // Payment var
-            selectedChapter: null,
-            isPaymentModalOpen: false,
-            isPaying: false,
-
             comments: [
                 {
                     username: "Hàm Ngư",
@@ -109,6 +99,23 @@ export default {
                     image: new URL("../../assets/images/ranking/top9.png", import.meta.url).href,
                 },
             ],
+
+            // Payment var
+            isPaymentModalOpen: false,
+
+            objectToHandlePay: {
+                fromAccountId: null,
+                toAccountId: null,
+                amount: null,
+                
+                isPaying: false,
+                userBalance: 0,
+                chapterPrice: 100,
+
+                novelId: null,
+                novelTitle: null,
+                selectedChapter: null,
+            }
         };
     },
 
@@ -129,13 +136,6 @@ export default {
                     return this.chapters.sort((a, b) => a.chapterNumber - b.chapterNumber);
             }
         },
-
-        toastClass() {
-            return {
-                'bg-green-500 text-white': this.toast.type === 'success',
-                'bg-red-500 text-white': this.toast.type === 'error'
-            }
-        }
     },
 
     methods: {
@@ -154,7 +154,6 @@ export default {
                 .replace(/\s+/g, "-") // Thay khoảng trắng bằng dấu gạch ngang
                 .toLowerCase(); // Chuyển tất cả thành chữ thường
         },
-
 
         goToChapter(chapterNumber, chapterId) {
             // Điều hướng đến trang đọc chương
@@ -180,7 +179,6 @@ export default {
                 commentInput.focus();
             }
         },
-
 
         async fetchGenreById() {
             try {
@@ -252,63 +250,17 @@ export default {
 
         requirePayment(chapter) {
             this.isPaymentModalOpen = true;
-            this.selectedChapter = chapter;
+            this.objectToHandlePay.selectedChapter = chapter;
         },
 
-        getChapterById(chapterNumber){
-            return chapterId =  this.chapters.find(chapter => chapter.chapterNumber === chapterNumber)?.chapterId
+        getChapterById(chapterNumber) {
+            return chapterId = this.chapters.find(chapter => chapter.chapterNumber === chapterNumber)?.chapterId
         },
 
-        async handlePay() {
-            if (this.isPaying) return
-
-            if (this.userBalance < this.chapterPrice) {
-                this.showToast('Không đủ số dư để thanh toán.', 'error')
-                return
-            }
-
-            this.isPaying = true
-
-            const paymentBillData = {
-                fromAccountId: this.user.accountId,
-                toAccountId: this.novel.authorId,
-                amount: this.chapterPrice,
-                productId: this.selectedChapter.chapterId, // Sử dụng chapterId từ selectedChapter
-                productType: 1, // Transfer
-                description: `Thanh toán chương ${this.selectedChapter.chapterNumber} của truyện ${this.novel.title}`,
-            };
-
-            try {
-                console.log("Payment bill data: ", paymentBillData)
-                // call API transfer money
-                const res = await createTransferBill(paymentBillData);
-
-                if(res) {
-                    this.showToast('Thanh toán thành công! Chương đã được mở khóa.', 'success');
-                    window.location.reload(); // Reload the page to reflect the changes
-                }
-            } catch (error) {
-                console.error("Error during payment: ", error)
-                this.showToast('Đã xảy ra lỗi trong quá trình thanh toán.', 'error')
-            } finally {
-                this.isPaying = false
-                
-            }
-        },
         redirectToTopup() {
             this.isPaymentModalOpen = false
             this.showToast('Chuyển đến trang nạp tiền...', 'success')
             this.$router.push('/payment')
-        },
-
-        showToast(message, type = 'success') {
-            this.toast.message = message
-            this.toast.type = type
-
-            setTimeout(() => {
-                this.toast.message = ''
-                this.toast.type = ''
-            }, 3000)
         },
 
         getAuthorName() {
@@ -365,7 +317,12 @@ export default {
         if (this.isLoggedIn) {
             const user = await this.fetchAccountById(this.user.accountId);
             this.$store.dispatch('updateUser', user);
-            this.userBalance = this.user?.balance || 0;
+            this.objectToHandlePay.userBalance = user?.balance || 0;
+            this.objectToHandlePay.fromAccountId = user?.accountId || null;
+            this.objectToHandlePay.toAccountId = this.novel?.authorId || null;
+            this.objectToHandlePay.novelTitle = this.novel?.title || null;
+            this.objectToHandlePay.novelId = this.novel?.novelId || null;
+            this.$store.dispatch('updateObjectToHandlePay', this.objectToHandlePay);
         }
     },
 };
@@ -568,7 +525,7 @@ export default {
 
                 <hr class="border-t-2 border-gray-300 my-4" />
 
-                <div class="flex flex-col h-85c">
+                <div v-if="paginatedList('chapterList')?.length !== 0" class="flex flex-col h-85c">
                     <!-- Danh sách chapter -->
                     <div class="md:grid grid-cols-1 lg:grid-cols-2 gap-4 h-fit flex-1 overflow-auto">
                         <div v-for="chapter in paginatedList('chapterList')" :key="chapter.chapterId"
@@ -610,13 +567,13 @@ export default {
                     <div class="mt-auto pt-4">
                         <PagePagination :currentPage="this.pagination.chapterList.currentPage"
                             :totalPages="calculateTotalPages('chapterList')" @previousPage="previousPage('chapterList')"
-                            @nextPage="nextPage('chapterList')" />
+                            @nextPage="nextPage('chapterList')" @goToPage="goToPage('chapterList', $event)" />
                     </div>
                 </div>
 
                 <!-- Modal thanh toán -->
-                <PaymentModal v-model="isPaymentModalOpen" :balance="userBalance" @pay="handlePay"
-                    @topup="redirectToTopup" />
+                <PaymentModal v-model="isPaymentModalOpen" :balance="objectToHandlePay.userBalance"
+                    @pay="handlePay(objectToHandlePay)" @topup="redirectToTopup" />
 
             </div>
 

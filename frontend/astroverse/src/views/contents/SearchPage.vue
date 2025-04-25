@@ -148,7 +148,8 @@ export default {
             <!-- History Section -->
             <div class="w-full h-full items-start px-2 sm:px-4 py-4 bg-white rounded-lg border-2 border-black">
 
-                <div v-if="pagination['searchNovels'].items.length !== 0" class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-5 gap-2">
+                <div v-if="pagination['searchNovels'].items.length !== 0"
+                    class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-5 gap-2">
                     <GenreCard v-for="novel in pagination['searchNovels'].items" :key="novel.id" :novel="novel" />
                 </div>
 
@@ -158,9 +159,8 @@ export default {
                 <!-- <router-view :books="books" /> -->
 
                 <PagePagination :currentPage="pagination['searchNovels'].currentPage"
-                    :totalPages="pagination['searchNovels'].totalPages" 
-                    @previousPage="previousPage('searchNovels')"
-                    @nextPage="nextPage('searchNovels')" />
+                    :totalPages="pagination['searchNovels'].totalPages" @previousPage="previousPage('searchNovels')"
+                    @nextPage="nextPage('searchNovels')" @goToPage="goToPage('searchNovels', $event)" />
             </div>
         </div>
     </div>

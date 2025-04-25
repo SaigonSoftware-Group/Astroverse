@@ -155,6 +155,11 @@ export default {
                     <div class="flex items-center">
                         <span class="text-red-600 font-bold">TẤT CẢ</span>
                         <hr class="flex-grow border-t border-gray-600 ml-4" />
+
+                        <router-link :to="{ name: 'AllNovelPage', params: { type: 'recentAllList' } }"
+                            class="text-red-600 hover:text-red-800 transition">
+                            <i class="fas fa-angle-double-right"></i>
+                        </router-link>
                     </div>
                 </div>
                 <!-- Card -->
@@ -171,7 +176,7 @@ export default {
 
                 <PagePagination :currentPage="pagination['recentList'].currentPage"
                     :totalPages="pagination['recentList'].totalPages" @previousPage="previousPage('recentList')"
-                    @nextPage="nextPage('recentList')" />
+                    @nextPage="nextPage('recentList')" @goToPage="goToPage('recentList', $event)" />
             </section>
 
             <!-- Truyện đề xuất section -->
@@ -181,6 +186,11 @@ export default {
                     <div class="flex items-center">
                         <span class="text-blue-700 font-bold">TẤT CẢ</span>
                         <hr class="flex-grow border-t border-gray-600 ml-4" />
+
+                        <router-link :to="{ name: 'AllNovelPage', params: { type: 'recommendAllList' } }"
+                            class="text-blue-700 hover:text-blue-800 transition">
+                            <i class="fas fa-angle-double-right"></i>
+                        </router-link>
                     </div>
                 </div>
 
@@ -189,7 +199,7 @@ export default {
                 </div>
                 <PagePagination :currentPage="pagination['recommendList'].currentPage"
                     :totalPages="pagination['recommendList'].totalPages" @previousPage="previousPage('recommendList')"
-                    @nextPage="nextPage('recommendList')" />
+                    @nextPage="nextPage('recommendList')" @goToPage="goToPage('recommendList', $event)" />
             </div>
 
             <!-- Top lượt đọc -->

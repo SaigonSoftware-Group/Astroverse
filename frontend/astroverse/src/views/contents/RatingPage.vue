@@ -110,11 +110,11 @@ export default {
 
                 <PagePagination :currentPage="pagination.rankingNovels.currentPage"
                     :totalPages="pagination.rankingNovels.totalPages" @previousPage="previousPage('rankingNovels')"
-                    @nextPage="nextPage('rankingNovels')" />
+                    @nextPage="nextPage('rankingNovels')" @goToPage="goToPage('rankingNovels', $event)" />
             </div>
 
             <!-- Sidebar - Top Selection -->
-            <TopSelection/>
+            <TopSelection />
 
         </div>
     </div>

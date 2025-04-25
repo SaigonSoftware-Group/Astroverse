@@ -185,10 +185,10 @@ export default defineComponent({
                         'bg-red-500': !['ADMIN', 'AUTHOR', 'USER'].includes(checkRole(user.roleIdList))
                       }">
                       {{
-                      checkRole(user.roleIdList) === 'ADMIN' ? 'Admin' :
-                      checkRole(user.roleIdList) === 'AUTHOR' ? 'Author' :
-                      checkRole(user.roleIdList) === 'USER' ? 'User' :
-                      'Không xác định'
+                        checkRole(user.roleIdList) === 'ADMIN' ? 'Admin' :
+                          checkRole(user.roleIdList) === 'AUTHOR' ? 'Author' :
+                            checkRole(user.roleIdList) === 'USER' ? 'User' :
+                              'Không xác định'
                       }}
                     </span>
                   </div>
@@ -247,7 +247,7 @@ export default defineComponent({
 
         <PagePagination :currentPage="pagination['usersManagement'].currentPage"
           :totalPages="pagination['usersManagement'].totalPages" @previousPage="previousPage('usersManagement')"
-          @nextPage="nextPage('usersManagement')" />
+          @nextPage="nextPage('usersManagement')" @goToPage="goToPage('usersManagement', $event)" />
 
       </CardContent>
     </Card>

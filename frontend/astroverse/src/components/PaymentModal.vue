@@ -1,7 +1,7 @@
 <template>
     <VueFinalModal v-model="modal" class="flex justify-center items-center"
         content-class="bg-white rounded-xl shadow-lg p-6 w-full max-w-md" overlay-transition="vfm-fade"
-        content-transition="vfm-slide-up" @click-outside="close" @esc="close">
+        content-transition="vfm-slide-up" :clickToClose="!preventClose" :escToClose="!preventClose">
         <div v-if="isLoggedIn" class="text-center">
             <h2 class="text-xl font-bold mb-2">Yêu cầu thanh toán</h2>
             <p class="text-gray-700 mb-4">Bạn cần thanh toán để mở khóa chương này.</p>
@@ -45,6 +45,8 @@
                 </button>
             </div>
         </div>
+
+        <slot name="footer"></slot>
     </VueFinalModal>
 
 
@@ -68,7 +70,12 @@ export default {
             type: Number,
             required: false,
             default: 0
-        }
+        },
+        preventClose: {
+            type: Boolean,
+            required: false,
+            default: false,
+        },
     },
     emits: ['update:modelValue', 'pay', 'topup'],
     computed: {
@@ -95,8 +102,13 @@ export default {
     },
     methods: {
         close() {
-            this.modal = false
-        }
+            if (this.preventClose) {
+                console.log("Prevented modal from closing.");
+                return; 
+            }
+            console.log("Modal closed.");
+            this.modal = false;
+        },
     }
 }
 </script>
