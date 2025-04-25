@@ -21,6 +21,10 @@ export default {
         rankingType: {
             type: String,
             required: true
+        },
+        isCrollToTop: {
+            type: Boolean,
+            default: true
         }
     },
     data() {
@@ -51,7 +55,11 @@ export default {
             }
         },
 
-
+        startIndex() {
+            const currentPage = this.pagination.rankingNovels.currentPage;
+            const numberOfItems = this.pagination.rankingNovels.numberOfItems;
+            return (currentPage - 1) * numberOfItems;
+        },
 
     },
 
@@ -105,16 +113,16 @@ export default {
                     selectedTopName }}"</h2>
 
                 <div v-for="(novel, index) in pagination.rankingNovels.items" :key="novel.novelId" class="mb-4">
-                    <RatingCard :novel="novel" :rank="index + 1" />
+                    <RatingCard :novel="novel" :rank="startIndex + index + 1" />
                 </div>
 
                 <PagePagination :currentPage="pagination.rankingNovels.currentPage"
                     :totalPages="pagination.rankingNovels.totalPages" @previousPage="previousPage('rankingNovels')"
-                    @nextPage="nextPage('rankingNovels')" @goToPage="goToPage('rankingNovels', $event)" />
+                    @nextPage="nextPage('rankingNovels')" @goToPage="goToPage('rankingNovels', $event) " />
             </div>
 
             <!-- Sidebar - Top Selection -->
-            <TopSelection />
+            <TopSelection class="lg:w-3/12" />
 
         </div>
     </div>
