@@ -33,18 +33,18 @@ export default {
                     count: 120,
                     icon: "fa-solid fa-skull-crossbones",
                     color: "text-orange-500",
-                    path: "/genre/hanh-dong",
                 },
                 {
                     name: "Tình Cảm",
+                    slug: "tinh-cam",
                     description: "Những câu chuyện lãng mạn và đầy cảm xúc về tình yêu",
                     count: 145,
                     icon: "fa-solid fa-heart",
                     color: "text-pink-500",
-                    path: "/genre/hanh-dong",
                 },
                 {
                     name: "Huyền Huyễn",
+                    slug: "huyen-huyen",
                     description: "Thế giới kỳ ảo với phép thuật và sinh vật huyền bí",
                     count: 98,
                     icon: "fa-solid fa-wand-magic-sparkles",
@@ -52,6 +52,7 @@ export default {
                 },
                 {
                     name: "Trinh Thám",
+                    slug: "trinh-tham",
                     description: "Những vụ án bí ẩn cần được phá giải",
                     count: 76,
                     icon: "fa-solid fa-glasses",
@@ -59,6 +60,7 @@ export default {
                 },
                 {
                     name: "Khoa Học Viễn Tưởng",
+                    slug: "khoa-hoc-vien-tuong",
                     description: "Khám phá tương lai và công nghệ vượt thời đại",
                     count: 63,
                     icon: "fa-solid fa-file-alt",
@@ -66,6 +68,7 @@ export default {
                 },
                 {
                     name: "Kinh Dị",
+                    slug: "kinh-di",
                     description: "Những câu chuyện rùng rợn làm lạnh gáy người đọc",
                     count: 52,
                     icon: "fa-solid fa-book-open",
@@ -73,6 +76,7 @@ export default {
                 },
                 {
                     name: "Lịch Sử",
+                    slug: "lich-su",
                     description: "Hồi ức về quá khứ và những sự kiện lịch sử quan trọng",
                     count: 84,
                     icon: "fa-solid fa-book",
@@ -80,6 +84,7 @@ export default {
                 },
                 {
                     name: "Phiêu Lưu",
+                    slug: "phieu-luu",
                     description: "Những cuộc phiêu lưu mạo hiểm đầy thử thách",
                     count: 93,
                     icon: "fa-solid fa-bookmark",
