@@ -141,9 +141,8 @@ export default {
                 <!-- <router-view :books="books" /> -->
 
                 <PagePagination :currentPage="pagination['novelByGenre'].currentPage"
-                    :totalPages="pagination['novelByGenre'].totalPages" 
-                    @previousPage="previousPage('novelByGenre')"
-                    @nextPage="nextPage('novelByGenre')" />
+                    :totalPages="pagination['novelByGenre'].totalPages" @previousPage="previousPage('novelByGenre')"
+                    @nextPage="nextPage('novelByGenre')" @goToPage="goToPage('novelByGenre', $event)" />
             </div>
 
             <div class="max-sm:hidden lg:w-3/12">

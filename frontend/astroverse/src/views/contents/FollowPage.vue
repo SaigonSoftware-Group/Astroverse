@@ -250,7 +250,7 @@ export default {
                 <!-- <router-view :books="books" /> -->
 
                 <PagePagination :currentPage="1" :totalPages="10" @previousPage="previousPage('recList')"
-                    @nextPage="nextPage('recList')" />
+                    @nextPage="nextPage('recList')" @goToPage="goToPage('recList', $event)" />
             </div>
 
             <div class="max-sm:hidden lg:w-3/12">

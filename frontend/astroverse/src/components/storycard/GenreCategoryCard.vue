@@ -19,8 +19,11 @@
 </template>
 
 <script>
+import ImageFallbackMixin from '../../mixins/ImageFallbackMixin';
+
 export default {
     name: "GenreCategoryCard",
+    mixins: [ImageFallbackMixin],
     props: {
         genre: {
             type: Object,

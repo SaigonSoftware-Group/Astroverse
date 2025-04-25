@@ -31,8 +31,13 @@ const store = createStore({
 
     authors: {},
 
+    objectToHandlePay: {},
   },
   mutations: {
+
+    SET_OBJECTTOHANDLEPAY(state, objectToHandlePay) {
+      state.objectToHandlePay = objectToHandlePay;
+    },
 
     SET_USER(state, user) {
       console.log("updateUser", user);
@@ -83,6 +88,10 @@ const store = createStore({
     },
   },
   actions: {
+
+    updateObjectToHandlePay({ commit }, objectToHandlePay) {
+      commit("SET_OBJECTTOHANDLEPAY", objectToHandlePay);
+    },
 
     updateUser({ commit }, user) {
       commit("SET_USER", user);
@@ -176,7 +185,11 @@ const store = createStore({
         return false;
       }
       return state.user.roleIdList.some((roleId) => roleMap[roleId] === "author");
-    }
+    },
+
+    objectToHandlePay: (state) => {
+      return state.objectToHandlePay;
+    },
   },
 
   plugins: [createPersistedState()],

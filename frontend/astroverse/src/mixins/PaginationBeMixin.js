@@ -14,12 +14,28 @@ export default {
                     totalPages: 0, // Total pages from the backend
                     items: [], // Fetched items
                 },
+
+                recentAllList: {
+                    currentPage: 1,
+                    numberOfItems: 12, // Number of items per page
+                    totalPages: 0, // Total pages from the backend
+                    items: [], // Fetched items
+                },
+
                 recommendList: {
                     currentPage: 1,
                     numberOfItems: 6,
                     totalPages: 0,
                     items: [],
                 },
+
+                recommendAllList: {
+                    currentPage: 1,
+                    numberOfItems: 12,
+                    totalPages: 0,
+                    items: [],
+                },
+
                 chapterList: {
                     currentPage: 1,
                     numberOfItems: 10,
@@ -94,15 +110,16 @@ export default {
             const { currentPage, numberOfItems } = this.pagination[listType];
             try {
                 let response;
-                // console.log(`Fetching ${listType}...`);
-                if (listType === 'recentList') {
+                console.log(`Fetching ${listType}...`);
+                if (listType === 'recentList' || listType === 'recentAllList') {
                     response = await getNovelsPaginated(currentPage - 1, numberOfItems, ['updated', 'desc']);
-                    // console.log(`Fetched ${listType}:`, response.payload);
+                } else if (listType === 'recommendList' || listType === 'recommendAllList') {
+                    response = await getNovelsPaginated(currentPage - 1, numberOfItems, ['totalUpvotes', 'desc']);
                 } else {
                     response = await getNovelsPaginated(currentPage - 1, numberOfItems);
                 }
-                    
-                // console.log(`Fetched ${listType}:`, response.payload);
+                console.log(`Fetched ${listType}:`, response.payload);
+                
 
                 const data = response.payload;
                 this.pagination[listType].items = data.content; // Items for the current page
@@ -110,15 +127,7 @@ export default {
                     this.pagination[listType].totalElements = data.totalElements; // Total elements for management
                 }
 
-                // Sắp xếp nếu là recommendList
-                if (listType === 'recommendList') {
-                    this.pagination[listType].items.sort((a, b) => b.totalUpvotes - a.totalUpvotes);
-                }
-
-                this.pagination[listType].totalPages = data.totalPages; // Total pages
-
-                // console.log("Pagination data:", this.pagination[listType]);
-                // console.log("This list will be stored in VUEX", this.pagination[listType]);
+                this.pagination[listType].totalPages = data.totalPages; 
 
                 // Lưu vào Vuex
                 if (listType === 'recentList') {
@@ -234,6 +243,13 @@ export default {
                 }
             }
         },
+
+        async goToPage(listType, pageNumber) {
+            if (pageNumber >= 1 && pageNumber <= this.pagination[listType].totalPages) {
+                this.pagination[listType].currentPage = pageNumber;
+                await this.fetchNovelsPaginated(listType);
+            }
+        }
     },
 
 };
