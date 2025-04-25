@@ -5,6 +5,13 @@ import { getUsersPaginated } from '../services/accountService'
 
 export default {
     mixins: [ScrollSmooth], // Include the ScrollSmooth mixin for smooth scrolling behavior
+    props: {
+        isCrollToTop: {
+            type: Boolean,
+            require: false,
+            default: false,
+        },
+    },
     data() {
         return {
             pagination: {
@@ -216,8 +223,9 @@ export default {
 
 
         async nextPage(listType) {
-            if (listType === 'novelByGenre') {
-                this.scrollToTop(); // Scroll to top when changing pages
+            if (this.isCrollToTop) {
+                console.log("Scrolling to top..."); // Log the action of scrolling to top
+                this.scrollToTop(); 
             }
             if (this.pagination[listType].currentPage < this.pagination[listType].totalPages) {
                 this.pagination[listType].currentPage++;
@@ -230,8 +238,9 @@ export default {
         },
 
         async previousPage(listType) {
-            if (listType === 'novelByGenre') {
-                this.scrollToTop(); // Scroll to top when changing pages
+            if (this.isCrollToTop) {
+                console.log("Scrolling to top..."); // Log the action of scrolling to top
+                this.scrollToTop();
             }
 
             if (this.pagination[listType].currentPage > 1) {
@@ -245,6 +254,11 @@ export default {
         },
 
         async goToPage(listType, pageNumber) {
+            if (this.isCrollToTop) {
+                console.log("Scrolling to top..."); // Log the action of scrolling to top
+                this.scrollToTop();
+            }
+
             if (pageNumber >= 1 && pageNumber <= this.pagination[listType].totalPages) {
                 this.pagination[listType].currentPage = pageNumber;
                 await this.fetchNovelsPaginated(listType);
