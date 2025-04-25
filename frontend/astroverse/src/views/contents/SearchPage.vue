@@ -15,6 +15,10 @@ export default {
             type: String,
             required: true,
         },
+        isCrollToTop: {
+            type: Boolean,
+            default: true
+        }
     },
 
     components: {
