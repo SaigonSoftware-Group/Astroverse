@@ -2,14 +2,11 @@
 // Import necessary services
 import { getNovelById, getGenreById } from '../../services/contentService';
 import { getLikedNovel, likeNovel, unlikeNovel } from '../../services/accountService';
-// Import the new comment service function
-import { getCommentTreeByTarget, createComment } from '../../services/contentService';
 
 // Import components
 import PagePagination from "../../components/PagePagination.vue";
 import PaymentModal from '../../components/PaymentModal.vue';
-// Import the new recursive comment item component
-import CommentItem from "../../components/CommentItem.vue"; // <-- Import CommentItem
+import CommentSection from "../../components/CommentSection.vue"; // <--- ADDED
 
 // Import Mixins
 import DateFormatMixin from '../../mixins/DateFormatMixin';
@@ -24,7 +21,7 @@ export default {
     components: {
         PagePagination,
         PaymentModal,
-        CommentItem, // <-- Register CommentItem
+        CommentSection, // <-- Register CommentItem
     },
     props: {
         novelId: {
@@ -37,25 +34,15 @@ export default {
         return {
             novel: {},
             genres: [],
-            selectedFilter: "all",
+            selectedFilter: "all", // For chapters
             isPaymentModalOpen: false,
-            userBalance: 1000, // This should ideally come from user data or Vuex
-            chapterPrice: 100, // Use the actual price from your backend/chapter data
+            userBalance: 1000, // Example, get from Vuex/user
+            chapterPrice: 100, // Example price
             isPaying: false,
-            toast: {
-                type: '', // success | error
-                message: ''
-            },
-            isLiked: false, // Track if novel is liked
-            isLiking: false, // Track if like operation is in progress
-            likedNovels: [], // Store user's liked novels
-
-            commentsData: [], // This will store the fetched comment tree
-            isLoadingComments: false, // Add state for loading comments
-
-            newCommentText: '', // <-- Data property for the comment input
-            isSubmittingComment: false, // <-- State to track comment submission
-
+            toast: { type: '', message: '' }, // Page-level toast
+            isLiked: false,
+            isLiking: false,
+            likedNovels: [],
             topRecommend: [
                 // Your static recommended images (replace with actual data fetching later)
                 { image: new URL("../../assets/images/ranking/top1.png", import.meta.url).href },
@@ -68,38 +55,12 @@ export default {
                 { image: new URL("../../assets/images/ranking/top8.png", import.meta.url).href },
                 { image: new URL("../../assets/images/ranking/top9.png", import.meta.url).href },
             ],
-            // Add state for loading comments
-            isLoadingComments: false,
         };
     },
 
     computed: {
         ...mapGetters(['isLoggedIn', 'user']), // Lấy getter từ Vuex
-        totalCommentCount() {
-            if (!this.commentsData || !Array.isArray(this.commentsData)) {
-                return 0;
-            }
 
-            // Helper function to count comments recursively
-            const countNestedComments = (comments) => {
-                if (!comments || !Array.isArray(comments)) {
-                    return 0;
-                }
-
-                let count = comments.length;
-
-                // Add counts from all replies recursively
-                for (const comment of comments) {
-                    if (comment.replies && Array.isArray(comment.replies)) {
-                        count += countNestedComments(comment.replies);
-                    }
-                }
-
-                return count;
-            };
-
-            return countNestedComments(this.commentsData);
-        },
         filteredChapters() {
             // Apply filter to the chapters fetched via ChapterMixin
             // Make sure chapters array is available from ChapterMixin
@@ -276,20 +237,15 @@ export default {
         },
 
         scrollToComment() {
-            const commentSection = this.$refs.commentSection;
-            const commentInput = this.$refs.commentInput;
-
-            if (commentSection) {
-                // Using scrollIntoViewOptions for smooth scroll and alignment
-                commentSection.scrollIntoView({ behavior: "smooth", block: "start" });
+            // Scroll to the CommentSection component ref
+            const commentSectionEl = this.$refs.commentSectionRef?.$el; // Access underlying element
+            if (commentSectionEl) {
+                commentSectionEl.scrollIntoView({ behavior: "smooth", block: "start" });
+                // Optional: Focus input inside CommentSection (might be complex/fragile)
+                // this.$refs.commentSectionRef.focusInput(); // Requires adding focusInput method to CommentSection
+            } else {
+                console.warn("Could not find comment section to scroll to.");
             }
-
-            // Use nextTick to ensure input is visible after scroll before focusing
-            this.$nextTick(() => {
-                if (commentInput) {
-                    commentInput.focus();
-                }
-            });
         },
 
 
@@ -339,164 +295,10 @@ export default {
                 this.novel = {}; // Reset novel on error
             }
         },
-
-        // This method seems unused based on the template (no author name displayed besides placeholder)
-        // Keep or remove based on actual requirements. If author needs to be displayed,
-        // you'll need an API call like `getAuthorById` and import it.
-        // async fetchAuthorOfNovel() {
-        //     try {
-        //         if (!this.novel || !this.novel.authorId) {
-        //             console.log("No author ID found for novel.");
-        //             // Handle case where authorId is missing
-        //             this.author = "Unknown Author";
-        //             return;
-        //         }
-
-        //         // Make sure getAuthorById service is imported
-        //         const res = await getAuthorById(this.novel.authorId);
-        //         this.author = res.payload.name; // Assuming payload has a 'name' property
-
-        //     } catch (error) {
-        //         console.error("Get author failed:", error);
-        //         this.author = "Unknown Author"; // Set placeholder on error
-        //     }
-        // },
-
-        async fetchComments() {
-            if (!this.novelId) {
-                console.log("Cannot fetch comments without novelId.");
-                this.commentsData = [];
-                return;
-            }
-            console.log("Fetching comments for novel ID:", this.novelId);
-            this.isLoadingComments = true;
-            this.commentsData = []; // Clear previous comments
-
-            try {
-                console.log(`Fetching comments for novel ID: ${this.novelId}`);
-                // Call the new API function to get the whole tree
-                const response = await getCommentTreeByTarget(this.novelId, 'novel'); // Use uppercase 'NOVEL' to match backend
-                console.log("Comment tree response:", response);
-
-                if (response && response.payload) {
-                    // NOTE: The payload should be an array of root CommentEntity objects,
-                    // where each object might have a 'replies' array containing nested CommentEntity objects.
-                    // Your backend response structure needs to match the expected recursive structure.
-                    // If the backend returns a flat list, the recursive display won't work correctly.
-                    // Assuming the backend endpoint /target/{targetId}/type/{targetType}/tree
-                    // correctly returns the tree structure.
-                    this.commentsData = response.payload;
-
-                    // Optional: Fetch user details for all unique authorIds in the tree
-                    // This is needed if you want to display usernames/avatars in CommentItem.
-                    // Collect all unique authorIds:
-                    // const uniqueAuthorIds = new Set();
-                    // function collectAuthorIds(comments) {
-                    //     if (!comments) return;
-                    //     comments.forEach(comment => {
-                    //         uniqueAuthorIds.add(comment.authorId);
-                    //         collectAuthorIds(comment.replies);
-                    //     });
-                    // }
-                    // collectAuthorIds(this.commentsData);
-                    // Then fetch user details for these IDs and store them in a map/object
-                    // this.authorMap = await fetchAuthorDetails(Array.from(uniqueAuthorIds)); // You need to implement fetchAuthorDetails service/api
-                } else {
-                    this.commentsData = [];
-                }
-
-            } catch (error) {
-                console.error("Error fetching comment tree:", error);
-                this.commentsData = [];
-                this.showToast('Không thể tải bình luận.', 'error'); // Show error toast
-            } finally {
-                this.isLoadingComments = false;
-            }
-        },
-
-        async postComment() {
-            // 1. Check if user is logged in
-            if (!this.isLoggedIn || !this.user || !this.user.accountId) {
-                this.showToast('Bạn cần đăng nhập để bình luận.', 'error');
-                return;
-            }
-
-            // 2. Check if comment text is empty or just whitespace
-            const trimmedCommentText = this.newCommentText.trim();
-            if (!trimmedCommentText) {
-                this.showToast('Bình luận không được để trống.', 'error');
-                return;
-            }
-
-            // 3. Prevent multiple submissions
-            if (this.isSubmittingComment) {
-                return;
-            }
-
-            this.isSubmittingComment = true;
-
-            try {
-                // Payload for a TOP-LEVEL comment (no parentCommentId)
-                const commentDataPayload = {
-                    content: trimmedCommentText,
-                    status: 'active', // Default status
-                    authorId: this.user.accountId, // Use logged-in user ID
-                    targetId: this.novelId,
-                    targetType: 'NOVEL', // Use uppercase 'NOVEL'
-                    parentCommentId: null, // Top-level comment has no parent
-                };
-
-                console.log("Attempting to post top-level comment:", commentDataPayload);
-
-                const response = await createComment(commentDataPayload); // Use your existing createComment service
-
-                console.log("Top-level Comment post response:", response);
-
-                if (response && response.status === 201 && response.payload) {
-                    const newComment = response.payload;
-
-                    // Ensure necessary properties exist, add defaults if needed
-                    if (typeof newComment.likesCount === 'undefined') newComment.likesCount = 0;
-                    if (!newComment.created) newComment.created = new Date().toISOString(); // Fallback timestamp
-                    if (!Array.isArray(newComment.replies)) newComment.replies = []; // Ensure it's an array for recursion
-
-                    // Add the new top-level comment to the beginning of the commentsData array
-                    this.commentsData.unshift(newComment);
-                    console.log("commentsData after unshift (new top-level comment):", this.commentsData);
-
-                    this.showToast('Bình luận của bạn đã được gửi!', 'success');
-                    this.newCommentText = ''; // Clear the input field
-
-                    // Increment the total comment count on the novel object
-                    if (this.novel && typeof this.novel.totalComments === 'number') {
-                        this.novel.totalComments++;
-                    }
-
-                } else {
-                    // Handle API error response
-                    const errorMessage = response?.message || 'Không thể gửi bình luận. Vui lòng thử lại.';
-                    this.showToast(errorMessage, 'error');
-                }
-
-            } catch (error) {
-                console.error("Error posting top-level comment:", error);
-                this.showToast('Đã xảy ra lỗi khi gửi bình luận.', 'error');
-            } finally {
-                this.isSubmittingComment = false;
-            }
-        },
         goToReviewPage(novelId) {
-            // This method name is misleading, it seems to navigate to the *detail* page itself.
-            // If it's meant to navigate to a separate 'review' page specifically for reviews,
-            // the route name 'ReviewPage' might be confusing. Assuming it refreshes the current page or section.
-            // If it should go to a *different* page for reviews/comments, adjust route name.
             console.log("Refreshing/Scrolling to Review section for novel:", novelId);
-            // Since this component IS the novel detail/review page, perhaps this button
-            // should just scroll to the comment section?
             this.scrollToComment(); // Better action for a button on the same page
-            // If it was meant to navigate to a *different* URL for reviews, uncomment below:
-            // this.$router.push({ name: "ReviewPage", params: { novelId } });
-            // this.scrollToTop(); // If navigating, scroll to top is good
+
         },
 
         // Recommended novels methods from NovelMixin should be used here
@@ -585,19 +387,17 @@ export default {
             }, 1000);
         },
 
-        showToast(message, type = 'success') {
-            this.toast.message = message;
-            this.toast.type = type;
-
-            // Clear previous timeout if it exists
-            if (this._toastTimeout) {
-                clearTimeout(this._toastTimeout);
+        showToast(payload) { // Expect { message, type }
+            console.log("ReviewPage: Show Toast Event Received:", payload);
+            if (payload && payload.message) {
+                this.toast.message = payload.message;
+                this.toast.type = payload.type || 'success';
+            } else {
+                console.warn("ReviewPage received invalid payload for showToast:", payload); return;
             }
-
+            if (this._toastTimeout) clearTimeout(this._toastTimeout);
             this._toastTimeout = setTimeout(() => {
-                this.toast.message = '';
-                this.toast.type = '';
-                this._toastTimeout = null; // Clear reference
+                this.toast.message = ''; this.toast.type = ''; this._toastTimeout = null;
             }, 3000);
         }
 
@@ -605,100 +405,56 @@ export default {
 
     watch: {
         '$route.params.novelId': {
-            immediate: true, // Run handler on component mount
+            immediate: true,
             async handler(newNovelId, oldNovelId) {
-                if (newNovelId !== oldNovelId) {
-                    console.log(`Novel ID changed from ${oldNovelId} to ${newNovelId}. Re-fetching data.`);
-                    // Reset data relevant to the old novel before fetching new
-                    this.novel = {};
-                    this.genres = [];
-                    this.chapters = []; // Assuming chapters is from ChapterMixin
-                    this.commentsData = []; // Clear old comments
-                    this.isLiked = false; // Reset like status
-                    this.newCommentText = ''; // Clear comment input
+                if (newNovelId && newNovelId !== oldNovelId) {
+                    console.log(`ReviewPage: Novel ID changed from ${oldNovelId} to ${newNovelId}. Re-fetching data.`);
+                    // Reset data
+                    this.novel = {}; this.genres = []; this.chapters = []; this.isLiked = false;
 
-
-                    await this.fetchNovelById(); // Fetches novel details
-                    this.fetchGenreById(); // Fetches genres based on novel data
-                    // Ensure novel.chapterList is available before fetching chapters
+                    await this.fetchNovelById();
+                    this.fetchGenreById();
                     if (this.novel && this.novel.chapterList) {
-                        await this.fetchChapterById(this.novel.chapterList); // Fetches chapter details
-                        this.applyFilter(); // Apply default filter after chapters are fetched
-                    } else {
-                        console.warn("No chapter list found for novel, cannot fetch chapters.");
-                        this.chapters = []; // Ensure chapters array is empty
-                    }
+                        await this.fetchChapterById(this.novel.chapterList); // From ChapterMixin
+                        this.applyFilter();
+                    } else { this.chapters = []; }
 
-                    // Fetch comments for the new novel ID (gets the tree structure)
-                    await this.fetchComments();
+                    if (this.isLoggedIn) { await this.fetchUserLikedNovels(); }
+                    else { this.isLiked = false; this.likedNovels = []; }
 
-                    // Fetch liked status for the new novel ID if user is logged in
-                    if (this.isLoggedIn) {
-                        await this.fetchUserLikedNovels();
-                    } else {
-                        this.isLiked = false;
-                        this.likedNovels = [];
-                    }
-
-                    // Fetch recommended novels for the new novel
                     this.fetchRecommendedNovels(this.isLoggedIn);
-
-                    this.scrollToTop(); // Scroll to top on novel change
-                } else {
-                    console.log("Novel ID is the same, skipping re-fetch in watcher.");
-                    // If the component was already mounted for the same novelId,
-                    // but login state changed, ensure user-specific data is refreshed.
-                    if (this.isLoggedIn && this.user?.accountId && (oldValue === null || oldValue === undefined || oldValue.accountId !== newValue.accountId)) {
-                        this.fetchUserLikedNovels(); // Ensure liked status is correct
+                    this.scrollToTop();
+                }
+                else if (newNovelId && newNovelId === oldNovelId) {
+                    console.log("ReviewPage: Novel ID is the same, checking for user-specific updates.");
+                    if (this.isLoggedIn && this.user?.accountId && !this.isLiked && this.likedNovels.length === 0) { // Check if status might be stale
+                        this.fetchUserLikedNovels();
                     }
-                    // Ensure comments are loaded if they weren't (e.g. initial mount state)
-                    if (this.commentsData.length === 0 && !this.isLoadingComments) {
-                        this.fetchComments();
-                    }
-                    // Ensure recommended novels are based on current login state
-                    this.fetchRecommendedNovels(this.isLoggedIn);
+                    this.fetchRecommendedNovels(this.isLoggedIn); // Refresh recommendations based on login state
                 }
             }
         },
-        // Watch for changes in login status to potentially update liked status and comments
+        // Watch for changes in login status to potentially update liked status 
         isLoggedIn(newValue, oldValue) {
             if (newValue !== oldValue) {
-                console.log("Login status changed. Refetching user specific data and comments.");
+                console.log("Login status changed. Refetching user specific data.");
                 // Refetch user-specific data (liked novels)
                 this.fetchUserLikedNovels();
-                // Refetch comments - important if comment visibility/features depend on login (though often they don't)
-                // More importantly, CommentItem needs to know login status to show reply input etc.
-                // No need to refetch commentsData tree unless filtering changes based on login.
-                // But CommentItem components need the reactive `isLoggedIn` state.
-                // The mapGetters in CommentItem handles this reactive update.
-                // Re-fetch recommended novels as they might be personalized
                 this.fetchRecommendedNovels(newValue);
             }
         },
         // Watch for user data changing (e.g., after login/logout)
         user(newValue, oldValue) {
             if (newValue?.accountId !== oldValue?.accountId) {
-                console.log("User data changed. Refetching user specific data.");
-                if (newValue?.accountId) { // User logged in
-                    this.fetchUserLikedNovels();
-                } else { // User logged out
-                    this.isLiked = false;
-                    this.likedNovels = [];
-                }
+                console.log("ReviewPage: User data changed. Refetching user specific data.");
+                if (newValue?.accountId) { this.fetchUserLikedNovels(); }
+                else { this.isLiked = false; this.likedNovels = []; }
+                this.fetchRecommendedNovels(!!newValue?.accountId); // Refresh recommendations
             }
         }
     },
 
     async mounted() {
-        // Initial fetches are handled by the immediate watcher on novelId
-        // Ensure ChapterMixin provides the 'chapters' data property and 'fetchChapterById' method.
-        // Ensure NovelMixin provides 'recommendedNovels' data property and recommended fetch methods.
-
-        // The watcher with `immediate: true` handles the initial data load.
-        // You might still want explicit calls here if the watcher didn't run
-        // (e.g., if component is reused without route params changing, though less likely with novelId prop).
-        // For robustness, ensure core data is attempted to be fetched here if not handled by watcher.
-        // Let's rely on the watcher's immediate execution for initial load based on novelId prop.
 
         console.log("ReviewPage mounted. Initial data fetch triggered by novelId watcher.");
 
@@ -709,10 +465,6 @@ export default {
 
         // Ensure recommended novels load based on initial login state
         this.fetchRecommendedNovels(this.isLoggedIn);
-
-        // Note: Initial fetch for novel, genres, chapters, comments should happen
-        // via the watcher's immediate handler when the novelId prop is available.
-        // If novelId might be initially empty and set later, adjust logic accordingly.
     },
 
     // Optional: Add beforeDestroy to clear timeouts or intervals if any
@@ -1001,41 +753,10 @@ export default {
         </div>
 
         <!-- Comment section -->
-        <div ref="commentSection" class="mt-6 p-8 bg-white rounded-lg border-2 border-black">
-            <h2 class="text-2xl font-bold text-blue-600 mb-6">Bình luận ({{ totalCommentCount || 0 }})</h2>
-            <!-- Top-level Comment Input Area -->
-            <div
-                class="mb-6 flex items-center border border-gray-300 rounded-lg bg-gray-50 focus-within:ring-2 focus-within:ring-blue-500">
-                <input ref="commentInput" type="text" placeholder="Hãy bình luận ý kiến của bạn..."
-                    class="flex-1 p-4 text-gray-900 bg-transparent border-none focus:outline-none"
-                    v-model="newCommentText" />
-                <button
-                    class="w-auto px-6 p-3 m-2 text-white bg-blue-500 rounded-lg hover:bg-blue-600 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
-                    @click="postComment" :disabled="isSubmittingComment || !isLoggedIn">
-                    Gửi
-                </button>
-            </div>
-            <p v-if="!isLoggedIn" class="text-sm text-red-500 text-center mb-4">
-                Đăng nhập để gửi bình luận.
-            </p>
-
-
-            <!-- Display Fetched Comments (Top Level) -->
-            <div class="space-y-6">
-                <div v-if="isLoadingComments" class="text-center text-gray-600 py-10">
-                    Đang tải bình luận...
-                </div>
-                <div v-else-if="commentsData && commentsData.length > 0">
-                    <!-- Iterate over the top-level comments -->
-                    <!-- Pass the comment object, initial depth (0), and the date formatting function -->
-                    <!-- Listen for the custom 'show-toast' event from CommentItem -->
-                    <CommentItem v-for="comment in commentsData" :key="comment.commentId" :comment="comment" :depth="0"
-                        :formatedDate="formatedDate" @show-toast="showToast" />
-                </div>
-                <div v-else class="text-center text-gray-600 py-10">
-                    Chưa có bình luận nào. Hãy là người đầu tiên!
-                </div>
-            </div>
+        <CommentSection ref="commentSectionRef" v-if="novelId" :targetId="novelId" targetType="NOVEL"
+            :formatedDate="formatedDate" @show-toast="showToast" :initialRepliesLimit="3" />
+        <div v-else class="mt-6 p-8 bg-white rounded-lg border-2 border-black text-center text-gray-500">
+            Đang tải ID truyện để hiển thị bình luận...
         </div>
     </div>
 </template>
