@@ -204,7 +204,7 @@ public class NovelService {
       throw new ValidationException("Author ID cannot be empty");
     }
 
-    return convertToResponseDTOPage(novelRepository.findByAuthorId(new ObjectId(authorId), pageable));
+    return convertToResponseDTOPage(novelRepository.findByAuthorId(authorId, pageable));
   }
 
   ////////////////////////////////////////////////////////////////////

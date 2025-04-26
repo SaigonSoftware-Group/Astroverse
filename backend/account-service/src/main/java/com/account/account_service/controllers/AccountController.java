@@ -71,12 +71,12 @@ public class AccountController {
                                                 request.getRequest().getRequestURI()));
         }
 
-        @PostMapping("/update")
+        @PatchMapping("/update")
         public ResponseEntity<ApiResponse<Object>> update(
                         @Parameter(description = "Account details to update", required = true, schema = @Schema(implementation = AccountFullUpdateReqDTO.class)) @Valid @RequestBody AccountFullUpdateReqDTO accountDTO,
                         ServletWebRequest request) {
 
-                LOGGER.info("POST /update with accountId: {}", accountDTO.getAccountId());
+                LOGGER.info("PATCH /update with accountId: {}", accountDTO.getAccountId());
 
                 return ResponseEntity
                                 .status(HttpStatus.OK)

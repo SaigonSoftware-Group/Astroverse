@@ -27,9 +27,9 @@ export const getNovelsByGenre = async (genreId, currentPage, pageSize) => {
   }
 };
 
-export const getNovelsPaginated = async (currentPage, pageSize) => {
+export const getNovelsPaginated = async (currentPage, pageSize, sort) => {
   try {
-    const response = await axios.get(`/novel/paginated?page=${currentPage}&size=${pageSize}`);
+    const response = await axios.get(`/novel/paginated?page=${currentPage}&size=${pageSize}&sort=${sort}`);
     return response.data;
   } catch (error) {
     console.error("Error getting novels with pagination:", error);
