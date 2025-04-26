@@ -2,6 +2,7 @@ import { getNovelsPaginated, getNovelsByGenre, getNovelsByKeyWord } from '../ser
 import { getNovelsByTopViews, getNovelsByTopLikes, getNovelsByTopUpVotes, getNovelsByTopFollows } from '../services/contentService'; // Adjust the import path as necessary
 import ScrollSmooth from './Behavior/ScrollSmooth';
 import { getUsersPaginated } from '../services/accountService'
+import { getTransactionHistory } from '../services/transactionService';
 
 export default {
     mixins: [ScrollSmooth], // Include the ScrollSmooth mixin for smooth scrolling behavior
@@ -85,6 +86,20 @@ export default {
                     totalPages: 0,
                     items: [],
                 },
+
+                transactionManagement: {
+                    currentPage: 1,
+                    numberOfItems: 10,
+                    totalPages: 0,
+                    items: [],
+                },
+
+                searchTrans: {
+                    currentPage: 1,
+                    numberOfItems: 10,
+                    totalPages: 0,
+                    items: [],
+                }
             },
         };
     },
@@ -221,6 +236,20 @@ export default {
             }
         },
 
+        async fetchTransactionData() {
+            const { currentPage, numberOfItems } = this.pagination['transactionManagement'];
+            try {
+                console.log(`Fetching TransactionManagement...`);
+                const response = await getTransactionHistory(currentPage - 1, numberOfItems);
+                console.log(`Fetched TransactionManagement:`, response.payload);
+
+                const data = response.payload;
+                this.pagination['transactionManagement'].items = data.content; // Items for the current page
+                this.pagination['transactionManagement'].totalPages = data.totalPages; // Total pages
+            } catch (error) {
+                console.error(`Error fetching transactionManagement:`, error);
+            }
+        },
 
         async nextPage(listType) {
             if (this.isCrollToTop) {
@@ -229,11 +258,7 @@ export default {
             }
             if (this.pagination[listType].currentPage < this.pagination[listType].totalPages) {
                 this.pagination[listType].currentPage++;
-                if (listType === 'novelByGenre') {
-                    await this.fetchNovelsByGenre(this.$store.getters.genreId);
-                } else {
-                    await this.fetchNovelsPaginated(listType);
-                }
+                this.checkTypeToCallFucntion(listType);
             }
         },
 
@@ -245,11 +270,16 @@ export default {
 
             if (this.pagination[listType].currentPage > 1) {
                 this.pagination[listType].currentPage--;
-                if (listType === 'novelByGenre') {
-                    await this.fetchNovelsByGenre(this.$store.getters.genreId);
-                } else {
-                    await this.fetchNovelsPaginated(listType);
-                }
+                this.checkTypeToCallFucntion(listType);
+            }
+        },
+
+        async checkTypeToCallFucntion(listType) {
+            if (listType === 'novelByGenre') {
+                await this.fetchNovelsByGenre(this.$store.getters.genreId);
+            }
+            else {
+                await this.fetchNovelsPaginated(listType);
             }
         },
 
