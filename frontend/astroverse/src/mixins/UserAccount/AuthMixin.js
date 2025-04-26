@@ -19,7 +19,7 @@ export default {
                     // Fetch user information using the account ID
                     const userData = await getAccountById(accountId);
                     console.log('User information:', userData); // Log the user information for debugging
-
+                    
                     // window.location.reload(); // Reload the page to apply changes
 
                     // Store the token and user info in Vuex
@@ -27,6 +27,7 @@ export default {
                         isLoggedIn: true,
                         user: userData.payload,
                     });
+                    console.log('User logged in successfully:', userData.payload); // Log the successful login
                 } else {
                     console.error('Account ID not found in response:', response);
                     throw new Error('Account ID not found in response.');

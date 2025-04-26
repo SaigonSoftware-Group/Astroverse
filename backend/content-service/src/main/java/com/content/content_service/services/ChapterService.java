@@ -8,6 +8,7 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.web.context.request.ServletWebRequest;
 
+import com.astro.shared.grpc.AccountInfoResponse;
 import com.content.content_service.dtos.ChapterDTO.ChapterBaseDTO;
 import com.content.content_service.dtos.ChapterDTO.ChapterCreateDTO;
 import com.content.content_service.dtos.ChapterDTO.ChapterResponseDTO;
@@ -31,6 +32,7 @@ public class ChapterService {
   private final NovelRepository novelRepository;
   private final ChapterMapper chapterMapper;
   private final SequenceGeneratorServiceClient sequenceGeneratorService;
+  private final ContentToAccountServiceClient contentToAccountServiceClient;
   private final RedisService redisService;
 
   public ChapterResponseDTO createChapter(ChapterCreateDTO dto) {
@@ -80,7 +82,7 @@ public class ChapterService {
     ChapterEntity chapter = chapterRepository.findByChapterId(id)
         .orElseThrow(() -> new ResourceNotFoundException("Chapter", "id", id));
 
-    return chapterMapper.toResponseDTO(chapter);
+    return enrichRespond(chapterMapper.toResponseDTO(chapter));
   }
 
   // Get all chapters for a novel
@@ -131,7 +133,15 @@ public class ChapterService {
 
     chapterRepository.delete(chapter);
     // Update the novel's chapter list
-    // NovelEntity novel = novelRepository.findOneById()
+    NovelEntity novel = novelRepository.findOneByNovelId(chapter.getNovelId())
+        .orElseThrow(() -> new ResourceNotFoundException("Novel", "id", chapter.getNovelId()));
+    if (novel.getChapterList() != null) {
+      novel.getChapterList().remove(chapter.getChapterId());
+      novelRepository.save(novel);
+    } else {
+      log.warn("Novel with ID {} has no chapters to delete", chapter.getNovelId());
+    }
+
     log.info("Deleted chapter with ID: {}", id);
   }
 
@@ -155,16 +165,18 @@ public class ChapterService {
 
   // Increment view count
   public ChapterResponseDTO incrementViewCount(String accountId, String novelId, String chapterId) {
-    if (chapterId == null || chapterId.trim().isEmpty() || accountId == null || accountId.trim().isEmpty()) {
+    if (chapterId == null || chapterId.trim().isEmpty()) {
       throw new ValidationException("Chapter ID cannot be empty");
     }
+    // if (chapterId == null || chapterId.trim().isEmpty() || accountId == null || accountId.trim().isEmpty()) {
+    //   throw new ValidationException("Chapter ID cannot be empty");
+    // }
+    // boolean isLegal = redisService.recordAccountReadChapter(accountId, novelId, chapterId);
 
-    boolean isLegal = redisService.recordAccountReadChapter(accountId, novelId, chapterId);
-
-    if (!isLegal) {
-      log.info("Chapter {} has been read by account {} in less than 1 min", chapterId, accountId);
-      return null; // or throw an exception if you want to enforce the rule strictly
-    }
+    // if (!isLegal) {
+    //   log.info("Chapter {} has been read by account {} in less than 1 min", chapterId, accountId);
+    //   return null; // or throw an exception if you want to enforce the rule strictly
+    // }
 
     // ChapterEntity chapter = chapterRepository.findById(new ObjectId(id))
     ChapterEntity chapter = chapterRepository.findByChapterId(chapterId)
@@ -349,5 +361,22 @@ public class ChapterService {
     novel.setChapterCount(chapters.size());
     novelRepository.save(novel);
     log.info("Updated chapter count for novel with ID: {}", novelId);
+  }
+
+  public ChapterResponseDTO enrichRespond(ChapterResponseDTO chapterResponseDTO) {
+
+    NovelEntity novel = novelRepository.findOneByNovelId(chapterResponseDTO.getNovelId())
+        .orElseThrow(() -> new ResourceNotFoundException("Novel", "id", chapterResponseDTO.getNovelId()));
+    chapterResponseDTO.setNovelTitle(novel.getTitle());
+    if (novel.getAuthorId() != null) {
+      List<AccountInfoResponse> authorInfos = contentToAccountServiceClient
+          .getAccountInfos(List.of(novel.getAuthorId()));
+      AccountInfoResponse authorInfo = authorInfos.stream()
+          .filter(info -> info.getAccountId().equals(novel.getAuthorId()))
+          .findFirst()
+          .orElse(null);
+      chapterResponseDTO.setAuthorName(authorInfo != null ? authorInfo.getAccountName() : "Unknown Author");
+    }
+    return chapterResponseDTO;
   }
 }
