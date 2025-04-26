@@ -117,8 +117,8 @@ export default {
             return countNestedComments(this.commentsData);
         },
 
-         // Add toast class computed property
-         toastClass() {
+        // Add toast class computed property
+        toastClass() {
             return {
                 'bg-green-500 text-white': this.toast.type === 'success',
                 'bg-red-500 text-white': this.toast.type === 'error'
@@ -133,17 +133,28 @@ export default {
             const date = new Date(dateString);
             // Use Intl.DateTimeFormat for better localization if needed
             return date.toLocaleDateString('vi-VN', {
-                 day: '2-digit',
-                 month: '2-digit',
-                 year: 'numeric',
-                 hour: '2-digit',
-                 minute: '2-digit'
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
             });
         },
         // Add showToast method
-        showToast(message, type = 'success') {
-            this.toast.message = message;
-            this.toast.type = type;
+        showToast(payload) { // Expect an object { message, type }
+            console.log("Show Toast Event Received:", payload);
+            if (typeof payload === 'string') {
+                // Handle older string-based calls if necessary (for backward compatibility)
+                this.toast.message = payload;
+                this.toast.type = 'success'; // Assume success if only string provided
+            } else if (payload && payload.message) {
+                this.toast.message = payload.message;
+                this.toast.type = payload.type || 'success'; // Default to success if type missing
+            } else {
+                console.warn("Received invalid payload for showToast:", payload);
+                return; // Don't show toast if payload is invalid
+            }
+
 
             if (this._toastTimeout) {
                 clearTimeout(this._toastTimeout);
@@ -167,7 +178,7 @@ export default {
 
                 // *** Trigger comment fetching after chapter data is loaded ***
                 if (this.chapterData?.chapterId) {
-                     await this.fetchComments(this.chapterData.chapterId);
+                    await this.fetchComments(this.chapterData.chapterId);
                 } else {
                     console.warn("Chapter data missing chapterId, cannot fetch comments.");
                     this.commentsData = [];
@@ -180,7 +191,7 @@ export default {
             }
         },
 
-         // Add fetchComments method (adapted from ReviewPage)
+        // Add fetchComments method (adapted from ReviewPage)
         async fetchComments(targetId) {
             if (!targetId) {
                 console.log("Cannot fetch comments without targetId (chapterId).");
@@ -216,141 +227,149 @@ export default {
 
         // Add postComment method (adapted from ReviewPage)
         async postComment() {
-        // ... (existing login, validation, and submitting checks) ...
+            // ... (existing login, validation, and submitting checks) ...
 
-        if (!this.isLoggedIn || !this.user || !this.user.accountId) {
-           this.showToast('Bạn cần đăng nhập để bình luận.', 'error');
-           return;
-        }
-
-        const trimmedCommentText = this.newCommentText.trim();
-        if (!trimmedCommentText) {
-           this.showToast('Bình luận không được để trống.', 'error');
-           return;
-        }
-
-        if (!this.chapterData?.chapterId) {
-            this.showToast('Không thể gửi bình luận. Dữ liệu chương không đầy đủ.', 'error');
-            console.error("Cannot post comment: chapter data missing targetId");
-            return;
-        }
-
-        if (this.isSubmittingComment) {
-            return;
-        }
-
-        this.isSubmittingComment = true;
-
-        try {
-            const commentDataPayload = {
-                content: trimmedCommentText,
-                status: 'ACTIVE',
-                authorId: this.user.accountId,
-                targetId: this.chapterData.chapterId,
-                targetType: 'CHAPTER', // <-- VERIFY THIS CASE WITH BACKEND
-                parentCommentId: null,
-            };
-
-            console.log("Attempting to post top-level chapter comment:", commentDataPayload);
-
-            const response = await createComment(commentDataPayload);
-
-            console.log("Top-level Chapter Comment post response:", response);
-
-            if (response && response.status === 201 && response.payload) {
-                const newComment = response.payload;
-
-                // *** FIX: Decorate the new comment object with logged-in user's display info ***
-                // This ensures it displays correctly immediately in the UI
-                if (this.user) {
-                    newComment.authorName = this.user.alias || 'Unknown User'; // Use username from Vuex state
-                    newComment.authorAvatar = this.user.avatarUrl || 'default_avatar.png'; // Use avatarUrl from Vuex state
-                    newComment.authorId = this.user.accountId; // Ensure authorId is also consistent
-                } else {
-                    // Fallback (should ideally not happen if isLoggedIn check passes, but for robustness)
-                    newComment.authorName = 'Unknown User';
-                    newComment.authorAvatar = 'default_avatar.png';
-                     // Keep authorId from payload or set to 'anonymous' if needed
-                    newComment.authorId = newComment.authorId || 'anonymous';
-                }
-
-
-                // Ensure necessary properties exist for frontend display/recursion
-                 if (typeof newComment.likesCount === 'undefined') newComment.likesCount = 0;
-                 if (!newComment.created) newComment.created = new Date().toISOString(); // Fallback timestamp
-                 if (!Array.isArray(newComment.replies)) newComment.replies = []; // Ensure it's an array
-
-
-                // Add the new top-level comment to the beginning of the commentsData array
-                this.commentsData.unshift(newComment);
-                console.log("commentsData after unshift (new top-level comment):", this.commentsData);
-
-
-                this.showToast('Bình luận của bạn đã được gửi!', 'success');
-                this.newCommentText = ''; // Clear the input field
-
-
-            } else {
-                const errorMessage = response?.message || 'Không thể gửi bình luận chương. Vui lòng thử lại.';
-                this.showToast(errorMessage, 'error');
+            if (!this.isLoggedIn || !this.user || !this.user.accountId) {
+                this.showToast('Bạn cần đăng nhập để bình luận.', 'error');
+                return;
             }
 
-        } catch (error) {
-            console.error("Error posting top-level chapter comment:", error);
-            this.showToast('Đã xảy ra lỗi khi gửi bình luận chương.', 'error');
-        } finally {
-            this.isSubmittingComment = false;
-        }
-    },
+            const trimmedCommentText = this.newCommentText.trim();
+            if (!trimmedCommentText) {
+                this.showToast('Bình luận không được để trống.', 'error');
+                return;
+            }
+
+            if (!this.chapterData?.chapterId) {
+                this.showToast('Không thể gửi bình luận. Dữ liệu chương không đầy đủ.', 'error');
+                console.error("Cannot post comment: chapter data missing targetId");
+                return;
+            }
+
+            if (this.isSubmittingComment) {
+                return;
+            }
+
+            this.isSubmittingComment = true;
+
+            try {
+                const commentDataPayload = {
+                    content: trimmedCommentText,
+                    status: 'ACTIVE',
+                    authorId: this.user.accountId,
+                    targetId: this.chapterData.chapterId,
+                    targetType: 'CHAPTER', // <-- VERIFY THIS CASE WITH BACKEND
+                    parentCommentId: null,
+                };
+
+                console.log("Attempting to post top-level chapter comment:", commentDataPayload);
+
+                const response = await createComment(commentDataPayload);
+
+                console.log("Top-level Chapter Comment post response:", response);
+
+                if (response && response.status === 201 && response.payload) {
+                    const newComment = response.payload;
+
+                    // *** FIX: Decorate the new comment object with logged-in user's display info ***
+                    // This ensures it displays correctly immediately in the UI
+                    if (this.user) {
+                        newComment.authorName = this.user.alias || 'Unknown User'; // Use username from Vuex state
+                        newComment.authorAvatar = this.user.avatarUrl || 'default_avatar.png'; // Use avatarUrl from Vuex state
+                        newComment.authorId = this.user.accountId; // Ensure authorId is also consistent
+                    } else {
+                        // Fallback (should ideally not happen if isLoggedIn check passes, but for robustness)
+                        newComment.authorName = 'Unknown User';
+                        newComment.authorAvatar = 'default_avatar.png';
+                        // Keep authorId from payload or set to 'anonymous' if needed
+                        newComment.authorId = newComment.authorId || 'anonymous';
+                    }
+
+
+                    // Ensure necessary properties exist for frontend display/recursion
+                    if (typeof newComment.likesCount === 'undefined') newComment.likesCount = 0;
+                    if (!newComment.created) newComment.created = new Date().toISOString(); // Fallback timestamp
+                    if (!Array.isArray(newComment.replies)) newComment.replies = []; // Ensure it's an array
+
+
+                    // Add the new top-level comment to the beginning of the commentsData array
+                    this.commentsData.unshift(newComment);
+                    console.log("commentsData after unshift (new top-level comment):", this.commentsData);
+
+
+                    this.showToast('Bình luận của bạn đã được gửi!', 'success');
+                    this.newCommentText = ''; // Clear the input field
+
+
+                } else {
+                    const errorMessage = response?.message || 'Không thể gửi bình luận chương. Vui lòng thử lại.';
+                    this.showToast(errorMessage, 'error');
+                }
+
+            } catch (error) {
+                console.error("Error posting top-level chapter comment:", error);
+                this.showToast('Đã xảy ra lỗi khi gửi bình luận chương.', 'error');
+            } finally {
+                this.isSubmittingComment = false;
+            }
+        },
 
         // Add handleReplyPosted method (adapted from ReviewPage)
         handleReplyPosted(payload) {
-             console.log("Received reply-posted event for chapter comment:", payload);
-             const { parentCommentId, reply } = payload;
+            console.log("Received reply-posted event for chapter comment:", payload);
+            const { parentCommentId, reply } = payload;
 
-             // Recursive function to find and add the reply
-             const addReplyToTree = (commentList, parentId, newReply) => {
-                 if (!commentList) return false;
-                 for (let i = 0; i < commentList.length; i++) {
-                     const comment = commentList[i];
-                     if (comment.commentId === parentId) {
-                         // Found the parent comment
-                         if (!Array.isArray(comment.replies)) {
-                              // Ensure replies array exists and is reactive
-                              // Use $set if working with older Vue versions or complex objects
-                             this.$set(comment, 'replies', []);
-                         }
-                         comment.replies.push(newReply);
-                         console.log(`Added reply to chapter comment ${parentId}`);
+            // Decorate the reply first (moved from CommentItem for consistency maybe?)
+            // Or keep decoration in CommentItem, it's fine either way.
+            if (!reply.authorName && this.user.username) reply.authorName = this.user.username;
+            if (!reply.authorAvatar && this.user.avatarUrl) reply.authorAvatar = this.user.avatarUrl;
+            // Ensure basic properties for display
+            if (typeof reply.likesCount === 'undefined') reply.likesCount = 0;
+            if (!reply.created) reply.created = new Date().toISOString();
+            if (!Array.isArray(reply.replies)) reply.replies = [];
 
-                         // Optional: Client-side update to total count
-                         // No explicit total count field for chapter, computed will update.
 
-                         return true; // Reply added
-                     }
-                     // Recursively search in replies
-                     if (comment.replies && addReplyToTree(comment.replies, parentId, newReply)) {
-                         return true; // Reply added in a nested level
-                     }
-                 }
-                 return false; // Parent not found in this branch
-             };
+            const addReplyToTree = (commentList, parentId, newReply) => {
+                if (!commentList || !Array.isArray(commentList)) return false; // Guard against non-arrays
+                for (let i = 0; i < commentList.length; i++) {
+                    const comment = commentList[i];
+                    if (comment.commentId === parentId) {
+                        // Found the parent comment
+                        if (!Array.isArray(comment.replies)) {
+                            // Ensure replies array exists and is reactive
+                            // Using this.$set is robust if simple assignment fails reactivity
+                            // this.$set(comment, 'replies', []);
+                            // However, simply assigning often works if the parent object is reactive
+                            comment.replies = [];
+                            console.warn(`Comment ${comment.commentId} replies was not an array. Initialized.`);
+                        }
+                        // *** Use push for reactivity ***
+                        comment.replies.push(newReply);
+                        console.log(`Added reply to chapter comment ${parentId}. New replies count: ${comment.replies.length}`);
+                        return true; // Reply added
+                    }
+                    // Recursively search in replies
+                    // Make sure comment.replies exists before recursing
+                    if (comment.replies && comment.replies.length > 0 && addReplyToTree(comment.replies, parentId, newReply)) {
+                        return true; // Reply added in a nested level
+                    }
+                }
+                return false; // Parent not found in this branch
+            };
 
-             // Start the recursive search from the root comments
-             addReplyToTree(this.commentsData, parentCommentId, reply);
-
-              // Add authorName and authorAvatar to the new reply from the current user if not in payload
-              // This helps the frontend display immediately if backend doesn't echo it back
-              if (!reply.authorName && this.user.username) reply.authorName = this.user.username;
-              if (!reply.authorAvatar && this.user.avatarUrl) reply.authorAvatar = this.user.avatarUrl;
-         },
+            // Start the recursive search from the root comments
+            const added = addReplyToTree(this.commentsData, parentCommentId, reply);
+            if (!added) {
+                console.error(`Failed to find parent comment ${parentCommentId} to add reply.`);
+            }
+        },
 
         recordChapterRead() {
-             // ... (existing logic) ...
-             // Ensure accountId, novelId, chapterId are available and user is logged in
+            // ... (existing logic) ...
+            // Ensure accountId, novelId, chapterId are available and user is logged in
             if (this.isLoggedIn && this.user?.accountId && this.novelId && this.chapterId && !this.hasRecordedRead) {
-                 console.log(`Recording read for chapter ${this.chapterId} by account ${this.user.accountId}`);
-                 watchNovel(this.user.accountId, this.novelId, this.chapterId)
+                console.log(`Recording read for chapter ${this.chapterId} by account ${this.user.accountId}`);
+                watchNovel(this.user.accountId, this.novelId, this.chapterId)
                     .then(() => {
                         this.hasRecordedRead = true;
                         console.log("Successfully recorded chapter read");
@@ -360,25 +379,25 @@ export default {
                 // Increase view count (assuming this should happen regardless of login or read timer)
                 // Or maybe only if logged in? Your original code checks accountId here.
                 console.log(`Increasing view count for chapter ${this.chapterId}`);
-                 increaseChapterView(this.user?.accountId || 'anonymous', this.novelId, this.chapterId) // Pass accountId or 'anonymous'
+                increaseChapterView(this.user?.accountId || 'anonymous', this.novelId, this.chapterId) // Pass accountId or 'anonymous'
                     .then(() => console.log("Successfully recorded chapter view"))
                     .catch(error => console.error("Failed to record chapter view:", error));
 
             } else {
-                 console.log("Skipping recordChapterRead: not logged in or missing data or already recorded.", {
-                     isLoggedIn: this.isLoggedIn,
-                     accountId: this.user?.accountId,
-                     novelId: this.novelId,
-                     chapterId: this.chapterId,
-                     hasRecordedRead: this.hasRecordedRead
-                 });
+                console.log("Skipping recordChapterRead: not logged in or missing data or already recorded.", {
+                    isLoggedIn: this.isLoggedIn,
+                    accountId: this.user?.accountId,
+                    novelId: this.novelId,
+                    chapterId: this.chapterId,
+                    hasRecordedRead: this.hasRecordedRead
+                });
 
-                  // Ensure view count is still potentially increased even for guests if needed
-                 if (this.novelId && this.chapterId) {
-                     increaseChapterView(this.user?.accountId || 'anonymous', this.novelId, this.chapterId)
+                // Ensure view count is still potentially increased even for guests if needed
+                if (this.novelId && this.chapterId) {
+                    increaseChapterView(this.user?.accountId || 'anonymous', this.novelId, this.chapterId)
                         .then(() => console.log("Successfully recorded chapter view (guest/fallback)"))
                         .catch(error => console.error("Failed to record chapter view (guest/fallback):", error));
-                 }
+                }
             }
         },
 
@@ -395,38 +414,38 @@ export default {
             // This requires splitting the increaseChapterView call.
 
             // Increase view count immediately or shortly after load
-             if (this.novelId && this.chapterId) { // Ensure IDs exist
+            if (this.novelId && this.chapterId) { // Ensure IDs exist
                 // You might want a small delay or check if content loaded before counting view
-                 // setTimeout(() => { // Optional slight delay
-                     console.log(`Increasing view count for chapter ${this.chapterId} on load`);
-                     increaseChapterView(this.user?.accountId || 'anonymous', this.novelId, this.chapterId)
-                        .then(() => console.log("Successfully recorded chapter view on load"))
-                        .catch(error => console.error("Failed to record chapter view on load:", error));
-                 // }, 1000); // Example: 1-second delay
-             }
+                // setTimeout(() => { // Optional slight delay
+                console.log(`Increasing view count for chapter ${this.chapterId} on load`);
+                increaseChapterView(this.user?.accountId || 'anonymous', this.novelId, this.chapterId)
+                    .then(() => console.log("Successfully recorded chapter view on load"))
+                    .catch(error => console.error("Failed to record chapter view on load:", error));
+                // }, 1000); // Example: 1-second delay
+            }
 
 
             // Set timer for 'watchNovel' (marking as read after minimum reading time)
             // Only set if user is logged in, as watchNovel is tied to account
-             if (this.isLoggedIn && this.user?.accountId && this.novelId && this.chapterId) {
-                 console.log("Starting reading timer for watchNovel...");
-                 this.readingTimer = setTimeout(() => {
-                     // Check again if user is still logged in and on the same chapter
-                     if (this.isLoggedIn && this.user?.accountId && this.chapterId === this.$route.params.chapterId && !this.hasRecordedRead) {
-                         console.log("Timer finished, recording chapter read via watchNovel...");
-                         watchNovel(this.user.accountId, this.novelId, this.chapterId)
-                             .then(() => {
-                                 this.hasRecordedRead = true;
-                                 console.log("Successfully recorded chapter read via timer");
-                             })
-                             .catch(error => console.error("Failed to record chapter read via timer:", error));
-                     } else {
-                         console.log("Skipping watchNovel after timer: user logged out, changed chapter, or already recorded.");
-                     }
-                 }, 30000); // 30 seconds for watchNovel
-             } else {
-                  console.log("Skipping watchNovel timer: user not logged in or missing data.");
-             }
+            if (this.isLoggedIn && this.user?.accountId && this.novelId && this.chapterId) {
+                console.log("Starting reading timer for watchNovel...");
+                this.readingTimer = setTimeout(() => {
+                    // Check again if user is still logged in and on the same chapter
+                    if (this.isLoggedIn && this.user?.accountId && this.chapterId === this.$route.params.chapterId && !this.hasRecordedRead) {
+                        console.log("Timer finished, recording chapter read via watchNovel...");
+                        watchNovel(this.user.accountId, this.novelId, this.chapterId)
+                            .then(() => {
+                                this.hasRecordedRead = true;
+                                console.log("Successfully recorded chapter read via timer");
+                            })
+                            .catch(error => console.error("Failed to record chapter read via timer:", error));
+                    } else {
+                        console.log("Skipping watchNovel after timer: user logged out, changed chapter, or already recorded.");
+                    }
+                }, 30000); // 30 seconds for watchNovel
+            } else {
+                console.log("Skipping watchNovel timer: user not logged in or missing data.");
+            }
         },
 
 
@@ -441,16 +460,16 @@ export default {
                     console.log(`Chapter ID changed from ${oldChapterId} to ${newChapterId}. Re-fetching chapter and comments.`);
                     // Clear timer and record read for the OLD chapter before navigating
                     if (this.readingTimer && oldChapterId && this.isLoggedIn && this.user?.accountId && this.novelId && !this.hasRecordedRead) {
-                         clearTimeout(this.readingTimer);
-                         console.log(`Chapter changed, recording read for old chapter ${oldChapterId}`);
-                         watchNovel(this.user.accountId, this.novelId, oldChapterId)
-                              .then(() => console.log(`Successfully recorded read for old chapter ${oldChapterId}`))
-                              .catch(error => console.error(`Failed to record read for old chapter ${oldChapterId}:`, error));
-                     }
+                        clearTimeout(this.readingTimer);
+                        console.log(`Chapter changed, recording read for old chapter ${oldChapterId}`);
+                        watchNovel(this.user.accountId, this.novelId, oldChapterId)
+                            .then(() => console.log(`Successfully recorded read for old chapter ${oldChapterId}`))
+                            .catch(error => console.error(`Failed to record read for old chapter ${oldChapterId}:`, error));
+                    }
                     if (this.readingTimer) {
-                         clearTimeout(this.readingTimer); // Ensure timer is cleared
-                         this.readingTimer = null;
-                     }
+                        clearTimeout(this.readingTimer); // Ensure timer is cleared
+                        this.readingTimer = null;
+                    }
                     this.hasRecordedRead = false; // Reset for the new chapter
 
                     // Reset data for the new chapter
@@ -462,62 +481,62 @@ export default {
                     await this.fetchChapterById(newChapterId); // This method now also fetches comments
                     // No need to call fetchComments directly here, fetchChapterById does it.
                 } else if (newChapterId && newChapterId === oldChapterId) {
-                     console.log("Chapter ID is the same, skipping re-fetch in watcher.");
-                     // If component is reused for same chapterId (less likely), ensure comments are loaded
-                     if (this.commentsData.length === 0 && !this.isLoadingComments) {
-                          console.log("Comments not loaded for current chapter, fetching...");
-                          await this.fetchComments(newChapterId);
-                     }
-                      // Restart timer if component was somehow remounted for same chapter without watcher firing
-                      if (!this.readingTimer) {
-                          console.log("Reading timer not active, restarting for current chapter.");
-                          this.startReadingTimer();
-                      }
+                    console.log("Chapter ID is the same, skipping re-fetch in watcher.");
+                    // If component is reused for same chapterId (less likely), ensure comments are loaded
+                    if (this.commentsData.length === 0 && !this.isLoadingComments) {
+                        console.log("Comments not loaded for current chapter, fetching...");
+                        await this.fetchComments(newChapterId);
+                    }
+                    // Restart timer if component was somehow remounted for same chapter without watcher firing
+                    if (!this.readingTimer) {
+                        console.log("Reading timer not active, restarting for current chapter.");
+                        this.startReadingTimer();
+                    }
                 }
             },
         },
-         // Watch for login state changes to potentially record read for current chapter
+        // Watch for login state changes to potentially record read for current chapter
         isLoggedIn(newValue, oldValue) {
-             if (newValue !== oldValue && newValue === true && this.user?.accountId) {
-                 console.log("User logged in. Attempting to record read for current chapter if timer already expired or leaving.");
-                  // If user logs in while on the page, attempt to record read if timer finished
-                  // or if they navigate away shortly after logging in.
-                 // The beforeUnmount hook and the timer logic should handle this,
-                 // but an explicit check here might be useful if timing is critical.
-                 // For simplicity, rely on the timer and beforeUnmount logic for now.
-             }
-             if (newValue !== oldValue && newValue === false) {
-                 console.log("User logged out. Clearing read timer.");
-                  if (this.readingTimer) {
-                      clearTimeout(this.readingTimer);
-                      this.readingTimer = null;
-                  }
-                  this.hasRecordedRead = false; // Reset for logout
-             }
+            if (newValue !== oldValue && newValue === true && this.user?.accountId) {
+                console.log("User logged in. Attempting to record read for current chapter if timer already expired or leaving.");
+                // If user logs in while on the page, attempt to record read if timer finished
+                // or if they navigate away shortly after logging in.
+                // The beforeUnmount hook and the timer logic should handle this,
+                // but an explicit check here might be useful if timing is critical.
+                // For simplicity, rely on the timer and beforeUnmount logic for now.
+            }
+            if (newValue !== oldValue && newValue === false) {
+                console.log("User logged out. Clearing read timer.");
+                if (this.readingTimer) {
+                    clearTimeout(this.readingTimer);
+                    this.readingTimer = null;
+                }
+                this.hasRecordedRead = false; // Reset for logout
+            }
         },
-         // Watch for user data change (e.g. after login)
-         user(newValue, oldValue) {
-             if (newValue?.accountId !== oldValue?.accountId) {
-                  console.log("User data changed. Account ID:", newValue?.accountId);
-                  // If user logs in while on the page, ensure accountId for watchNovel/increaseView is updated
-                  this.accountId = newValue?.accountId;
-                  // Timer logic and beforeUnmount already reference this.user?.accountId, so they should pick up the change.
-             }
-         }
+        // Watch for user data change (e.g. after login)
+        user(newValue, oldValue) {
+            if (newValue?.accountId !== oldValue?.accountId) {
+                console.log("User data changed. Account ID:", newValue?.accountId);
+                // If user logs in while on the page, ensure accountId for watchNovel/increaseView is updated
+                this.accountId = newValue?.accountId;
+                // Timer logic and beforeUnmount already reference this.user?.accountId, so they should pick up the change.
+            }
+        }
     },
     mounted() {
         // Initial fetch is handled by the immediate watcher on chapterId
         console.log("ReadingPage mounted. Initial chapter/comment fetch triggered by chapterId watcher.");
-         // Ensure view count is increased on mount if not handled by watcher
+        // Ensure view count is increased on mount if not handled by watcher
         if (!this.$route.params.chapterId || (this.$route.params.chapterId === this.chapterData?.chapterId && !this.chapterData?.content)) {
-             // If watcher somehow didn't trigger or data isn't loaded yet
-             this.fetchChapterById(this.$route.params.chapterId);
-         }
+            // If watcher somehow didn't trigger or data isn't loaded yet
+            this.fetchChapterById(this.$route.params.chapterId);
+        }
 
-         // The timer for watchNovel starts inside fetchChapterById
-         // The immediate view count increase is also inside fetchChapterById/startReadingTimer
+        // The timer for watchNovel starts inside fetchChapterById
+        // The immediate view count increase is also inside fetchChapterById/startReadingTimer
     },
-     beforeUnmount() {
+    beforeUnmount() {
         // Clear the timer
         if (this.readingTimer) {
             clearTimeout(this.readingTimer);
@@ -526,42 +545,42 @@ export default {
 
         // *** Record read for the CURRENT chapter if not already recorded when leaving the page ***
         // This handles cases where the user leaves before the timer finishes.
-         if (!this.hasRecordedRead && this.isLoggedIn && this.user?.accountId && this.novelId && this.chapterId) {
-             console.log(`Component unmounting, recording read for chapter ${this.chapterId}`);
-             // Do not await here as component is unmounting
-             watchNovel(this.user.accountId, this.novelId, this.chapterId)
-                  .then(() => console.log("Successfully recorded chapter read on unmount"))
-                  .catch(error => console.error("Failed to record chapter read on unmount:", error));
-         }
-         // View count increase is handled on load or by timer (if needed for specific logic),
-         // usually not needed again on unmount unless you have complex logic.
+        if (!this.hasRecordedRead && this.isLoggedIn && this.user?.accountId && this.novelId && this.chapterId) {
+            console.log(`Component unmounting, recording read for chapter ${this.chapterId}`);
+            // Do not await here as component is unmounting
+            watchNovel(this.user.accountId, this.novelId, this.chapterId)
+                .then(() => console.log("Successfully recorded chapter read on unmount"))
+                .catch(error => console.error("Failed to record chapter read on unmount:", error));
+        }
+        // View count increase is handled on load or by timer (if needed for specific logic),
+        // usually not needed again on unmount unless you have complex logic.
     },
     // Optional: Add beforeRouteLeave guard for better timing control on navigation away
-     beforeRouteLeave(to, from, next) {
-         // Similar logic to beforeUnmount for recording read on navigation away
-         if (this.readingTimer) {
-             clearTimeout(this.readingTimer);
-             this.readingTimer = null;
-         }
-          if (!this.hasRecordedRead && this.isLoggedIn && this.user?.accountId && this.novelId && this.chapterId) {
-              console.log(`Leaving route, recording read for chapter ${this.chapterId}`);
-              watchNovel(this.user.accountId, this.novelId, this.chapterId)
-                   .then(() => console.log("Successfully recorded chapter read before leaving"))
-                   .catch(error => console.error("Failed to record chapter read before leaving:", error))
-                   .finally(() => {
-                        // Important: call next() only after attempting the API call
-                        next();
-                   });
-          } else {
-               next(); // Continue navigation immediately
-          }
-     }
+    beforeRouteLeave(to, from, next) {
+        // Similar logic to beforeUnmount for recording read on navigation away
+        if (this.readingTimer) {
+            clearTimeout(this.readingTimer);
+            this.readingTimer = null;
+        }
+        if (!this.hasRecordedRead && this.isLoggedIn && this.user?.accountId && this.novelId && this.chapterId) {
+            console.log(`Leaving route, recording read for chapter ${this.chapterId}`);
+            watchNovel(this.user.accountId, this.novelId, this.chapterId)
+                .then(() => console.log("Successfully recorded chapter read before leaving"))
+                .catch(error => console.error("Failed to record chapter read before leaving:", error))
+                .finally(() => {
+                    // Important: call next() only after attempting the API call
+                    next();
+                });
+        } else {
+            next(); // Continue navigation immediately
+        }
+    }
 };
 </script>
 
 <template>
     <div class="reading-page pb-20">
-         <!-- Toast -->
+        <!-- Toast -->
         <div v-if="toast.message" :class="toastClass"
             class="fixed bottom-4 right-4 px-4 py-2 rounded shadow-md z-[1050]">
             {{ toast.message }}
@@ -574,9 +593,11 @@ export default {
         <div class="flex justify-center header mt-4 py-4 px-6 whitespace-nowrap">
             <div class="text-center rounded-lg border-2 border-black p-5">
                 <h2 class="text-gray-500 text-xl font-semibold">
-                    {{ chapterData.authorName || 'Loading Author...' }} <!-- Use chapterData's authorName if available -->
+                    {{ chapterData.authorName || 'Loading Author...' }}
+                    <!-- Use chapterData's authorName if available -->
                 </h2>
-                <h1 class="text-3xl font-bold">{{ chapterData.novelTitle || novelTitle || 'Loading Novel...' }}</h1> <!-- Use novelTitle prop or chapterData title -->
+                <h1 class="text-3xl font-bold">{{ chapterData.novelTitle || novelTitle || 'Loading Novel...' }}</h1>
+                <!-- Use novelTitle prop or chapterData title -->
                 <p class="text-gray-700 text-xl mt-1">
                     Chương {{ chapterData.chapterNumber || chapterNumber || '...' }}: {{ chapterData.title || 'Loading Chapter Title...' }}
                 </p>
@@ -586,11 +607,8 @@ export default {
                         <i class="fas fa-cog mr-2"></i> CÀI ĐẶT
                     </button>
                     <!-- Link to novel table of contents (ReviewPage) -->
-                     <router-link
-                         v-if="novelId"
-                         :to="{ name: 'ReviewPage', params: { novelId: novelId } }"
-                         class="flex-1 flex items-center border-2 border-black px-4 py-1 rounded justify-center hover:bg-gray-100 transition"
-                     >
+                    <router-link v-if="novelId" :to="{ name: 'ReviewPage', params: { novelId: novelId } }"
+                        class="flex-1 flex items-center border-2 border-black px-4 py-1 rounded justify-center hover:bg-gray-100 transition">
                         <i class="fas fa-list mr-2"></i> MỤC LỤC
                     </router-link>
                     <button class="flex-1 flex items-center border-2 border-black px-4 py-1 rounded justify-center">
@@ -606,7 +624,8 @@ export default {
 
         <!-- Nội dung chương -->
         <div class="content p-6 md:mx-20 lg:mx-40 border-t-2">
-            <p v-if="chapterData && chapterData.content" class="text-gray-800 leading-relaxed whitespace-pre-line text-xl text-justify">
+            <p v-if="chapterData && chapterData.content"
+                class="text-gray-800 leading-relaxed whitespace-pre-line text-xl text-justify">
                 {{ chapterData.content }}
             </p>
             <div v-else class="text-center text-gray-600 py-10">
@@ -635,21 +654,20 @@ export default {
             <!-- Card -->
             <div class="container mx-auto px-2">
                 <!-- Grid layout for story cards -->
-                 <div v-if="novels && novels.length > 0" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
+                <div v-if="novels && novels.length > 0"
+                    class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
                     <!-- Use the recommendedNovels from NovelMixin, limit to 6 -->
-                    <router-link v-for="novel in recommendedNovels.slice(0, 6)"
-                        :key="novel.novelId"
-                        :to="{ name: 'ReviewPage', params: { novelId: novel.novelId } }"
-                        class="block">
+                    <router-link v-for="novel in recommendedNovels.slice(0, 6)" :key="novel.novelId"
+                        :to="{ name: 'ReviewPage', params: { novelId: novel.novelId } }" class="block">
                         <YStoryCard :novel="novel" />
                     </router-link>
                 </div>
-                 <div v-else-if="novels" class="text-center text-gray-600 py-10">
+                <div v-else-if="novels" class="text-center text-gray-600 py-10">
                     Không tìm thấy truyện đề xuất.
-                 </div>
-                 <div v-else class="text-center text-gray-600 py-10">
-                     Đang tải truyện đề xuất...
-                 </div>
+                </div>
+                <div v-else class="text-center text-gray-600 py-10">
+                    Đang tải truyện đề xuất...
+                </div>
             </div>
 
             <!-- Pagination for recommended novels - currently static, connect to NovelMixin pagination if implemented -->
@@ -657,14 +675,15 @@ export default {
         </section>
 
         <!-- Comment section (adapted from ReviewPage) -->
-         <!-- Use ref for scrolling if needed, maybe scroll to top comment input? -->
+        <!-- Use ref for scrolling if needed, maybe scroll to top comment input? -->
         <div ref="commentSection" class="mx-2 lg:mx-40 mt-6 p-8 bg-white rounded-lg border-2 border-black">
-            <h2 class="text-2xl font-bold text-blue-600 mb-6">Bình luận chương ({{ totalCommentCount || 0 }})</h2> <!-- Use chapter comment count -->
+            <h2 class="text-2xl font-bold text-blue-600 mb-6">Bình luận chương ({{ totalCommentCount || 0 }})</h2>
+            <!-- Use chapter comment count -->
 
             <!-- Top-level Comment Input Area -->
             <div
                 class="mb-6 flex items-center border border-gray-300 rounded-lg bg-gray-50 focus-within:ring-2 focus-within:ring-blue-500">
-                <input type="text" placeholder="Hãy bình luận ý kiến của bạn về chương này..."
+                <input type="text" placeholder="Hãy bình luận (bạn có thể dán link GIF hoặc dùng ![alt](link.gif))..."
                     class="flex-1 p-4 text-gray-900 bg-transparent border-none focus:outline-none"
                     v-model="newCommentText" />
                 <button
@@ -673,7 +692,7 @@ export default {
                     Gửi
                 </button>
             </div>
-             <p v-if="!isLoggedIn" class="text-sm text-red-500 text-center mb-4">
+            <p v-if="!isLoggedIn" class="text-sm text-red-500 text-center mb-4">
                 Đăng nhập để gửi bình luận.
             </p>
 
@@ -688,26 +707,17 @@ export default {
 
             <!-- Display Fetched Comments (Top Level) -->
             <div class="space-y-6">
-                 <div v-if="isLoadingComments" class="text-center text-gray-600 py-10">
-                     Đang tải bình luận chương...
-                 </div>
-                 <div v-else-if="commentsData && commentsData.length > 0">
-                     <!-- Iterate over the top-level comments -->
-                     <!-- Pass the comment object, initial depth (0), and the date formatting function -->
-                     <!-- Listen for the custom 'show-toast' and 'reply-posted' events -->
-                     <CommentItem
-                        v-for="comment in commentsData"
-                        :key="comment.commentId"
-                        :comment="comment"
-                        :depth="0"
-                        :formatedDate="formatedDate"
-                        @show-toast="showToast"
-                        @reply-posted="handleReplyPosted"
-                     />
-                 </div>
-                 <div v-else class="text-center text-gray-600 py-10">
-                     Chưa có bình luận nào cho chương này. Hãy là người đầu tiên!
-                 </div>
+                <div v-if="isLoadingComments" class="text-center text-gray-600 py-10">
+                    Đang tải bình luận chương...
+                </div>
+                <div v-else-if="commentsData && commentsData.length > 0">
+                    <CommentItem v-for="comment in commentsData" :key="comment.commentId" :comment="comment" :depth="0"
+                        :formatedDate="formatedDate" :initialRepliesLimit="2" @show-toast="showToast"
+                        @reply-posted="handleReplyPosted" />
+                </div>
+                <div v-else class="text-center text-gray-600 py-10">
+                    Chưa có bình luận nào cho chương này. Hãy là người đầu tiên!
+                </div>
             </div>
         </div>
 
@@ -730,8 +740,8 @@ export default {
 
 .content {
     line-height: 1.8;
-     /* Ensure padding/margins match ReviewPage chapter list area if desired */
-     /* For content, maybe narrower than comments section? */
+    /* Ensure padding/margins match ReviewPage chapter list area if desired */
+    /* For content, maybe narrower than comments section? */
 }
 
 .suggestions img {
@@ -760,13 +770,12 @@ export default {
 
 /* Match comment section container padding/margin to ReviewPage */
 .mx-2.lg\:mx-40 {
-     /* Example from ReviewPage: px-16 max-md:px-0 */
+    /* Example from ReviewPage: px-16 max-md:px-0 */
     /* Need to adjust based on desired page width */
 }
 
 /* Ensure comment input height is consistent */
 /* .h-20 { height: 5rem; } */
-/* .h-15 { height: 3.75rem; } */ /* Adjust these if using static heights */
-
-
+/* .h-15 { height: 3.75rem; } */
+/* Adjust these if using static heights */
 </style>

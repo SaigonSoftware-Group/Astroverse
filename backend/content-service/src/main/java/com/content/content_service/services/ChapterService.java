@@ -165,16 +165,18 @@ public class ChapterService {
 
   // Increment view count
   public ChapterResponseDTO incrementViewCount(String accountId, String novelId, String chapterId) {
-    if (chapterId == null || chapterId.trim().isEmpty() || accountId == null || accountId.trim().isEmpty()) {
+    if (chapterId == null || chapterId.trim().isEmpty()) {
       throw new ValidationException("Chapter ID cannot be empty");
     }
+    // if (chapterId == null || chapterId.trim().isEmpty() || accountId == null || accountId.trim().isEmpty()) {
+    //   throw new ValidationException("Chapter ID cannot be empty");
+    // }
+    // boolean isLegal = redisService.recordAccountReadChapter(accountId, novelId, chapterId);
 
-    boolean isLegal = redisService.recordAccountReadChapter(accountId, novelId, chapterId);
-
-    if (!isLegal) {
-      log.info("Chapter {} has been read by account {} in less than 1 min", chapterId, accountId);
-      return null; // or throw an exception if you want to enforce the rule strictly
-    }
+    // if (!isLegal) {
+    //   log.info("Chapter {} has been read by account {} in less than 1 min", chapterId, accountId);
+    //   return null; // or throw an exception if you want to enforce the rule strictly
+    // }
 
     // ChapterEntity chapter = chapterRepository.findById(new ObjectId(id))
     ChapterEntity chapter = chapterRepository.findByChapterId(chapterId)

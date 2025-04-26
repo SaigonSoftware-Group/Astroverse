@@ -168,7 +168,7 @@ public class NovelService {
   // Pagination
   public Page<NovelResponseDTO> getNovelsPaginated(Pageable pageable) {
     Page<NovelEntity> novelPage = novelRepository.findAll(pageable);
-    return convertToResponseDTOPage(novelPage);
+    return enrichPage(convertToResponseDTOPage(novelPage));
   }
 
   public Page<NovelResponseDTO> searchNovels(String keyword, Pageable pageable) {
@@ -615,6 +615,17 @@ public class NovelService {
     }
 
     return novel;
+  }
+  public Page<NovelResponseDTO> enrichPage(Page<NovelResponseDTO> novelPage) {
+    if (novelPage == null || novelPage.isEmpty()) {
+      return Page.empty();
+    }
+
+    // Map each novel in the page, keeping pagination metadata intact
+    return novelPage.map(novel -> {
+      // Enrich with author name
+      return enrichWithAuthorName(novel);
+    });
   }
 
   public List<NovelEntity> generateAndSaveSlugsForAllNovels() {
