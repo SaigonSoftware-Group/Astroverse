@@ -59,6 +59,7 @@ export default {
             } else {
                 console.log("recommendList was NOT stored in Vuex store");
                 this.fetchNovelsPaginated('recommendList');
+
             }
         },
 

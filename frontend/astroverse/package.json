@@ -10,6 +10,8 @@
   },
   "dependencies": {
     "@fortawesome/fontawesome-free": "^6.6.0",
+    "@giphy/js-components": "^5.13.0",
+    "@giphy/js-fetch-api": "^5.6.0",
     "@headlessui/vue": "^1.7.23",
     "@heroicons/vue": "^2.1.5",
     "axios": "^1.8.4",
@@ -17,7 +19,9 @@
     "chartjs": "^0.3.24",
     "class-variance-authority": "^0.7.1",
     "date-fns": "^4.1.0",
+    "dompurify": "^3.2.5",
     "lucide-vue-next": "^0.483.0",
+    "marked": "^15.0.11",
     "quill": "^2.0.2",
     "radix-vue": "^1.9.17",
     "recharts": "^2.15.1",

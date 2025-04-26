@@ -108,7 +108,6 @@ export default {
                 if (listType === 'recommendList') {
                     this.pagination[listType].items.sort((a, b) => b.totalUpvotes - a.totalUpvotes);
                 }
-
                 this.pagination[listType].totalPages = data.totalPages; // Total pages
 
                 // console.log("Pagination data:", this.pagination[listType]);
