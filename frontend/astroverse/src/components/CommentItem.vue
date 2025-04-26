@@ -5,6 +5,8 @@ import { mapGetters } from 'vuex';
 // --- Import Markdown Parser and Sanitizer ---
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
+// --- Import Quill ---
+import { QuillEditor } from '@vueup/vue-quill';
 
 // --- Configuration ---
 marked.use({
@@ -17,6 +19,7 @@ export default {
     name: 'CommentItem', // Important for recursion
     components: {
         GifPickerModal,
+        QuillEditor, // Register QuillEditor
         // CommentItem: () => import('./CommentItem.vue') // Lazy load if needed, but direct is usually fine
     },
     props: {
@@ -46,6 +49,19 @@ export default {
             isLoadingMore: false,
             isGifPickerVisibleReply: false, // Unique state for this item's reply GIF picker
             isLiking: false, // To disable button during API call
+            quillReplyOptions: {
+                modules: {
+                    toolbar: [
+                        ['bold', 'italic'], // Simpler toolbar for replies
+                        ['link'],
+                        // No image button, use custom GIF picker
+                        ['clean']
+                    ],
+                },
+                placeholder: 'Viết câu trả lời...',
+                theme: 'snow',
+                contentType: 'html', // IMPORTANT
+            }
         };
     },
     computed: {
@@ -95,6 +111,17 @@ export default {
             // Check if the current user's ID is in the likedBy array
             return this.comment.likedBy.includes(this.user.accountId);
         },
+        // Helper to check if Quill reply content is effectively empty
+        isReplyContentEmpty() {
+            if (!this.replyText || this.replyText === '<p><br></p>') {
+                return true;
+            }
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = this.replyText;
+            const textContent = tempDiv.textContent || tempDiv.innerText || "";
+            const hasImages = tempDiv.querySelector('img') !== null;
+            return !textContent.trim() && !hasImages;
+        }
     },
     methods: {
         getAuthorInitials(authorId, authorName) {
@@ -134,11 +161,28 @@ export default {
         },
 
         async submitReply() {
-            const trimmedReplyText = this.replyText.trim();
-            if (!trimmedReplyText) {
+            // --- 1. Get Quill Instance and its HTML content ---
+            const quill = this.$refs.quillEditorReply?.getQuill();
+            if (!quill) {
+                console.error("CommentItem: Quill editor instance for reply not found.");
+                this.$emit('show-toast', { message: 'Lỗi trình soạn thảo. Không thể gửi.', type: 'error' });
+                return;
+            }
+            const htmlContent = quill.root.innerHTML;
+
+            // --- 2. Check if the *HTML* content is effectively empty ---
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = htmlContent;
+            const textContent = tempDiv.textContent || tempDiv.innerText || "";
+            const hasImages = tempDiv.querySelector('img') !== null;
+            const isEmpty = (!textContent.trim() && !hasImages) || htmlContent === '<p><br></p>'; // Check common empty states
+
+            if (isEmpty) {
                 this.$emit('show-toast', { message: 'Nội dung trả lời không được để trống.', type: 'error' });
                 return;
             }
+
+            // --- Basic validation (login etc.) ---
             if (!this.isLoggedIn || !this.user || !this.user.accountId) {
                 this.$emit('show-toast', { message: 'Lỗi xác thực người dùng.', type: 'error' });
                 return;
@@ -148,30 +192,67 @@ export default {
             this.isSubmittingReply = true;
             try {
                 const replyPayload = {
-                    content: trimmedReplyText,
+                    // --- 3. Use the fetched HTML content in the payload ---
+                    content: htmlContent,
                     status: 'ACTIVE',
                     authorId: this.user.accountId,
-                    targetId: this.comment.targetId, // Should be same as parent comment's target
-                    targetType: this.comment.targetType, // Should be same as parent
-                    parentCommentId: this.comment.commentId, // Link to the comment being replied to
+                    targetId: this.comment.targetId,
+                    targetType: this.comment.targetType,
+                    parentCommentId: this.comment.commentId,
                 };
 
-                console.log("CommentItem: Submitting reply:", replyPayload);
+                console.log("CommentItem: Submitting reply (Explicit HTML):", replyPayload); // Log the correct payload
+                console.log("Type of content being sent:", typeof htmlContent); // Should be string
+
                 const response = await createComment(replyPayload);
 
                 if (response && response.status === 201 && response.payload) {
-                    const newReply = response.payload;
-                    console.log("CommentItem: Reply success:", newReply);
+                    let newReply = response.payload; // Use let to modify
+                    console.log("CommentItem: Raw API response payload:", JSON.parse(JSON.stringify(newReply)));
 
-                    // --- Emit the 'reply-posted' event ---
-                    // The PARENT component (CommentSection) will handle adding this to the data tree.
+                    // --- START: Decorate the newReply BEFORE emitting ---
+                    if (this.user) {
+                        newReply.authorName = this.user.alias || this.user.username || 'N/A';
+                        newReply.authorAvatar = this.user.avatarPath || null;
+                        newReply.authorId = this.user.accountId;
+                    } else {
+                        newReply.authorName = 'Ẩn danh';
+                        newReply.authorAvatar = null;
+                        newReply.authorId = newReply.authorId || 'anonymous';
+                    }
+                    // Initialize potentially missing fields
+                    if (!Array.isArray(newReply.likedBy)) {
+                        console.log(`Decorating newReply ${newReply.commentId}: Initializing likedBy`);
+                        newReply.likedBy = [];
+                    }
+                    if (typeof newReply.likesCount === 'undefined') {
+                        console.log(`Decorating newReply ${newReply.commentId}: Initializing likesCount`);
+                        newReply.likesCount = 0;
+                    }
+                    if (!newReply.created) {
+                        console.log(`Decorating newReply ${newReply.commentId}: Initializing created`);
+                        newReply.created = new Date().toISOString();
+                    }
+                    // CRITICAL: Ensure replies array exists on the new reply itself
+                    if (!Array.isArray(newReply.replies)) {
+                        console.log(`Decorating newReply ${newReply.commentId}: Initializing replies`);
+                        newReply.replies = [];
+                    }
+                    if (typeof newReply.edited === 'undefined') {
+                        newReply.edited = false;
+                    }
+                    console.log("CommentItem: Decorated Reply before emitting:", JSON.parse(JSON.stringify(newReply)));
+                    // --- END: Decorate the newReply BEFORE emitting ---
+
+                    // --- Emit the 'reply-posted' event with the *decorated* reply ---
                     this.$emit('reply-posted', {
-                        parentCommentId: this.comment.commentId, // ID of the comment being replied TO
-                        reply: newReply // The newly created reply object from the API
+                        parentCommentId: this.comment.commentId,
+                        reply: newReply // Pass the decorated object
                     });
                     // --- End Emit ---
 
                     this.replyText = '';
+                    // quill?.setContents([]); // Optional force clear
                     this.isReplying = false;
                     this.$emit('show-toast', { message: 'Trả lời đã được gửi!', type: 'success' });
 
@@ -197,7 +278,7 @@ export default {
             // }, 300);
         },
 
-        // Insert GIF into this item's reply textarea
+        // --- Updated GIF Insertion for Reply Quill ---
         insertGifReply(gif) {
             const gifUrl = gif?.images?.fixed_height?.url || gif?.images?.original?.url;
             if (!gifUrl) {
@@ -205,24 +286,25 @@ export default {
                 this.$emit('show-toast', { message: 'Không thể lấy URL cho GIF đã chọn.', type: 'error' });
                 return;
             }
-            const markdown = ` ![GIF](${gifUrl}) `;
-            const textarea = this.$refs.replyTextarea; // Ref for THIS component instance's textarea
 
-            if (textarea) {
-                const start = textarea.selectionStart;
-                const end = textarea.selectionEnd;
-                const currentText = this.replyText;
-                this.replyText = currentText.substring(0, start) + markdown + currentText.substring(end);
-                this.$nextTick(() => {
-                    const newCursorPos = start + markdown.length;
-                    textarea.selectionStart = newCursorPos;
-                    textarea.selectionEnd = newCursorPos;
-                    textarea.focus();
-                });
-            } else {
-                this.replyText += markdown;
+            const quill = this.$refs.quillEditorReply?.getQuill(); // Use the correct ref
+            if (!quill) {
+                console.error("CommentItem: Quill editor instance not found for reply input.");
+                // Fallback
+                this.replyText += `<p><img src="${gifUrl}" alt="GIF"></p>`;
+                this.isGifPickerVisibleReply = false;
+                return;
             }
-            this.isGifPickerVisibleReply = false; // Close this item's modal
+
+            quill.focus();
+            let range = quill.getSelection(true);
+            let index = range ? range.index : quill.getLength();
+
+            quill.insertEmbed(index, 'image', gifUrl, 'user');
+            quill.insertText(index + 1, ' ', 'user'); // Add space after
+            quill.setSelection(index + 2, 0, 'user');
+
+            this.isGifPickerVisibleReply = false;
         },
         openGifPickerReply() {
             if (!this.isLoggedIn) {
@@ -327,7 +409,7 @@ export default {
                 <div class="flex items-center justify-between flex-wrap">
                     <!-- Username -->
                     <span class="font-semibold text-gray-800 text-sm md:text-base mr-2">{{ commentAuthorDisplayName
-                    }}</span>
+                        }}</span>
                     <!-- Timestamp and Edited Status -->
                     <span class="text-gray-500 text-xs md:text-sm whitespace-nowrap">
                         {{ formatedDate(comment.created) }}
@@ -361,15 +443,14 @@ export default {
                     <!-- More options placeholder -->
                 </div>
 
-                <!-- Reply Input Area -->
-                <div v-if="isReplying" class="mt-3 md:mt-4 p-3 bg-white rounded-lg border border-gray-200 shadow-sm">
-                    <!-- Textarea using ref -->
-                    <textarea ref="replyTextarea" v-model="replyText"
-                        placeholder="Viết câu trả lời (dán link GIF hoặc dùng ![alt](link.gif))..." rows="3"
-                        class="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 text-gray-900 text-sm md:text-base resize-y"></textarea>
-                    <div class="mt-2 flex justify-between items-center">
+                <div v-if="isReplying" class="mt-3 md:mt-4 p-1 bg-white rounded-lg border border-gray-200 shadow-sm">
+                    <!-- Quill Editor for Reply -->
+                    <QuillEditor ref="quillEditorReply" v-model:content="replyText" :options="quillReplyOptions"
+                        style="min-height: 70px; display: flex; flex-direction: column;" />
+                    <!-- Reply Buttons Below Editor -->
+                    <div class="mt-1 px-1 pb-1 flex justify-between items-center">
                         <!-- Reply GIF Picker Button -->
-                        <button type="button" @click="openGifPickerReply" title="Chọn GIF"
+                        <button type="button" @click="openGifPickerReply" title="Chèn GIF"
                             class="p-1.5 text-gray-500 hover:text-blue-500 transition rounded-full hover:bg-gray-100">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 md:h-5 md:w-5" fill="none"
                                 viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -383,7 +464,7 @@ export default {
                                 @click="toggleReplyInput" :disabled="isSubmittingReply">Hủy</button>
                             <button
                                 class="px-3 py-1.5 text-xs md:text-sm bg-blue-500 text-white rounded-md hover:bg-blue-600 transition disabled:opacity-50 disabled:cursor-not-allowed"
-                                @click="submitReply" :disabled="isSubmittingReply || !replyText.trim()"> Gửi </button>
+                                @click="submitReply" :disabled="isSubmittingReply"> Gửi </button>
                         </div>
                     </div>
                 </div>
@@ -468,5 +549,63 @@ export default {
 textarea {
     resize: vertical;
     min-height: 60px;
+}
+
+/* --- Styling for Quill Reply Editor --- */
+/* Apply similar ::v-deep styles as in CommentSection, maybe adjusted for size */
+.comment-item ::v-deep(.ql-toolbar) {
+    border-top-left-radius: 0.375rem;
+    /* rounded-md */
+    border-top-right-radius: 0.375rem;
+    border: none;
+    border-bottom: 1px solid #d1d5db;
+    /* border-gray-300 */
+    background-color: #fff;
+    /* white background */
+    padding: 6px 8px;
+    /* Slightly tighter padding */
+}
+
+.comment-item ::v-deep(.ql-container) {
+    border-bottom-left-radius: 0.375rem;
+    /* rounded-md */
+    border-bottom-right-radius: 0.375rem;
+    border: none !important;
+    font-size: 0.875rem;
+    /* text-sm */
+    color: #1f2937;
+    /* text-gray-900 */
+    flex-grow: 1;
+    background-color: #fff;
+    /* white background */
+}
+
+.comment-item ::v-deep(.ql-editor) {
+    min-height: 60px;
+    /* Slightly shorter min-height for replies */
+    padding: 8px 12px;
+    /* Adjust padding */
+    line-height: 1.5;
+}
+
+.comment-item ::v-deep(.ql-editor.ql-blank::before) {
+    color: #9ca3af;
+    /* gray-400 */
+    font-style: normal;
+    left: 12px;
+    right: 12px;
+    font-size: 0.875rem;
+    /* text-sm */
+    pointer-events: none;
+}
+
+/* Ensure images inside reply editor are also responsive */
+.comment-item ::v-deep(.ql-editor img) {
+    max-width: 100%;
+    max-height: 200px;
+    height: auto;
+    display: block;
+    margin: 0.5rem 0;
+    border-radius: 4px;
 }
 </style>
