@@ -313,4 +313,28 @@ export const increaseChapterView = async (accountId, novelId, chapterId) => {
       throw error.response?.data || { message: 'Increase chapter view failed. Please try again.' };
   }
 }
+export const likeComment = async (commentId, userId) => {
+  try {
+    // Assuming userId is passed as a query parameter as per the controller
+    const response = await axios.patch(`/comment/${commentId}/like?userId=${userId}`);
+    console.log("Like comment response:", response.data);
+    return response.data; // Returns the full ApiResponse structure
+  } catch (error) {
+    console.error(`Error liking comment ${commentId} by user ${userId}:`, error.response?.data || error.message);
+    // Re-throw the specific error structure from the backend if available
+    throw error.response?.data || { message: 'Liking comment failed. Please try again.' };
+  }
+};
 
+export const unlikeComment = async (commentId, userId) => {
+  try {
+    // Assuming userId is passed as a query parameter as per the controller
+    const response = await axios.patch(`/comment/${commentId}/unlike?userId=${userId}`);
+    console.log("Unlike comment response:", response.data);
+    return response.data; // Returns the full ApiResponse structure
+  } catch (error) {
+    console.error(`Error unliking comment ${commentId} by user ${userId}:`, error.response?.data || error.message);
+    // Re-throw the specific error structure from the backend if available
+    throw error.response?.data || { message: 'Unliking comment failed. Please try again.' };
+  }
+};

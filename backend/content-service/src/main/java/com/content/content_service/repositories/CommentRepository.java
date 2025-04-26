@@ -10,36 +10,44 @@ import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.data.mongodb.repository.Query; // Import Query
 import org.springframework.data.mongodb.repository.Update; // Import Update
 
-
 import com.content.content_service.models.CommentEntity;
 
-// Keeping <CommentEntity, String> as per your original code,
-// but note the findById(ObjectId id) is also present.
 public interface CommentRepository extends MongoRepository<CommentEntity, String> {
-    Optional<CommentEntity> findById(ObjectId id); // Find by MongoDB's _id
-
-    Optional<CommentEntity> findByCommentId(String commentId); // Find by your sequence-generated String ID
-
-    Page<CommentEntity> findByTargetIdAndTargetTypeAndParentCommentIdIsNull(
-            String targetId, String targetType, Pageable pageable);
-
+    Optional<CommentEntity> findById(ObjectId id);
+    Optional<CommentEntity> findByCommentId(String commentId);
+    Page<CommentEntity> findByTargetIdAndTargetTypeAndParentCommentIdIsNull(String targetId, String targetType, Pageable pageable);
     Page<CommentEntity> findByParentCommentId(String commentId, Pageable pageable);
-
     Page<CommentEntity> findByStatus(String status, Pageable pageable);
-
     Page<CommentEntity> findByContentContainingIgnoreCase(String query, Pageable pageable);
-
-    List<CommentEntity> findByTargetIdAndTargetTypeOrderByLikesCountDesc(
-        String targetId, String targetType, Pageable pageable);
-
-    // New method: Count top-level comments for a target
+    List<CommentEntity> findByTargetIdAndTargetTypeOrderByLikesCountDesc(String targetId, String targetType, Pageable pageable);
     long countByTargetIdAndTargetTypeAndParentCommentIdIsNull(String targetId, String targetType);
 
-    // New method: Atomically push a child commentId (String) to the parent's replies list
-    // Query finds the parent document where commentId matches the first argument (?0)
-    // Update pushes the second argument (?1) into the 'replies' array field
-    // This replaces the fetch-modify-save approach in your createComment
     @Query("{ 'commentId' : ?0 }")
     @Update("{ '$push' : { 'replies' : ?1 } }")
-    void addReplyToParent(String parentCommentId, String childCommentId);
+    void addReplyToParent(String parentCommentId, String childCommentId); // Keep this if used
+
+    // --- New Like/Unlike Methods ---
+
+    /**
+     * Atomically adds a userId to the likedBy set and increments likesCount
+     * only if the userId is not already present in the set.
+     * @param commentId The comment's unique string ID.
+     * @param userId The ID of the user liking the comment.
+     * @return The number of documents modified (should be 1 if successful, 0 if user already liked or comment not found).
+     */
+    @Query("{ 'commentId' : ?0 }")
+    @Update("{ '$addToSet': { 'likedBy': ?1 }, '$inc': { 'likesCount': 1 } }")
+    long addUserToLikes(String commentId, String userId);
+
+    /**
+     * Atomically removes a userId from the likedBy set and decrements likesCount
+     * only if the userId is present in the set.
+     * @param commentId The comment's unique string ID.
+     * @param userId The ID of the user unliking the comment.
+     * @return The number of documents modified (should be 1 if successful, 0 if user hadn't liked or comment not found).
+     */
+    @Query("{ 'commentId' : ?0 }")
+    @Update("{ '$pull': { 'likedBy': ?1 }, '$inc': { 'likesCount': -1 } }")
+    long removeUserFromLikes(String commentId, String userId);
+
 }
