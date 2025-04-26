@@ -14,6 +14,7 @@ import com.transaction.transaction_service.repositories.TransactionRepository;
 
 import com.transaction.transaction_service.responses.ApiResponse;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.ValidationException;
 import lombok.RequiredArgsConstructor;
 
 import java.time.LocalDateTime;
@@ -21,8 +22,10 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Pageable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.event.EventListener;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -156,6 +159,23 @@ public class TransactionService {
         return transactionRepository.findByUserId(userId);
     }
 
+    public Page<Transaction> getAllTransaction(Pageable pageable) {
+        Page<Transaction> transactionPage = transactionRepository.findAll(pageable);
+        return transactionPage;
+    }
+
+
+    public Page<Transaction> searchTrans(String keyword, Pageable pageable) {
+        if (keyword == null || keyword.trim().isEmpty()) {
+            throw new ValidationException("Search keyword cannot be empty");
+        }
+
+        LOGGER.info("Searching novels with keyword: {}", keyword);
+        Page<Transaction> transactionPage = transactionRepository
+                .findByTransactionIdContainingOrUserIdContaining(keyword, keyword, pageable);
+        return transactionPage;
+    }
+
     public List<Transaction> getTransactionsByStatus(String status) {
         return transactionRepository.findByStatus(status);
     }
@@ -167,7 +187,6 @@ public class TransactionService {
         if ("SUCCESS".equalsIgnoreCase(status)) {
             accountGrpcService.deposit(transaction.getUserId(), Long.valueOf(transaction.getAmount() / RAITO));
         }
-
         return transactionRepository.save(transaction);
     }
 
@@ -178,6 +197,8 @@ public class TransactionService {
     }
 
     public boolean transferTransaction(String fromAccountId, String toAccountId, Long amount, String productId) {
+
+        String transId = sequenceGeneratorService.generateSequence("transaction");
         Long fromAccountBalance = accountGrpcService.getAccountBalance(fromAccountId);
         Long toAccountBalance = accountGrpcService.getAccountBalance(toAccountId);
         boolean isProductExist = contentGrpcService.isChapterExist(productId);
@@ -199,6 +220,7 @@ public class TransactionService {
             }
 
             Transaction transaction = Transaction.builder()
+                    .transactionId(transId)
                     .userId(fromAccountId)
                     .toAccoountId(toAccountId)
                     .amount(Integer.valueOf(amount.toString()))
@@ -212,7 +234,6 @@ public class TransactionService {
             return true;
 
         } catch (Exception e) {
-
             // throw new TransactionException("Transfer failed: " + e.getMessage());
             return false;
         }

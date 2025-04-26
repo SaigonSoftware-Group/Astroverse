@@ -28,7 +28,7 @@ public interface NovelRepository extends MongoRepository<NovelEntity, ObjectId> 
 
   Page<NovelEntity> findByGenreListContaining(String genreId, Pageable pageable);
 
-  Page<NovelEntity> findByAuthorId(ObjectId authorId, Pageable pageable);
+  Page<NovelEntity> findByAuthorId(String authorId, Pageable pageable);
 
   @Query(value = "{}", sort = "{ 'totalViews': -1 }")
   List<NovelEntity> findAllSortedByViews(Pageable pageable);

@@ -3,7 +3,7 @@
         class="group border border-gray-200 rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-shadow duration-300 flex h-60 bg-white hover:scale-[1.01] hover:border-blue-500">
 
         <!-- Cover Image -->
-        <img :src="novel.coverArt" alt="novel image" class="flex-shrink-0 w-28 h-full rounded-l-2lg object-coverl" />
+        <img :src="novel.coverArt" @error="handleImageError" alt="novel image" class="flex-shrink-0 w-28 h-full rounded-l-2lg object-coverl" />
 
         <!-- Content -->
         <div class="flex flex-col justify-between px-4 py-3 w-full">
@@ -66,9 +66,10 @@
 
 <script>
 import GenreMixin from '../../mixins/GenreMixin';
+import ImageFallbackMixin from '../../mixins/ImageFallbackMixin';
 
 export default {
-    mixins: [GenreMixin],
+    mixins: [GenreMixin, ImageFallbackMixin],
     props: {
         novel: {
             type: Object,

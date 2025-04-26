@@ -43,6 +43,7 @@ import OAuthCallback from "../components/authentication/OAuthCallback.vue";
 import FollowPage from "../views/contents/FollowPage.vue";
 import GenrePage from "../views/contents/GenrePage.vue";
 import SearchPage from "../views/contents/SearchPage.vue";
+import AllNovelPage from "../views/contents/AllNovelPage.vue";
 
 // Author
 import AppAuthor from "../AppAuthor.vue"; // Import AppAuthor.vue
@@ -60,6 +61,7 @@ import AuthorPrivacy from "../views/author/Privacy.vue"
 import AuthorCopyright from "../views/author/Copyright.vue"
 import AuthorHelp from "../views/author/Help.vue"
 import AuthorSettings from "../views/author/Settings.vue"
+import PaymentPage from "../components/common/PaymentPage.vue";
 
 
 const routes = [
@@ -68,6 +70,7 @@ const routes = [
     { path: "/register", name: "register", component: RegisterPage },
     { path: "/verify-email", name: "verify-email", component: VerifyEmailState, props: (route) => ({ state: route.query.state }) },
     { path: "/oauth-callback", name: "oauth-callback", component: OAuthCallback },
+    { path: "/payment", name: "payment", component: PaymentPage },
     {
         path: "/",
         component: ContentPageTemplate,
@@ -79,9 +82,15 @@ const routes = [
             { path: "follows/:username", name: "follows", component: HistoryPage, props: true },
             { path: "historys/:username", name: "historys", component: HistoryPage, props: true },
             { path: "review/:novelId", name: "ReviewPage", component: ReviewPage, props: true },
-            { path: ":novelTitle/chapter-:chapterNumber/:chapterId", name: "ReadingPage", component: ReadingPage, props: true },
+            {
+                path: ":novelTitle/chapter-:chapterNumber/:chapterId", name: "ReadingPage", component: ReadingPage, props: route => ({
+                    ...route.params,
+                    authorName: route.query.authorName
+                })
+            },
             { path: "ranking/:rankingType", name: "RatingPage", component: RatingPage, props: true },
             { path: "/genre/:genreSlug", name: "GenrePage", component: GenrePage, props: true },
+            { path: "/all/:type", name: "AllNovelPage", component: AllNovelPage, props: true },
             { path: "/search/:keyword", name: "SearchPage", component: SearchPage, props: true },
             { path: '/author-permission-required', name: 'AuthorPermissionRequired', component: AuthorPermissionRequired },
         ],
@@ -193,7 +202,7 @@ router.beforeEach((to, from, next) => {
             if (to.path === '/author-permission-required') {
                 next();
             } else {
-                next('/author-permission-required');
+                next();
             }
         } else {
             next();

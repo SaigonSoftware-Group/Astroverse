@@ -8,12 +8,16 @@ import { getChapterById } from "../../services/contentService";
 import { watchNovel } from "../../services/accountService";
 import NovelMixin from "../../mixins/NovelMixin";
 
+import PaymentModal from '../../components/PaymentModal.vue'
+import PaymentMixin from "../../mixins/PaymentMixin";
+
 export default {
-    mixins: [NovelMixin],
+    mixins: [NovelMixin, PaymentMixin],
     components: {
         YStoryCard,
         PagePagination,
         Navigation,
+        PaymentModal,
     },
     props: {
         novelTitle: {
@@ -24,6 +28,11 @@ export default {
             type: String,
             required: true,
         },
+        authorName: {
+            type: String,
+            required: false,
+            default: "duynguyen38"
+        }
     },
     data() {
         return {
@@ -35,11 +44,17 @@ export default {
                 { id: 2, user: "Người dùng 2", text: "Mong chương tiếp theo!" },
             ],
             newComment: "",
+
+
+            isPaymentModalOpen: false,
+
             accountId: this.$store.state.user.accountId,
+
         };
     },
     computed: {
-        ...mapGetters(["chapters"]),
+        ...mapGetters(["chapters", "user", "objectToHandlePay"]),
+
 
         currentChapterIndex() {
             // console.log("Chapter ID:", this.chapterID);
@@ -120,19 +135,64 @@ export default {
                 this.newComment = "";
             }
         },
+
+        redirectToTopup() {
+            this.isPaymentModalOpen = false
+            this.showToast('Chuyển đến trang nạp tiền...', 'success')
+            this.$router.push('/payment')
+        },
+
+        checkPremium() {
+            console.log("Checking premium status...");
+            console.log("Chapter Data:", this.chapterData);
+
+            const isPremiumChapter = this.chapterData.premium;
+            const isUserPremium = this.user?.isPremium;
+            const isChapterBought = this.user?.boughtList?.includes(
+                this.chapterData.chapterId
+            );
+
+            this.objectToHandlePay.selectedChapter = this.chapterData;
+
+            if (isPremiumChapter && !isUserPremium && !isChapterBought) {
+                console.log("Required payment for premium chapter.");
+                this.isPaymentModalOpen = true;
+            }
+        },
+
+        redirectToPreviousPage() {
+            this.$router.go(-1);
+            this.isPaymentModalOpen = false;
+        },
+
+        navigateToReview() {
+            this.$router.push({
+                name: "ReviewPage",
+                params: { novelId: this.objectToHandlePay.novelId },
+            });
+        },
+
+        handlePayRequest() {
+            console.log("Handling payment request...");
+            this.isPaymentModalOpen = false;
+            this.handlePay(this.objectToHandlePay);
+        }
     },
     watch: {
         "$route.params.chapterId": {
             immediate: true,
-            handler(newChapterId) {
-                this.fetchChapterById(newChapterId);
+            async handler(newChapterId) {
+                await this.fetchChapterById(newChapterId);
+                this.checkPremium();
             },
         },
     },
-    mounted() {
+    async mounted() {
         // Fetch chapter data based on chapterID prop
-        this.fetchChapterById(this.chapterId);
-
+        await this.fetchChapterById(this.chapterId);
+        
+        // Check Premium state
+        this.checkPremium();
         // this.fetchNovels();
         // this.fetchBookData(this.bookID);
     },
@@ -159,9 +219,9 @@ export default {
         <div class="flex justify-center header mt-4 py-4 px-6 whitespace-nowrap">
             <div class="text-center rounded-lg border-2 border-black p-5">
                 <h2 class="text-gray-500 text-xl font-semibold">
-                    Tác giả: duynguyen38
+                    Tác giả: {{ authorName }}
                 </h2>
-                <h1 class="text-3xl font-bold">{{ novelTitle }}</h1>
+                <h1 class="text-3xl font-bold cursor-pointer" @click="navigateToReview">{{ novelTitle }}</h1>
                 <p class="text-gray-700 text-xl mt-1">
                     Chương {{ chapterData.chapterNumber }}: {{ chapterData.title }}
                 </p>
@@ -179,9 +239,28 @@ export default {
             </div>
         </div>
 
+        <!-- Modal thanh toán -->
+        <PaymentModal v-model="isPaymentModalOpen" :balance="objectToHandlePay.userBalance" :preventClose="true"
+            @pay="handlePayRequest()" @topup="redirectToTopup">
+            <template #footer>
+                <div class="text-center mt-4">
+                    <button @click="redirectToPreviousPage"
+                        class="px-4 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300 transition">
+                        Quay lại
+                    </button>
+                </div>
+            </template>
+        </PaymentModal>
+
+        <!-- Toast -->
+        <div v-if="toast.message" :class="toastClass"
+            class="fixed bottom-4 right-4 px-4 py-2 rounded shadow-md z-[1050]">
+            {{ toast.message }}
+        </div>
+
         <!-- Điều hướng chương -->
         <Navigation :novelTitle="novelTitle" :chapterNumber="chapterNumber" :chaptersLength="chapters.length"
-            :previousChapterId="previousChapterId" :nextChapterId="nextChapterId" />
+            :previousChapterId="previousChapterId" :nextChapterId="nextChapterId" :authorName="authorName" />
 
         <!-- Nội dung chương -->
         <div class="content p-6 md:mx-20 lg:mx-40 border-t-2">
@@ -195,7 +274,7 @@ export default {
         <Navigation :novelTitle="novelTitle" :chapterNumber="chapterNumber" :chaptersLength="chapters.length"
             :previousChapterId="previousChapterId" :nextChapterId="nextChapterId" />
 
-            
+
         <!-- Recent Update Story Card -->
         <section class="main-content p-10">
             <div class="px-5 pb-2">
