@@ -37,35 +37,37 @@
                     </button>
                 </div>
 
-                <!-- Reply Input Area (MOVED HERE previously) -->
+                <!-- Reply Input Area -->
                 <div v-if="isReplying" class="mt-4 p-3 bg-white rounded-lg shadow-inner">
-                    <!-- ... (reply input content - no changes needed here) ... -->
                     <div class="flex items-start space-x-3 mb-3">
-                        <div
-                            class="w-8 h-8 rounded-full bg-green-300 flex items-center justify-center text-white font-bold text-xs shrink-0 overflow-hidden">
-                            <img v-if="loggedInUserAvatarUrl" :src="loggedInUserAvatarUrl"
-                                :alt="user?.username + ' Avatar'" class="w-full h-full object-cover" />
-                            <span v-else>{{ loggedInUserInitials }}</span>
-                        </div>
+                        <!-- ... (avatar) ... -->
                         <div class="flex-1">
-                            <textarea v-model="replyText" placeholder="Viết câu trả lời của bạn..." rows="3"
+                            <textarea ref="replyTextarea" v-model="replyText"
+                                placeholder="Viết câu trả lời (dán link GIF hoặc dùng ![alt](link.gif))..." rows="3"
                                 class="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900"></textarea>
                         </div>
                     </div>
-                    <div class="mt-2 flex justify-end space-x-2">
-                        <button class="px-4 py-2 bg-gray-300 text-gray-700 rounded-md hover:bg-gray-400 transition"
-                            @click="toggleReplyInput" :disabled="isSubmittingReply">
-                            Hủy
+                    <div class="mt-2 flex justify-between items-center"> <!-- Adjusted for GIF button -->
+                        <!-- GIF Picker Button -->
+                        <button type="button" @click="isGifPickerVisible = true" title="Chọn GIF"
+                            class="p-2 text-gray-500 hover:text-blue-500 transition rounded-full hover:bg-gray-100"
+                            v-if="isLoggedIn">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
                         </button>
-                        <button
-                            class="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition disabled:opacity-50 disabled:cursor-not-allowed"
-                            @click="submitReply" :disabled="isSubmittingReply || !replyText.trim() || !isLoggedIn">
-                            Gửi trả lời
-                        </button>
+                        <div class="flex space-x-2"> <!-- Group cancel/submit buttons -->
+                            <button class="px-4 py-2 bg-gray-300 text-gray-700 rounded-md hover:bg-gray-400 transition"
+                                @click="toggleReplyInput" :disabled="isSubmittingReply"> Hủy </button>
+                            <button
+                                class="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                                @click="submitReply" :disabled="isSubmittingReply || !replyText.trim() || !isLoggedIn">
+                                Gửi trả lời </button>
+                        </div>
                     </div>
-                    <p v-if="!isLoggedIn" class="text-sm text-red-500 text-right mt-2">
-                        Đăng nhập để trả lời.
-                    </p>
+                    <p v-if="!isLoggedIn" class="text-sm text-red-500 text-right mt-2"> Đăng nhập để trả lời. </p>
                 </div>
 
                 <!-- Display Replies Area -->
@@ -90,13 +92,18 @@
                         </button>
                     </div>
                 </div>
-
             </div>
         </div>
+        <GifPickerModal
+            :isVisible="isGifPickerVisible"
+            @close="isGifPickerVisible = false"
+            @gif-selected="insertGifReply"
+        />
     </div>
 </template>
 
 <script>
+import GifPickerModal from './GifPickerModal.vue';
 import { createComment } from '../services/contentService';
 import { mapGetters } from 'vuex';
 // --- Import Markdown Parser and Sanitizer ---
@@ -112,6 +119,9 @@ marked.use({
 });
 export default {
     name: 'CommentItem',
+    components: { // Register the modal component
+        GifPickerModal,
+    },
     props: {
         comment: {
             type: Object,
@@ -139,6 +149,7 @@ export default {
             // --- State for Load More ---
             numVisibleReplies: this.initialRepliesLimit, // Initialize with the limit
             isLoadingMore: false, // Optional: for loading indicator feedback
+            isGifPickerVisible: false, // State to control modal visibility
         };
     },
     computed: {
@@ -315,6 +326,40 @@ export default {
 
         // Adjust how show-toast is emitted to pass an object
         // (Already done in toggleReplyInput and submitReply)
+        insertGifReply(gif) {
+            const gifUrl = gif?.images?.fixed_height?.url || gif?.images?.original?.url; // Prefer fixed_height, fallback to original
+            if (!gifUrl) {
+                console.error("Selected GIF has no suitable URL:", gif);
+                this.$emit('show-toast', { message: 'Không thể lấy URL cho GIF đã chọn.', type: 'error' });
+                return;
+            }
+
+            const markdown = `![GIF](${gifUrl})`;
+            const textarea = this.$refs.replyTextarea; // Get ref to textarea
+
+            if (textarea) {
+                const start = textarea.selectionStart;
+                const end = textarea.selectionEnd;
+                const currentText = this.replyText;
+
+                // Insert markdown at cursor position
+                this.replyText = currentText.substring(0, start) + markdown + currentText.substring(end);
+
+                // Optional: Move cursor to after the inserted text
+                // Use nextTick to wait for DOM update
+                this.$nextTick(() => {
+                    const newCursorPos = start + markdown.length;
+                    textarea.selectionStart = newCursorPos;
+                    textarea.selectionEnd = newCursorPos;
+                    textarea.focus(); // Re-focus the textarea
+                });
+            } else {
+                // Fallback if ref not found (shouldn't happen often)
+                this.replyText += markdown; // Append to end
+            }
+
+            this.isGifPickerVisible = false; // Close modal handled by modal itself, but ensure state is false
+        }
     },
     watch: {
         // Optional: If the initial limit changes, reset the visible count
