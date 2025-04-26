@@ -3,7 +3,8 @@
         class="bg-white shadow-md rounded-xl overflow-hidden transition hover:shadow-lg hover:-translate-y-1 duration-300">
         <!-- Image -->
         <div class="aspect-square bg-gray-100">
-            <img :src="novel.coverArt" :alt="novel.title" class="object-cover w-full h-full" />
+            <img :src="novel.coverArt" @error="handleImageError" :alt="novel.title"
+                class="object-cover w-full h-full" />
         </div>
 
         <!-- Content -->
@@ -40,8 +41,11 @@
 </template>
 
 <script>
+import ImageFallbackMixin from '../../mixins/ImageFallbackMixin';
+
 export default {
     name: "GenreCard",
+    mixins: [ImageFallbackMixin],
     props: {
         novel: {
             type: Object,

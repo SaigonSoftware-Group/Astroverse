@@ -37,17 +37,17 @@ public class ZaloPayService {
 
     public String createOrder(String transId ,int amount, String description) {
 
-        // Gen Transaction ID random, you will need to change gen auto id
-        // ZonedDateTime now = ZonedDateTime.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh"));
-        // String dateFormatted = now.format(DateTimeFormatter.ofPattern("yyMMdd"));
+        ZonedDateTime now = ZonedDateTime.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh"));
+        String dateFormatted = now.format(DateTimeFormatter.ofPattern("yyMMdd"));
         Long app_time = System.currentTimeMillis();
-        // String appTransId = dateFormatted + "_" + app_time;
+
+        String appTransId = dateFormatted + "_" + transId;
 
         // Create Request body        
         Map<String,Object> requestBody = new HashMap<>();
         requestBody.put("app_id", appId);
         requestBody.put("app_user", "ZaloPayDemo");
-        requestBody.put("app_trans_id", transId);
+        requestBody.put("app_trans_id", appTransId);
         requestBody.put("app_time", app_time);
         requestBody.put("amount", amount);
         requestBody.put("item", "[]");

@@ -1,5 +1,7 @@
 <script>
-import { getNovelById, getGenreById } from '../../services/contentService';
+import { getNovelById, getGenreById, getChapterById } from '../../services/contentService';
+
+
 import PagePagination from "../../components/PagePagination.vue";
 import PaymentModal from '../../components/PaymentModal.vue'
 import { getLikedNovel, likeNovel, unlikeNovel } from '../../services/accountService';
@@ -9,9 +11,11 @@ import PaginationMixin from '../../mixins/PaginationMixin';
 import NovelMixin from '../../mixins/NovelMixin';
 import ScrollToTop from '../../mixins/Behavior/ScrollToTop';
 import { mapGetters } from 'vuex';
+import AccountMixin from '../../mixins/UserAccount/AccountMixin';
+import PaymentMixin from '../../mixins/PaymentMixin';
 
 export default {
-    mixins: [DateFormatMixin, NovelMixin, ChapterMixin, PaginationMixin, ScrollToTop],
+    mixins: [PaymentMixin, DateFormatMixin, NovelMixin, ChapterMixin, AccountMixin, PaginationMixin, ScrollToTop],
     components: {
         PagePagination,
         PaymentModal,
@@ -27,7 +31,11 @@ export default {
         return {
             novel: {},
             genres: [],
+            author: "",
             selectedFilter: "all",
+
+            showFullDescription: false,
+
             isPaymentModalOpen: false,
             userBalance: 1000,
             chapterPrice: 20000,
@@ -39,6 +47,7 @@ export default {
             isLiked: false, // Track if novel is liked
             isLiking: false, // Track if like operation is in progress
             likedNovels: [], // Store user's liked novels
+
 
             comments: [
                 {
@@ -104,6 +113,23 @@ export default {
                     image: new URL("../../assets/images/ranking/top9.png", import.meta.url).href,
                 },
             ],
+
+            // Payment var
+            isPaymentModalOpen: false,
+
+            objectToHandlePay: {
+                fromAccountId: null,
+                toAccountId: null,
+                amount: null,
+
+                isPaying: false,
+                userBalance: 0,
+                chapterPrice: 100,
+
+                novelId: null,
+                novelTitle: null,
+                selectedChapter: null,
+            }
         };
     },
 
@@ -124,13 +150,6 @@ export default {
                     return this.chapters.sort((a, b) => a.chapterNumber - b.chapterNumber);
             }
         },
-
-        toastClass() {
-            return {
-                'bg-green-500 text-white': this.toast.type === 'success',
-                'bg-red-500 text-white': this.toast.type === 'error'
-            }
-        }
     },
 
     methods: {
@@ -221,18 +240,6 @@ export default {
         },
 
 
-        goToChapter(chapterNumber, chapterId) {
-            // Điều hướng đến trang đọc chương
-            // const chapNumberOnly = chapNumber.replace(/\D/g, "");
-            // const novelTitle = this.removeVietnameseTones(this.novel.title);
-            const novelTitle = this.novel.title;
-            // console.log("Novel Title: ", novelTitle);
-
-            this.$store.dispatch("updateChapters", this.chapters);
-
-            this.$router.push({ name: "ReadingPage", params: { novelTitle, chapterNumber, chapterId } });
-        },
-
         scrollToComment() {
             const commentSection = this.$refs.commentSection;
             const commentInput = this.$refs.commentInput;
@@ -245,7 +252,6 @@ export default {
                 commentInput.focus();
             }
         },
-
 
         async fetchGenreById() {
             try {
@@ -283,24 +289,23 @@ export default {
             }
         },
 
-        async fetchAuthorOfNovel() {
-            try {
-                if (!this.novel || !this.novel.authorId) {
-                    console.log("No author found")
-                }
-
-                const res = await getAuthorById(this.novel.authorId);
-                this.author = res.payload.name;
-
-            } catch (error) {
-                console.log("Get author failed: ", error);
-            }
-        },
 
         goToReviewPage(novelId) {
             // Điều hướng đến trang review của truyện
             this.$router.push({ name: "ReviewPage", params: { novelId } });
             this.scrollToTop();
+        },
+
+                goToChapter(chapterNumber, chapterId) {
+            // Điều hướng đến trang đọc chương
+            // const chapNumberOnly = chapNumber.replace(/\D/g, "");
+            // const novelTitle = this.removeVietnameseTones(this.novel.title);
+            const novelTitle = this.novel.title;
+            // console.log("Novel Title: ", novelTitle);
+
+            this.$store.dispatch("updateChapters", this.chapters);
+
+            this.$router.push({ name: "ReadingPage", params: { novelTitle, chapterNumber, chapterId }, query: { authorName: this.author } });
         },
 
         fetchRecommendedNovels(isLoggedIn) {
@@ -315,46 +320,48 @@ export default {
             }
         },
 
-        requirePayment() {
-            this.isPaymentModalOpen = true
+        requirePayment(chapter) {
+            this.isPaymentModalOpen = true;
+            this.objectToHandlePay.selectedChapter = chapter;
         },
-        handlePay() {
-            if (this.isPaying) return
 
-            if (this.userBalance < this.chapterPrice) {
-                this.showToast('Không đủ số dư để thanh toán.', 'error')
-                return
-            }
-
-            this.isPaying = true
-
-            // Giả lập thanh toán delay
-            setTimeout(() => {
-                this.userBalance -= this.chapterPrice
-                this.isPaying = false
-                this.isPaymentModalOpen = false
-                this.showToast('Thanh toán thành công! Chương đã được mở khóa.', 'success')
-            }, 1500)
+        getChapterById(chapterNumber) {
+            return chapterId = this.chapters.find(chapter => chapter.chapterNumber === chapterNumber)?.chapterId
         },
+
         redirectToTopup() {
             this.isPaymentModalOpen = false
             this.showToast('Chuyển đến trang nạp tiền...', 'success')
-            // Chuyển hướng (giả lập)
-            setTimeout(() => {
-                window.location.href = '/nap-tien'
-            }, 1000)
+            this.$router.push('/payment')
         },
 
-        showToast(message, type = 'success') {
-            this.toast.message = message
-            this.toast.type = type
+        getAuthorName() {
+            if (this.novel && this.novel.authorId) {
+                this.fetchAccountById(this.novel.authorId)
+                    .then((author) => {
+                        console.log("Author name: ", author.alias);
+                        this.author = author.alias;
+                    })
+                    .catch((error) => {
+                        console.error("Error fetching author name:", error);
+                    })
+            }
+            else {
+                console.log("No author found")
+            }
+        },
 
-            setTimeout(() => {
-                this.toast.message = ''
-                this.toast.type = ''
-            }, 3000)
+        handleChapterClick(chapter) {
+            const isPremiumChapter = chapter.premium
+            const isUserPremium = this.user?.isPremium
+            const isChapterBought = this.user?.boughtList?.includes(chapter.chapterId)
+
+            if (!isPremiumChapter || isUserPremium || isChapterBought) {
+                this.goToChapter(chapter.chapterNumber, chapter.chapterId)
+            } else {
+                this.requirePayment(chapter)
+            }
         }
-
     },
 
     watch: {
@@ -363,6 +370,7 @@ export default {
             async handler(newNovelId) {
                 await this.fetchNovelById();
                 this.fetchGenreById();
+                this.getAuthorName();
                 await this.fetchChapterById(this.novel.chapterList);
                 this.applyFilter();
 
@@ -377,9 +385,22 @@ export default {
     async mounted() {
         await this.fetchNovelById();
         this.fetchGenreById();
+        this.getAuthorName();
         await this.fetchChapterById(this.novel.chapterList);
         this.applyFilter();
         this.fetchRecommendedNovels(this.isLoggedIn);
+
+        // Update Info User when mounted if logged in
+        if (this.isLoggedIn) {
+            const user = await this.fetchAccountById(this.user.accountId);
+            this.$store.dispatch('updateUser', user);
+            this.objectToHandlePay.userBalance = user?.balance || 0;
+            this.objectToHandlePay.fromAccountId = user?.accountId || null;
+            this.objectToHandlePay.toAccountId = this.novel?.authorId || null;
+            this.objectToHandlePay.novelTitle = this.novel?.title || null;
+            this.objectToHandlePay.novelId = this.novel?.novelId || null;
+            this.$store.dispatch('updateObjectToHandlePay', this.objectToHandlePay);
+        }
     },
 };
 </script>
@@ -414,12 +435,38 @@ export default {
                                 <h2 class="text-lg font-semibold text-blue-600">Thông Tin</h2>
                                 <p class="my-2"><strong class="text-gray-800">Tên khác: </strong>{{ novel.altTitle }}
                                 </p>
-                                <p class="my-2"><strong class="text-gray-800">Tác giả: </strong>{{ }}</p>
-                                <p class="my-2"><strong class="text-gray-800">Trạng thái: </strong>{{ novel.status }}
+                                <p class="my-2"><strong class="text-gray-800">Tác giả: </strong>{{ author }}</p>
+                                <p class="my-2"><strong class="text-gray-800">Trạng thái: </strong>{{
+                                    novel.status === 'ongoing' ? 'Đang phát hành' : 'Hoàn thành' }}
                                 </p>
                             </div>
                         </div>
-                        <p class="block mx-3 text-gray-600 leading-relaxed">{{ novel.description }}</p>
+
+                        <div>
+                            <p class="block mx-3 text-gray-600 leading-relaxed line-clamp-4">
+                                {{ novel?.description }}
+                            </p>
+
+                            <button v-if="novel.description?.length > 0" @click="showFullDescription = true"
+                                class="text-blue-500 hover:underline my-1 ml-3">
+                                Xem thêm
+                            </button>
+                            <div v-if="showFullDescription"
+                                class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                                <div class="bg-white rounded-lg shadow-lg p-6 max-w-2xl w-full">
+                                    <h2 class="text-xl font-bold mb-4">Mô tả</h2>
+                                    <p class="text-gray-600 leading-relaxed">
+                                        {{ novel.description }}
+                                    </p>
+                                    <div class="flex justify-end mt-4">
+                                        <button @click="showFullDescription = false"
+                                            class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600">
+                                            Đóng
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
 
                         <!-- Tags -->
                         <div class="flex flex-wrap text-sm mx-2 my-2">
@@ -498,8 +545,14 @@ export default {
                                 <button
                                     class="flex-1 flex items-center justify-center gap-2 px-1 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-lg transition"
                                     @click="goToChapter(1, chapters[0]?.chapterId)">
-                                    <i class="fas fa-book-open"></i>
+                                    <!-- <i class="fas fa-book-open"></i> -->
                                     <span>Đọc từ đầu</span>
+                                </button>
+                                <button
+                                    class="flex-1 flex items-center justify-center gap-2 px-1 py-2 bg-yellow-500 hover:bg-yellow-600 text-white rounded-lg transition"
+                                    @click="goToChapter(chapters?.length, chapters[chapters?.length - 1]?.chapterId)">
+                                    <!-- <i class="fas fa-book-open"></i> -->
+                                    <span>Đọc mới nhất</span>
                                 </button>
                             </div>
 
@@ -551,17 +604,12 @@ export default {
 
                 <hr class="border-t-2 border-gray-300 my-4" />
 
-                <div class="flex flex-col h-85c">
+                <div v-if="paginatedList('chapterList')?.length !== 0" class="flex flex-col h-85c">
                     <!-- Danh sách chapter -->
                     <div class="md:grid grid-cols-1 lg:grid-cols-2 gap-4 h-fit flex-1 overflow-auto">
                         <div v-for="chapter in paginatedList('chapterList')" :key="chapter.chapterId"
-                            @click="!chapter.premium || user?.isPremium ? goToChapter(chapter.chapterNumber, chapter.chapterId) : requirePayment()"
-                            :class="{
-                                'bg-gray-100': !chapter.premium || user?.isPremium,
-                                'bg-yellow-100': chapter.premium && !user?.isPremium,
-                                'cursor-pointer': !chapter.premium || user?.isPremium,
-                                'cursor-not-allowed': chapter.premium && !user?.isPremium,
-                            }" class="p-4 h-fit max-md:mb-3 rounded-lg shadow hover:bg-blue-50 transition-colors">
+                            @click="handleChapterClick(chapter)"
+                            class="cursor-pointer p-4 h-fit max-md:mb-3 rounded-lg bg-gray-100 shadow hover:bg-blue-50 transition-colors">
                             <div class="flex flex-row items-center">
                                 <div class="chap-text-color font-semibold sm:text-lg whitespace-nowrap">
                                     Chương {{ chapter.chapterNumber }}
@@ -571,8 +619,11 @@ export default {
                                     : {{ chapter.title }}
                                 </div>
                                 <!-- Hiển thị giá nếu chương là premium và user không có premium -->
-                                <span v-if="chapter.premium && !user?.isPremium"
+                                <!-- Nếu chưa mua chương premium -->
+                                <span
+                                    v-if="chapter.premium && !user?.isPremium && !user?.boughtList.includes(chapter.chapterId)"
                                     class="ml-auto flex items-center text-yellow-500 font-medium text-sm">
+                                    <i class="fas fa-lock mr-1"></i>
                                     100
                                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1" fill="none"
                                         viewBox="0 0 24 24" stroke="currentColor">
@@ -580,22 +631,28 @@ export default {
                                             d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
                                     </svg>
                                 </span>
+
+                                <!-- Nếu đã mua chương premium -->
+                                <span v-if="chapter.premium && user?.boughtList.includes(chapter.chapterId)"
+                                    class="ml-auto flex items-center text-green-500 font-medium text-sm">
+                                    <i class="fas fa-lock-open mr-1"></i>
+                                </span>
+
                             </div>
                             <p class="text-sm text-gray-500">{{ formatedDate(chapter.updated) }}</p>
                         </div>
                     </div>
 
-                    <!-- Pagination luôn ở dưới cùng -->
                     <div class="mt-auto pt-4">
                         <PagePagination :currentPage="this.pagination.chapterList.currentPage"
                             :totalPages="calculateTotalPages('chapterList')" @previousPage="previousPage('chapterList')"
-                            @nextPage="nextPage('chapterList')" />
+                            @nextPage="nextPage('chapterList')" @goToPage="goToPage('chapterList', $event)" />
                     </div>
                 </div>
 
                 <!-- Modal thanh toán -->
-                <PaymentModal v-model="isPaymentModalOpen" :balance="userBalance" @pay="handlePay"
-                    @topup="redirectToTopup" />
+                <PaymentModal v-model="isPaymentModalOpen" :balance="objectToHandlePay.userBalance"
+                    @pay="handlePay(objectToHandlePay)" @topup="redirectToTopup" />
 
             </div>
 
@@ -713,6 +770,14 @@ export default {
     height: 86%;
 }
 
+.line-clamp-4 {
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    /* Giới hạn 4 dòng */
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
 
 @media screen and (max-width: 768px) {
     .custom-size {

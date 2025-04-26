@@ -34,6 +34,7 @@ public class AccountFullCreateResDTO {
     private AccountLevel level;
     private Boolean isPremium;
     private List<String> oldPasswordList;
+    private List<String> boughtList;
 
     private Gender gender;
 
