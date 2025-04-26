@@ -1,7 +1,9 @@
 package com.content.content_service.services;
 
+import java.text.Normalizer;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -233,11 +235,45 @@ public class GenreService {
         .collect(Collectors.toList());
   }
 
-  private String generateSlug(String name) {
-    // Convert to lowercase and replace spaces and special chars with hyphens
-    return name.toLowerCase()
-        .replaceAll("[^a-z0-9]", "-")
-        .replaceAll("-{2,}", "-")
-        .replaceAll("^-|-$", "");
+  public static String generateSlug(String name) {
+    if (name == null) {
+      return ""; // Handle null input
+    }
+
+    String slug = name;
+
+    // 1. Normalize the string to decompose characters (e.g., é -> e + ´)
+    // NFD is suitable for decomposing most standard diacritics.
+    slug = Normalizer.normalize(slug, Normalizer.Form.NFD);
+
+    // 2. Remove combining diacritical marks (Unicode property \p{M})
+    // This handles characters like é, à, ü, etc., after normalization.
+    slug = slug.replaceAll("\\p{M}", "");
+
+    // 3. Convert to lowercase (using Locale.ENGLISH for consistent a-z range)
+    slug = slug.toLowerCase(Locale.ENGLISH);
+
+    // 4. **ADD EXPLICIT REPLACEMENT FOR VIETNAMESE 'đ'**
+    // This is needed because 'đ' is not a base character + combining mark
+    // that NFD handles in a way suitable for simple \p{M} removal.
+    slug = slug.replaceAll("đ", "d"); // Handles lowercase 'đ' after step 3
+
+    // 5. Replace characters that are not a-z, 0-9, or whitespace with hyphens
+    // Note: We kept spaces temporarily to handle trimming and multiple spaces.
+    slug = slug.replaceAll("[^a-z0-9\\s]", "-");
+
+    // 6. Trim leading/trailing whitespace
+    slug = slug.trim();
+
+    // 7. Replace sequences of whitespace with a single hyphen
+    slug = slug.replaceAll("\\s+", "-");
+
+    // 8. Replace multiple hyphens with a single hyphen
+    slug = slug.replaceAll("-{2,}", "-");
+
+    // 9. Remove leading and trailing hyphens
+    slug = slug.replaceAll("^-|-$", "");
+
+    return slug;
   }
 }

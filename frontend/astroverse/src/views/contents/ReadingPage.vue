@@ -1,22 +1,16 @@
 <script>
-// Import necessary services
+// --- Keep These Imports ---
 import { getChapterById, increaseChapterView } from "../../services/contentService";
 import { watchNovel } from "../../services/accountService";
-// Import comment services
-import { getCommentTreeByTarget, createComment } from '../../services/contentService';
-
-
-// Import components
 import YStoryCard from "../../components/storycard/YStoryCard.vue";
 import PagePagination from "../../components/PagePagination.vue";
 import Navigation from "../../components/Navigation.vue";
-// Import CommentItem
-import CommentItem from "../../components/CommentItem.vue";
-import GifPickerModal from '../../components/GifPickerModal.vue';
-// Import Mixins (assuming DateFormatMixin provides formatedDate)
-// import DateFormatMixin from '../../mixins/DateFormatMixin'; // <-- Uncomment/Use if you have it
-import NovelMixin from "../../mixins/NovelMixin";
+import NovelMixin from "../../mixins/NovelMixin"; // Provides recommendedNovels
+// import DateFormatMixin from '../../mixins/DateFormatMixin'; // Keep if used
 import { mapGetters } from "vuex";
+
+// --- Add This Import ---
+import CommentSection from '../../components/CommentSection.vue'; // Adjust path if needed
 
 export default {
     // mixins: [NovelMixin, DateFormatMixin], // <-- Include DateFormatMixin if it exists
@@ -25,45 +19,20 @@ export default {
         YStoryCard,
         PagePagination,
         Navigation,
-        CommentItem, // <-- Register CommentItem
-        GifPickerModal,
+        CommentSection
     },
     props: {
-        novelTitle: {
-            type: String,
-            required: true,
-        },
-        chapterId: {
-            type: String,
-            required: true,
-        },
+        novelTitle: { type: String, required: true },
+        chapterId: { type: String, required: true },
     },
     data() {
         return {
             chapterData: {},
-            chapterNumber: 0,
-
-            // Remove static comments and newComment data
-            // comments: [ /* ... */ ],
-            // newComment: "",
-
-            accountId: this.$store.state.user ? this.$store.state.user.accountId : "", // Still needed for watchNovel
-
+            chapterNumber: 0, // Or derive from chapterData
             readingTimer: null,
             hasRecordedRead: false,
-
-            // Add comment-related data properties (like ReviewPage)
-            commentsData: [], // This will store the fetched comment tree for the chapter
-            isLoadingComments: false, // State for loading comments
-            newCommentText: '', // Data property for the comment input
-            isSubmittingComment: false, // State to track comment submission
-
-            // Add toast data
-            toast: {
-                type: '', // success | error
-                message: ''
-            },
-            isGifPickerVisible: false,
+            toast: { type: '', message: '' }, // Keep toast state
+            _toastTimeout: null,
         };
     },
     computed: {
@@ -90,33 +59,6 @@ export default {
         novelId() {
             // Extract novel ID from chapter data - correct
             return this.chapterData?.novelId;
-        },
-
-        // Add total comment count computed property (like ReviewPage)
-        totalCommentCount() {
-            if (!this.commentsData || !Array.isArray(this.commentsData)) {
-                return 0;
-            }
-
-            // Helper function to count comments recursively
-            const countNestedComments = (comments) => {
-                if (!comments || !Array.isArray(comments)) {
-                    return 0;
-                }
-
-                let count = comments.length;
-
-                // Add counts from all replies recursively
-                for (const comment of comments) {
-                    if (comment.replies && Array.isArray(comment.replies)) {
-                        count += countNestedComments(comment.replies);
-                    }
-                }
-
-                return count;
-            };
-
-            return countNestedComments(this.commentsData);
         },
 
         // Add toast class computed property
@@ -178,191 +120,10 @@ export default {
 
                 this.startReadingTimer(); // Start timer after fetching chapter data
 
-                // *** Trigger comment fetching after chapter data is loaded ***
-                if (this.chapterData?.chapterId) {
-                    await this.fetchComments(this.chapterData.chapterId);
-                } else {
-                    console.warn("Chapter data missing chapterId, cannot fetch comments.");
-                    this.commentsData = [];
-                }
-
             } catch (error) {
                 console.error("Error fetching chapter data:", error);
                 // Optionally clear comments on chapter fetch error
                 this.commentsData = [];
-            }
-        },
-
-        // Add fetchComments method (adapted from ReviewPage)
-        async fetchComments(targetId) {
-            if (!targetId) {
-                console.log("Cannot fetch comments without targetId (chapterId).");
-                this.commentsData = [];
-                return;
-            }
-            console.log("Fetching comments for chapter ID:", targetId);
-            this.isLoadingComments = true;
-            this.commentsData = []; // Clear previous comments
-
-            try {
-                // Call the API function for comments, targetting the CHAPTER
-                // Make sure targetType is correct for your backend
-                const response = await getCommentTreeByTarget(targetId, 'CHAPTER'); // *** VERIFY 'CHAPTER' with backend ***
-                console.log("Chapter comment tree response:", response);
-
-                if (response && response.payload) {
-                    // Assuming the payload is an array of root comments with nested replies
-                    this.commentsData = response.payload;
-                    // No need to fetch author details separately if payload includes authorName/Avatar
-                } else {
-                    this.commentsData = [];
-                }
-
-            } catch (error) {
-                console.error("Error fetching chapter comment tree:", error);
-                this.commentsData = [];
-                this.showToast('Không thể tải bình luận chương.', 'error');
-            } finally {
-                this.isLoadingComments = false;
-            }
-        },
-
-        // Add postComment method (adapted from ReviewPage)
-        async postComment() {
-            // ... (existing login, validation, and submitting checks) ...
-
-            if (!this.isLoggedIn || !this.user || !this.user.accountId) {
-                this.showToast('Bạn cần đăng nhập để bình luận.', 'error');
-                return;
-            }
-
-            const trimmedCommentText = this.newCommentText.trim();
-            if (!trimmedCommentText) {
-                this.showToast('Bình luận không được để trống.', 'error');
-                return;
-            }
-
-            if (!this.chapterData?.chapterId) {
-                this.showToast('Không thể gửi bình luận. Dữ liệu chương không đầy đủ.', 'error');
-                console.error("Cannot post comment: chapter data missing targetId");
-                return;
-            }
-
-            if (this.isSubmittingComment) {
-                return;
-            }
-
-            this.isSubmittingComment = true;
-
-            try {
-                const commentDataPayload = {
-                    content: trimmedCommentText,
-                    status: 'ACTIVE',
-                    authorId: this.user.accountId,
-                    targetId: this.chapterData.chapterId,
-                    targetType: 'CHAPTER', // <-- VERIFY THIS CASE WITH BACKEND
-                    parentCommentId: null,
-                };
-
-                console.log("Attempting to post top-level chapter comment:", commentDataPayload);
-
-                const response = await createComment(commentDataPayload);
-
-                console.log("Top-level Chapter Comment post response:", response);
-
-                if (response && response.status === 201 && response.payload) {
-                    const newComment = response.payload;
-
-                    // *** FIX: Decorate the new comment object with logged-in user's display info ***
-                    // This ensures it displays correctly immediately in the UI
-                    if (this.user) {
-                        newComment.authorName = this.user.alias || 'Unknown User'; // Use username from Vuex state
-                        newComment.authorAvatar = this.user.avatarUrl || 'default_avatar.png'; // Use avatarUrl from Vuex state
-                        newComment.authorId = this.user.accountId; // Ensure authorId is also consistent
-                    } else {
-                        // Fallback (should ideally not happen if isLoggedIn check passes, but for robustness)
-                        newComment.authorName = 'Unknown User';
-                        newComment.authorAvatar = 'default_avatar.png';
-                        // Keep authorId from payload or set to 'anonymous' if needed
-                        newComment.authorId = newComment.authorId || 'anonymous';
-                    }
-
-
-                    // Ensure necessary properties exist for frontend display/recursion
-                    if (typeof newComment.likesCount === 'undefined') newComment.likesCount = 0;
-                    if (!newComment.created) newComment.created = new Date().toISOString(); // Fallback timestamp
-                    if (!Array.isArray(newComment.replies)) newComment.replies = []; // Ensure it's an array
-
-
-                    // Add the new top-level comment to the beginning of the commentsData array
-                    this.commentsData.unshift(newComment);
-                    console.log("commentsData after unshift (new top-level comment):", this.commentsData);
-
-
-                    this.showToast('Bình luận của bạn đã được gửi!', 'success');
-                    this.newCommentText = ''; // Clear the input field
-
-
-                } else {
-                    const errorMessage = response?.message || 'Không thể gửi bình luận chương. Vui lòng thử lại.';
-                    this.showToast(errorMessage, 'error');
-                }
-
-            } catch (error) {
-                console.error("Error posting top-level chapter comment:", error);
-                this.showToast('Đã xảy ra lỗi khi gửi bình luận chương.', 'error');
-            } finally {
-                this.isSubmittingComment = false;
-            }
-        },
-
-        // Add handleReplyPosted method (adapted from ReviewPage)
-        handleReplyPosted(payload) {
-            console.log("Received reply-posted event for chapter comment:", payload);
-            const { parentCommentId, reply } = payload;
-
-            // Decorate the reply first (moved from CommentItem for consistency maybe?)
-            // Or keep decoration in CommentItem, it's fine either way.
-            if (!reply.authorName && this.user.username) reply.authorName = this.user.username;
-            if (!reply.authorAvatar && this.user.avatarUrl) reply.authorAvatar = this.user.avatarUrl;
-            // Ensure basic properties for display
-            if (typeof reply.likesCount === 'undefined') reply.likesCount = 0;
-            if (!reply.created) reply.created = new Date().toISOString();
-            if (!Array.isArray(reply.replies)) reply.replies = [];
-
-
-            const addReplyToTree = (commentList, parentId, newReply) => {
-                if (!commentList || !Array.isArray(commentList)) return false; // Guard against non-arrays
-                for (let i = 0; i < commentList.length; i++) {
-                    const comment = commentList[i];
-                    if (comment.commentId === parentId) {
-                        // Found the parent comment
-                        if (!Array.isArray(comment.replies)) {
-                            // Ensure replies array exists and is reactive
-                            // Using this.$set is robust if simple assignment fails reactivity
-                            // this.$set(comment, 'replies', []);
-                            // However, simply assigning often works if the parent object is reactive
-                            comment.replies = [];
-                            console.warn(`Comment ${comment.commentId} replies was not an array. Initialized.`);
-                        }
-                        // *** Use push for reactivity ***
-                        comment.replies.push(newReply);
-                        console.log(`Added reply to chapter comment ${parentId}. New replies count: ${comment.replies.length}`);
-                        return true; // Reply added
-                    }
-                    // Recursively search in replies
-                    // Make sure comment.replies exists before recursing
-                    if (comment.replies && comment.replies.length > 0 && addReplyToTree(comment.replies, parentId, newReply)) {
-                        return true; // Reply added in a nested level
-                    }
-                }
-                return false; // Parent not found in this branch
-            };
-
-            // Start the recursive search from the root comments
-            const added = addReplyToTree(this.commentsData, parentCommentId, reply);
-            if (!added) {
-                console.error(`Failed to find parent comment ${parentCommentId} to add reply.`);
             }
         },
 
@@ -449,82 +210,30 @@ export default {
                 console.log("Skipping watchNovel timer: user not logged in or missing data.");
             }
         },
-        insertGifMain(gif) {
-            const gifUrl = gif?.images?.fixed_height?.url || gif?.images?.original?.url;
-            if (!gifUrl) {
-                 console.error("Selected GIF has no suitable URL:", gif);
-                 this.showToast({ message: 'Không thể lấy URL cho GIF đã chọn.', type: 'error' });
-                return;
-            }
-             const markdown = ` ![GIF](${gifUrl}) `; // Add spaces for potential separation
-             const textarea = this.$refs.commentInput; // Use the correct ref
 
-            if (textarea) {
-                 const start = textarea.selectionStart;
-                 const end = textarea.selectionEnd;
-                 const currentText = this.newCommentText;
-
-                 this.newCommentText = currentText.substring(0, start) + markdown + currentText.substring(end);
-
-                 this.$nextTick(() => {
-                     const newCursorPos = start + markdown.length;
-                     textarea.selectionStart = newCursorPos;
-                     textarea.selectionEnd = newCursorPos;
-                     textarea.focus();
-                 });
-            } else {
-                 this.newCommentText += markdown;
-            }
-             // Modal closes itself via emit, just ensure state is false
-            // this.isGifPickerVisible = false;
-        }
-
-        // Remove addComment method
-        // addComment() { /* ... */ }
     },
     watch: {
         "$route.params.chapterId": {
-            immediate: true,
-            async handler(newChapterId, oldChapterId) {
-                if (newChapterId && newChapterId !== oldChapterId) {
-                    console.log(`Chapter ID changed from ${oldChapterId} to ${newChapterId}. Re-fetching chapter and comments.`);
-                    // Clear timer and record read for the OLD chapter before navigating
-                    if (this.readingTimer && oldChapterId && this.isLoggedIn && this.user?.accountId && this.novelId && !this.hasRecordedRead) {
-                        clearTimeout(this.readingTimer);
-                        console.log(`Chapter changed, recording read for old chapter ${oldChapterId}`);
-                        watchNovel(this.user.accountId, this.novelId, oldChapterId)
-                            .then(() => console.log(`Successfully recorded read for old chapter ${oldChapterId}`))
-                            .catch(error => console.error(`Failed to record read for old chapter ${oldChapterId}:`, error));
-                    }
-                    if (this.readingTimer) {
-                        clearTimeout(this.readingTimer); // Ensure timer is cleared
-                        this.readingTimer = null;
-                    }
-                    this.hasRecordedRead = false; // Reset for the new chapter
+             immediate: true,
+             async handler(newChapterId, oldChapterId) {
+                 if (newChapterId && newChapterId !== oldChapterId) {
+                     console.log(`Chapter ID changed from ${oldChapterId} to ${newChapterId}. Re-fetching...`);
+                     // 1. Clear timer & record old chapter read
+                     if (this.readingTimer) clearTimeout(this.readingTimer);
+                     if (oldChapterId) this.recordReadNowIfNeeded();
 
-                    // Reset data for the new chapter
-                    this.chapterData = {};
-                    this.chapterNumber = 0;
-                    this.commentsData = []; // Clear old comments
-                    this.newCommentText = ''; // Clear comment input
+                     // 2. Reset *chapter* state (comment state is now inside CommentSection)
+                     this.chapterData = {};
+                     this.hasRecordedRead = false;
 
-                    await this.fetchChapterById(newChapterId); // This method now also fetches comments
-                    // No need to call fetchComments directly here, fetchChapterById does it.
-                } else if (newChapterId && newChapterId === oldChapterId) {
-                    console.log("Chapter ID is the same, skipping re-fetch in watcher.");
-                    // If component is reused for same chapterId (less likely), ensure comments are loaded
-                    if (this.commentsData.length === 0 && !this.isLoadingComments) {
-                        console.log("Comments not loaded for current chapter, fetching...");
-                        await this.fetchComments(newChapterId);
-                    }
-                    // Restart timer if component was somehow remounted for same chapter without watcher firing
-                    if (!this.readingTimer) {
-                        console.log("Reading timer not active, restarting for current chapter.");
-                        this.startReadingTimer();
-                    }
-                }
-            },
-        },
+                     // 3. Fetch new chapter data (CommentSection will fetch its own data via its watcher/mount)
+                     await this.fetchChapterById(newChapterId);
+                     window.scrollTo(0, 0);
+                 } else if (newChapterId && !this.chapterData.content) {
+                     await this.fetchChapterById(newChapterId);
+                 }
+             },
+         },
         // Watch for login state changes to potentially record read for current chapter
         isLoggedIn(newValue, oldValue) {
             if (newValue !== oldValue && newValue === true && this.user?.accountId) {
@@ -704,75 +413,22 @@ export default {
             <!-- <PagePagination :currentPage="1" :totalPages="2" /> -->
         </section>
 
-        <!-- Comment section (adapted from ReviewPage) -->
-        <!-- Use ref for scrolling if needed, maybe scroll to top comment input? -->
-        <div ref="commentSection" class="mx-2 lg:mx-40 mt-6 p-8 bg-white rounded-lg border-2 border-black">
-            <h2 class="text-2xl font-bold text-blue-600 mb-6">Bình luận chương ({{ totalCommentCount || 0 }})</h2>
-            <!-- Use chapter comment count -->
-
-            <!-- Top-level Comment Input Area -->
-            <div
-                class="mb-6 flex items-center border border-gray-300 rounded-lg bg-gray-50 focus-within:ring-2 focus-within:ring-blue-500">
-                <input
-        ref="commentInput" 
-        type="text"
-        placeholder="Hãy bình luận (dán link GIF hoặc dùng ![alt](link.gif))..."
-        class="flex-1 p-4 text-gray-900 bg-transparent border-none focus:outline-none"
-        v-model="newCommentText"
-        @keyup.enter="postComment" />
-
-    <!-- GIF Picker Button -->
-    <button
-        type="button"
-        @click="isGifPickerVisible = true"
-        title="Chọn GIF"
-        class="p-2 text-gray-500 hover:text-blue-500 transition rounded-full hover:bg-gray-100 mr-2"
-        v-if="isLoggedIn"
-    >
-         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-           <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-         </svg>
-    </button>
-
-    <button
-        class="w-auto px-6 py-2.5 text-white bg-blue-500 rounded-lg hover:bg-blue-600 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
-        @click="postComment" :disabled="isSubmittingComment || !isLoggedIn || !newCommentText.trim()">
-        Gửi
-    </button>
-            </div>
-            <p v-if="!isLoggedIn" class="text-sm text-red-500 text-center mb-4">
-                Đăng nhập để gửi bình luận.
-            </p>
-
-            <!-- Filter - Optional for chapters, remove if not needed -->
-            <!-- <div class="flex justify-end mb-4">
-                <select
-                    class="border border-gray-300 rounded-md py-2 px-3 focus:outline-none focus:ring focus:ring-blue-200">
-                    <option>Mới nhất</option>
-                    <option>Cũ nhất</option>
-                </select>
-            </div> -->
-
-            <!-- Display Fetched Comments (Top Level) -->
-            <div class="space-y-6">
-                <div v-if="isLoadingComments" class="text-center text-gray-600 py-10">
-                    Đang tải bình luận chương...
-                </div>
-                <div v-else-if="commentsData && commentsData.length > 0">
-                    <CommentItem v-for="comment in commentsData" :key="comment.commentId" :comment="comment" :depth="0"
-                        :formatedDate="formatedDate" :initialRepliesLimit="2" @show-toast="showToast"
-                        @reply-posted="handleReplyPosted" />
-                </div>
-                <div v-else class="text-center text-gray-600 py-10">
-                    Chưa có bình luận nào cho chương này. Hãy là người đầu tiên!
-                </div>
-            </div>
+        <!-- MODULAR COMMENT SECTION -->
+        <div v-if="chapterData && chapterData.chapterId"
+             class="mx-2 md:mx-10 lg:mx-20 xl:mx-40 mt-10 p-4 sm:p-8 bg-white dark:bg-gray-800 rounded-lg border-2 border-gray-300 dark:border-gray-700 shadow-lg">
+             <CommentSection
+        ref="commentSectionRef"
+        :targetId="chapterData.chapterId"
+        targetType="CHAPTER"
+        :formatedDateFunction="formatedDate"
+        :showToastFunction="showToast"
+        :initialRepliesLimit="2"
+     />
         </div>
-        <GifPickerModal
-    :isVisible="isGifPickerVisible"
-    @close="isGifPickerVisible = false"
-    @gif-selected="insertGifMain"
-/>
+        <div v-else-if="!chapterData.content" class="text-center text-gray-500 dark:text-gray-400 py-10">
+             <!-- Show loading placeholder while chapter loads -->
+             Đang tải bình luận... <i class="fas fa-spinner fa-spin ml-2"></i>
+        </div>
     </div>
 </template>
 <style scoped>
