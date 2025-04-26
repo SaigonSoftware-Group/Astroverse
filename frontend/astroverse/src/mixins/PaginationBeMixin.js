@@ -148,7 +148,6 @@ export default {
                 if (listType === 'novelsManagement') {
                     this.pagination[listType].totalElements = data.totalElements; // Total elements for management
                 }
-
                 this.pagination[listType].totalPages = data.totalPages; 
 
                 // Lưu vào Vuex
