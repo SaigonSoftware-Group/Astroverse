@@ -19,3 +19,13 @@ export const createTransferBill = async (billData) => {
         throw error;
     }
 }
+
+export const getTransactionHistory = async (page, size) => {
+    try {
+        const response = await axios.get(`/transaction/all?page=${page}&size=${size}`);
+        return response.data;
+    } catch (error) {
+        console.error("Error fetching transaction history:", error);
+        throw error;
+    }
+}

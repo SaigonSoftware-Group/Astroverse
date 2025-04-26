@@ -1,20 +1,19 @@
 <script setup lang="ts">
 import { Badge } from '../../components/ui/badge';
-import type { TransactionStatus } from '../../data/transactionData';
 
 defineProps<{
-  status: TransactionStatus;
+  status: String;
 }>();
 
-const getStatusConfig = (status: TransactionStatus) => {
+const getStatusConfig = (status: String) => {
   switch (status) {
-    case 'success':
+    case 'SUCCESS':
       return {
         variant: 'default',
         className: 'bg-green-500 hover:bg-green-600',
         label: 'Thành công'
       };
-    case 'failed':
+    case 'FAILED':
       return {
         variant: 'default',
         className: 'bg-red-500 hover:bg-red-600',
@@ -23,8 +22,8 @@ const getStatusConfig = (status: TransactionStatus) => {
     default:
       return {
         variant: 'secondary',
-        className: '',
-        label: 'Chưa xác định'
+        className: 'bg-yellow-200 hover:bg-yellow-300 whitespace-nowrap',
+        label: 'Đang chờ'
       };
   }
 };

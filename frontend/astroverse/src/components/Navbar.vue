@@ -13,9 +13,11 @@ import { Bars3Icon, BellIcon, XMarkIcon } from "@heroicons/vue/24/outline";
 import { mapGetters, mapActions } from "vuex";
 import RoleMixin from "../mixins/UserAccount/RoleMixin";
 import GenreMixin from "../mixins/GenreMixin";
+import PaginationBeMixin from "../mixins/PaginationBeMixin";
+import ImageFallbackMixin from "../mixins/ImageFallbackMixin";
 
 export default {
-    mixins: [RoleMixin, GenreMixin],
+    mixins: [RoleMixin, GenreMixin, PaginationBeMixin, ImageFallbackMixin],
     components: {
         MenuDropDown,
         Disclosure,
@@ -33,7 +35,7 @@ export default {
         return {
 
             searchKeyword: "",
-
+            suggestions: [],
             showSearchInput: false,
             windowWidth: window.innerWidth,
 
@@ -199,7 +201,31 @@ export default {
             if (this.$store.getters.genreList.length === 0) {
                 this.fetchAllGenres(); // Fetch genres if not already fetched
             }
-        }
+        },
+
+        async fetchSuggestions() {
+            if (this.searchKeyword.trim() === "") {
+                this.suggestions = []; // Clear suggestions if input is empty
+                return;
+            }
+            try {
+                await this.fetchNovelsByKeyWord(this.searchKeyword);
+                this.suggestions = this.pagination.searchNovels.items;
+            } catch (error) {
+                console.error("Error fetching suggestions:", error);
+            }
+        },
+        selectSuggestion(suggestion) {
+            // Handle the selection of a suggestion
+            console.log("Selected suggestion:", suggestion);
+            this.searchKeyword = suggestion.title; // Update the search bar with the selected suggestion
+            this.$router.push({
+                name: "ReviewPage",
+                params: { novelId: suggestion.novelId }
+            });
+
+            this.searchKeyword = ""; // Clear the search input after navigating
+        },
     },
 
     watch: {
@@ -231,10 +257,6 @@ export default {
                     });
                 }
             },
-
-            searchKeyword(newKeyword) {
-                console.log("Search keyword changed:", newKeyword);
-            }
         },
 
         '$route.params.genreSlug': {
@@ -246,6 +268,11 @@ export default {
                     // this.fetchNovelsByGenre(this.genre.genreId);
                 }
             }
+        },
+
+        searchKeyword(newKeyword) {
+            console.log("Search keyword changed:", newKeyword);
+            this.fetchSuggestions(newKeyword);
         }
     },
 
@@ -382,6 +409,24 @@ export default {
                                     @keyup.enter="handleSearchInput"
                                     class="w-full ps-10 p-2.5 text-sm bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition"
                                     placeholder="Tìm kiếm truyện..." />
+
+                                <ul v-if="suggestions.length"
+                                    class="suggestions-dropdown bg-white border border-gray-200 rounded-lg shadow-lg mt-2 overflow-hidden">
+                                    <li v-for="(suggestion, index) in suggestions" :key="index"
+                                        @click="selectSuggestion(suggestion)"
+                                        class="suggestion-item flex items-center gap-3 px-4 py-3 hover:bg-gray-100 cursor-pointer transition">
+                                        <img v-if="suggestion.coverArt" @error="handleImageError" :src="suggestion.coverArt"
+                                            alt="Suggestion Image"
+                                            class="w-12 h-12 object-cover rounded-md flex-shrink-0" />
+                                        <div class="flex flex-col">
+                                            <p class="title font-semibold text-gray-800 truncate">{{ suggestion.title }}
+                                            </p>
+                                            <p class="subtitle text-sm text-gray-500 truncate">{{ suggestion.subtitle }}
+                                            </p>
+                                        </div>
+                                    </li>
+                                </ul>
+
                             </div>
                         </div>
 
@@ -609,5 +654,22 @@ export default {
 .fade-leave-to {
     opacity: 0;
     transform: scale(0.95);
+}
+
+
+.suggestions-dropdown {
+    width: 190%;
+    max-height: 300px;
+    overflow-y: auto;
+    z-index: 50;
+    position: absolute;
+}
+
+.suggestion-item {
+    transition: background 0.2s;
+}
+
+.suggestion-item:hover {
+    background-color: #f1f5f9;
 }
 </style>

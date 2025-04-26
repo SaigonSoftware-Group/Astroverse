@@ -4,8 +4,8 @@ import lombok.*;
 
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class TransactionResponseDTO {
-    private String userId;
     private String transactionId;
+    private String userId;
     private String status;
     private String url;
 
