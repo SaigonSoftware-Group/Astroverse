@@ -5,8 +5,10 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.ArrayList; // Added for initialization
 import java.util.Date;
 import java.util.List; // Import List
+import java.util.Set; // Import Set
 
 @Data
 @NoArgsConstructor
@@ -25,11 +27,13 @@ public class CommentResponseDTO {
     private String targetType;
     private String parentCommentId; // ID of the direct parent
     private int likesCount;
+    private Set<String> likedBy;
+
     private boolean isEdited;
     private String status;
     private Date created;
     private Date updated;
 
-    // Add this list to hold direct replies (children)
-    private List<CommentResponseDTO> replies;
+    @Builder.Default // Initialize for safety
+    private List<CommentResponseDTO> replies = new ArrayList<>(); // Initialize replies
 }

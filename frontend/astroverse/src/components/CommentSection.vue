@@ -162,7 +162,9 @@ export default {
                         newComment.authorAvatar = null;
                         newComment.authorId = newComment.authorId || 'anonymous';
                     }
-
+                    if (!Array.isArray(newComment.likedBy)) {
+                 newComment.likedBy = []; // Initialize if missing from API response
+            }
                     // Ensure necessary properties exist
                     if (typeof newComment.likesCount === 'undefined') newComment.likesCount = 0;
                     if (!newComment.created) newComment.created = new Date().toISOString();
@@ -193,6 +195,9 @@ export default {
 
             // Decorate if needed (though CommentItem might already do it)
             // Ensure basic props exist
+            if (!Array.isArray(reply.likedBy)) {
+         reply.likedBy = []; // Initialize if missing
+    }
             if (typeof reply.likesCount === 'undefined') reply.likesCount = 0;
             if (!reply.created) reply.created = new Date().toISOString();
             if (!Array.isArray(reply.replies)) reply.replies = [];
