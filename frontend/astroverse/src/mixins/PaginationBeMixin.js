@@ -2,9 +2,17 @@ import { getNovelsPaginated, getNovelsByGenre, getNovelsByKeyWord } from '../ser
 import { getNovelsByTopViews, getNovelsByTopLikes, getNovelsByTopUpVotes, getNovelsByTopFollows } from '../services/contentService'; // Adjust the import path as necessary
 import ScrollSmooth from './Behavior/ScrollSmooth';
 import { getUsersPaginated } from '../services/accountService'
+import { getTransactionHistory } from '../services/transactionService';
 
 export default {
     mixins: [ScrollSmooth], // Include the ScrollSmooth mixin for smooth scrolling behavior
+    props: {
+        isCrollToTop: {
+            type: Boolean,
+            require: false,
+            default: false,
+        },
+    },
     data() {
         return {
             pagination: {
@@ -14,12 +22,28 @@ export default {
                     totalPages: 0, // Total pages from the backend
                     items: [], // Fetched items
                 },
+
+                recentAllList: {
+                    currentPage: 1,
+                    numberOfItems: 12, // Number of items per page
+                    totalPages: 0, // Total pages from the backend
+                    items: [], // Fetched items
+                },
+
                 recommendList: {
                     currentPage: 1,
                     numberOfItems: 6,
                     totalPages: 0,
                     items: [],
                 },
+
+                recommendAllList: {
+                    currentPage: 1,
+                    numberOfItems: 12,
+                    totalPages: 0,
+                    items: [],
+                },
+
                 chapterList: {
                     currentPage: 1,
                     numberOfItems: 10,
@@ -62,6 +86,20 @@ export default {
                     totalPages: 0,
                     items: [],
                 },
+
+                transactionManagement: {
+                    currentPage: 1,
+                    numberOfItems: 10,
+                    totalPages: 0,
+                    items: [],
+                },
+
+                searchTrans: {
+                    currentPage: 1,
+                    numberOfItems: 10,
+                    totalPages: 0,
+                    items: [],
+                }
             },
         };
     },
@@ -93,25 +131,24 @@ export default {
         async fetchNovelsPaginated(listType) {
             const { currentPage, numberOfItems } = this.pagination[listType];
             try {
-
-                // console.log(`Fetching ${listType}...`);
-                const response = await getNovelsPaginated(currentPage - 1, numberOfItems);
-                // console.log(`Fetched ${listType}:`, response.payload);
+                let response;
+                console.log(`Fetching ${listType}...`);
+                if (listType === 'recentList' || listType === 'recentAllList') {
+                    response = await getNovelsPaginated(currentPage - 1, numberOfItems, ['updated', 'desc']);
+                } else if (listType === 'recommendList' || listType === 'recommendAllList') {
+                    response = await getNovelsPaginated(currentPage - 1, numberOfItems, ['totalUpvotes', 'desc']);
+                } else {
+                    response = await getNovelsPaginated(currentPage - 1, numberOfItems);
+                }
+                console.log(`Fetched ${listType}:`, response.payload);
+                
 
                 const data = response.payload;
                 this.pagination[listType].items = data.content; // Items for the current page
                 if (listType === 'novelsManagement') {
                     this.pagination[listType].totalElements = data.totalElements; // Total elements for management
                 }
-
-                // Sắp xếp nếu là recommendList
-                if (listType === 'recommendList') {
-                    this.pagination[listType].items.sort((a, b) => b.totalUpvotes - a.totalUpvotes);
-                }
-                this.pagination[listType].totalPages = data.totalPages; // Total pages
-
-                // console.log("Pagination data:", this.pagination[listType]);
-                // console.log("This list will be stored in VUEX", this.pagination[listType]);
+                this.pagination[listType].totalPages = data.totalPages; 
 
                 // Lưu vào Vuex
                 if (listType === 'recentList') {
@@ -198,38 +235,64 @@ export default {
             }
         },
 
+        async fetchTransactionData() {
+            const { currentPage, numberOfItems } = this.pagination['transactionManagement'];
+            try {
+                console.log(`Fetching TransactionManagement...`);
+                const response = await getTransactionHistory(currentPage - 1, numberOfItems);
+                console.log(`Fetched TransactionManagement:`, response.payload);
+
+                const data = response.payload;
+                this.pagination['transactionManagement'].items = data.content; // Items for the current page
+                this.pagination['transactionManagement'].totalPages = data.totalPages; // Total pages
+            } catch (error) {
+                console.error(`Error fetching transactionManagement:`, error);
+            }
+        },
 
         async nextPage(listType) {
-            if (listType === 'novelByGenre') {
-                this.scrollToTop(); // Scroll to top when changing pages
+            if (this.isCrollToTop) {
+                console.log("Scrolling to top..."); // Log the action of scrolling to top
+                this.scrollToTop(); 
             }
             if (this.pagination[listType].currentPage < this.pagination[listType].totalPages) {
                 this.pagination[listType].currentPage++;
-                if (listType === 'novelByGenre') {
-                    await this.fetchNovelsByGenre(this.$store.getters.genreId);
-                } else {
-                    await this.fetchNovelsPaginated(listType);
-                }
+                this.checkTypeToCallFucntion(listType);
             }
         },
 
         async previousPage(listType) {
-            if (listType === 'novelByGenre') {
-                this.scrollToTop(); // Scroll to top when changing pages
+            if (this.isCrollToTop) {
+                console.log("Scrolling to top..."); // Log the action of scrolling to top
+                this.scrollToTop();
             }
 
             if (this.pagination[listType].currentPage > 1) {
                 this.pagination[listType].currentPage--;
-                if (listType === 'novelByGenre') {
-                    await this.fetchNovelsByGenre(this.$store.getters.genreId);
-                } else {
-                    await this.fetchNovelsPaginated(listType);
-                }
+                this.checkTypeToCallFucntion(listType);
             }
         },
+
+        async checkTypeToCallFucntion(listType) {
+            if (listType === 'novelByGenre') {
+                await this.fetchNovelsByGenre(this.$store.getters.genreId);
+            }
+            else {
+                await this.fetchNovelsPaginated(listType);
+            }
+        },
+
+        async goToPage(listType, pageNumber) {
+            if (this.isCrollToTop) {
+                console.log("Scrolling to top..."); // Log the action of scrolling to top
+                this.scrollToTop();
+            }
+
+            if (pageNumber >= 1 && pageNumber <= this.pagination[listType].totalPages) {
+                this.pagination[listType].currentPage = pageNumber;
+                await this.fetchNovelsPaginated(listType);
+            }
+        }
     },
-
-
-
 
 };

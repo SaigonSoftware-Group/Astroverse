@@ -31,8 +31,18 @@ const store = createStore({
 
     authors: {},
 
+    objectToHandlePay: {},
   },
   mutations: {
+
+    SET_OBJECTTOHANDLEPAY(state, objectToHandlePay) {
+      state.objectToHandlePay = objectToHandlePay;
+    },
+
+    SET_USER(state, user) {
+      console.log("updateUser", user);
+      state.user = user;
+    },
 
     SET_AUTHOR(state, authors) {
       console.log("updateAuthor", authors);
@@ -78,6 +88,14 @@ const store = createStore({
     },
   },
   actions: {
+
+    updateObjectToHandlePay({ commit }, objectToHandlePay) {
+      commit("SET_OBJECTTOHANDLEPAY", objectToHandlePay);
+    },
+
+    updateUser({ commit }, user) {
+      commit("SET_USER", user);
+    },
 
     updateAuthors({ commit }, authors) {
       commit('SET_AUTHOR', authors)
@@ -143,7 +161,7 @@ const store = createStore({
     isLoggedIn: (state) => state.isLoggedIn,
     user: (state) => state.user,
     authors: (state) => state.authors,
-    
+
     getRanking: (state) => (type) => {
       return state.rankings[type] || [];
     },
@@ -167,7 +185,11 @@ const store = createStore({
         return false;
       }
       return state.user.roleIdList.some((roleId) => roleMap[roleId] === "author");
-    }
+    },
+
+    objectToHandlePay: (state) => {
+      return state.objectToHandlePay;
+    },
   },
 
   plugins: [createPersistedState()],

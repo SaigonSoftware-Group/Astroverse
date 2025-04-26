@@ -3,7 +3,7 @@
         class="flex flex-col border border-gray-200 bg-white p-3 rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 hover:scale-[1.015] hover:border-blue-500">
 
         <!-- Cover -->
-        <img :src="novel.coverArt" alt="Novel Avatar"
+        <img :src="novel.coverArt" @error="handleImageError" alt="Novel Avatar"
             class="aspect-[3/4] object-cover rounded-lg mb-3 bg-gray-100 w-full transition-all" />
 
         <!-- Title & Rating -->
@@ -44,10 +44,11 @@
 
 <script>
 import GenreMixin from '../../mixins/GenreMixin';
+import ImageFallbackMixin from '../../mixins/ImageFallbackMixin';
 
 
 export default {
-    mixins: [GenreMixin],
+    mixins: [GenreMixin, ImageFallbackMixin],
     props: {
         novel: {
             type: Object,

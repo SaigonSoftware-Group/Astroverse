@@ -33,17 +33,18 @@ public class AccountFullUpdateReqDTO {
     @NotBlank(message = "Username is required")
     @Size(min = 8, max = 20, message = "Username must be between 8 and 20 characters")
     private String username;
-    @Password(message = "Password must contain at least 8 characters, 1 uppercase letter, 1 lowercase letter, 1 number and 1 special character")
-    @NotBlank(message = "Password is required")
+    // @Password(message = "Password must contain at least 8 characters, 1 uppercase
+    // letter, 1 lowercase letter, 1 number and 1 special character")
+    // @NotBlank(message = "Password is required")
     private String password;
     @Email
     @NotBlank(message = "Email is required")
     private String email;
-    @NotBlank(message = "Alias is required")
+    // @NotBlank(message = "Alias is required")
     @Size(min = 4, max = 20, message = "Alias must be between 4 and 20 characters")
     private String alias;
     private Date birthDate;
-    @NotNull(message = "Role ID list is required")
+    // @NotNull(message = "Role ID list is required")
     private List<String> roleIdList;
 
     private Gender gender;
@@ -52,6 +53,8 @@ public class AccountFullUpdateReqDTO {
     @Builder.Default
     private AccountLevel level = AccountLevel.VENUS;
     // basic info
+
+    private Boolean isPremium;
 
     // image url
     private String uploadAvatarPath;

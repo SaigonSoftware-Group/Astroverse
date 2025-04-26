@@ -11,14 +11,10 @@ import lombok.NoArgsConstructor;
 @Builder
 public class BasicInfoEntity {
 
-    @Builder.Default
-    private String avatarPath = "default_avatar.png";
-
-    @Builder.Default
-    private String backgroundPath = "default_background.png";
+    private String avatarPath;
+    private String backgroundPath;
 
     // private String title; // title of account
-
 
     private String phone;
     private String address;
