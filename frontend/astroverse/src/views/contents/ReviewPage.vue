@@ -1,7 +1,5 @@
 <script>
 import { getNovelById, getGenreById, getChapterById } from '../../services/contentService';
-import PagePagination from "../../components/PagePagination.vue";
-import PaymentModal from '../../components/PaymentModal.vue'
 import { getLikedNovel, likeNovel, unlikeNovel } from '../../services/accountService';
 
 // Import components
@@ -312,10 +310,10 @@ export default {
         goToReviewPage(novelId) {
             console.log("Refreshing/Scrolling to Review section for novel:", novelId);
             this.scrollToComment(); // Better action for a button on the same page
-        // Recommended novels methods from NovelMixin should be used here
-        // fetchRecommendedNovelsWithLimit, fetchRecommendedNovelsWithCondition are expected from NovelMixin
-
-                goToChapter(chapterNumber, chapterId) {
+            // Recommended novels methods from NovelMixin should be used here
+            // fetchRecommendedNovelsWithLimit, fetchRecommendedNovelsWithCondition are expected from NovelMixin
+        },
+        goToChapter(chapterNumber, chapterId) {
             // Điều hướng đến trang đọc chương
             // const chapNumberOnly = chapNumber.replace(/\D/g, "");
             // const novelTitle = this.removeVietnameseTones(this.novel.title);
@@ -357,7 +355,8 @@ export default {
             this._toastTimeout = setTimeout(() => {
                 this.toast.message = ''; this.toast.type = ''; this._toastTimeout = null;
             }, 3000);
-        }
+        },
+
         requirePayment(chapter) {
             this.isPaymentModalOpen = true;
             this.objectToHandlePay.selectedChapter = chapter;
@@ -536,31 +535,29 @@ export default {
                                     'Loading...' }}</p>
                             </div>
                         </div>
-                        <p class="block mx-3 text-gray-600 leading-relaxed">{{ novel.description ||
+                        <p class="block mx-3 text-gray-600 leading-relaxed line-clamp-4">{{ novel.description ||
                             'Loadingdescription...' }}</p>
 
 
-                            <button v-if="novel.description?.length > 0" @click="showFullDescription = true"
-                                class="text-blue-500 hover:underline my-1 ml-3">
-                                Xem thêm
-                            </button>
-                            <div v-if="showFullDescription"
-                                class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-                                <div class="bg-white rounded-lg shadow-lg p-6 max-w-2xl w-full">
-                                    <h2 class="text-xl font-bold mb-4">Mô tả</h2>
-                                    <p class="text-gray-600 leading-relaxed">
-                                        {{ novel.description }}
-                                    </p>
-                                    <div class="flex justify-end mt-4">
-                                        <button @click="showFullDescription = false"
-                                            class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600">
-                                            Đóng
-                                        </button>
-                                    </div>
+                        <button v-if="novel.description?.length > 0" @click="showFullDescription = true"
+                            class="text-blue-500 hover:underline my-1 ml-3 text-left">
+                            Xem thêm
+                        </button>
+                        <div v-if="showFullDescription"
+                            class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                            <div class="bg-white rounded-lg shadow-lg p-6 max-w-2xl w-full">
+                                <h2 class="text-xl font-bold mb-4">Mô tả</h2>
+                                <p class="text-gray-600 leading-relaxed">
+                                    {{ novel.description }}
+                                </p>
+                                <div class="flex justify-end mt-4">
+                                    <button @click="showFullDescription = false"
+                                        class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600">
+                                        Đóng
+                                    </button>
                                 </div>
                             </div>
                         </div>
-
 
                         <!-- Tags -->
                         <div class="flex flex-wrap text-sm mx-2 my-2">
@@ -575,110 +572,117 @@ export default {
                             </span>
                         </div>
                     </div>
+
+
                 </div>
+            </div>
 
-                <!-- Control Center -->
-                <div class="max-w-96 min-w-80 max-lg:mt-4 flex flex-col items-center gap-4 max-lg:mx-auto lg:ml-auto">
-                    <!-- Main Content Container -->
-                    <div class="w-4/5 gap-4 bg-gray-50 py-4 px-3 rounded-lg shadow-md text-black sm:max-w-md">
-                        <!-- Stats Section -->
-                        <div class="flex gap-4 justify-center">
-                            <!-- Stat Item -->
-                            <div
-                                class="w-14 flex flex-col h-16 shadow-inner items-center justify-center p-4 stat-bg rounded-md">
-                                <i class="fas fa-star text-xl"></i>
-                                <span class="mt-1 text-sm">{{ novel.totalRating || 0 }} </span>
-                            </div>
-                            <!-- Stat Item -->
-                            <div
-                                class="flex flex-col w-40 h-16 shadow-inner items-center justify-center p-4 stat-bg rounded-md">
-                                <i class="fas fa-eye text-xl"></i>
-                                <span class="mt-1 text-sm">{{ novel.totalViews || 0 }}</span>
-                            </div>
-                            <!-- Stat Item -->
-                            <div
-                                class="w-14 flex flex-col h-16 shadow-inner items-center justify-center p-4 stat-bg rounded-md">
-                                <i class="fas fa-comment text-xl mb-1"></i>
-                                <span class="mt-1 text-sm">{{ novel.totalComments || 0 }}</span>
-                            </div>
+            <!-- Control Center -->
+            <div class="max-w-96 min-w-80 max-lg:mt-4 flex flex-col items-center gap-4 max-lg:mx-auto lg:ml-auto">
+                <!-- Main Content Container -->
+                <div class="w-4/5 gap-4 bg-gray-50 py-4 px-3 rounded-lg shadow-md text-black sm:max-w-md">
+                    <!-- Stats Section -->
+                    <div class="flex gap-4 justify-center">
+                        <!-- Stat Item -->
+                        <div
+                            class="w-14 flex flex-col h-16 shadow-inner items-center justify-center p-4 stat-bg rounded-md">
+                            <i class="fas fa-star text-xl"></i>
+                            <span class="mt-1 text-sm">{{ novel.totalRating || 0 }} </span>
                         </div>
-
-                        <!-- Rating Section -->
-                        <div class="flex items-center gap-2 justify-center mt-4">
-                            <div class="flex">
-                                <template v-for="n in 5">
-                                    <i v-if="n <= Math.floor(novel.ratingAverage || 0)" :key="'full-' + n"
-                                        class="fas fa-star text-yellow-400 text-xl"></i>
-
-                                    <i v-else-if="n === Math.floor(novel.ratingAverage || 0) + 1 && (novel.ratingAverage || 0) % 1 >= 0.5"
-                                        :key="'half-' + n" class="fas fa-star-half-alt text-yellow-400 text-xl"></i>
-
-                                    <i v-else :key="'empty-' + n" class="fas fa-star text-gray-400 text-xl"></i>
-                                </template>
-                            </div>
-                            <span class="ml-2 text-sm">{{ (novel.ratingAverage || 0).toFixed(1) }}/5</span>
+                        <!-- Stat Item -->
+                        <div
+                            class="flex flex-col w-40 h-16 shadow-inner items-center justify-center p-4 stat-bg rounded-md">
+                            <i class="fas fa-eye text-xl"></i>
+                            <span class="mt-1 text-sm">{{ novel.totalViews || 0 }}</span>
                         </div>
+                        <!-- Stat Item -->
+                        <div
+                            class="w-14 flex flex-col h-16 shadow-inner items-center justify-center p-4 stat-bg rounded-md">
+                            <i class="fas fa-comment text-xl mb-1"></i>
+                            <span class="mt-1 text-sm">{{ novel.totalComments || 0 }}</span>
+                        </div>
+                    </div>
+
+                    <!-- Rating Section -->
+                    <div class="flex items-center gap-2 justify-center mt-4">
+                        <div class="flex">
+                            <template v-for="n in 5">
+                                <i v-if="n <= Math.floor(novel.ratingAverage || 0)" :key="'full-' + n"
+                                    class="fas fa-star text-yellow-400 text-xl"></i>
+
+                                <i v-else-if="n === Math.floor(novel.ratingAverage || 0) + 1 && (novel.ratingAverage || 0) % 1 >= 0.5"
+                                    :key="'half-' + n" class="fas fa-star-half-alt text-yellow-400 text-xl"></i>
+
+                                <i v-else :key="'empty-' + n" class="fas fa-star text-gray-400 text-xl"></i>
+                            </template>
+                        </div>
+                        <span class="ml-2 text-sm">{{ (novel.ratingAverage || 0).toFixed(1) }}/5</span>
+                    </div>
 
 
-                        <!-- Action Buttons Container -->
-                        <div class="flex flex-col gap-2 w-full mt-4">
-                            <!-- Action Buttons -->
-                            <div class="flex gap-2 w-full whitespace-nowrap">
-                                <button class="flex-1 flex items-center justify-center gap-2 px-2 py-2 rounded-md"
-                                    :class="[isLiked ? 'bg-red-600 hover:bg-red-700 text-white' : 'bg-heart hover:bg-heart-dark text-white']"
-                                    :disabled="isLiking" @click="handleLikeNovel">
-                                    <i class="fas" :class="[isLiked ? 'fa-heart-circle-check' : 'fa-heart']"></i>
-                                    <span>{{ isLiked ? 'Đã Theo Dõi' : 'Theo Dõi' }}</span>
-                                </button>
-                                <button
-                                    class="flex-1 flex items-center justify-center gap-2 px-1 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition">
-                                    <i class="fas fa-share-alt"></i>
-                                    <span>Chia sẻ</span>
-                                </button>
-                            </div>
-
-                            <!-- Main Action Buttons -->
-                            <div class="flex gap-2 w-full my-2 whitespace-nowrap">
-                                <!-- Check if chapters exist before enabling "Read from start" -->
-                                <button
-                                    class="flex-1 flex items-center justify-center gap-2 px-1 py-2 text-white rounded-lg transition"
-                                    :class="{
-                                        'bg-orange-500 hover:bg-orange-600': chapters && chapters.length > 0,
-                                        'bg-gray-400 cursor-not-allowed': !chapters || chapters.length === 0
-                                    }" :disabled="!chapters || chapters.length === 0"
-                                    @click="goToChapter(1, chapters[0]?.chapterId)">
-                                    <!-- <i class="fas fa-book-open"></i> -->
-                                    <span>Đọc từ đầu</span>
-                                </button>
-                                <button
-                                    class="flex-1 flex items-center justify-center gap-2 px-1 py-2 bg-yellow-500 hover:bg-yellow-600 text-white rounded-lg transition"
-                                    @click="goToChapter(chapters?.length, chapters[chapters?.length - 1]?.chapterId)">
-                                    <!-- <i class="fas fa-book-open"></i> -->
-                                    <span>Đọc mới nhất</span>
-                                </button>
-                            </div>
-
-                            <!-- Comment button -->
+                    <!-- Action Buttons Container -->
+                    <div class="flex flex-col gap-2 w-full mt-4">
+                        <!-- Action Buttons -->
+                        <div class="flex gap-2 w-full whitespace-nowrap">
+                            <button class="flex-1 flex items-center justify-center gap-2 px-2 py-2 rounded-md"
+                                :class="[isLiked ? 'bg-red-600 hover:bg-red-700 text-white' : 'bg-heart hover:bg-heart-dark text-white']"
+                                :disabled="isLiking" @click="handleLikeNovel">
+                                <i class="fas" :class="[isLiked ? 'fa-heart-circle-check' : 'fa-heart']"></i>
+                                <span>{{ isLiked ? 'Đã Theo Dõi' : 'Theo Dõi' }}</span>
+                            </button>
                             <button
-                                class="flex-1 flex items-center justify-center gap-2 px-1 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition"
-                                @click="scrollToComment">
-                                <i class="fas fa-comment"></i>
-                                <span>Bình Luận</span>
+                                class="flex-1 flex items-center justify-center gap-2 px-1 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition">
+                                <i class="fas fa-share-alt"></i>
+                                <span>Chia sẻ</span>
                             </button>
                         </div>
-                    </div>
 
-                    <!-- Report Section -->
-                    <div
-                        class="w-4/5 flex items-center whitespace-nowrap gap-4 bg-gray-50 px-4 py-3 rounded-lg shadow-md text-black max-w-md cursor-pointer hover:bg-gray-100 transition">
-                        <i class="fas fa-flag text-red-500"></i>
-                        <!-- Report Icon -->
-                        <p class="">Báo cáo truyện này</p>
-                        <i class="fa-solid fa-arrow-right ml-auto"></i>
+                        <!-- Main Action Buttons -->
+                        <div class="flex gap-2 w-full my-2 whitespace-nowrap">
+                            <!-- Check if chapters exist before enabling "Read from start" -->
+                            <button
+                                class="flex-1 flex items-center justify-center gap-2 px-1 py-2 text-white rounded-lg transition"
+                                :class="{
+                                    'bg-orange-500 hover:bg-orange-600': chapters && chapters.length > 0,
+                                    'bg-gray-400 cursor-not-allowed': !chapters || chapters.length === 0
+                                }" :disabled="!chapters || chapters.length === 0"
+                                @click="goToChapter(1, chapters[0]?.chapterId)">
+                                <!-- <i class="fas fa-book-open"></i> -->
+                                <span>Đọc từ đầu</span>
+                            </button>
+                            <button
+                                class="flex-1 flex items-center justify-center gap-2 px-1 py-2 text-white rounded-lg transition"
+                                :class="{
+                                    'bg-yellow-500 hover:bg-yellow-600': chapters && chapters.length > 0,
+                                    'bg-gray-400 cursor-not-allowed': !chapters || chapters.length === 0
+                                }" :disabled="!chapters || chapters.length === 0"
+                                @click="goToChapter(chapters?.length, chapters[chapters?.length - 1]?.chapterId)">
+                                <!-- <i class="fas fa-book-open"></i> -->
+                                <span>Đọc mới nhất</span>
+                            </button>
+                        </div>
+
+                        <!-- Comment button -->
+                        <button
+                            class="flex-1 flex items-center justify-center gap-2 px-1 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition"
+                            @click="scrollToComment">
+                            <i class="fas fa-comment"></i>
+                            <span>Bình Luận</span>
+                        </button>
                     </div>
+                </div>
+
+                <!-- Report Section -->
+                <div
+                    class="w-4/5 flex items-center whitespace-nowrap gap-4 bg-gray-50 px-4 py-3 rounded-lg shadow-md text-black max-w-md cursor-pointer hover:bg-gray-100 transition">
+                    <i class="fas fa-flag text-red-500"></i>
+                    <!-- Report Icon -->
+                    <p class="">Báo cáo truyện này</p>
+                    <i class="fa-solid fa-arrow-right ml-auto"></i>
                 </div>
             </div>
         </div>
+
 
         <!-- Chapter List -->
         <div class="flex flex-col lg:flex-row gap-4">
@@ -709,7 +713,7 @@ export default {
                 <div v-if="paginatedList('chapterList')?.length !== 0" class="flex flex-col h-85c">
                     <!-- Danh sách chapter -->
                     <div v-if="chapters && chapters.length > 0"
-                        class="md:grid grid-cols-1 lg:grid-cols-2 gap-4 h-fit flex-1 overflow-auto pr-2">
+                        class="md:grid grid-cols-1 lg:grid-cols-2 gap-4 overflow-auto pr-2">
                         <div v-for="chapter in paginatedList('chapterList')" :key="chapter.chapterId"
                             @click="handleChapterClick(chapter)"
                             class="cursor-pointer p-4 h-fit max-md:mb-3 rounded-lg bg-gray-100 shadow hover:bg-blue-50 transition-colors">
@@ -741,7 +745,6 @@ export default {
                                     class="ml-auto flex items-center text-green-500 font-medium text-sm">
                                     <i class="fas fa-lock-open mr-1"></i>
                                 </span>
-
                             </div>
                             <p class="text-sm text-gray-500">{{ formatedDate(chapter.updated) }}</p>
                         </div>
@@ -754,7 +757,7 @@ export default {
                     </div>
 
                     <!-- Pagination always at the bottom -->
-                    <div v-if="chapters && chapters.length > 0" class="mt-auto pt-4">
+                    <div v-if="chapters && chapters.length > 0" class="mb-2">
                         <PagePagination :currentPage="this.pagination.chapterList.currentPage"
                             :totalPages="calculateTotalPages('chapterList')" @previousPage="previousPage('chapterList')"
                             @nextPage="nextPage('chapterList')" @goToPage="goToPage('chapterList', $event)" />
@@ -853,10 +856,11 @@ export default {
 }
 
 .h-85c {
-    height: 86vh;
+
     /* Use vh for viewport height */
-    max-height: 800px;
+
     /* Optional: Set a max height */
+    height: 90%;
 }
 
 /* Add some padding/margin for the scrollbar area in the chapter list */
