@@ -1,10 +1,9 @@
 <script>
 import Quill from "quill";
 import "quill/dist/quill.snow.css";
-import PagePagination from "../../components/PagePagination.vue";
 export default {
     components: {
-        PagePagination,
+        
     },
 
     data() {
@@ -59,9 +58,17 @@ Amidst the neon-lit chaos, X_AE_B-22 encounters a diverse cast of allies and adv
                 quill: null,
             },
             chapterSummary: "",
+            currentChapter: null,
+            storyMeta: { description: '', genres: [] },
+            availableGenres: ["Viễn tưởng", "Tình cảm", "Giật gân", "Khoa học viễn tưởng", "Trinh thám", "Kinh dị", "Phiêu lưu", "Lịch sử", "Hành động", "Hài hước", "Chính kịch"],
+            selectedGenres: [], // This will hold the selected genres
+            isGenreDropdownOpen: false,
+            currentPage: 1,
+            totalPages: 1
         };
     },
     created() {
+        // have to implement API here
         this.editor.title = this.story.Title;
         this.editor.content = this.chapters[0].Content;
         this.chapters.forEach((chapter) => {
@@ -106,7 +113,16 @@ Amidst the neon-lit chaos, X_AE_B-22 encounters a diverse cast of allies and adv
         this.editor.quill.formatText(this.editor.chapter.length + 2, this.editor.content.length, {
             align: "justify",
         });
+        // Add click outside listener when component mounts
+        document.addEventListener('click', this.handleClickOutside);
+        // For Genres Dropdown
+        // document.addEventListener('click', this.closeGenreDropdown);
     },
+    beforeUnmount() {
+        // Remove click outside listener before component unmounts
+        document.removeEventListener('click', this.handleClickOutside);
+    },
+
     computed: {
         daysAgo() {
             const date = new Date(this.story.Create_at);
@@ -154,13 +170,58 @@ Amidst the neon-lit chaos, X_AE_B-22 encounters a diverse cast of allies and adv
             textarea.style.height = "auto";
             textarea.style.height = textarea.scrollHeight + "px";
         },
+
+        // For Genres Dropdown
+        toggleGenreDropdown() {
+            this.isGenreDropdownOpen = !this.isGenreDropdownOpen;
+        },
+        toggleGenre(genre) {
+            const index = this.selectedGenres.indexOf(genre);
+            if (index === -1) {
+                // Add genre if not already selected
+                this.selectedGenres.push(genre);
+            } else {
+                // Remove genre if already selected
+                this.selectedGenres.splice(index, 1);
+            }
+            // Optional: Close dropdown after selection
+            // this.isGenreDropdownOpen = false;
+        },
+        isSelected(genre) {
+            return this.selectedGenres.includes(genre);
+        },
+        handleClickOutside(event) {
+            // Check if the click is outside the genre dropdown area
+            const dropdownElement = this.$refs.genreDropdown;
+            const toggleElement = this.$refs.genreToggle;
+
+            if (
+                this.isGenreDropdownOpen &&
+                dropdownElement &&
+                !dropdownElement.contains(event.target) &&
+                toggleElement &&
+                !toggleElement.contains(event.target)
+            ) {
+                this.isGenreDropdownOpen = false;
+            }
+        },
+        // Optional: Method to close dropdown when clicking outside
+        closeGenreDropdown(event) {
+            if (!this.$el.contains(event.target)) {
+                this.isGenreDropdownOpen = false;
+            }
+        }
     },
+    beforeDestroy() {
+        // Optional: Remove event listener on component destroy
+        document.removeEventListener('click', this.closeGenreDropdown);
+    }
 };
 </script>
 
 <template>
     <div class="background-img text-gray-800 p-8 min-h-screen">
-        <div class="mt-20 mx-12 flex flex-col">
+        <div class="mt-0 mx-0 flex flex-col">
             <div class="flex flex-row justify-between">
                 <div class="flex flex-col">
                     <!-- First Row -->
@@ -175,7 +236,7 @@ Amidst the neon-lit chaos, X_AE_B-22 encounters a diverse cast of allies and adv
                     </div>
                 </div>
 
-                <div class="flex flex-row gap-4 mt-4 font-semibold">
+                <div class="flex flex-row gap-4 mt-1 font-semibold">
                     <button
                         v-for="(value, key) in status"
                         :key="key"
@@ -193,9 +254,9 @@ Amidst the neon-lit chaos, X_AE_B-22 encounters a diverse cast of allies and adv
                 </div>
             </div>
         </div>
-        <div class="w-full mx-12 mt-4 flex flex-row gap-4">
+        <div class="w-full mx-0 mt-4 flex flex-row gap-4">
             <!-- Left Editor -->
-            <div class="flex flex-col bg-white border rounded-3xl w-4/6 px-4">
+            <div class="flex flex-col bg-white border rounded-3xl w-5/6 px-4">
                 <!-- Editor Title-->
                 <div class="font-extrabold text-xl py-2 mt-4">
                     {{ editor.title }}
@@ -207,9 +268,68 @@ Amidst the neon-lit chaos, X_AE_B-22 encounters a diverse cast of allies and adv
                 <div class="flex flex-row mt-4 mx-2 mb-4 font-medium">Số từ: {{ wordCount_Time.words }} từ - Thời gian đọc: ~ {{ wordCount_Time.minutes }} phút</div>
             </div>
             <!-- Right Config -->
-            <div class="w-1/4 flex flex-col space-y-4">
-                <!-- Author Config -->
+            <div class="w-1/3 flex flex-col space-y-4">
+                <!-- Novel Description -->
                 <div class="px-8 py-4 border border-[#E2E8F0] rounded-3xl bg-white space-y-2">
+                    <div class="flex flex-row justify-between">
+                        <div class="font-bold text-lg">Mô tả truyện</div>
+                    </div>
+                    <div class="relative mt-2">
+                        <textarea
+                            v-model="novelSummary"
+                            maxlength="300"
+                            rows="4"
+                            ref="textarea"
+                            @input="autoGrow"
+                            placeholder="Nhập nội dung của bạn ở đây..."
+                            class="w-full px-4 py-2 border border-[#CBD5E1] rounded-3xl resize-none focus:outline-none focus:ring-0 min-h-[100px] overflow-hidden"
+                        ></textarea>
+                        <div class="absolute bottom-4 left-4 text-sm text-gray-500">{{ chapterSummary.length }}/300</div>
+                    </div>
+                </div>
+                <!-- Novel Genres -->
+                <div class="px-8 py-4 border border-[#E2E8F0] rounded-3xl bg-white space-y-2">
+                    <div class="flex flex-row justify-between">
+                        <div class="font-bold text-lg">Thể loại truyện</div>
+                        <button class="text-indigo-600 hover:text-indigo-800">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                            </svg>
+                        </button>
+                    </div>
+                    
+                    <div class="relative">
+                        <!-- Display selected genres and toggle button -->
+                        <div ref="genreToggle" @click="toggleGenreDropdown" class="flex flex-wrap items-center border border-[#CBD5E1] rounded-3xl mt-2 px-4 py-2 min-h-[40px] cursor-pointer">
+                            <span v-if="selectedGenres.length === 0" class="text-gray-400">Chọn thể loại</span>
+                            <span v-for="(genre, index) in selectedGenres" :key="index" class="bg-[#E0E7FF] text-[#4F46E5] text-sm font-medium mr-2 mb-1 px-2.5 py-0.5 rounded-full flex items-center">
+                                {{ genre }}
+                                <button @click.stop="toggleGenre(genre)" class="ml-1 text-[#6366F1] hover:text-[#4338CA] focus:outline-none text-lg leading-none">&times;</button>
+                            </span>
+                            <!-- Dropdown Arrow -->
+                                <svg class="absolute right-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </div>
+
+                        <!-- Dropdown List -->
+                        <div ref="genreDropdown" v-if="isGenreDropdownOpen" class="absolute z-10 w-full mt-1 bg-white border border-[#E2E8F0] rounded-xl shadow-lg max-h-60 overflow-y-auto">
+                            <ul>
+                                <li v-for="genre in availableGenres" :key="genre" @click="toggleGenre(genre)"
+                                    :class="['px-4 py-2 hover:bg-gray-100 cursor-pointer flex justify-between items-center', isSelected(genre) ? 'bg-indigo-100 font-semibold' : '']">
+                                    {{ genre }}
+                                        <svg v-if="isSelected(genre)" class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <!-- <DropdownMenu 
+                        :items="availableGenres" 
+                        v-model="selectedGenres" 
+                        placeholder="Chọn thể loại"
+                            :multiple="true" class="mt-2" /> -->
+                </div>
+                <!-- Author Config -->
+                <!-- <div class="px-8 py-4 border border-[#E2E8F0] rounded-3xl bg-white space-y-2">
+                    
                     <div class="flex flex-row justify-between">
                         <div class="font-bold text-lg">Cấu hình địa chỉ và tác giả</div>
                         <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -261,9 +381,9 @@ Amidst the neon-lit chaos, X_AE_B-22 encounters a diverse cast of allies and adv
                                     fill="#475569"
                                 />
                             </svg>
-                        </div>
+                        </div> -->
                         <!-- Author Add -->
-                        <div class="flex flex-row justify-between text-sm">
+                        <!-- <div class="flex flex-row justify-between text-sm">
                             <button class="px-4 py-2 text-gray-500 rounded-md">Chỉnh sửa tác giả</button>
                             <button class="px-4 py-2 text-[#4F46E5] rounded-md flex items-center space-x-2">
                                 <span>Thêm tác giả</span>
@@ -276,7 +396,7 @@ Amidst the neon-lit chaos, X_AE_B-22 encounters a diverse cast of allies and adv
                             </button>
                         </div>
                     </div>
-                </div>
+                </div> -->
                 <!-- Story Config -->
                 <div class="px-8 py-4 border border-[#E2E8F0] rounded-3xl bg-white space-y-2">
                     <div class="flex flex-row justify-between">

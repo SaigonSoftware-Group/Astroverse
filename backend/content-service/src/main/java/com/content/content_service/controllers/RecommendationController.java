@@ -48,7 +48,7 @@ public class RecommendationController {
     @GetMapping("/hybrid")
     @Operation(summary = "Get hybrid recommendations", description = "Returns hybrid recommendations based on user's reading history")
     public ResponseEntity<ApiResponse<List<RecommendationDTO>>> getHybridRecommendations(
-            @Parameter(description = "User ID", required = true) @RequestParam(name = "novelId", required = true) String userId,
+            @Parameter(description = "User ID", required = true) @RequestParam(name = "accountId", required = true) String userId,
             @Parameter(description = "Novel Title", required = true) @RequestParam(name = "novelTitle", required = true) String novelTitle,
             @Parameter(description = "Limit number of results", required = false) @RequestParam(name = "limit", defaultValue = "10") int limit,
             ServletWebRequest request) {
