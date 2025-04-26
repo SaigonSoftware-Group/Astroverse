@@ -100,7 +100,7 @@ export default {
                 {
                     menu: "Thông tin tác giả",
                     icon: "fa-solid fa-feather-pointed",
-                    action: "accountold",
+                    action: "author/dashboard",
                 },
                 { menu: "Tủ truyện của tôi", icon: "fa-solid fa-book", action: "account" },
                 { menu: "Lịch sử giao dịch", icon: "fa-solid fa-receipt", action: "account" },
