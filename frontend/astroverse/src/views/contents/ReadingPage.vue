@@ -12,7 +12,7 @@ import PagePagination from "../../components/PagePagination.vue";
 import Navigation from "../../components/Navigation.vue";
 // Import CommentItem
 import CommentItem from "../../components/CommentItem.vue";
-
+import GifPickerModal from '../../components/GifPickerModal.vue';
 // Import Mixins (assuming DateFormatMixin provides formatedDate)
 // import DateFormatMixin from '../../mixins/DateFormatMixin'; // <-- Uncomment/Use if you have it
 import NovelMixin from "../../mixins/NovelMixin";
@@ -26,6 +26,7 @@ export default {
         PagePagination,
         Navigation,
         CommentItem, // <-- Register CommentItem
+        GifPickerModal,
     },
     props: {
         novelTitle: {
@@ -62,6 +63,7 @@ export default {
                 type: '', // success | error
                 message: ''
             },
+            isGifPickerVisible: false,
         };
     },
     computed: {
@@ -447,7 +449,35 @@ export default {
                 console.log("Skipping watchNovel timer: user not logged in or missing data.");
             }
         },
+        insertGifMain(gif) {
+            const gifUrl = gif?.images?.fixed_height?.url || gif?.images?.original?.url;
+            if (!gifUrl) {
+                 console.error("Selected GIF has no suitable URL:", gif);
+                 this.showToast({ message: 'Không thể lấy URL cho GIF đã chọn.', type: 'error' });
+                return;
+            }
+             const markdown = ` ![GIF](${gifUrl}) `; // Add spaces for potential separation
+             const textarea = this.$refs.commentInput; // Use the correct ref
 
+            if (textarea) {
+                 const start = textarea.selectionStart;
+                 const end = textarea.selectionEnd;
+                 const currentText = this.newCommentText;
+
+                 this.newCommentText = currentText.substring(0, start) + markdown + currentText.substring(end);
+
+                 this.$nextTick(() => {
+                     const newCursorPos = start + markdown.length;
+                     textarea.selectionStart = newCursorPos;
+                     textarea.selectionEnd = newCursorPos;
+                     textarea.focus();
+                 });
+            } else {
+                 this.newCommentText += markdown;
+            }
+             // Modal closes itself via emit, just ensure state is false
+            // this.isGifPickerVisible = false;
+        }
 
         // Remove addComment method
         // addComment() { /* ... */ }
@@ -683,14 +713,32 @@ export default {
             <!-- Top-level Comment Input Area -->
             <div
                 class="mb-6 flex items-center border border-gray-300 rounded-lg bg-gray-50 focus-within:ring-2 focus-within:ring-blue-500">
-                <input type="text" placeholder="Hãy bình luận (bạn có thể dán link GIF hoặc dùng ![alt](link.gif))..."
-                    class="flex-1 p-4 text-gray-900 bg-transparent border-none focus:outline-none"
-                    v-model="newCommentText" />
-                <button
-                    class="w-auto px-6 p-3 m-2 text-white bg-blue-500 rounded-lg hover:bg-blue-600 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
-                    @click="postComment" :disabled="isSubmittingComment || !isLoggedIn">
-                    Gửi
-                </button>
+                <input
+        ref="commentInput" 
+        type="text"
+        placeholder="Hãy bình luận (dán link GIF hoặc dùng ![alt](link.gif))..."
+        class="flex-1 p-4 text-gray-900 bg-transparent border-none focus:outline-none"
+        v-model="newCommentText"
+        @keyup.enter="postComment" />
+
+    <!-- GIF Picker Button -->
+    <button
+        type="button"
+        @click="isGifPickerVisible = true"
+        title="Chọn GIF"
+        class="p-2 text-gray-500 hover:text-blue-500 transition rounded-full hover:bg-gray-100 mr-2"
+        v-if="isLoggedIn"
+    >
+         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+           <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+         </svg>
+    </button>
+
+    <button
+        class="w-auto px-6 py-2.5 text-white bg-blue-500 rounded-lg hover:bg-blue-600 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
+        @click="postComment" :disabled="isSubmittingComment || !isLoggedIn || !newCommentText.trim()">
+        Gửi
+    </button>
             </div>
             <p v-if="!isLoggedIn" class="text-sm text-red-500 text-center mb-4">
                 Đăng nhập để gửi bình luận.
@@ -720,7 +768,11 @@ export default {
                 </div>
             </div>
         </div>
-
+        <GifPickerModal
+    :isVisible="isGifPickerVisible"
+    @close="isGifPickerVisible = false"
+    @gif-selected="insertGifMain"
+/>
     </div>
 </template>
 <style scoped>
