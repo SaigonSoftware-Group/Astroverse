@@ -22,7 +22,7 @@ export default {
         YStoryCard,
         PagePagination,
         Navigation,
-        CommentSection
+        CommentSection,
         PaymentModal,
     },
     props: {

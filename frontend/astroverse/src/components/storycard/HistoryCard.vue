@@ -2,7 +2,7 @@
     <div class="flex flex-col items-center justify-center sm:flex-row shadow-inner border rounded-lg p-1">
     
         <!-- Image -->
-        <img :src="book.avatar" @error="handleImageError" alt="Book image"
+        <img :src="book.coverArt" @error="handleImageError" alt="Book image"
             class="max-sm:w-full max-sm:h-48 w-36 h-auto sm:mr-4 rounded-lg" />
 
         <!-- Info -->
