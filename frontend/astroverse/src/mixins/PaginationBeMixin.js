@@ -2,7 +2,7 @@ import { getNovelsPaginated, getNovelsByGenre, getNovelsByKeyWord } from '../ser
 import { getNovelsByTopViews, getNovelsByTopLikes, getNovelsByTopUpVotes, getNovelsByTopFollows } from '../services/contentService'; // Adjust the import path as necessary
 import ScrollSmooth from './Behavior/ScrollSmooth';
 import { getUsersPaginated } from '../services/accountService'
-import { getTransactionHistory } from '../services/transactionService';
+import { getTransactionHistory, getUserTransactionHistory } from '../services/transactionService';
 
 export default {
     mixins: [ScrollSmooth], // Include the ScrollSmooth mixin for smooth scrolling behavior
@@ -99,7 +99,15 @@ export default {
                     numberOfItems: 10,
                     totalPages: 0,
                     items: [],
-                }
+                },
+                userTransactions: {
+                    currentPage: 1,
+                    numberOfItems: 10, // Default page size for user transactions
+                    totalPages: 0,
+                    items: [],
+                    isLoading: false,
+                    error: null,
+                },
             },
         };
     },
@@ -249,7 +257,45 @@ export default {
                 console.error(`Error fetching transactionManagement:`, error);
             }
         },
+        async fetchUserTransactionData() {
+            const listState = this.pagination.userTransactions;
+            // --- This method relies on the consuming component providing `userIdForApi` ---
+             if (!this.userIdForApi) { // Accessing computed property expected from component
+                listState.error = "User ID not available.";
+                console.error("fetchUserTransactionData: userIdForApi is missing in the component context.");
+                return;
+            }
+            listState.isLoading = true;
+            listState.error = null;
 
+            try {
+                // console.log(`Fetching user transactions for ${this.userIdForApi}, page ${listState.currentPage}...`);
+                const response = await getUserTransactionHistory(this.userIdForApi, listState.currentPage - 1, listState.numberOfItems);
+                // console.log("Fetched user transactions:", response); // Check raw response
+
+                 // Adjust based on getUserTransactionHistory's actual response structure
+                 // Assuming it returns { content: [], totalPages: X, number: Y } like others
+                 const data = response; // Or response.payload if nested
+                 if (data && data.payload.content !== undefined) {
+                    listState.items = data.payload.content;
+                    listState.totalPages = data.payload.totalPages;
+                    listState.currentPage = data.payload.number + 1; // API is 0-based, we use 1-based
+                 } else {
+                     console.warn("Unexpected user transaction response structure:", response);
+                     listState.items = [];
+                     listState.totalPages = 0;
+                     listState.error = "Invalid data format received.";
+                 }
+
+            } catch (error) {
+                console.error("Failed to fetch user transactions:", error);
+                listState.error = "Could not load transaction history.";
+                listState.items = [];
+                listState.totalPages = 0;
+            } finally {
+                listState.isLoading = false;
+            }
+        },
         async nextPage(listType) {
             if (this.isCrollToTop) {
                 console.log("Scrolling to top..."); // Log the action of scrolling to top

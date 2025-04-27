@@ -59,7 +59,7 @@ const progressStyle = computed(() => {
     :class="cn('relative h-4 w-full overflow-hidden rounded-full bg-secondary', $props.class)"
   >
     <ProgressIndicator
-      class="h-full w-full flex-1 bg-primary transition-all duration-[660ms] ease-[cubic-bezier(0.65,0,0.35,1)]"
+      class="h-full w-full flex-1 bg-primary transition-all "
       :style="progressStyle"
     />
   </ProgressRoot>
