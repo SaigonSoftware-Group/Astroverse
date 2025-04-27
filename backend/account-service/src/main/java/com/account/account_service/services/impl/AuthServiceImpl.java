@@ -1,11 +1,11 @@
 package com.account.account_service.services.impl;
 
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 import java.util.concurrent.CompletableFuture;
 
+import com.account.account_service.dtos.response.RegainShareResDTO;
+import com.account.account_service.services.*;
+import com.account.account_service.utils.BlockchainUtil;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -32,11 +32,6 @@ import com.account.account_service.models.dependence.BasicInfoEntity;
 import com.account.account_service.repositories.AccountRepository;
 import com.account.account_service.repositories.TokenRepository;
 import com.account.account_service.repositories.RoleRepository;
-import com.account.account_service.services.AuthService;
-import com.account.account_service.services.EmailService;
-import com.account.account_service.services.GoogleService;
-import com.account.account_service.services.JwtGeneratorService;
-import com.account.account_service.services.SequenceGeneratorService;
 import com.account.account_service.utils.HashUtil;
 
 @Service
@@ -64,6 +59,14 @@ public class AuthServiceImpl implements AuthService {
 
     @Autowired
     private GoogleService googleService;
+
+    @Autowired
+    private BlockchainForwardService blockchainForwardService;
+
+    @Autowired
+    private BlockchainCallbackService blockchainCallbackService;
+
+    @Autowired AccountService accountService;
 
     @Autowired
     private ModelMapper modelMapper;
@@ -104,6 +107,14 @@ public class AuthServiceImpl implements AuthService {
             }
         });
 
+        CompletableFuture.runAsync(() -> {
+            try {
+                blockchainForwardService.createUser(accountEntity.getUsername(),accountEntity.getEmail(),accountDTO.getPassword());
+            } catch (Exception e) {
+                LOGGER.error("Failed to make wallet: " + e.getMessage());
+            }
+        });
+
         AccountEntity savedAccount = accountRepository.save(accountEntity);
         return new AccountCreateResDTO(savedAccount);
     }
@@ -112,6 +123,8 @@ public class AuthServiceImpl implements AuthService {
     public boolean verifyAccount(String token) {
         VerificationTokenEntity tokenEntity = tokenRepository.findOneByVerificationToken(token)
                 .orElseThrow(() -> new ResourceNotFoundException("Invalid OTP"));
+
+        AccountEntity account = accountService.findOneByAccountId(tokenEntity.getAccountId(),AccountEntity.class);
 
         if (new Date(tokenEntity.getExpiredAt()).before(new Date())) {
             // remove OTP from db
@@ -219,44 +232,54 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public boolean resetPassword(String token, AccountResetReqDTO reqDTO) {
-        VerificationTokenEntity tokenEntity = tokenRepository.findOneByVerificationToken(token)
-                .orElseThrow(() -> new ResourceNotFoundException("Invalid OTP"));
+        try {
+            VerificationTokenEntity tokenEntity = tokenRepository.findOneByVerificationToken(token)
+                    .orElseThrow(() -> new ResourceNotFoundException("Invalid OTP"));
 
-        if (new Date(tokenEntity.getExpiredAt()).before(new Date())) {
+            if (new Date(tokenEntity.getExpiredAt()).before(new Date())) {
+                // remove OTP from db
+                tokenRepository.delete(tokenEntity);
+                accountRepository.deleteByAccountId(tokenEntity.getAccountId());
+                throw new ExpiredOTPException();
+            }
+
+            if (!tokenEntity.getVerificationToken().equals(token)) {
+                throw new ResourceNotFoundException("Invalid OTP");
+            }
+
+            if (!tokenEntity.getAccountId().equals(reqDTO.getAccountId())) {
+                throw new MalformedActionException();
+            }
+
+            AccountEntity account = accountRepository.findOneByAccountId(tokenEntity.getAccountId())
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                            "Account not found with accountId: " + tokenEntity.getAccountId()));
+
+            // validate new password ensure it is not the same as old password in last 3
+            // months
+            // also check new pwd with the current pwd have to be different
+            /*
+             * will be implemented in the future
+             */
+
             // remove OTP from db
             tokenRepository.delete(tokenEntity);
-            accountRepository.deleteByAccountId(tokenEntity.getAccountId());
-            throw new ExpiredOTPException();
+
+            accountRepository.addOldPassword(account.getAccountId(), account.getPassword());
+
+            accountRepository.updatePasswordByAccountId(account.getAccountId(),
+                    HashUtil.hashPassword(reqDTO.getNewPassword()));
+
+            String share = BlockchainUtil.decryptShare(account.getEncryptedRecoveryCode(), reqDTO.getRecoveryCode());
+
+            RegainShareResDTO res = (RegainShareResDTO) blockchainForwardService.regainShare(account.getWalletAddress(),share);
+            blockchainCallbackService.updateAccountState(account.getUsername(),account.getWalletAddress(),res.getShares(), res.getPassword(), false, false);
+
+            return true;
+        } catch (Exception e) {
+            throw new RuntimeException(e);
         }
 
-        if (!tokenEntity.getVerificationToken().equals(token)) {
-            throw new ResourceNotFoundException("Invalid OTP");
-        }
-
-        if (!tokenEntity.getAccountId().equals(reqDTO.getAccountId())) {
-            throw new MalformedActionException();
-        }
-
-        AccountEntity account = accountRepository.findOneByAccountId(tokenEntity.getAccountId())
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Account not found with accountId: " + tokenEntity.getAccountId()));
-
-        // validate new password ensure it is not the same as old password in last 3
-        // months
-        // also check new pwd with the current pwd have to be different
-        /*
-         * will be implemented in the future
-         */
-
-        // remove OTP from db
-        tokenRepository.delete(tokenEntity);
-
-        accountRepository.addOldPassword(account.getAccountId(), account.getPassword());
-
-        accountRepository.updatePasswordByAccountId(account.getAccountId(),
-                HashUtil.hashPassword(reqDTO.getNewPassword()));
-
-        return true;
     }
 
     @Override

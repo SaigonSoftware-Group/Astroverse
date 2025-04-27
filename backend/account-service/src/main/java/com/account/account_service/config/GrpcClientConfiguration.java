@@ -71,4 +71,5 @@ public class GrpcClientConfiguration {
             @Qualifier("contentServiceChannel") ManagedChannel channel) {
         return AccountContentInfoServiceGrpc.newBlockingStub(channel);
     }
+
 }

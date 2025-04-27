@@ -1,21 +1,19 @@
 package com.transaction.transaction_service.grpc.client;
 
+import com.astro.shared.grpc.*;
+import com.transaction.transaction_service.enums.VerifyType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.astro.shared.grpc.AccountBalanceRequest;
-import com.astro.shared.grpc.AccountBalanceResponse;
-import com.astro.shared.grpc.DepositRequest;
-import com.astro.shared.grpc.DepositResponse;
-import com.astro.shared.grpc.InfoServiceGrpc;
-import com.astro.shared.grpc.TransactionServiceGrpc;
-import com.astro.shared.grpc.TransferRequest;
-import com.astro.shared.grpc.TransferResponse;
-import com.astro.shared.grpc.WithdrawRequest;
-import com.astro.shared.grpc.WithdrawResponse;
-
 public class AccountGrpcClient {
     private static final Logger LOGGER = LoggerFactory.getLogger(AccountGrpcClient.class);
+
+    public static String getEncryptedShare(InfoServiceGrpc.InfoServiceBlockingStub stub, VerifyType verifyType, String accountId){
+        LOGGER.info("Calling getEncryptedShare for accountId: {}", accountId);
+        final EncryptedShareRequest request = EncryptedShareRequest.newBuilder().setAccountId(accountId).setVerifyType(verifyType.name()).build();
+        final EncryptedShareResponse response = stub.getEncryptedShare(request);
+        return response.getEncryptedShare();
+    }
 
     public static Long getAccountBalance(InfoServiceGrpc.InfoServiceBlockingStub stub,
             String accountId) {

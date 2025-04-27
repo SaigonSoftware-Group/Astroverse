@@ -7,19 +7,21 @@ import com.transaction.transaction_service.dtos.responses.TransactionResponseDTO
 import com.transaction.transaction_service.dtos.responses.VnPayResponseDTO;
 import com.transaction.transaction_service.dtos.responses.ZaloPayResponseDTO;
 import com.transaction.transaction_service.enums.TransactionType;
+import com.transaction.transaction_service.enums.VerifyType;
 import com.transaction.transaction_service.events.TransactionStatusEvent;
 import com.transaction.transaction_service.exceptions.TransactionException;
 import com.transaction.transaction_service.models.transaction.Transaction;
 import com.transaction.transaction_service.repositories.TransactionRepository;
 
 import com.transaction.transaction_service.responses.ApiResponse;
+import com.transaction.transaction_service.utils.BlockchainUtil;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.xml.bind.DatatypeConverter;
 import jakarta.validation.ValidationException;
 import lombok.RequiredArgsConstructor;
-
 import java.time.LocalDateTime;
 import java.util.List;
-
+import java.util.concurrent.CompletableFuture;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Pageable;
@@ -41,7 +43,7 @@ public class TransactionService {
 
     private final TransactionRepository transactionRepository;
 
-    private final Integer RAITO = 100;
+    private final Integer RATIO = 100;
 
     @Autowired
     private VNPayController vnPayController;
@@ -56,6 +58,9 @@ public class TransactionService {
     private ContentGrpcService contentGrpcService;
 
     @Autowired
+    private BlockchainForwardService blockchainForwardService;
+
+    @Autowired
     private SequenceGeneratorService sequenceGeneratorService;
 
     public TransactionResponseDTO createTransaction(TransactionRequestDTO request, String transId) {
@@ -63,6 +68,7 @@ public class TransactionService {
                 .userId(request.getUserId())
                 .amount(request.getAmount())
                 .transactionId(transId)
+                .accountWalletAddress(request.getAccountWalletAddress())
                 .status("PENDING")
                 .paymentMethod(request.getPaymentMethod())
                 .createAt(LocalDateTime.now())
@@ -80,6 +86,10 @@ public class TransactionService {
 
         String transactionId = event.getTransactionId();
         String status = event.getStatus();
+        // VerifyType verifyType = event.getVerifyType();
+        // String code = event.getCode();
+        // String accountId = event.getAccountId();
+
         LOGGER.info("Transaction status updated: {} - {}", transactionId, status);
         this.updateTransaction(transactionId, status);
     }
@@ -185,7 +195,11 @@ public class TransactionService {
         transaction.setStatus(status);
 
         if ("SUCCESS".equalsIgnoreCase(status)) {
-            accountGrpcService.deposit(transaction.getUserId(), Long.valueOf(transaction.getAmount() / RAITO));
+            accountGrpcService.deposit(transaction.getUserId(), (long) (transaction.getAmount() / RATIO));
+            CompletableFuture.runAsync(() -> {
+                blockchainForwardService.deposit(transaction.getAccountWalletAddress(),
+                        String.valueOf(transaction.getAmount() / RATIO), transId);
+            });
         }
         return transactionRepository.save(transaction);
     }
@@ -196,15 +210,15 @@ public class TransactionService {
         transactionRepository.delete(transaction);
     }
 
-    public boolean transferTransaction(String fromAccountId, String toAccountId, Long amount, String productId) {
-
+    public boolean transferTransaction(String fromAccountId, String fromAccountWalletAddress, String toAccountId,
+            String toAccountWalletAddress, Long amount, String productId, VerifyType verifyType, String verifyString) {
         String transId = sequenceGeneratorService.generateSequence("transaction");
         Long fromAccountBalance = accountGrpcService.getAccountBalance(fromAccountId);
         Long toAccountBalance = accountGrpcService.getAccountBalance(toAccountId);
         boolean isProductExist = contentGrpcService.isProductExist(productId);
 
         if (!isProductExist) {
-            throw new TransactionException("Product does not exist: " + productId);
+        throw new TransactionException("Product does not exist: " + productId);
         }
 
         if (fromAccountBalance < amount || toAccountBalance < 0) {
@@ -223,13 +237,27 @@ public class TransactionService {
             Transaction transaction = Transaction.builder()
                     .transactionId(transId)
                     .userId(fromAccountId)
-                    .toAccoountId(toAccountId)
-                    .amount(Integer.valueOf(amount.toString()))
+                    .accountWalletAddress(fromAccountWalletAddress)
+                    .toAccountId(toAccountId)
+                    .toAccountWalletAddress(toAccountWalletAddress)
+                    .amount(Integer.parseInt(amount.toString()))
                     .status("SUCCESS")
                     .paymentMethod("METEOR")
                     .transactionType(TransactionType.TRANSFER)
                     .createAt(LocalDateTime.now())
                     .build();
+
+            String encryptedShare = accountGrpcService.getEncryptedShare(verifyType, fromAccountId);
+            String share = BlockchainUtil.decryptShare(encryptedShare, verifyString);
+
+            CompletableFuture.runAsync(() -> {
+                try {
+                    blockchainForwardService.transfer(fromAccountWalletAddress, toAccountWalletAddress,
+                            String.valueOf(amount), share, transId);
+                } catch (Exception e) {
+                    throw new RuntimeException(e);
+                }
+            });
 
             transactionRepository.save(transaction);
             return true;
@@ -240,7 +268,9 @@ public class TransactionService {
         }
     }
 
-    public boolean withdrawTransaction(String accountId, Long amount) {
+    public boolean withdrawTransaction(String accountId, String accountWalletAddress, Long amount,
+            VerifyType verifyType, String verifyString) {
+        String transId = sequenceGeneratorService.generateSequence("transaction");
         Long accountBalance = accountGrpcService.getAccountBalance(accountId);
 
         if (accountBalance < amount) {
@@ -255,20 +285,63 @@ public class TransactionService {
             // }
 
             Transaction transaction = Transaction.builder()
+                    .transactionId(transId)
                     .userId(accountId)
-                    .amount(Integer.valueOf(amount.toString()))
+                    .accountWalletAddress(accountWalletAddress)
+                    .amount(Integer.parseInt(amount.toString()))
                     .status("PENDING")
                     .paymentMethod("METEOR")
                     .transactionType(TransactionType.WITHDRAW)
                     .createAt(LocalDateTime.now())
                     .build();
+            String encryptedShare = accountGrpcService.getEncryptedShare(verifyType, accountId);
+            String share = BlockchainUtil.decryptShare(encryptedShare, verifyString);
+
+            CompletableFuture.runAsync(() -> {
+                try {
+                    blockchainForwardService.withdraw(accountWalletAddress, String.valueOf(amount), share, transId);
+                } catch (Exception e) {
+                    throw new RuntimeException(e);
+                }
+            });
 
             transactionRepository.save(transaction);
             return true;
 
         } catch (Exception e) {
 
-            // throw new TransactionException("Withdraw failed: " + e.getMessage());
+            throw new TransactionException("Withdraw failed: " + e.getMessage());
+            // return false;
+        }
+    }
+
+    // in an advanced mechanism, should implement using digital bill for
+    // verification, also record the admin who make the approval
+    public boolean processWithdraw(String transactionId, boolean accepted) {
+        try {
+            Transaction transaction = getTransactionByTransId(transactionId);
+            if(accepted) {
+                transaction.setStatus("SUCCESS");
+                CompletableFuture.runAsync(() -> {
+                    try {
+                        accountGrpcService.withdraw(transaction.getUserId(), (long) transaction.getAmount());
+                    } catch (Exception e) {
+                        throw new RuntimeException(e);
+                    }
+                });
+            } else {
+                transaction.setStatus("DECLINED");
+                CompletableFuture.runAsync(() -> {
+                    try {
+                        blockchainForwardService.deposit(transaction.getAccountWalletAddress(), String.valueOf(transaction.getAmount()), transactionId);
+                    } catch (Exception e) {
+                        throw new RuntimeException(e);
+                    }
+                });
+            }
+            transactionRepository.save(transaction);
+            return true;
+        } catch (Exception e) {
             return false;
         }
     }
