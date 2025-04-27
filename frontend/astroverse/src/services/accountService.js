@@ -13,6 +13,22 @@ export const getAccountById = async (accountId) => {
     }
 }
 
+// Get all user accounts with pagination
+export const getUsersPaginated = async (page = 0, size = 10) => {
+    try {
+        const response = await axios.get('/account/list', {
+            params: {
+                page: page,
+                size: size,
+            },
+        });
+        return response.data;
+    } catch (error) {
+        console.error('Get users failed:', error.response?.data || error.message);
+        throw error.response?.data || { message: 'Get users failed. Please try again.' };
+    }
+}
+
 // Get all roles
 export const getRoleList = async () => {
     try {
@@ -63,19 +79,92 @@ export const uploadImage = async (file) => {
     }
 }
 
+// Update account information
+export const updateAccount = async (data) => {
+    try {
+        const response = await axios.patch('/account/update', data);
+        // console.log('Response:', response.data); // Log the response data
+        return response.data;
+    } catch (error) {
+        console.error('Update user info failed:', error);
+        throw error.response?.data || { message: 'Update user info failed. Please try again.' };
+    }
+}
+
 export const getWatchedHistory = async (accountId, page = 0, size = 10) => {
     try {
-        const response = await axios.get(`/account/watched/${accountId}`, {
+        const response = await axios.get(`/account/history/${accountId}`, {
             params: {
                 page: page,
                 size: size,
             },
         });
-        console.log(`Response from /account/watched/${accountId}:`, response.data); // Log the raw response
+        console.log(`Response from /account/history/${accountId}:`, response.data); // Log the raw response
         return response.data; // The backend returns the full ApiResponse structure
     } catch (error) {
         console.error(`Error getting watched history for ${accountId}:`, error.response?.data || error.message);
         throw error.response?.data || { message: 'Get watched history failed. Please try again.' };
     }
 };
+export const getLikedNovel = async (accountId, page = 0, size = 10) => {
+    try {
+        const response = await axios.get(`/account/liked/${accountId}`, {
+            params: {
+                page: page,
+                size: size,
+            },
+        });
+        console.log(`Response from /account/liked/${accountId}:`, response.data); // Log the raw response
+        return response.data; // The backend returns the full ApiResponse structure
+    } catch (error) {
+        console.error(`Error getting liked novel for ${accountId}:`, error.response?.data || error.message);
+        throw error.response?.data || { message: 'Get liked novel failed. Please try again.' };
+    }
+};
+export const watchNovel = async (accountId, novelId, chapterId) => {
+    try {
+        console.log(`Watching novel with ID ${novelId} for account ID ${accountId}`);
+        const response = await axios.get(`/account/addHistory/${accountId}`, {
+            params: {
+                novelId: novelId,
+                chapterId: chapterId
+            }
+
+        });
+        console.log(`Response from /account/addHistory/${accountId}:`, response.data);
+        return response.data;
+    } catch (error) {
+        console.error(`Error watching novel for ${accountId}:`, error.response?.data || error.message);
+        throw error.response?.data || { message: 'Watch novel failed. Please try again.' };
+    }
+}
+export const likeNovel = async (accountId, novelId) => {
+    try {
+        const response = await axios.get(`/account/like/${accountId}`,{
+            params:{
+                novelId: novelId,
+            }
+        });
+        console.log(`Response from /account/like/${accountId}:`, response.data); // Log the raw response
+        return response.data; // The backend returns the full ApiResponse structure
+    } catch (error) {
+        console.error(`Error liking novel for ${accountId}:`, error.response?.data || error.message);
+        throw error.response?.data || { message: 'Like novel failed. Please try again.' };
+    }
+}
+export const unlikeNovel = async (accountId, novelId) => {
+    try {
+        const response = await axios.get(`/account/unlike/${accountId}`,{
+            params:{
+                novelId: novelId,
+            }
+        });
+
+        console.log(`Response from /account/unlike/${accountId}:`, response.data); // Log the raw response
+        return response.data; // The backend returns the full ApiResponse structure
+    } catch (error) {
+        console.error(`Error unliking novel for ${accountId}:`, error.response?.data || error.message);
+        throw error.response?.data || { message: 'Like novel failed. Please try again.' };
+    }
+}
 

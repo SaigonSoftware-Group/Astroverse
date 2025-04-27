@@ -1,81 +1,146 @@
-<script setup lang="ts">
-import { ref, computed, defineAsyncComponent } from 'vue';
-import { Search, Eye } from 'lucide-vue-next';
-import { 
-  Table, 
-  TableBody, 
-  TableCell, 
-  TableHead, 
-  TableHeader, 
-  TableRow 
-} from '../../components/ui/table';
-import { 
-  Card, 
-  CardContent, 
-  CardHeader, 
-  CardTitle 
-} from '../../components/ui/card';
-import { Input } from '../../components/ui/input';
-import { Button } from '../../components/ui/button';
-import { 
-  Pagination, 
-  PaginationContent, 
-  PaginationItem, 
-  PaginationLink, 
-  PaginationNext, 
-  PaginationPrevious 
-} from '../../components/ui/pagination';
-import { transactionData } from '../../data/transactionData';
-const TransactionStatusBadge = defineAsyncComponent(() => 
-  import('../../components/transactions/TransactionStatusBadge.vue')
-);
-import { useToast } from '../../components/ui/toast';
+<script>
+import { ref, computed, defineAsyncComponent } from 'vue'
+import { Search, Eye } from 'lucide-vue-next'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogClose,
-} from '../../components/ui/dialog';
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow
+} from '../../components/ui/table'
+import {
+  Card, CardContent, CardHeader, CardTitle
+} from '../../components/ui/card'
+import { Input } from '../../components/ui/input'
+import { Button } from '../../components/ui/button'
+import {
+  Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious
+} from '../../components/ui/pagination'
+import { transactionData } from '../../data/transactionData'
+import { useToast } from '../../components/ui/toast'
+import {
+  Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogClose
+} from '../../components/ui/dialog'
 
-// State management with Vue reactivity
-const { toast } = useToast();
-const searchQuery = ref('');
-const currentPage = ref(1);
-const selectedTransaction = ref<any>(null);
-const openDialog = ref(false);
-const transactionsPerPage = 6;
+import PaginationBeMixin from '../../mixins/PaginationBeMixin'
+import PagePagination from '../../components/PagePagination.vue'
+import DateFormatMixin from '../../mixins/DateFormatMixin'
+import AccountMixin from '../../mixins/UserAccount/AccountMixin'
 
-// Filter transactions based on search query
-const filteredTransactions = computed(() => transactionData.filter(transaction => 
-  transaction.username.toLowerCase().includes(searchQuery.value.toLowerCase()) ||
-  transaction.transactionId.includes(searchQuery.value) ||
-  transaction.type.toLowerCase().includes(searchQuery.value.toLowerCase())
-));
+const TransactionStatusBadge = defineAsyncComponent(() =>
+  import('../../components/transactions/TransactionStatusBadge.vue')
+)
 
-// Pagination logic
-const totalPages = computed(() => Math.ceil(filteredTransactions.value.length / transactionsPerPage));
-const indexOfLastTransaction = computed(() => currentPage.value * transactionsPerPage);
-const indexOfFirstTransaction = computed(() => indexOfLastTransaction.value - transactionsPerPage);
-const currentTransactions = computed(() => 
-  filteredTransactions.value.slice(indexOfFirstTransaction.value, indexOfLastTransaction.value)
-);
+export default {
+  name: 'TransactionPage',
+  mixins: [PaginationBeMixin, DateFormatMixin, AccountMixin],
+  components: {
+    Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+    Card, CardContent, CardHeader, CardTitle,
+    Input, Button,
+    Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious,
+    Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogClose,
+    Search, Eye,
+    TransactionStatusBadge,
+    PagePagination,
+  },
+  data() {
+    return {
+      isUserSearch: false,
+      searchQuery: '',
 
-// Event handlers
-const handlePageChange = (page: number) => {
-  currentPage.value = page;
-};
+      selectedTransaction: null,
+      openDialog: false,
 
-const handleViewTransaction = (transaction: any) => {
-  selectedTransaction.value = transaction;
-  openDialog.value = true;
-};
+      transactionData: [],
+      userCache: {}, // Cache for user data to avoid multiple API calls
+    }
+  },
+  computed: {
+    startIndex() {
+      const currentPage = this.pagination.transactionManagement.currentPage;
+      const numberOfItems = this.pagination.transactionManagement.numberOfItems;
+      return (currentPage - 1) * numberOfItems;
+    }
+  },
+  methods: {
+    handleViewTransaction(transaction) {
+      this.selectedTransaction = transaction
+      this.openDialog = true
+    },
+    setOpenDialog(value) {
+      this.openDialog = value
+    },
+    showToast(message, type = 'success') {
+      const { toast } = useToast()
+      toast({
+        title: type === 'error' ? 'Lỗi' : 'Thông báo',
+        description: message,
+        variant: type,
+      })
+    },
 
-// Dialog control
-const setOpenDialog = (value: boolean) => {
-  openDialog.value = value;
-};
+    async getUsername(userId) {
+      if (this.userCache[userId]) {
+        return this.userCache[userId].username
+      }
+      try {
+        const res = await this.fetchAccountById(userId);
+        const username = res.username;
+
+        this.userCache[userId] = username; // Cache the user data
+      } catch (error) {
+        console.error('Error fetching user data:', error)
+        this.showToast('Lỗi khi lấy thông tin người dùng', 'error')
+      }
+    },
+
+    async searchByKeyword(keyword) {
+      if (keyword !== '') {
+        this.isUserSearch = true;
+      } else {
+        this.isUserSearch = false;
+      }
+      if (this.isUserSearch) {
+        this.fetchTransByKeyWord(keyword);
+        this.pagination.transactionManagement = this.pagination.searchTrans;
+        this.pagination.transactionManagement.numberOfItems = 10;
+      } else {
+        await this.fetchTransactionData();
+        this.transactionData = this.pagination.transactionManagement.items;
+      }
+    },
+
+  },
+
+  watch: {
+    searchQuery: async function (newValue) {
+      if (newValue === '') {
+        console.log("Keyword is null!!!!")
+        await this.fetchTransactionData();
+        this.transactionData = this.pagination.transactionManagement.items;
+        
+      }
+    },
+    'pagination.transactionManagement.currentPage': async function (newPage, oldPage) {
+      console.log("Page changed from", oldPage, "to", newPage);
+      await this.fetchTransactionData();
+      this.transactionData = this.pagination.transactionManagement.items;
+      const userIds = [...new Set(this.transactionData.map(t => t.userId))];
+      for (const userId of userIds) {
+        await this.getUsername(userId);
+      }
+    }
+  },
+
+  async mounted() {
+    // Fetch transaction data from API or other source if needed
+    await this.fetchTransactionData();
+    this.transactionData = this.pagination.transactionManagement.items;
+
+    // Fetch user data for each transaction
+    const userIds = [...new Set(this.transactionData.map(t => t.userId))];
+    for (const userId of userIds) {
+      await this.getUsername(userId);
+    }
+  }
+}
 </script>
 
 <template>
@@ -91,11 +156,8 @@ const setOpenDialog = (value: boolean) => {
           <CardTitle>DANH SÁCH CÁC GIAO DỊCH</CardTitle>
           <div class="relative w-full sm:w-64">
             <Search class="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input
-              placeholder="Tìm kiếm giao dịch..."
-              class="pl-8"
-              v-model="searchQuery"
-            />
+            <Input placeholder="Tìm kiếm giao dịch..." class="pl-8" v-model="searchQuery"
+              @keydown.enter="searchByKeyword(searchQuery)" />
           </div>
         </div>
       </CardHeader>
@@ -117,36 +179,35 @@ const setOpenDialog = (value: boolean) => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              <TableRow 
-                v-for="(transaction, index) in currentTransactions" 
-                :key="transaction.id" 
-                class="hover:bg-muted/50"
-              >
-                <TableCell>{{ indexOfFirstTransaction + index + 1 }}</TableCell>
+              <TableRow v-for="(transaction, index) in transactionData" :key="transaction.transactionId"
+                class="hover:bg-muted/50">
+                <TableCell>{{ startIndex + index + 1 }}</TableCell>
                 <TableCell class="font-medium">{{ transaction.transactionId }}</TableCell>
-                <TableCell>{{ transaction.username }}</TableCell>
-                <TableCell>{{ transaction.type }}</TableCell>
-                <TableCell>{{ transaction.amount.toLocaleString() }}</TableCell>
-                <TableCell>{{ transaction.currency }}</TableCell>
-                <TableCell>{{ transaction.paymentMethod }}</TableCell>
                 <TableCell>
+                  <span v-if="userCache[transaction.userId]">
+                    {{ userCache[transaction.userId] }}
+                  </span>
+                  <span v-else>
+                    Đang tải...
+                  </span>
+                </TableCell>
+                <TableCell>{{ transaction.transactionType }}</TableCell>
+                <TableCell>{{ transaction.amount.toLocaleString() }}</TableCell>
+                <TableCell>{{ transaction.transactionType === 'TRANSFER' ? 'SAO' : 'VND' }}</TableCell>
+                <TableCell>{{ transaction.paymentMethod }}</TableCell>
+                <TableCell class="whitespace-nowrap">
                   <TransactionStatusBadge :status="transaction.status" />
                 </TableCell>
-                <TableCell>{{ transaction.date }}</TableCell>
+                <TableCell>{{ formatedDate(transaction.createAt) }}</TableCell>
                 <TableCell class="text-right">
-                  <Button 
-                    size="icon" 
-                    variant="outline"
-                    @click="handleViewTransaction(transaction)"
-                    class="h-8 w-8"
-                  >
+                  <Button size="icon" variant="outline" @click="handleViewTransaction(transaction)" class="h-8 w-8">
                     <Eye :size="16" />
                     <!-- <Eye class="h-4 w-4" /> -->
                   </Button>
                 </TableCell>
               </TableRow>
-              
-              <TableRow v-if="currentTransactions.length === 0">
+
+              <TableRow v-if="transactionData.length === 0">
                 <TableCell :colspan="10" class="text-center py-10 text-gray-500">
                   Không tìm thấy giao dịch nào
                 </TableCell>
@@ -154,64 +215,42 @@ const setOpenDialog = (value: boolean) => {
             </TableBody>
           </Table>
         </div>
-        
-        <div v-if="totalPages > 1" class="mt-4 flex justify-end">
-          <Pagination>
-            <PaginationContent>
-              <PaginationItem>
-                <PaginationPrevious 
-                  @click="handlePageChange(Math.max(1, currentPage - 1))"
-                  :class="currentPage === 1 ? 'pointer-events-none opacity-50' : 'cursor-pointer'"
-                />
-              </PaginationItem>
-              
-              <PaginationItem v-for="i in totalPages" :key="i">
-                <PaginationLink
-                  @click="handlePageChange(i)"
-                  :is-active="currentPage === i"
-                >
-                  {{ i }}
-                </PaginationLink>
-              </PaginationItem>
-              
-              <PaginationItem>
-                <PaginationNext 
-                  @click="handlePageChange(Math.min(totalPages, currentPage + 1))"
-                  :class="currentPage === totalPages ? 'pointer-events-none opacity-50' : 'cursor-pointer'"
-                />
-              </PaginationItem>
-            </PaginationContent>
-          </Pagination>
-        </div>
+
+        <PagePagination :currentPage="pagination['transactionManagement'].currentPage"
+          :totalPages="pagination['transactionManagement'].totalPages"
+          @previousPage="previousPage('transactionManagement')" @nextPage="nextPage('transactionManagement')"
+          @goToPage="goToPage('transactionManagement', $event)" />
+
       </CardContent>
     </Card>
 
     <!-- Dialog for transaction details -->
-    <Dialog 
-      :open="openDialog"
-      @update:open="setOpenDialog"
-    >
+    <Dialog :open="openDialog" @update:open="setOpenDialog">
       <DialogContent class="max-w-3xl">
         <DialogHeader>
           <DialogTitle>Chi tiết giao dịch: {{ selectedTransaction?.transactionId }}</DialogTitle>
           <DialogDescription>
-            Thực hiện vào: {{ selectedTransaction?.date }}
+            Thực hiện vào: {{ formatedDate(selectedTransaction?.createAt) }}
           </DialogDescription>
         </DialogHeader>
-        
+
         <div v-if="selectedTransaction" class="space-y-4 mt-2">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <p class="text-sm font-medium text-gray-500">Loại giao dịch</p>
-              <p class="text-base">{{ selectedTransaction.type }}</p>
+              <p class="text-base">{{ selectedTransaction.transactionType }}</p>
             </div>
             <div>
               <p class="text-sm font-medium text-gray-500">Người dùng</p>
-              <p class="text-base">{{ selectedTransaction.username }}</p>
+              <p v-if="userCache[selectedTransaction.userId]" class="text-base">
+                {{ userCache[selectedTransaction.userId] }}
+              </p>
+              <p v-else class="text-base">Đang tải...</p>
             </div>
             <div>
               <p class="text-sm font-medium text-gray-500">Số tiền</p>
-              <p class="text-base">{{ selectedTransaction.amount.toLocaleString() }} {{ selectedTransaction.currency }}</p>
+              <p class="text-base">{{ selectedTransaction.amount.toLocaleString() }} {{ selectedTransaction.currency }}
+              </p>
             </div>
             <div>
               <p class="text-sm font-medium text-gray-500">Phương thức</p>
@@ -222,7 +261,7 @@ const setOpenDialog = (value: boolean) => {
               <TransactionStatusBadge :status="selectedTransaction.status" />
             </div>
           </div>
-          
+
           <div>
             <p class="text-sm font-medium text-gray-500">Nội dung giao dịch</p>
             <p class="text-base p-3 bg-gray-50 rounded-md mt-1">
@@ -230,7 +269,7 @@ const setOpenDialog = (value: boolean) => {
             </p>
           </div>
         </div>
-        
+
         <div class="mt-6 flex justify-end gap-2">
           <DialogClose as-child>
             <Button variant="outline">Đóng</Button>
@@ -247,7 +286,12 @@ const setOpenDialog = (value: boolean) => {
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 </style>

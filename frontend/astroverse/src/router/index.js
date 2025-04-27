@@ -4,6 +4,7 @@ import { nextTick } from 'vue';
 
 import HomePage from "../views/contents/HomePage.vue";
 import LoginPage from "../views/LoginPage.vue";
+import RegisterPage from "../views/RegisterPage.vue";
 import ReadingPage from "../views/contents/ReadingPage.vue";
 import ReviewPage from "../views/contents/ReviewPage.vue";
 import HistoryPage from "../views/contents/HistoryPage.vue";
@@ -11,7 +12,7 @@ import ContentPageTemplate from "../views/ContentPageTemplate.vue";
 import RatingPage from "../views/contents/RatingPage.vue";
 import VerifyEmailState from "../components/authentication/VerifyEmailState.vue";
 import AuthorPermissionRequired from "../components/common/AuthorPermissionRequired.vue";
-
+import PremiumUpgradePage from "../views/contents/PremiumUpgradePage.vue";
 
 import WritingPage from "../views/contents/WritingPage.vue";
 import ProfilePage from "../components/user/old/Profile.vue";
@@ -42,6 +43,7 @@ import OAuthCallback from "../components/authentication/OAuthCallback.vue";
 import FollowPage from "../views/contents/FollowPage.vue";
 import GenrePage from "../views/contents/GenrePage.vue";
 import SearchPage from "../views/contents/SearchPage.vue";
+import AllNovelPage from "../views/contents/AllNovelPage.vue";
 
 // Author
 import AppAuthor from "../AppAuthor.vue"; // Import AppAuthor.vue
@@ -59,13 +61,16 @@ import AuthorPrivacy from "../views/author/Privacy.vue"
 import AuthorCopyright from "../views/author/Copyright.vue"
 import AuthorHelp from "../views/author/Help.vue"
 import AuthorSettings from "../views/author/Settings.vue"
+import PaymentPage from "../components/common/PaymentPage.vue";
 
 
 const routes = [
     { path: "/", redirect: "/home" },
     { path: "/login", name: "login", component: LoginPage },
+    { path: "/register", name: "register", component: RegisterPage },
     { path: "/verify-email", name: "verify-email", component: VerifyEmailState, props: (route) => ({ state: route.query.state }) },
     { path: "/oauth-callback", name: "oauth-callback", component: OAuthCallback },
+    { path: "/payment", name: "payment", component: PaymentPage },
     {
         path: "/",
         component: ContentPageTemplate,
@@ -74,14 +79,21 @@ const routes = [
             { path: "accountProfile", name: "accountProfile", component: AccountPage },
             { path: "home", name: "home", component: HomePage },
             { path: "profile", name: "profile", component: UserProfile },
-            { path: "follows/:username", name: "follows", component: HistoryPage, props: true },
+            { path: "follows/:username", name: "follows", component: FollowPage, props: true },
             { path: "historys/:username", name: "historys", component: HistoryPage, props: true },
             { path: "review/:novelId", name: "ReviewPage", component: ReviewPage, props: true },
-            { path: ":novelTitle/chapter-:chapterNumber/:chapterId", name: "ReadingPage", component: ReadingPage, props: true },
+            {
+                path: ":novelTitle/chapter-:chapterNumber/:chapterId", name: "ReadingPage", component: ReadingPage, props: route => ({
+                    ...route.params,
+                    authorName: route.query.authorName
+                })
+            },
             { path: "ranking/:rankingType", name: "RatingPage", component: RatingPage, props: true },
             { path: "/genre/:genreSlug", name: "GenrePage", component: GenrePage, props: true },
+            { path: "/all/:type", name: "AllNovelPage", component: AllNovelPage, props: true },
             { path: "/search/:keyword", name: "SearchPage", component: SearchPage, props: true },
             { path: '/author-permission-required', name: 'AuthorPermissionRequired', component: AuthorPermissionRequired },
+            { path: '/premium-upgrade', name: 'PremiumUpgradePage', component: PremiumUpgradePage },
         ],
     },
     {
@@ -96,8 +108,8 @@ const routes = [
             { path: "StoriesManagement/:novelId/edit", name: "adminEditStory", component: editStory, props: true },
 
             { path: "UserManagement", name: "adminUsers", component: UserManagement },
-            { path: "UserManagement/:id", name: "adminUserDetail", component: UserDetail, props: true },
-            { path: "UserManagement/edit/:id", name: "adminEditUser", component: EditUser, props: true },
+            { path: "UserManagement/:accountId", name: "adminUserDetail", component: UserDetail, props: true },
+            { path: "UserManagement/edit/:accountId", name: "adminEditUser", component: EditUser, props: true },
 
             { path: "StoriesMod", name: "adminStoriesMod", component: StoriesMod },
             { path: "StoriesMod/:id", name: "adminStoryModDetail", component: StoryModDetail, props: true },
@@ -191,7 +203,7 @@ router.beforeEach((to, from, next) => {
             if (to.path === '/author-permission-required') {
                 next();
             } else {
-                next('/author-permission-required');
+                next();
             }
         } else {
             next();
