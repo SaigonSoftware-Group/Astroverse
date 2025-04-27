@@ -3,6 +3,7 @@ package com.account.account_service.services;
 import java.sql.Date;
 import java.util.Map;
 
+import com.account.account_service.dtos.request.PincodeEnableReqDTO;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import com.account.account_service.dtos.request.AccountFullCreateReqDTO;
@@ -42,6 +43,8 @@ public interface AccountService {
     
     Page<Map<String, String>> likedList(String accountId, Pageable pageable);
 
+    String getEncryptedShare(String verifyType, String accountId);
+
     boolean addBoughtChapter(String accountId, String chapterId);
 
     boolean deleteByUsername(String username);
@@ -49,6 +52,8 @@ public interface AccountService {
     boolean deleteByEmail(String email);
 
     boolean deleteByAccountId(String accountId);
+
+    boolean setPincode(String accountId, PincodeEnableReqDTO dto);
 
     long deleteAll();
 

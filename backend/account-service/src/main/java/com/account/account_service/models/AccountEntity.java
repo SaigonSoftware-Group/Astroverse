@@ -7,6 +7,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
+import com.account.account_service.enums.PaymentStatus;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.CompoundIndex;
 import org.springframework.data.mongodb.core.index.Indexed;
@@ -77,6 +78,16 @@ public class AccountEntity {
     @Size(min = 2, max = 20)
     private String alias;
 
+    private String walletAddress;
+
+    private String encryptedRecoveryCode;
+
+    @Builder.Default
+    private Boolean pinCodeEnable = false;
+
+    private String encryptedPinCode;
+    private String shareEncryptedByPassword;
+
     @Builder.Default
     private Date created = DateUtil.getCurrentByTimeZone(ZoneId.of("UTC"));
 
@@ -93,6 +104,9 @@ public class AccountEntity {
 
     @Builder.Default
     private AccountLevel level = AccountLevel.VENUS;
+
+    @Builder.Default
+    private PaymentStatus paymentStatus = PaymentStatus.DEACTIVATED;
 
     @Builder.Default
     private Boolean isPremium = false;

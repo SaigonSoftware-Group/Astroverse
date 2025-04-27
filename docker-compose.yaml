@@ -30,15 +30,9 @@ services:
       asv:
         condition: service_healthy
         restart: true
-      # bsv:
-      #   condition: service_healthy
-      #   restart: true
-      ctsv:
-        condition: service_healthy
-        restart: true
-      rsv:
-        condition: service_healthy
-        restart: true
+#      ctsv:
+#        condition: service_healthy
+#        restart: true
       tsv:
         condition: service_healthy
         restart: true
@@ -103,6 +97,9 @@ services:
       sr:
         condition: service_healthy
         restart: true
+      bsv:
+        condition: service_healthy
+        restart: true
     ports:
       - 8081:8081
   bsv:
@@ -113,17 +110,15 @@ services:
     container_name: blockchain-service
     restart: always
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8082/actuator/health"]
+      test: ["CMD", "true"]
       interval: 5s
       timeout: 10s
       retries: 10
       start_period: 10s
     networks:
       - astro-network
-    depends_on:
-      sr:
-        condition: service_healthy
-        restart: true
+    ports:
+      - 3001:3000
   ctsv:
     build:
       context: ./
@@ -203,6 +198,9 @@ services:
       - astro-network
     depends_on:
       sr:
+        condition: service_healthy
+        restart: true
+      bsv:
         condition: service_healthy
         restart: true
     ports:

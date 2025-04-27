@@ -1,5 +1,7 @@
 package com.account.account_service.grpc.server;
 
+import com.astro.shared.grpc.EncryptedShareRequest;
+import com.astro.shared.grpc.EncryptedShareResponse;
 import net.devh.boot.grpc.server.service.GrpcService;
 
 import org.slf4j.Logger;
@@ -23,6 +25,20 @@ public class InfoServiceServer extends InfoServiceImplBase {
 
     @Autowired
     private AccountService accountService;
+
+    @Override
+    public void getEncryptedShare(EncryptedShareRequest request, StreamObserver<EncryptedShareResponse> responseObserver){
+        LOGGER.info("Received request for encryptedShare: {}", request);
+        try {
+            String encryptedShare = accountService.getEncryptedShare(request.getVerifyType(), request.getAccountId());
+            EncryptedShareResponse response = EncryptedShareResponse.newBuilder().setEncryptedShare(encryptedShare).build();
+            responseObserver.onNext(response);
+            responseObserver.onCompleted();
+        } catch (Exception e) {
+            responseObserver
+                    .onError(Status.INTERNAL.withDescription("Failed to fetch account balance").asRuntimeException());
+        }
+    }
 
     @Override
     public void getAccountBalance(AccountBalanceRequest request,
