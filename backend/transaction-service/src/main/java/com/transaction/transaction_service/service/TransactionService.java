@@ -201,7 +201,7 @@ public class TransactionService {
         String transId = sequenceGeneratorService.generateSequence("transaction");
         Long fromAccountBalance = accountGrpcService.getAccountBalance(fromAccountId);
         Long toAccountBalance = accountGrpcService.getAccountBalance(toAccountId);
-        boolean isProductExist = contentGrpcService.isChapterExist(productId);
+        boolean isProductExist = contentGrpcService.isProductExist(productId);
 
         if (!isProductExist) {
             throw new TransactionException("Product does not exist: " + productId);
@@ -212,6 +212,7 @@ public class TransactionService {
                     "Insufficient balance for account or account is not exist: " + fromAccountId);
         }
         try {
+
             boolean transferStatus = accountGrpcService.transfer(fromAccountId, toAccountId, amount, productId);
 
             if (!transferStatus) {
