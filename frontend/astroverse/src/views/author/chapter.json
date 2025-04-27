@@ -1,0 +1,46 @@
+[
+{
+  "_id": {
+    "$oid": "6801bd1f8d7e6f5a4b3c2d1d"
+  },
+  "chapterId": "CHA0000004",
+  "novelId": "NOV0000064",
+  "title": "Hợp đồng hôn nhân",
+  "content": "Đặt bút ký vào bản hợp đồng, cô chính thức trở thành vợ của hắn trong vòng một năm.",
+  "chapterNumber": 4,
+  "wordCount": 1987,
+  "status": "PUBLISHED",
+  "approved": true,
+  "viewCount": 11234,
+  "isPremium": false,
+  "created": {
+    "$date": "2025-04-15T10:21:00.789Z"
+  },
+  "updated": {
+    "$date": "2025-04-15T10:21:00.789Z"
+  },
+  "_class": "com.content.content_service.models.ChapterEntity"
+},
+{
+  "_id": {
+    "$oid": "6801bd1f8d7e6f5a4b3c2d1e"
+  },
+  "chapterId": "CHA0000005",
+  "novelId": "NOV0000064",
+  "title": "Cuộc sống mới",
+  "content": "Chuyển đến biệt thự của tổng tài, bắt đầu cuộc sống chung đầy gượng gạo.",
+  "chapterNumber": 5,
+  "wordCount": 2224,
+  "status": "PUBLISHED",
+  "approved": true,
+  "viewCount": 9876,
+  "isPremium": false,
+  "created": {
+    "$date": "2025-04-15T10:22:30.111Z"
+  },
+  "updated": {
+    "$date": "2025-04-15T11:21:55.123Z"
+  },
+  "_class": "com.content.content_service.models.ChapterEntity"
+}
+]

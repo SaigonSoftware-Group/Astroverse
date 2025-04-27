@@ -62,6 +62,7 @@ import AuthorHelp from "../views/author/Help.vue"
 import AuthorSettings from "../views/author/Settings.vue"
 import PublishingManagement from '../views/author/PublishingManagement.vue'
 import StoryEditor from '../views/author/StoryEditor.vue'
+import WritingPageTEST from "../views/author/WritingPageTEST.vue";
 
 const routes = [
     { path: "/", redirect: "/home" },
@@ -120,6 +121,7 @@ const routes = [
         component: AppAuthor,
         children: [
             { path: "writing", name: "writing", component: WritingPage },
+            { path: "writingtest", name: "writingtest", component: WritingPageTEST },
             { path: "Dashboard", name: "authorDashboard", component: AuthorDashboard },
             { path: "NovelsManagement", name: "authorNovelsManagement", component: AuthorNovelManagement },
             { path: "Statistics", name: "authorStatistics", component: AuthorStatistics },
@@ -141,14 +143,18 @@ const routes = [
             },
             { // Add route for StoryEditor
                 path: 'stories/edit/:id', // Route with ID parameter
-                name: 'StoryEditor',
-                component: StoryEditor,
+                // name: 'StoryEditor',
+                // component: StoryEditor,
+                name: 'WritingPage',
+                component: WritingPage,
                 props: true // Pass route params as props
             },
             { // Optional: Route for creating a new story
                 path: 'stories/new',
-                name: 'NewStoryEditor',
-                component: StoryEditor,
+                // name: 'NewStoryEditor',
+                // component: StoryEditor,
+                name: 'WritingPage',
+                component: WritingPage,
                 props: { isNew: true } // Pass isNew prop
             }
         ]
