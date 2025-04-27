@@ -195,7 +195,7 @@ export default {
                 <TableCell>{{ transaction.amount.toLocaleString() }}</TableCell>
                 <TableCell>{{ transaction.transactionType === 'TRANSFER' ? 'SAO' : 'VND' }}</TableCell>
                 <TableCell>{{ transaction.paymentMethod }}</TableCell>
-                <TableCell>
+                <TableCell class="whitespace-nowrap">
                   <TransactionStatusBadge :status="transaction.status" />
                 </TableCell>
                 <TableCell>{{ formatedDate(transaction.createAt) }}</TableCell>

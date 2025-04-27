@@ -11,13 +11,16 @@ import {
 } from "@headlessui/vue";
 import { Bars3Icon, BellIcon, XMarkIcon } from "@heroicons/vue/24/outline";
 import { mapGetters, mapActions } from "vuex";
+
 import RoleMixin from "../mixins/UserAccount/RoleMixin";
 import GenreMixin from "../mixins/GenreMixin";
 import PaginationBeMixin from "../mixins/PaginationBeMixin";
 import ImageFallbackMixin from "../mixins/ImageFallbackMixin";
+import AccountMixin from "../mixins/UserAccount/AccountMixin";
+
 
 export default {
-    mixins: [RoleMixin, GenreMixin, PaginationBeMixin, ImageFallbackMixin],
+    mixins: [RoleMixin, GenreMixin, PaginationBeMixin, ImageFallbackMixin, AccountMixin],
     components: {
         MenuDropDown,
         Disclosure,
@@ -89,25 +92,12 @@ export default {
                 },
             ],
             profileMenus: [
-                {
-                    menu: "Thông tin tài khoản",
-                    icon: "fa-solid fa-user",
-                    action: "accountProfile",
-                },
-                {
-                    menu: "Quản trị viên",
-                    icon: "fa-solid fa-user-tie",
-                    action: "admin/dashboard",
-                },
-                {
-                    menu: "Thông tin tác giả",
-                    icon: "fa-solid fa-feather-pointed",
-                    action: "accountold",
-                },
-                { menu: "Tủ truyện của tôi", icon: "fa-solid fa-book", action: "account" },
-                { menu: "Lịch sử giao dịch", icon: "fa-solid fa-receipt", action: "account" },
-                { menu: "Đăng truyện", icon: "fa-solid fa-upload", action: "author/writing" },
-                { menu: "Hỗ trợ", icon: "fa-solid fa-headset", action: "account" },
+                { menu: "Thông tin tài khoản", icon: "fa-solid fa-user", action: "/accountProfile" },
+                { menu: "Quản trị viên", icon: "fa-solid fa-user-tie", action: "/admin/dashboard" },
+                { menu: "Thông tin tác giả", icon: "fa-solid fa-feather-pointed", action: "/accountold" },
+                { menu: "Lịch sử giao dịch", icon: "fa-solid fa-receipt", action: "/account" },
+                { menu: "Đăng truyện", icon: "fa-solid fa-upload", action: "/author/writing" },
+                { menu: "Hỗ trợ", icon: "fa-solid fa-headset", action: "/account" },
                 { menu: "Đăng xuất", icon: "fa-solid fa-sign-out-alt", action: "logout" },
             ],
         };
@@ -136,7 +126,7 @@ export default {
 
         navigateTo(path) {
             console.log("Navigating to:", path);
-            window.location.href = path; // Điều hướng đến URL
+            this.$router.push({ path }); // use absolute path
         },
 
         navigateToGenre(slug) {
@@ -246,7 +236,7 @@ export default {
                         // Update profileMenus based on admin status
                         if (!isAdmin) {
                             this.profileMenus = this.profileMenus.filter(
-                                (item) => item.action !== "admin/dashboard"
+                                (item) => item.action !== "/admin/dashboard"
                             );
                         }
                         if (!isAuthor) {
@@ -276,10 +266,15 @@ export default {
         }
     },
 
-    mounted() {
+    async mounted() {
         window.addEventListener("scroll", this.handleScroll);
         window.addEventListener("resize", this.updateWindowWidth);
         this.checkFetchAllGenres(); // Fetch genres when the component is mounted
+
+        if(this.isLoggedIn) {
+            const user = await this.fetchAccountById(this.user.accountId);
+            this.$store.dispatch('updateUser', user);
+        }
     },
     beforeUnmount() {
         window.removeEventListener("scroll", this.handleScroll);
@@ -415,8 +410,8 @@ export default {
                                     <li v-for="(suggestion, index) in suggestions" :key="index"
                                         @click="selectSuggestion(suggestion)"
                                         class="suggestion-item flex items-center gap-3 px-4 py-3 hover:bg-gray-100 cursor-pointer transition">
-                                        <img v-if="suggestion.coverArt" @error="handleImageError" :src="suggestion.coverArt"
-                                            alt="Suggestion Image"
+                                        <img v-if="suggestion.coverArt" @error="handleImageError"
+                                            :src="suggestion.coverArt" alt="Suggestion Image"
                                             class="w-12 h-12 object-cover rounded-md flex-shrink-0" />
                                         <div class="flex flex-col">
                                             <p class="title font-semibold text-gray-800 truncate">{{ suggestion.title }}
@@ -542,8 +537,14 @@ export default {
                                                 :class="user?.isPremium ? 'text-yellow-600' : 'text-cyan-500'">
                                                 {{ user?.isPremium ? "Premium" : "Standard" }}
                                             </div>
-                                            <p class="text-sm text-gray-500">
+                                            <p class="text-sm text-gray-500 my-1">
                                                 Level: {{ user?.level || null }}
+                                            </p>
+                                            <p class="text-sm">
+                                                Số dư: {{ user?.balance || 0 }}
+                                                <i class="fas fa-star text-yellow-400"></i>
+                                                <i class="ml-3 fas fa-square-plus cursor-pointer text-blue-500 hover:text-blue-700 transition"
+                                                    @click="navigateTo('/payment')"></i>
                                             </p>
                                         </div>
                                     </div>
