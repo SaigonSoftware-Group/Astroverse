@@ -3,9 +3,9 @@ import { mapGetters } from "vuex";
 import DateFormatMixin from "../../mixins/DateFormatMixin";
 import RoleMixin from "../../mixins/UserAccount/RoleMixin";
 import Switch from '../../../src/components/ui/switch/Switch.vue';
-import { getUserTransactionHistory } from "../../services/transactionService";
 import PagePagination from "../../components/PagePagination.vue";
 import PaginationBeMixin from "../../mixins/PaginationBeMixin";
+import { getAccountById, updateAccount } from "../../services/accountService";
 export default {
     components: {
         Switch,
@@ -15,18 +15,11 @@ export default {
     data() {
         return {
             avatarDefault: 'https://i.pinimg.com/736x/64/86/4a/64864aa02c87b309d484171413a5b3bd.jpg',
-
-            // activeTab will still be used for styling the currently selected menu item
-            // However, for navigation items, the style will only apply briefly before the page changes
             activeTab: "Hồ sơ",
-
-            // 'tab' is for the internal tabs (Info/Settings) within the Profile section
             tab: "info",
-
             menu: [
                 // 'Hồ sơ' will remain as an internal tab
                 { text: 'Hồ sơ', icon: 'fa-solid fa-user' },
-                // Add routePath for navigation items
                 { text: 'Lịch sử giao dịch', icon: 'fa-solid fa-receipt' }, // Using a receipt icon
                 // { text: 'Đang đọc', icon: 'fa-solid fa-book-open-reader', routePath: '/historys' },
                 { text: 'Đã đọc', icon: 'fa-solid fa-book', routePath: '/historys' },    // Path for history
@@ -56,15 +49,53 @@ export default {
                 darkMode: false,
                 twoFactor: false,
             },
+            // --- NEW State ---
+            profileData: null, // Holds the detailed profile from API
+            isLoadingProfile: false,
+            profileError: null,
+            isSavingProfile: false, // Loading state for the save button
+
+            // Holds the data being edited in the modal
+            editableProfileData: {
+                alias: '',
+                username: '', // Usually not editable, but included for structure
+                email: '',    // Usually not editable
+                phone: '',
+                // address parts needed for API update
+                city: '',
+                country: '',
+                gender: 'UNIDENTIFIED',
+                // Keep other fields needed by updateAccount API
+                accountId: '',
+                avatarPath: null, // Add fields if you allow editing them
+                backgroundPath: null,
+                birthDate: null, // Consider how to handle date input if editable
+                facebookLink: null,
+                twitterLink: null,
+                instagramLink: null,
+                threadLink: null,
+            }
+            // --- End NEW State ---
         };
     },
 
     computed: {
         ...mapGetters(["user"]),
         userIdForApi() {
-            // return this.user?.id || this.user?.userId || this.user?.accountId;
-            return "ACC0000039"
-            // return this.user?.accountId;
+            return this.profileData?.accountId || this.user?.accountId;
+        },
+        displayProfile() {
+            if (!this.profileData) return null; // Return null if data not loaded
+
+            const city = this.profileData.city || '';
+            const country = this.profileData.country || '';
+            const displayAddress = city && country ? `${city}, ${country}` : city || country || 'Chưa cung cấp';
+
+            return {
+                ...this.profileData, // Spread all fetched data
+                displayAddress: displayAddress, // Add the formatted address
+                avatar: this.profileData.avatarPath || this.avatarDefault, // Use default if no avatar
+            };
         },
         editForm() { // Keep existing computed
             // Add null checks for safety
@@ -100,16 +131,142 @@ export default {
             }
 
             return 'Hồ sơ'; // Default state if route doesn't match
+        },
+        displayGender() {
+        // Return default if profile or gender is not loaded yet
+        if (!this.displayProfile?.gender) {
+            return 'Chưa cung cấp';
         }
+
+        const genderCode = this.displayProfile.gender.toUpperCase(); // Ensure case-insensitivity
+
+        switch (genderCode) {
+            case 'FEMALE':
+                return 'Nữ';
+            case 'MALE':
+                return 'Nam';
+            case 'UNIDENTIFIED':
+            default: // Catch UNIDENTIFIED and any unexpected values
+                return 'Chưa cung cấp';
+        }
+    }
     },
 
     methods: {
-        saveChanges() {
-            // Save changes logic here
-            console.log("Changes saved:", this.editForm);
-            // You would typically emit an event or dispatch a Vuex action here
-            // Example: this.$store.dispatch('updateUserProfile', this.editForm);
-            this.showEditModal = false;
+        async fetchUserProfile() {
+            if (!this.user?.accountId) { // Check initial user ID from Vuex
+                console.log("User ID not available yet for fetching profile.");
+                this.profileError = "Không thể tải thông tin người dùng (thiếu ID).";
+                return;
+            }
+            console.log("Fetching profile for ID:", this.user.accountId);
+            this.isLoadingProfile = true;
+            this.profileError = null;
+            this.profileData = null; // Clear previous data
+            try {
+                const data = await getAccountById(this.user.accountId);
+                this.profileData = data.payload;
+                console.log("Profile data fetched:", this.profileData);
+
+                // Optionally update Vuex store if needed, although profileData is now the primary source
+                // this.$store.dispatch('updateDetailedUser', data); // Example action
+
+            } catch (error) {
+                console.error("Error fetching profile:", error);
+                this.profileError = error.message || "Lỗi tải thông tin hồ sơ.";
+            } finally {
+                this.isLoadingProfile = false;
+            }
+        },
+        openEditModal() {
+            if (!this.profileData) return; // Don't open if no data
+
+            // Populate editableProfileData from the fetched profileData
+            this.editableProfileData = {
+                // Use structuredClone for a deep copy if needed, otherwise spread is fine for shallow
+                // ...JSON.parse(JSON.stringify(this.profileData)), // Deep copy alternative
+                ...this.profileData, // Shallow copy, careful with nested objects if any are modified
+                // Ensure all fields potentially needed by updateAccount are present
+                alias: this.profileData.alias || '',
+                username: this.profileData.username || '',
+                email: this.profileData.email || '', // Still include, though disabled
+                phone: this.profileData.phone || '',
+                city: this.profileData.city || '',
+                country: this.profileData.country || '',
+                gender: this.profileData.gender || 'UNIDENTIFIED',
+                accountId: this.profileData.accountId, // Crucial for the update call
+                // Add other fields if they are part of the profileData and updateAccount payload
+                address: this.profileData.address,
+                birthDate: this.profileData.birthDate, // Handle date formatting if needed
+                avatarPath: this.profileData.avatarPath,
+                backgroundPath: this.profileData.backgroundPath,
+                facebookLink: this.profileData.facebookLink,
+                twitterLink: this.profileData.twitterLink,
+                instagramLink: this.profileData.instagramLink,
+                threadLink: this.profileData.threadLink,
+            };
+            this.showEditModal = true;
+        },
+        async saveChanges() {
+            if (!this.editableProfileData.accountId) {
+                console.log("Không tìm thấy ID người dùng để cập nhật.");
+                return;
+            }
+
+            this.isSavingProfile = true;
+            // Prepare the data payload for the API
+            // Make sure this object structure matches what `updateAccount` expects
+            const updatePayload = {
+                accountId: this.editableProfileData.accountId,
+                alias: this.editableProfileData.alias,
+                username: this.editableProfileData.username, 
+                email: this.editableProfileData.email,      
+                phone: this.editableProfileData.phone || null, // Send null if empty
+                city: this.editableProfileData.city || null,
+                country: this.editableProfileData.country || null,
+                gender: this.editableProfileData.gender,
+                // Include other fields from editableProfileData if the API updates them
+                address: this.editableProfileData.address,
+                birthDate: this.editableProfileData.birthDate, // Ensure format is correct (e.g., ISO string)
+                avatarPath: this.editableProfileData.avatarPath,
+                backgroundPath: this.editableProfileData.backgroundPath,
+                facebookLink: this.editableProfileData.facebookLink,
+                twitterLink: this.editableProfileData.twitterLink,
+                instagramLink: this.editableProfileData.instagramLink,
+                threadLink: this.editableProfileData.threadLink,
+                // Remove fields not intended for update (like roles, password etc.)
+            };
+
+            // Clean up payload: remove null/undefined values if the backend prefers omitted fields
+            Object.keys(updatePayload).forEach(key => {
+                if (updatePayload[key] === undefined) {
+                    delete updatePayload[key];
+                }
+                // Optional: delete if null if backend prefers omitted over null
+                // if (updatePayload[key] === null) {
+                //    delete updatePayload[key];
+                // }
+            });
+
+
+            console.log("Saving changes with payload:", updatePayload);
+
+            try {
+                const updatedData = await updateAccount(updatePayload);
+                console.log("Cập nhật thông tin thành công!");
+                this.showEditModal = false;
+                this.profileData = { ...this.profileData, ...updatedData };
+                // this.$store.dispatch('updateDetailedUser', this.profileData);
+
+                await this.fetchUserProfile();
+
+            } catch (error) {
+                console.error("Error updating profile:", error);
+                console.log(error.message || "Lỗi cập nhật hồ sơ. Vui lòng thử lại.");
+                // Keep modal open on error
+            } finally {
+                this.isSavingProfile = false;
+            }
         },
 
         getRoleIcon(roleName) {
@@ -231,13 +388,21 @@ export default {
 
     watch: {
         user: {
-            immediate: true, // Run the handler immediately when the component is mounted
-            handler(newUser) {
-                if (!newUser) {
-                    // Redirect to the homepage if the user logs out
-                    this.$router.push('/home');
+            immediate: true,
+            deep: true, // Watch for changes inside the user object if needed
+            handler(newUser, oldUser) {
+                if (newUser?.accountId && (!this.profileData || newUser.accountId !== this.profileData.accountId)) {
+                    console.log("User object changed or became available, fetching profile...");
+                    this.fetchUserProfile();
+                } else if (!newUser) {
+                    // User logged out
+                    this.profileData = null;
+                    this.profileError = null;
+                    if (this.$route.path.startsWith('/profile') || this.$route.path.startsWith('/historys') || this.$route.path.startsWith('/follows')) {
+                        this.$router.push('/home');
+                    }
                 }
-            },
+            }
         },
         // Watch the route to keep the sidebar highlighting correct when navigating programmatically
         // or by using browser back/forward buttons
@@ -276,11 +441,11 @@ export default {
         },
         // Watch userIdForApi in case the user logs in while on the profile page
         userIdForApi(newId, oldId) {
-             if (newId && this.activeTab === 'Lịch sử giao dịch') {
-                 // Trigger fetch via mixin if ID becomes available
-                 this.fetchUserTransactionData()
-             }
-         }
+            if (newId && this.activeTab === 'Lịch sử giao dịch') {
+                // Trigger fetch via mixin if ID becomes available
+                this.fetchUserTransactionData()
+            }
+        }
         // --- END NEW WATCHER ---
     },
     mounted() {
@@ -322,7 +487,7 @@ export default {
         <!-- Main Content Area -->
         <main class="flex-1 p-8 overflow-x-hidden">
             <!-- Check if user data is loaded -->
-            <div v-if="user" class="content-container">
+            <div v-if="displayProfile" class="content-container">
 
                 <!-- ================================================== -->
                 <!-- Section: Content specific to 'Hồ sơ' Tab          -->
@@ -355,28 +520,24 @@ export default {
                         </p>
                     </div>
 
-                    <!-- Profile Header + Info/Settings Block -->
                     <div class="bg-white rounded-xl shadow-md p-4 md:p-6">
-                        <!-- Removed mt-6, handled by Description's mb-6 -->
-                        <!-- Header (Avatar, Name, Edit Button) -->
                         <div
                             class="flex flex-col md:flex-row items-center justify-between bg-white p-3 rounded-xl shadow-sm mb-6 gap-4">
-                            <!-- Left: Avatar + Info -->
                             <div class="flex items-center gap-4 w-full md:w-auto">
-                                <div
-                                    class="w-16 h-16 md:w-20 md:h-20 flex-shrink-0 flex items-center justify-center rounded-full bg-purple-50 border-2 border-purple-400">
-                                    <img :src="user.avatarPath ? user.avatarPath : avatarDefault" alt="User Avatar"
+                                <div class="w-16 h-16 md:w-20 md:h-20 ...">
+                                    <!-- Use displayProfile.avatar which includes default -->
+                                    <img :src="displayProfile.avatar" alt="User Avatar"
                                         class="w-full h-full rounded-full object-cover" />
                                 </div>
                                 <div>
-                                    <h1 class="text-xl md:text-2xl font-bold text-gray-800">{{ user.alias }}</h1>
-                                    <p class="text-gray-500 text-sm md:text-base">@{{ user.username }}</p>
+                                    <h1 class="text-xl md:text-2xl font-bold text-gray-800">{{ displayProfile.alias }}
+                                    </h1>
+                                    <p class="text-gray-500 text-sm md:text-base">@{{ displayProfile.username }}</p>
                                 </div>
                             </div>
-                            <!-- Right: Edit Button -->
                             <div class="w-full md:w-auto flex justify-end md:justify-start">
-                                <button @click="showEditModal = true"
-                                    class="flex items-center gap-2 px-4 py-2 bg-gray-100 text-gray-800 border border-gray-300 rounded-md hover:bg-gray-200 transition whitespace-nowrap">
+                                <!-- Use new method to open modal -->
+                                <button @click="openEditModal" class="...">
                                     <i class="fa-solid fa-pen-to-square"></i>
                                     <span class="font-medium">Chỉnh sửa</span>
                                 </button>
@@ -398,33 +559,31 @@ export default {
                                 <form @submit.prevent="saveChanges" class="space-y-4">
                                     <!-- Form fields (Alias, Username, Email, Phone, Address, Gender) -->
                                     <div><label class="block font-medium mb-1 text-sm">Họ và tên</label><input
-                                            type="text" v-model="editForm.alias" class="input" required /></div>
+                                            type="text" v-model="editableProfileData.alias" class="input" required />
+                                    </div>
                                     <div><label class="block font-medium mb-1 text-sm">Tên người dùng</label><input
-                                            type="text" v-model="editForm.username" class="input" required /></div>
+                                            type="text" v-model="editableProfileData.username" class="input" required />
+                                    </div>
                                     <div><label class="block font-medium mb-1 text-sm">Email</label><input type="email"
-                                            v-model="editForm.email" disabled
+                                            v-model="editableProfileData.email" disabled
                                             class="input bg-gray-100 cursor-not-allowed" /></div>
                                     <div><label class="block font-medium mb-1 text-sm">Số điện thoại</label><input
-                                            type="tel" placeholder="Nhập số điện thoại" v-model="editForm.phone"
-                                            class="input" /></div>
+                                            type="tel" placeholder="Nhập số điện thoại"
+                                            v-model="editableProfileData.phone" class="input" /></div>
                                     <div><label class="block font-medium mb-1 text-sm">Địa chỉ</label><input type="text"
-                                            placeholder="Ví dụ: Hà Nội, Việt Nam" v-model="editForm.address"
+                                            placeholder="Ví dụ: Hà Nội, Việt Nam" v-model="editableProfileData.address"
                                             class="input" /></div>
                                     <div>
-                                        <label class="block font-medium mb-1 text-sm">Giới tính</label>
+                                        <label>Giới tính</label>
                                         <div class="flex items-center space-x-6">
-                                            <label class="flex items-center space-x-2 cursor-pointer"><input
-                                                    type="radio" value="Nam" v-model="editForm.gender"
-                                                    class="text-blue-600 focus:ring-blue-500" /><span
-                                                    class="text-gray-700">Nam</span></label>
-                                            <label class="flex items-center space-x-2 cursor-pointer"><input
-                                                    type="radio" value="Nữ" v-model="editForm.gender"
-                                                    class="text-blue-600 focus:ring-blue-500" /><span
-                                                    class="text-gray-700">Nữ</span></label>
-                                            <label class="flex items-center space-x-2 cursor-pointer"><input
-                                                    type="radio" value="UNIDENTIFIED" v-model="editForm.gender"
-                                                    class="text-blue-600 focus:ring-blue-500" /><span
-                                                    class="text-gray-700">Không xác định</span></label>
+                                            <label><input type="radio" value="MALE"
+                                                    v-model="editableProfileData.gender" /><span>Nam</span></label>
+                                            <!-- Adjust value if API expects different enum -->
+                                            <label><input type="radio" value="FEMALE"
+                                                    v-model="editableProfileData.gender" /><span>Nữ</span></label>
+                                            <label><input type="radio" value="UNIDENTIFIED"
+                                                    v-model="editableProfileData.gender" /><span>Không xác
+                                                    định</span></label>
                                         </div>
                                     </div>
                                     <!-- Action buttons -->
@@ -476,7 +635,7 @@ export default {
                                                         <p
                                                             class="text-xs font-semibold text-gray-500 uppercase tracking-wider">
                                                             Email</p>
-                                                        <p>{{ user.email }}</p>
+                                                        <p>{{ displayProfile.email }}</p>
                                                     </div>
                                                 </div>
                                                 <div class="flex items-start gap-3"><i
@@ -485,7 +644,7 @@ export default {
                                                         <p
                                                             class="text-xs font-semibold text-gray-500 uppercase tracking-wider">
                                                             Số điện thoại</p>
-                                                        <p>{{ user.phone ? user.phone : 'Chưa cung cấp' }}</p>
+                                                        <p>{{ displayProfile.phone ? displayProfile.phone : 'Chưa cung cấp' }}</p>
                                                     </div>
                                                 </div>
                                                 <div class="flex items-start gap-3"><i
@@ -494,8 +653,7 @@ export default {
                                                         <p
                                                             class="text-xs font-semibold text-gray-500 uppercase tracking-wider">
                                                             Địa chỉ</p>
-                                                        <p>{{ editForm.address ? editForm.address : 'Chưa cung cấp' }}
-                                                        </p>
+                                                        <p>{{ displayProfile.address ? displayProfile.address : 'Chưa cung cấp' }} </p>
                                                     </div>
                                                 </div>
                                                 <div class="flex items-start gap-3"><i
@@ -504,7 +662,7 @@ export default {
                                                         <p
                                                             class="text-xs font-semibold text-gray-500 uppercase tracking-wider">
                                                             Ngày tham gia</p>
-                                                        <p>{{ formatedDate(user.created) }}</p>
+                                                        <p>{{ formatedDate(displayProfile.created) }}</p>
                                                     </div>
                                                 </div>
                                                 <div class="flex items-start gap-3"><i
@@ -513,7 +671,7 @@ export default {
                                                         <p
                                                             class="text-xs font-semibold text-gray-500 uppercase tracking-wider">
                                                             Giới tính</p>
-                                                        <p>{{ user.gender !== 'UNIDENTIFIED' ? user.gender : 'Chưa cung cấp' }}</p>
+                                                            <p>{{ displayGender }}</p>
                                                     </div>
                                                 </div>
                                             </div>
@@ -654,95 +812,104 @@ export default {
 
                 <!-- Section: Lịch sử giao dịch (UPDATED with Mixin State) -->
                 <div v-if="activeTab === 'Lịch sử giao dịch'">
-                     <div class="bg-white rounded-xl shadow-md border border-gray-200 animate-fade-in">
-                         <!-- Header (No Changes) -->
-                         <h3 class="font-semibold text-lg md:text-xl text-gray-800 my-4 flex items-center justify-center gap-2">
-                             <i class="fa-solid fa-receipt text-blue-600 w-5 text-center"></i> Lịch sử giao dịch
-                         </h3>
+                    <div class="bg-white rounded-xl shadow-md border border-gray-200 animate-fade-in">
+                        <!-- Header (No Changes) -->
+                        <h3
+                            class="font-semibold text-lg md:text-xl text-gray-800 my-4 flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-receipt text-blue-600 w-5 text-center"></i> Lịch sử giao dịch
+                        </h3>
 
-                         <!-- Loading State (Use Mixin State) -->
-                         <div v-if="pagination.userTransactions.isLoading" class="text-center p-10">
-                             <i class="fas fa-spinner fa-spin text-blue-500 text-3xl"></i>
-                             <p class="mt-2 text-gray-500">Đang tải giao dịch...</p>
-                         </div>
+                        <!-- Loading State (Use Mixin State) -->
+                        <div v-if="pagination.userTransactions.isLoading" class="text-center p-10">
+                            <i class="fas fa-spinner fa-spin text-blue-500 text-3xl"></i>
+                            <p class="mt-2 text-gray-500">Đang tải giao dịch...</p>
+                        </div>
 
-                         <!-- Error State (Use Mixin State) -->
-                         <div v-else-if="pagination.userTransactions.error" class="text-center p-10 bg-red-50 rounded-b-xl">
-                             <i class="fas fa-exclamation-triangle text-red-500 text-3xl mb-3"></i>
-                             <p class="text-red-700 font-medium">Lỗi tải dữ liệu</p>
-                             <!-- Display the error message from the mixin -->
-                             <p class="text-red-600 text-sm mt-1">{{ pagination.userTransactions.error }}</p>
-                             <!-- Retry button calls the mixin's fetch dispatcher -->
-                             <button @click="this.fetchUserTransactionData()" class="mt-4 px-4 py-1.5 bg-blue-600 text-white text-sm rounded hover:bg-blue-700">
-                                 Thử lại
-                             </button>
-                         </div>
+                        <!-- Error State (Use Mixin State) -->
+                        <div v-else-if="pagination.userTransactions.error"
+                            class="text-center p-10 bg-red-50 rounded-b-xl">
+                            <i class="fas fa-exclamation-triangle text-red-500 text-3xl mb-3"></i>
+                            <p class="text-red-700 font-medium">Lỗi tải dữ liệu</p>
+                            <!-- Display the error message from the mixin -->
+                            <p class="text-red-600 text-sm mt-1">{{ pagination.userTransactions.error }}</p>
+                            <!-- Retry button calls the mixin's fetch dispatcher -->
+                            <button @click="this.fetchUserTransactionData()"
+                                class="mt-4 px-4 py-1.5 bg-blue-600 text-white text-sm rounded hover:bg-blue-700">
+                                Thử lại
+                            </button>
+                        </div>
 
-                         <!-- Content Area (No Error, Not Loading) -->
-                         <div v-else class="p-0 md:p-0">
-                             <!-- No Data State (Use Mixin State) -->
-                             <div v-if="!pagination.userTransactions.items.length" class="text-center py-10 px-4 bg-gray-50 rounded-b-xl">
-                                 <i class="fa-solid fa-cash-register text-4xl text-gray-400 mb-4"></i>
-                                 <p class="text-gray-500">Chưa có lịch sử giao dịch nào.</p>
-                             </div>
+                        <!-- Content Area (No Error, Not Loading) -->
+                        <div v-else class="p-0 md:p-0">
+                            <!-- No Data State (Use Mixin State) -->
+                            <div v-if="!pagination.userTransactions.items.length"
+                                class="text-center py-10 px-4 bg-gray-50 rounded-b-xl">
+                                <i class="fa-solid fa-cash-register text-4xl text-gray-400 mb-4"></i>
+                                <p class="text-gray-500">Chưa có lịch sử giao dịch nào.</p>
+                            </div>
 
-                             <!-- Transaction Table (Use Mixin State) -->
-                             <div v-else class="overflow-x-auto">
-                                 <table class="w-full min-w-[700px] text-left text-sm">
-                                     <thead class="bg-gray-100 text-gray-600 uppercase text-xs">
-                                         <tr>
-                                             <!-- Table Headers -->
-                                             <th class="p-3 font-semibold">Mã GD</th>
-                                             <th class="p-3 font-semibold">Ngày tạo</th>
-                                             <th class="p-3 font-semibold">Loại</th>
-                                             <th class="p-3 font-semibold">Phương thức</th>
-                                             <th class="p-3 font-semibold text-right">Số tiền</th>
-                                             <th class="p-3 font-semibold text-center">Trạng thái</th>
-                                             <th class="p-3 font-semibold">Mô tả</th>
-                                         </tr>
-                                     </thead>
-                                     <tbody class="divide-y divide-gray-200">
-                                         <!-- Iterate over mixin's items -->
-                                         <tr v-for="tx in pagination.userTransactions.items" :key="tx.id" class="hover:bg-gray-50">
-                                             <!-- Table Data Cells (use helper methods) -->
-                                             <td class="p-3 ...">{{ tx.transactionId }}</td>
-                                             <td class="p-3 ...">{{ formatedDate(tx.createAt, true) }}</td>
-                                             <td class="p-3 ...">{{ getTransactionTypeLabel(tx.transactionType) }}</td>
-                                             <td class="p-3 ...">{{ tx.paymentMethod || 'N/A' }}</td>
-                                             <td class="p-3 text-right ..." :class="tx.transactionType === 'DEPOSIT' ? 'text-green-600' : 'text-red-600'">
-                                                 {{ formatCurrency(tx.amount) }}
-                                             </td>
-                                             <td class="p-3 text-center">
-                                                 <span :class="['px-2.5 py-0.5 rounded-full text-xs font-medium', getStatusClass(tx.status)]">
-                                                     {{ getStatusLabel(tx.status) }}
-                                                 </span>
-                                             </td>
-                                             <td class="p-3 ... truncate" :title="tx.description || ''">{{ tx.description || '-' }}</td>
-                                         </tr>
-                                     </tbody>
-                                 </table>
+                            <!-- Transaction Table (Use Mixin State) -->
+                            <div v-else class="overflow-x-auto">
+                                <table class="w-full min-w-[700px] text-left text-sm">
+                                    <thead class="bg-gray-100 text-gray-600 uppercase text-xs">
+                                        <tr>
+                                            <!-- Table Headers -->
+                                            <th class="p-3 font-semibold">Mã GD</th>
+                                            <th class="p-3 font-semibold">Ngày tạo</th>
+                                            <th class="p-3 font-semibold">Loại</th>
+                                            <th class="p-3 font-semibold">Phương thức</th>
+                                            <th class="p-3 font-semibold text-right">Số tiền</th>
+                                            <th class="p-3 font-semibold text-center">Trạng thái</th>
+                                            <th class="p-3 font-semibold">Mô tả</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-gray-200">
+                                        <!-- Iterate over mixin's items -->
+                                        <tr v-for="tx in pagination.userTransactions.items" :key="tx.id"
+                                            class="hover:bg-gray-50">
+                                            <!-- Table Data Cells (use helper methods) -->
+                                            <td class="p-3 ...">{{ tx.transactionId }}</td>
+                                            <td class="p-3 ...">{{ formatedDate(tx.createAt, true) }}</td>
+                                            <td class="p-3 ...">{{ getTransactionTypeLabel(tx.transactionType) }}</td>
+                                            <td class="p-3 ...">{{ tx.paymentMethod || 'N/A' }}</td>
+                                            <td class="p-3 text-right ..."
+                                                :class="tx.transactionType === 'DEPOSIT' ? 'text-green-600' : 'text-red-600'">
+                                                {{ formatCurrency(tx.amount) }}
+                                            </td>
+                                            <td class="p-3 text-center">
+                                                <span
+                                                    :class="['px-2.5 py-0.5 rounded-full text-xs font-medium', getStatusClass(tx.status)]">
+                                                    {{ getStatusLabel(tx.status) }}
+                                                </span>
+                                            </td>
+                                            <td class="p-3 ... truncate" :title="tx.description || ''">{{ tx.description
+                                                || '-' }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
 
-                                 <!-- Pagination Component (Use Mixin State & Methods) -->
-                                 <div v-if="pagination.userTransactions.totalPages > 1" class="p-4 border-t border-gray-200">
-                                     <PagePagination
-                                         :currentPage="pagination.userTransactions.currentPage"
-                                         :totalPages="pagination.userTransactions.totalPages"
-                                         @previousPage="previousPage('userTransactions')"
-                                         @nextPage="nextPage('userTransactions')"
-                                         @goToPage="goToPage('userTransactions', $event)"
-                                     />
-                                 </div>
-                             </div>
-                         </div>
-                     </div>
-                 </div>
+                                <!-- Pagination Component (Use Mixin State & Methods) -->
+                                <div v-if="pagination.userTransactions.totalPages > 1"
+                                    class="p-4 border-t border-gray-200">
+                                    <PagePagination :currentPage="pagination.userTransactions.currentPage"
+                                        :totalPages="pagination.userTransactions.totalPages"
+                                        @previousPage="previousPage('userTransactions')"
+                                        @nextPage="nextPage('userTransactions')"
+                                        @goToPage="goToPage('userTransactions', $event)" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
             </div>
-            <!-- Loading state -->
-            <div v-else class="text-center p-10">
-                <p class="text-gray-500">Đang tải dữ liệu người dùng...</p>
-                <!-- Optional Spinner -->
-                <!-- <i class="fas fa-spinner fa-spin text-blue-500 text-3xl"></i> -->
+            <!-- Fallback if user exists but profile couldn't load -->
+            <div v-else-if="user && !isLoadingProfile && !profileError" class="text-center p-10">
+                <p class="text-gray-500">Không thể hiển thị thông tin hồ sơ.</p>
+            </div>
+            <!-- Message when logged out / no user -->
+            <div v-else-if="!user && !isLoadingProfile" class="text-center p-10">
+                <p class="text-gray-500">Vui lòng đăng nhập để xem hồ sơ.</p>
             </div>
         </main>
 
