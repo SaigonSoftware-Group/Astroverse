@@ -1,5 +1,6 @@
 package com.account.account_service.services.impl;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -8,6 +9,8 @@ import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
+import com.account.account_service.dtos.request.PincodeEnableReqDTO;
+import com.account.account_service.utils.BlockchainUtil;
 import org.modelmapper.ModelMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,6 +32,8 @@ import com.account.account_service.services.ContentGrpcClientService;
 import com.account.account_service.services.EmailService;
 import com.account.account_service.services.SequenceGeneratorService;
 import com.account.account_service.utils.HashUtil;
+
+import jakarta.xml.bind.DatatypeConverter;
 
 @Service
 public class AccountServiceImpl implements AccountService {
@@ -302,6 +307,25 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Override
+    public boolean setPincode(String accountId, PincodeEnableReqDTO dto) {
+        try {
+            AccountEntity account = findOneByAccountId(accountId, AccountEntity.class);
+
+            account.setPinCodeEnable(true);
+
+            byte[] pinCodeShare = DatatypeConverter.parseHexBinary(BlockchainUtil.decryptShare(account.getEncryptedPinCode(), dto.getPassword()));
+            
+            account.setEncryptedPinCode(BlockchainUtil.encryptShare(pinCodeShare,dto.getPincode()));
+
+            accountRepository.save(account);
+            return true;
+
+        } catch (Exception e){
+            return false;
+        }
+    }
+
+    @Override
     public long deleteAll() {
         LOGGER.info("Deleting all accounts");
         try {
@@ -505,6 +529,17 @@ public class AccountServiceImpl implements AccountService {
             LOGGER.error("Error fetching liked list for account with ID: {}", accountId, e);
             throw new ResourceNotFoundException("Failed to fetch liked list");
         }
+    }
+
+    @Override
+    public String getEncryptedShare(String verifyType, String accountId) {
+        AccountEntity account = findOneByAccountId(accountId, AccountEntity.class);
+        if ("PINCODE".equalsIgnoreCase(verifyType)){
+            return account.getEncryptedPinCode();
+        } else if ("PASSWORD".equalsIgnoreCase(verifyType)) {
+            return account.getShareEncryptedByPassword();
+        }
+        return "Something wrong";
     }
 
     /*

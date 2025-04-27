@@ -2,6 +2,8 @@ package com.account.account_service.controllers;
 
 import java.io.IOException;
 import java.util.Map;
+
+import com.account.account_service.dtos.request.PincodeEnableReqDTO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -207,4 +209,14 @@ public class AccountController {
                                 .body(ApiResponse.success(accountService.likedList(accountId, pageable),
                                                 request.getRequest().getRequestURI()));
         }
+
+        @PostMapping("/enablePincode/{accountId}")
+        public ResponseEntity<ApiResponse<Object>> enablePincode(
+                @Parameter(description = "Account ID enable Pincode") @PathVariable(name = "accountId") String accountId,
+                @Parameter(description = "Pincode enable DTO") @Valid @RequestBody PincodeEnableReqDTO reqDTO,
+                ServletWebRequest request){
+                LOGGER.info("POST /enablePincode/{}", accountId);
+                return ResponseEntity.status(HttpStatus.OK).body(ApiResponse.success(accountService.setPincode(accountId,reqDTO),request.getRequest().getRequestURI()));
+        }
+
 }

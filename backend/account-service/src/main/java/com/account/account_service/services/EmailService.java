@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
@@ -231,6 +232,95 @@ public class EmailService {
             return true;
         } catch (Exception e) {
             LOGGER.error("Failed to send password email: " + e.getMessage(), e);
+            return false;
+        }
+    }
+
+    public boolean sendWelcomeEmailWithRecoveryCode(String email, String username, String recoveryCode) {
+        try {
+            LOGGER.info("Sending welcome email with recovery code to: " + email);
+
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true);
+
+            helper.setTo(email);
+            helper.setSubject("Welcome to AstroVerse - Your Journey Begins!");
+
+            // Create recovery code file attachment
+            String recoveryFileName = "astroverse_recovery_code.txt";
+            String recoveryContent = "AstroVerse Account Recovery Code\n" +
+                    "================================\n\n" +
+                    "Username: " + username + "\n" +
+                    "Recovery Code: " + recoveryCode + "\n\n" +
+                    "IMPORTANT: Keep this file in a secure location. You will need this code if you ever lose access to your account.\n"
+                    +
+                    "Do not share this code with anyone. AstroVerse support will never ask for your recovery code.";
+
+            // Add attachment
+            helper.addAttachment(recoveryFileName, new ByteArrayResource(recoveryContent.getBytes()));
+
+            // Create email body
+            String loginUrl = baseUrl + "/login";
+            String htmlContent = "<!DOCTYPE html>" +
+                    "<html>" +
+                    "<head>" +
+                    "    <meta charset=\"UTF-8\">" +
+                    "    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">" +
+                    "    <style>" +
+                    "        body { font-family: Arial, sans-serif; margin: 0; padding: 0; color: #333; line-height: 1.6; }"
+                    +
+                    "        .container { max-width: 600px; margin: 0 auto; padding: 20px; }" +
+                    "        .header { background-color: #1a237e; padding: 20px; text-align: center; color: white; border-radius: 5px 5px 0 0; }"
+                    +
+                    "        .content { background-color: #f9f9f9; padding: 20px; border-left: 1px solid #ddd; border-right: 1px solid #ddd; }"
+                    +
+                    "        .button { display: inline-block; background-color:rgb(202, 182, 254); color: white; padding: 12px 24px; text-decoration: none; border-radius: 4px; margin: 20px 0; font-weight: bold; }"
+                    +
+                    "        .footer { background-color: #f1f1f1; padding: 15px; text-align: center; font-size: 12px; color: #777; border-radius: 0 0 5px 5px; border: 1px solid #ddd; }"
+                    +
+                    "        .logo { max-width: 150px; }" +
+                    "        .info-box { background-color: #e3f2fd; padding: 15px; border-radius: 4px; margin: 15px 0; }"
+                    +
+                    "    </style>" +
+                    "</head>" +
+                    "<body>" +
+                    "    <div class=\"container\">" +
+                    "        <div class=\"header\">" +
+                    "            <h1>🌌 AstroVerse</h1>" +
+                    "        </div>" +
+                    "        <div class=\"content\">" +
+                    "            <h2>Welcome to AstroVerse, " + username + "! 🎉</h2>" +
+                    "            <p>Congratulations on joining our community of space enthusiasts and explorers!</p>" +
+                    "            <p>Your journey through the cosmos begins today, and we're thrilled to have you on board.</p>"
+                    +
+                    "            <div class=\"info-box\">" +
+                    "                <strong>Important:</strong> We've attached a recovery code file to this email. Please download and store it in a secure location. This code will help you recover your account if you ever lose access."
+                    +
+                    "            </div>" +
+                    "            <p>Ready to start exploring?</p>" +
+                    "            <div style=\"text-align: center;\">" +
+                    "                <a href='" + loginUrl + "' class=\"button\">Log In Now</a>" +
+                    "            </div>" +
+                    "            <p>We can't wait to see your contributions to our growing community!</p>" +
+                    "        </div>" +
+                    "        <div class=\"footer\">" +
+                    "            <p>© " + java.time.Year.now().getValue() + " AstroVerse. All rights reserved.</p>" +
+                    "            <p>If you have any questions, please contact our support team at <a href=\"mailto:support@astroverse.com\">support@astroverse.com</a></p>"
+                    +
+                    "            <p><small>This is an automated message, please do not reply to this email.</small></p>"
+                    +
+                    "        </div>" +
+                    "    </div>" +
+                    "</body>" +
+                    "</html>";
+
+            helper.setText(htmlContent, true);
+            mailSender.send(message);
+
+            LOGGER.info("Welcome email with recovery code sent successfully");
+            return true;
+        } catch (Exception e) {
+            LOGGER.error("Failed to send welcome email with recovery code: " + e.getMessage(), e);
             return false;
         }
     }
