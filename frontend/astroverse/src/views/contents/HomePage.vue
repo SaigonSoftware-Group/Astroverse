@@ -1,13 +1,16 @@
 <script>
 // import { ref } from "vue";
+import { mapGetters } from "vuex";
+
+// Components
 import Navbar from "../../components/Navbar.vue";
 import Header from "../../components/Header.vue";
 import Footer from "../../components/Footer.vue";
 import PagePagination from "../../components/PagePagination.vue";
 import YStoryCard from "../../components/storycard/YStoryCard.vue";
 import XStoryCard from "../../components/storycard/XStoryCard.vue";
-import { mapGetters } from "vuex";
 
+// Mixins
 import PaginationBeMixin from "../../mixins/PaginationBeMixin";
 import NovelMixin from "../../mixins/NovelMixin";
 import Carousel from "../../components/Carousel.vue";
@@ -27,6 +30,8 @@ export default {
     data() {
         return {
             windowWidth: window.innerWidth,
+
+            openPremiumModal: false,
         };
     },
 
@@ -99,6 +104,20 @@ export default {
             this.windowWidth = window.innerWidth; // Update the window width
             this.fetchNovelsPaginated('recentList');
         },
+
+        togglePremiumModal() {
+            this.openPremiumModal = !this.openPremiumModal;
+        },
+
+        closePremiumModal() {
+            this.isPremiumModalOpen = false;
+        },
+
+        handlePlanSelection(months) {
+            console.log(`User selected ${months} months Premium plan`);
+            // Navigate to payment page or handle the upgrade logic
+            this.closePremiumModal();
+        },
     },
 
     // Lifecycle hook
@@ -141,6 +160,20 @@ export default {
                     <p class="text-gray-500">
                         Đăng nhập để có thế giới truyện của riêng bạn!
                     </p>
+                </div>
+
+                <div v-if="!isLoggedIn || !user?.isPremium"
+                    class="bg-yellow-50 border border-yellow-300 rounded-lg p-4 text-center shadow-md mb-4">
+                    <div class="flex items-center justify-center gap-2 mb-2">
+                        <i class="fas fa-gem text-yellow-500 text-xl"></i>
+                        <p class="text-yellow-700 font-bold text-lg">Nâng cấp Premium ngay</p>
+                    </div>
+                    <p class="text-gray-600 text-sm mt-1">Trải nghiệm các tính năng độc quyền dành cho thành viên
+                        Premium!</p>
+                    <button @click="$router.push('/premium-upgrade')"
+                        class="mt-3 px-6 py-2 font-semibold rounded-lg transition text-white bg-yellow-500 hover:bg-yellow-600'">
+                        Nâng cấp ngay
+                    </button>
                 </div>
 
                 <!-- Carousel -->

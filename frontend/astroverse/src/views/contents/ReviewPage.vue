@@ -731,7 +731,7 @@ export default {
                                     v-if="chapter.premium && !user?.isPremium && !user?.boughtList.includes(chapter.chapterId)"
                                     class="ml-auto flex items-center text-yellow-500 font-medium text-sm">
                                     <i class="fas fa-lock mr-1"></i>
-                                    100
+                                    500
                                     <svg xmlns="http://www.w3.org/2000/svg"
                                         class="h-4 w-4 ml-1 fill-current text-yellow-500" viewBox="0 0 24 24"
                                         stroke="currentColor">

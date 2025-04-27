@@ -273,15 +273,6 @@ export default {
             }
         },
 
-        async checkTypeToCallFucntion(listType) {
-            if (listType === 'novelByGenre') {
-                await this.fetchNovelsByGenre(this.$store.getters.genreId);
-            }
-            else {
-                await this.fetchNovelsPaginated(listType);
-            }
-        },
-
         async goToPage(listType, pageNumber) {
             if (this.isCrollToTop) {
                 console.log("Scrolling to top..."); // Log the action of scrolling to top
@@ -290,9 +281,18 @@ export default {
 
             if (pageNumber >= 1 && pageNumber <= this.pagination[listType].totalPages) {
                 this.pagination[listType].currentPage = pageNumber;
+                this.checkTypeToCallFucntion(listType);
+            }
+        },
+
+        async checkTypeToCallFucntion(listType) {
+            if (listType === 'novelByGenre') {
+                await this.fetchNovelsByGenre(this.$store.getters.genreId);
+            }
+            else if (listType !== 'transactionManagement') {
                 await this.fetchNovelsPaginated(listType);
             }
-        }
+        },
     },
 
 };

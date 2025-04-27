@@ -13,8 +13,8 @@ export default {
     computed: {
         toastClass() {
             return {
-                'bg-green-500 text-white': this.toast.type === 'success',
-                'bg-red-500 text-white': this.toast.type === 'error'
+                'bg-green-500 text-white z-1050': this.toast.type === 'success',
+                'bg-red-500 text-white z-1050': this.toast.type === 'error'
             }
         }
     },
@@ -36,8 +36,8 @@ export default {
             if (objectToHandlePay.isPaying) return
 
             if (objectToHandlePay.userBalance < objectToHandlePay.chapterPrice) {
-                this.showToast('Không đủ số dư để thanh toán.', 'error')
-                return
+                message = 'Không đủ số dư để nâng cấp tài khoản.'
+                return message
             }
 
             objectToHandlePay.isPaying = true
@@ -80,5 +80,48 @@ export default {
                 objectToHandlePay.isPaying = false
             }
         },
+
+        async handlePremiumUpgrade(objectToHandlePay) {
+
+            if (objectToHandlePay.isUpgrading) return
+            
+            console.log("Object to handle pay: ", objectToHandlePay)
+
+            if (objectToHandlePay.userBalance < objectToHandlePay.selectedPlan.amount) {
+                console.log("balance is not enough!!!")
+                const errorMessage = 'Không đủ số dư để nâng cấp tài khoản.'
+                return errorMessage
+            }
+
+            objectToHandlePay.isUpgrading = true
+
+            const paymentBillData = {
+                fromAccountId: objectToHandlePay.fromAccountId,
+                toAccountId: objectToHandlePay.toAccountId,
+                amount: objectToHandlePay.selectedPlan.amount,
+                productId: 'PREMIUM-' + objectToHandlePay.username, // Sử dụng userName để tạo productId duy nhất
+                productType: 1, // Upgrade
+                description: `Nâng cấp tài khoản ${objectToHandlePay.username} lên Premium`,
+            };
+
+            try {
+                console.log("Payment bill data: ", paymentBillData)
+                // call API transfer money
+                const res = await createTransferBill(paymentBillData);
+                if (!this.$store.getters.user?.isPremium) {
+                    this.$store.getters.user.isPremium = true
+                }
+                console.log("Premium state now is: ", this.$store.getters.user?.isPremium)
+
+                if (res) {
+                    this.showToast('Thanh toán thành công! Tài khoản đã được nâng cấp.', 'success');
+                }
+            } catch (error) {
+                console.error("Error during payment: ", error)
+                this.showToast('Đã xảy ra lỗi trong quá trình thanh toán.', 'error')
+            } finally {
+                objectToHandlePay.isUpgrading = false
+            }
+        }
     },
 }

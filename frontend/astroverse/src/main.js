@@ -6,11 +6,17 @@ import App from './App.vue'
 import './style.css'
 import router from './router'
 import store from "./store"; // Import store
+
+import naive from 'naive-ui'
+
+import Toast from 'vue-toastification';
+import 'vue-toastification/dist/index.css';
+
 import { createVfm } from 'vue-final-modal'
 import 'vue-final-modal/style.css'
 
 const app = createApp(App)
-app.use(router).use(store).use(createVfm());
+app.use(router).use(store).use(Toast).use(naive).use(createVfm());
 
 store.dispatch("initializeLoginState");
 
