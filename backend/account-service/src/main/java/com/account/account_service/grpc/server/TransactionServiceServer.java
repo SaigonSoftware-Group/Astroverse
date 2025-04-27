@@ -45,7 +45,15 @@ public class TransactionServiceServer extends TransactionServiceImplBase {
             StreamObserver<TransferResponse> responseObserver) {
         LOGGER.info("Received transfer request: {}", request);
         try {
-            boolean addStatus = accountService.addBoughtChapter(request.getFromAccountId(), request.getProductId());
+            boolean addStatus = false;
+
+            if (request.getProductId().contains("PREMIUM")) {
+                LOGGER.info("UPDATE PREMIUM STATE");
+                addStatus = accountService.updatePremiumState(request.getFromAccountId(), true);
+            } else {
+                LOGGER.info("UPDATE BOUGHTLIST");
+                addStatus = accountService.addBoughtChapter(request.getFromAccountId(), request.getProductId());
+            }
 
             if (!addStatus) {
                 TransferResponse response = TransferResponse.newBuilder().setStatus(false).build();

@@ -1,4 +1,4 @@
-import { uploadImage, getAccountById } from "../../services/accountService";
+import { uploadImage, getAccountById, updateAccount } from "../../services/accountService";
 
 export default {
     data() {
@@ -39,15 +39,27 @@ export default {
             }
         },
 
-        async fetchAuthorById(authorId) {
+        async fetchAccountById(id) {
             try {
-                const response = await getAccountById(authorId);
-                console.log("Get author by ID is successfully", response);
+                console.log("Fetching user by ID:", id);
+                const response = await getAccountById(id);
+                console.log("Get user by ID is successfully", response);
 
                 return response.payload; // Assuming the response contains the author data
 
             } catch (error) {
-                console.error("Get author by ID failed:", error);
+                console.error("Get user by ID failed:", error);
+                throw error;
+            }
+        },
+
+        async updateUserInfo(data) {
+            try {
+                const response = await updateAccount(data);
+                console.log("Update user info is successfully", response);
+                return response;   
+            } catch (error) {
+                console.error("Update user info failed:", error);
                 throw error;
             }
         }

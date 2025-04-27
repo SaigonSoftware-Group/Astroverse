@@ -32,7 +32,7 @@ export default {
             const { currentPage, rowsPerPage, numberOfItems } = this.pagination[listType];
             const start = (currentPage - 1) * rowsPerPage * numberOfItems;
             const end = start + rowsPerPage * numberOfItems;
-            
+
             // console.log(`Paginated list for ${listType}:`, this.novels.slice(start, end));
             if (listType === 'chapterList') {
                 return this.chapters.slice(start, end);
@@ -50,12 +50,13 @@ export default {
         previousPage(listType) {
             if (this.pagination[listType].currentPage > 1) {
                 this.pagination[listType].currentPage--;
-
             }
-        }   
+        },
+        goToPage(listType, page) {
+            const totalPages = this.calculateTotalPages(listType);
+            if (page > 0 && page <= totalPages) {
+                this.pagination[listType].currentPage = page;
+            }
+        },
     },
-
-
-
-
 };

@@ -11,7 +11,7 @@ import lombok.*;
 @Builder
 public class TransactionRequestDTO {
 
-    @Schema(description = "UserID", example = "duynguyen38")
+    @Schema(description = "UserID", example = "ACC0000039")
     private String userId;
 
     private String accountWalletAddress;

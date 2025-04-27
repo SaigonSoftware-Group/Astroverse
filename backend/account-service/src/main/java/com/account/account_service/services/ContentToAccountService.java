@@ -1,6 +1,7 @@
 package com.account.account_service.services;
 
 import java.util.ArrayList;
+import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -42,5 +43,14 @@ public class ContentToAccountService {
     }
     accountRepository.save(account);
     return true; // Placeholder return value
+  }
+  public List<AccountEntity> getAccountInfos(List<String> accountIds) {
+    List<AccountEntity> accounts = new ArrayList<>();
+    for (String accountId : accountIds) {
+      AccountEntity account = accountRepository.findOneByAccountId(accountId)
+          .orElseThrow(() -> new ResourceNotFoundException("Account not found"));
+      accounts.add(account);
+    }
+    return accounts;
   }
 }

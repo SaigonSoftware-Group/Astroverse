@@ -1,15 +1,16 @@
 package com.content.content_service.services;
 
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.bson.types.ObjectId;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -17,11 +18,11 @@ import org.springframework.stereotype.Service;
 
 import com.content.content_service.exceptions.ResourceNotFoundException;
 import com.content.content_service.exceptions.ValidationException;
+import com.astro.shared.grpc.AccountInfoResponse;
 import com.content.content_service.dtos.RecommendationDTO;
 import com.content.content_service.dtos.NovelDTO.NovelBaseDTO;
 import com.content.content_service.dtos.NovelDTO.NovelCreateDTO;
 import com.content.content_service.dtos.NovelDTO.NovelResponseDTO;
-import com.content.content_service.dtos.NovelDTO.NovelChapterTimeDTO;
 import com.content.content_service.exceptions.DuplicateResourceException;
 import com.content.content_service.models.GenreEntity;
 import com.content.content_service.models.NovelEntity;
@@ -31,7 +32,6 @@ import com.content.content_service.repositories.GenreRepository;
 import com.content.content_service.repositories.NovelRepository;
 import com.content.content_service.repositories.TagRepository;
 import com.content.content_service.mappers.NovelMapper;
-
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -45,7 +45,7 @@ public class NovelService {
   private final TagRepository tagRepository;
   private final GenreRepository genreRepository;
   private final SequenceGeneratorServiceClient sequenceGeneratorService;
-  private final RedisService redisService;
+  private final ContentToAccountServiceClient contentToAccountServiceClient;
 
   // Author operations//
   public NovelResponseDTO createNovel(NovelCreateDTO dto) {
@@ -127,37 +127,39 @@ public class NovelService {
     NovelEntity novel = novelRepository.findOneByNovelId(id)
         .orElseThrow(() -> new ResourceNotFoundException("Novel", "id", id));
 
-    log.info("Novel found: {}", novel);    
-    return convertToResponseDTO(novel);
+    log.info("Novel found: {}", novel);
+    return enrichWithAuthorName(convertToResponseDTO(novel));
   }
+
   public List<NovelResponseDTO> getNovelsByIds(List<String> novelIds) {
-      if (novelIds == null || novelIds.isEmpty()) {
-          log.info("Received empty or null list of novel IDs.");
-          return new ArrayList<>(); // Return empty list
-      }
+    if (novelIds == null || novelIds.isEmpty()) {
+      log.info("Received empty or null list of novel IDs.");
+      return new ArrayList<>(); // Return empty list
+    }
 
-      // Remove potential duplicates and nulls/blanks just in case
-      List<String> distinctValidIds = novelIds.stream()
-                                              .filter(id -> id != null && !id.trim().isEmpty())
-                                              .distinct()
-                                              .collect(Collectors.toList());
+    // Remove potential duplicates and nulls/blanks just in case
+    List<String> distinctValidIds = novelIds.stream()
+        .filter(id -> id != null && !id.trim().isEmpty())
+        .distinct()
+        .collect(Collectors.toList());
 
-      if (distinctValidIds.isEmpty()) {
-          log.info("No valid novel IDs provided after filtering.");
-          return new ArrayList<>();
-      }
+    if (distinctValidIds.isEmpty()) {
+      log.info("No valid novel IDs provided after filtering.");
+      return new ArrayList<>();
+    }
 
+    log.info("Fetching novels for IDs: {}", distinctValidIds);
+    List<NovelEntity> novels = novelRepository.findByNovelIdIn(distinctValidIds);
 
-      log.info("Fetching novels for IDs: {}", distinctValidIds);
-      List<NovelEntity> novels = novelRepository.findByNovelIdIn(distinctValidIds);
+    // Optional: Enrich with Genre/Tag Names if needed, like in
+    // getNovelsByGenrePaginated
+    List<NovelResponseDTO> dtos = convertToResponseDTOList(novels);
+    return enrichNovelListWithGenreAndTagNames(dtos);
 
-      // Optional: Enrich with Genre/Tag Names if needed, like in getNovelsByGenrePaginated
-      // List<NovelResponseDTO> dtos = convertToResponseDTOList(novels);
-      // return enrichNovelListWithGenreAndTagNames(dtos);
-
-      // If enrichment is not needed here, just convert
-      return convertToResponseDTOList(novels);
+    // If enrichment is not needed here, just convert
+    // return convertToResponseDTOList(novels);
   }
+
   // Search and discovery
   public List<NovelResponseDTO> getAllNovels() {
     return convertToResponseDTOList(novelRepository.findAll());
@@ -166,7 +168,7 @@ public class NovelService {
   // Pagination
   public Page<NovelResponseDTO> getNovelsPaginated(Pageable pageable) {
     Page<NovelEntity> novelPage = novelRepository.findAll(pageable);
-    return convertToResponseDTOPage(novelPage);
+    return enrichPage(convertToResponseDTOPage(novelPage));
   }
 
   public Page<NovelResponseDTO> searchNovels(String keyword, Pageable pageable) {
@@ -202,9 +204,10 @@ public class NovelService {
       throw new ValidationException("Author ID cannot be empty");
     }
 
-    return convertToResponseDTOPage(novelRepository.findByAuthorId(new ObjectId(authorId), pageable));
+    return convertToResponseDTOPage(novelRepository.findByAuthorId(authorId, pageable));
   }
 
+  ////////////////////////////////////////////////////////////////////
   public Page<NovelResponseDTO> getRecentUpdates(int limit) {
     return convertToResponseDTOPage(novelRepository.findTopByOrderByUpdatedDesc(PageRequest.of(0, limit)));
   }
@@ -393,12 +396,46 @@ public class NovelService {
     log.warn("All novels have been deleted");
   }
 
-  private String generateSlug(String name) {
-    // Convert to lowercase and replace spaces and special chars with hyphens
-    return name.toLowerCase()
-        .replaceAll("[^a-z0-9]", "-")
-        .replaceAll("-{2,}", "-")
-        .replaceAll("^-|-$", "");
+  public static String generateSlug(String name) {
+    if (name == null) {
+      return ""; // Handle null input
+    }
+
+    String slug = name;
+
+    // 1. Normalize the string to decompose characters (e.g., é -> e + ´)
+    // NFD is suitable for decomposing most standard diacritics.
+    slug = Normalizer.normalize(slug, Normalizer.Form.NFD);
+
+    // 2. Remove combining diacritical marks (Unicode property \p{M})
+    // This handles characters like é, à, ü, etc., after normalization.
+    slug = slug.replaceAll("\\p{M}", "");
+
+    // 3. Convert to lowercase (using Locale.ENGLISH for consistent a-z range)
+    slug = slug.toLowerCase(Locale.ENGLISH);
+
+    // 4. **ADD EXPLICIT REPLACEMENT FOR VIETNAMESE 'đ'**
+    // This is needed because 'đ' is not a base character + combining mark
+    // that NFD handles in a way suitable for simple \p{M} removal.
+    slug = slug.replaceAll("đ", "d"); // Handles lowercase 'đ' after step 3
+
+    // 5. Replace characters that are not a-z, 0-9, or whitespace with hyphens
+    // Note: We kept spaces temporarily to handle trimming and multiple spaces.
+    slug = slug.replaceAll("[^a-z0-9\\s]", "-");
+
+    // 6. Trim leading/trailing whitespace
+    slug = slug.trim();
+
+    // 7. Replace sequences of whitespace with a single hyphen
+    slug = slug.replaceAll("\\s+", "-");
+
+    // 8. Replace multiple hyphens with a single hyphen
+    slug = slug.replaceAll("-{2,}", "-");
+
+    // 9. Remove leading and trailing hyphens
+    slug = slug.replaceAll("^-|-$", "");
+
+    return slug;
   }
 
   private List<String> createFromTagList(List<String> tagNames) {
@@ -486,7 +523,7 @@ public class NovelService {
           if (novel.getGenreList() != null && !novel.getGenreList().isEmpty()) {
             List<String> genreNames = novel.getGenreList().stream()
                 .map(genreId -> {
-                  Optional<GenreEntity> genre = genreRepository.findById(genreId);
+                  Optional<GenreEntity> genre = genreRepository.findByGenreId(genreId);
                   return genre.map(GenreEntity::getName).orElse("Unknown Genre");
                 })
                 .collect(Collectors.toList());
@@ -499,7 +536,7 @@ public class NovelService {
           if (novel.getTagList() != null && !novel.getTagList().isEmpty()) {
             List<String> tagNames = novel.getTagList().stream()
                 .map(tagId -> {
-                  Optional<TagEntity> tag = tagRepository.findById(tagId);
+                  Optional<TagEntity> tag = tagRepository.findByTagId(tagId);
                   return tag.map(TagEntity::getName).orElse("Unknown Tag");
                 })
                 .collect(Collectors.toList());
@@ -564,6 +601,47 @@ public class NovelService {
 
   public List<RecommendationDTO> convertToRecommendationDTOList(List<NovelEntity> novels) {
     return novelMapper.toRecommendationDTOList(novels);
+  }
+
+  public NovelResponseDTO enrichWithAuthorName(NovelResponseDTO novel) {
+    if (novel.getAuthorId() != null) {
+      List<AccountInfoResponse> authorInfos = contentToAccountServiceClient
+          .getAccountInfos(List.of(novel.getAuthorId()));
+      AccountInfoResponse authorInfo = authorInfos.stream()
+          .filter(info -> info.getAccountId().equals(novel.getAuthorId()))
+          .findFirst()
+          .orElse(null);
+      novel.setAuthorName(authorInfo != null ? authorInfo.getAccountName() : "Unknown Author");
+    }
+
+    return novel;
+  }
+  public Page<NovelResponseDTO> enrichPage(Page<NovelResponseDTO> novelPage) {
+    if (novelPage == null || novelPage.isEmpty()) {
+      return Page.empty();
+    }
+
+    // Map each novel in the page, keeping pagination metadata intact
+    return novelPage.map(novel -> {
+      // Enrich with author name
+      return enrichWithAuthorName(novel);
+    });
+  }
+
+  public List<NovelEntity> generateAndSaveSlugsForAllNovels() {
+    // Retrieve all novels from the database
+    List<NovelEntity> novels = novelRepository.findAll();
+
+    // Iterate through the list and generate/set the slug for each novel
+    for (NovelEntity novel : novels) {
+      String title = novel.getTitle();
+      String slug = generateSlug(title);
+      novel.setSlug(slug);
+    }
+
+    // Save all updated novels back to the database
+    // This will perform an update operation for each entity in the list
+    return novelRepository.saveAll(novels);
   }
 
 }

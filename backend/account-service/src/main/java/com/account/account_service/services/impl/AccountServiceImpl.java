@@ -121,7 +121,10 @@ public class AccountServiceImpl implements AccountService {
 
         // Set additional properties
         existingAccount.setUpdated(new Date());
-        existingAccount.setPassword(HashUtil.hashPassword(accountDTO.getPassword()));
+        
+        if (accountDTO.getPassword() != null) {
+            existingAccount.setPassword(HashUtil.hashPassword(accountDTO.getPassword()));
+        }
 
         // Save and return
         AccountEntity saved = accountRepository.save(existingAccount);
@@ -352,6 +355,21 @@ public class AccountServiceImpl implements AccountService {
             return true;
         } catch (Exception e) {
             LOGGER.error("Error adding bought chapter to account with ID: {}", accountId, e);
+            return false;
+        }
+    }
+
+    @Override
+    public boolean updatePremiumState(String accountId, Boolean state) {
+        LOGGER.info("Updating premium state for account with ID: {}", accountId);
+        try {
+            AccountEntity account = accountRepository.findOneByAccountId(accountId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Account not found"));
+            account.setIsPremium(state);
+            accountRepository.save(account);
+            return true;
+        } catch (Exception e) {
+            LOGGER.error("Error updating premium state for account with ID: {}", accountId, e);
             return false;
         }
     }

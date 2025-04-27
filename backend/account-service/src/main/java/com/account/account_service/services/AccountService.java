@@ -47,6 +47,8 @@ public interface AccountService {
 
     boolean addBoughtChapter(String accountId, String chapterId);
 
+    boolean updatePremiumState(String accountId, Boolean state);
+
     boolean deleteByUsername(String username);
 
     boolean deleteByEmail(String email);

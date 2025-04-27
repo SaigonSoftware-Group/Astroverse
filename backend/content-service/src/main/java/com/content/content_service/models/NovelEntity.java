@@ -1,6 +1,7 @@
 package com.content.content_service.models;
 
 import org.bson.types.ObjectId;
+import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import jakarta.validation.constraints.Size;
@@ -20,6 +21,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @Builder
 public class NovelEntity {
+  @Id
   private ObjectId id;
   @Size(min = 8, max = 8)
   private String novelId;

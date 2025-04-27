@@ -32,6 +32,8 @@ import PaginationBeMixin from '../../mixins/PaginationBeMixin';
 import PagePagination from "../../components/PagePagination.vue";
 import AccountMixin from '../../mixins/UserAccount/AccountMixin';
 
+import { mapGetters } from 'vuex';
+
 const StoryStatusBadge = defineAsyncComponent(() =>
   import('../../components/stories/StoryStatusBadge.vue')
 );
@@ -77,11 +79,12 @@ export default {
       isUserSearch: false,
       searchQuery: '',
 
-      authors: {},
+      // authors: {},
       
     };
   },
   computed: {
+    ...mapGetters(['authors']),
     // calculate the start index
     startIndex() {
       const currentPage = this.pagination.novelsManagement.currentPage;
@@ -92,9 +95,10 @@ export default {
   methods: {
 
     async getAuthorName(authorId) {
+      console.log("Check boolean", !this.authors[authorId]);
       if (!this.authors[authorId]) {
         try {
-          const response = await this.fetchAuthorById(authorId);
+          const response = await this.fetchAccountById(authorId);
           this.authors[authorId] = response.alias;
 
           // store in vuex
@@ -141,6 +145,14 @@ export default {
           return status.charAt(0).toUpperCase() + status.slice(1);
       }
     },
+
+    mapAuthorIdtoName(){
+      const authorIds = this.pagination.novelsManagement.items.map(novel => novel.authorId);
+      console.log("Author IDs: ", authorIds)
+      for (const authorId of authorIds) {
+        this.getAuthorName(authorId);
+      }
+    },
   },
 
   watch: {
@@ -150,16 +162,19 @@ export default {
         this.fetchNovelsPaginated('novelsManagement');
       }
     },
+    'pagination.novelsManagement.currentPage': async function (newPage, oldPage) {
+      console.log("Page changed from", oldPage, "to", newPage);
+      await this.fetchNovelsPaginated('novelsManagement');
+      console.log("Novel list is: ", this.pagination.novelsManagement.items);
+      this.mapAuthorIdtoName();
+    }
   },
 
   async mounted() {
     await this.fetchNovelsPaginated('novelsManagement');
 
     // Get author Alias
-    const authorIds = this.pagination.novelsManagement.items.map(novel => novel.authorId);
-    for (const authorId of authorIds) {
-      this.getAuthorName(authorId);
-    }
+    this.mapAuthorIdtoName();
     // this.fetchGenreById(this.novel)
   },
 };
@@ -192,7 +207,7 @@ export default {
         </div>
       </CardHeader>
       <CardContent>
-        <div class="rounded-md border overflow-hidden">
+        <div class="rounded-md border overflow-hidden mb-4">
           <Table>
             <TableHeader>
               <TableRow>
@@ -213,7 +228,7 @@ export default {
                 <TableCell>{{ startIndex + index + 1 }}</TableCell>
                 <TableCell>{{ novel.novelId }}</TableCell>
                 <TableCell class="font-medium">{{ novel.title }}</TableCell>
-                <TableCell>{{ authors[novel.authorId]  || 'Đang tải'}}</TableCell>
+                <TableCell>{{ authors[novel.authorId] || 'Đang tải'}}</TableCell>
                 <!-- <TableCell>
                   <div class="flex flex-wrap gap-2">
                     <span v-for="genre in novel.genres" :key="genre" class="text-sm">
@@ -243,14 +258,12 @@ export default {
                 </TableCell>
               </TableRow>
             </TableBody>
-
-
           </Table>
         </div>
 
         <PagePagination :currentPage="pagination['novelsManagement'].currentPage"
           :totalPages="pagination['novelsManagement'].totalPages" @previousPage="previousPage('novelsManagement')"
-          @nextPage="nextPage('novelsManagement')" />
+          @nextPage="nextPage('novelsManagement')" @goToPage="goToPage('novelsManagement', $event)" />
 
       </CardContent>
     </Card>

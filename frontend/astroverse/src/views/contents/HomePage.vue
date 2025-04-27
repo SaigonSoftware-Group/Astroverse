@@ -1,19 +1,23 @@
 <script>
 // import { ref } from "vue";
+import { mapGetters } from "vuex";
+
+// Components
 import Navbar from "../../components/Navbar.vue";
 import Header from "../../components/Header.vue";
 import Footer from "../../components/Footer.vue";
 import PagePagination from "../../components/PagePagination.vue";
 import YStoryCard from "../../components/storycard/YStoryCard.vue";
 import XStoryCard from "../../components/storycard/XStoryCard.vue";
-import { mapGetters } from "vuex";
 
+// Mixins
 import PaginationBeMixin from "../../mixins/PaginationBeMixin";
 import NovelMixin from "../../mixins/NovelMixin";
 import Carousel from "../../components/Carousel.vue";
+import AccountMixin from "../../mixins/UserAccount/AccountMixin";
 
 export default {
-    mixins: [PaginationBeMixin, NovelMixin],
+    mixins: [PaginationBeMixin, NovelMixin, AccountMixin],
     components: {
         Carousel,
         Navbar,
@@ -26,6 +30,8 @@ export default {
     data() {
         return {
             windowWidth: window.innerWidth,
+
+            openPremiumModal: false,
         };
     },
 
@@ -37,7 +43,7 @@ export default {
 
         // Fetch recentList novels with pagination
         fetchRecentList() {
-            if (this.$store.getters.recentList.items.length > 0) {
+            if (this.$store.getters.recentList.items?.length > 0) {
                 console.log("recentList was stored in Vuex store");
                 // console.log(this.$store.getters.recentList)
 
@@ -51,7 +57,7 @@ export default {
 
         // Fetch recommendList novels with pagination
         fetchRecommendList() {
-            if (this.$store.getters.recommendList.items.length > 0) {
+            if (this.$store.getters.recommendList.items?.length > 0) {
                 console.log("recommendList was stored in Vuex store");
                 // console.log(this.$store.getters.recommendList)
 
@@ -59,6 +65,7 @@ export default {
             } else {
                 console.log("recommendList was NOT stored in Vuex store");
                 this.fetchNovelsPaginated('recommendList');
+
             }
         },
 
@@ -97,6 +104,20 @@ export default {
             this.windowWidth = window.innerWidth; // Update the window width
             this.fetchNovelsPaginated('recentList');
         },
+
+        togglePremiumModal() {
+            this.openPremiumModal = !this.openPremiumModal;
+        },
+
+        closePremiumModal() {
+            this.isPremiumModalOpen = false;
+        },
+
+        handlePlanSelection(months) {
+            console.log(`User selected ${months} months Premium plan`);
+            // Navigate to payment page or handle the upgrade logic
+            this.closePremiumModal();
+        },
     },
 
     // Lifecycle hook
@@ -106,13 +127,9 @@ export default {
         this.updateRecentList();
         window.addEventListener("resize", this.updateRecentList);
 
-        // this.fetchNovelsPaginated('recentList');
-        this.fetchRecentList(); 
-
-        // this.fetchNovelsPaginated('recommendList');
-        this.fetchRecommendList(); 
-
-        this.fetchTop(); 
+        this.fetchRecentList();
+        this.fetchRecommendList();
+        this.fetchTop();
 
 
 
@@ -134,7 +151,7 @@ export default {
             <div class="w-full max-w-6xl sm:mx-auto py-1">
 
                 <div v-if="isLoggedIn" class="text-left mb-4 max-sm:ml-2">
-                    <h2 class="text-xl font-bold">Hi, {{ user?.alias.toUpperCase() }}</h2>
+                    <h2 class="text-xl font-bold">Hi, {{ user?.alias?.toUpperCase() || 'username' }}</h2>
                     <p class="text-gray-500">Sẵn sàng bước vào thế giới truyện chưa?</p>
                 </div>
 
@@ -143,6 +160,20 @@ export default {
                     <p class="text-gray-500">
                         Đăng nhập để có thế giới truyện của riêng bạn!
                     </p>
+                </div>
+
+                <div v-if="!isLoggedIn || !user?.isPremium"
+                    class="bg-yellow-50 border border-yellow-300 rounded-lg p-4 text-center shadow-md mb-4">
+                    <div class="flex items-center justify-center gap-2 mb-2">
+                        <i class="fas fa-gem text-yellow-500 text-xl"></i>
+                        <p class="text-yellow-700 font-bold text-lg">Nâng cấp Premium ngay</p>
+                    </div>
+                    <p class="text-gray-600 text-sm mt-1">Trải nghiệm các tính năng độc quyền dành cho thành viên
+                        Premium!</p>
+                    <button @click="$router.push('/premium-upgrade')"
+                        class="mt-3 px-6 py-2 font-semibold rounded-lg transition text-white bg-yellow-500 hover:bg-yellow-600'">
+                        Nâng cấp ngay
+                    </button>
                 </div>
 
                 <!-- Carousel -->
@@ -158,14 +189,19 @@ export default {
                     <div class="flex items-center">
                         <span class="text-red-600 font-bold">TẤT CẢ</span>
                         <hr class="flex-grow border-t border-gray-600 ml-4" />
+
+                        <router-link :to="{ name: 'AllNovelPage', params: { type: 'recentAllList' } }"
+                            class="text-red-600 hover:text-red-800 transition">
+                            <i class="fas fa-angle-double-right"></i>
+                        </router-link>
                     </div>
                 </div>
                 <!-- Card -->
-                <div class="container mx-auto px-2">
+                <div class="container mx-auto px-2 mb-4">
                     <!-- Grid layout cho các thẻ truyện -->
                     <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
                         <!-- novelCard -->
-                        <router-link v-for="novel in pagination.recentList.items" :key="novel.novelId"
+                        <router-link v-for="novel in pagination.recentList.items"
                             :to="{ name: 'ReviewPage', params: { novelId: novel.novelId } }" class="block">
                             <YStoryCard :novel="novel" />
                         </router-link>
@@ -174,7 +210,7 @@ export default {
 
                 <PagePagination :currentPage="pagination['recentList'].currentPage"
                     :totalPages="pagination['recentList'].totalPages" @previousPage="previousPage('recentList')"
-                    @nextPage="nextPage('recentList')" />
+                    @nextPage="nextPage('recentList')" @goToPage="goToPage('recentList', $event)" />
             </section>
 
             <!-- Truyện đề xuất section -->
@@ -184,15 +220,20 @@ export default {
                     <div class="flex items-center">
                         <span class="text-blue-700 font-bold">TẤT CẢ</span>
                         <hr class="flex-grow border-t border-gray-600 ml-4" />
+
+                        <router-link :to="{ name: 'AllNovelPage', params: { type: 'recommendAllList' } }"
+                            class="text-blue-700 hover:text-blue-800 transition">
+                            <i class="fas fa-angle-double-right"></i>
+                        </router-link>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 grid-cols-2-custom gap-6 px-4">
+                <div class="grid grid-cols-1 grid-cols-2-custom gap-6 px-4 mb-4">
                     <XStoryCard v-for="novel in pagination.recommendList.items" :key="novel.id" :novel="novel" />
                 </div>
                 <PagePagination :currentPage="pagination['recommendList'].currentPage"
                     :totalPages="pagination['recommendList'].totalPages" @previousPage="previousPage('recommendList')"
-                    @nextPage="nextPage('recommendList')" />
+                    @nextPage="nextPage('recommendList')" @goToPage="goToPage('recommendList', $event)" />
             </div>
 
             <!-- Top lượt đọc -->
@@ -270,7 +311,6 @@ export default {
                     </ul>
                 </div>
             </div>
-
         </div>
     </div>
 </template>

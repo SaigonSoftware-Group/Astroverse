@@ -1,6 +1,5 @@
 package com.content.content_service.mappers;
 
-import org.bson.types.ObjectId;
 import org.springframework.stereotype.Component;
 
 import com.content.content_service.dtos.CommentDTO.CommentBaseDTO;
@@ -8,68 +7,81 @@ import com.content.content_service.dtos.CommentDTO.CommentCreateDTO;
 import com.content.content_service.dtos.CommentDTO.CommentResponseDTO;
 import com.content.content_service.models.CommentEntity;
 
-@Component
+import java.util.ArrayList; // Import ArrayList
+import java.util.HashSet; // Import HashSet
+import java.util.List; // Import List
+
+@Component // Assumes manual implementation or MapStruct with Spring component model
 public class CommentMapper {
 
-    /**
-     * Convert a CommentCreateDTO to a CommentEntity
-     */
+    // toEntity remains the same
     public CommentEntity toEntity(CommentCreateDTO dto) {
         CommentEntity entity = CommentEntity.builder()
                 .content(dto.getContent())
-                .authorId(new ObjectId(dto.getAuthorId()))
+                .authorId(dto.getAuthorId())
                 .targetId(dto.getTargetId())
                 .targetType(dto.getTargetType())
-                .status(dto.getStatus() != null ? dto.getStatus() : "ACTIVE")
-                .isEdited(false)
-                .likesCount(0)
+                // status, isEdited, likesCount, created, updated, id, commentId will be set in service
+                // replies and likedBy lists are initialized by default
                 .build();
-        
-        // Only set parentCommentId if it exists
+
         if (dto.getParentCommentId() != null && !dto.getParentCommentId().trim().isEmpty()) {
             entity.setParentCommentId(dto.getParentCommentId());
         }
-        
+
         return entity;
     }
-    
-    /**
-     * Update an existing CommentEntity with data from a CommentBaseDTO
-     */
+
+    // updateEntityFromDTO remains the same
     public void updateEntityFromDTO(CommentBaseDTO dto, CommentEntity entity) {
-        // Only update fields that are present in the DTO (not null)
         if (dto.getContent() != null) {
             entity.setContent(dto.getContent());
-            entity.setEdited(true);
+            // Edited status set in service
         }
-        
         if (dto.getStatus() != null) {
             entity.setStatus(dto.getStatus());
         }
     }
-    
-    /**
-     * Convert a CommentEntity to a CommentResponseDTO
-     */
+
     public CommentResponseDTO toResponseDTO(CommentEntity entity) {
+        if (entity == null) {
+            return null;
+        }
+
         CommentResponseDTO.CommentResponseDTOBuilder builder = CommentResponseDTO.builder()
-                .id(entity.getId().toString())
-                .commentId(entity.getCommentId().toString())
+                .id(entity.getId() != null ? entity.getId().toString() : null)
+                .commentId(entity.getCommentId())
                 .content(entity.getContent())
-                .authorId(entity.getAuthorId().toString())
-                .targetId(entity.getTargetId().toString())
+                .authorId(entity.getAuthorId())
+                .targetId(entity.getTargetId())
                 .targetType(entity.getTargetType())
                 .likesCount(entity.getLikesCount())
+                .likedBy(entity.getLikedBy() != null ? new HashSet<>(entity.getLikedBy()) : new HashSet<>()) // Map likedBy
                 .isEdited(entity.isEdited())
                 .status(entity.getStatus())
                 .created(entity.getCreated())
                 .updated(entity.getUpdated());
-        
-        // Only include parentCommentId if it exists
-        if (entity.getParentCommentId() != null) {
-            builder.parentCommentId(entity.getParentCommentId().toString());
+
+        if (entity.getParentCommentId() != null && !entity.getParentCommentId().trim().isEmpty()) {
+            builder.parentCommentId(entity.getParentCommentId());
         }
-        
+
+        // Note: replies list is still populated manually in the service tree building
+        // Initialize here to avoid null pointer if not set later
+        builder.replies(new ArrayList<>());
+
+
         return builder.build();
+    }
+
+    public List<CommentResponseDTO> toResponseDTOList(List<CommentEntity> entities) {
+        if (entities == null) {
+            return null;
+        }
+        List<CommentResponseDTO> list = new ArrayList<>(entities.size());
+        for (CommentEntity entity : entities) {
+            list.add(toResponseDTO(entity));
+        }
+        return list;
     }
 }
