@@ -5,7 +5,7 @@ import RoleMixin from "../../mixins/UserAccount/RoleMixin";
 import Switch from '../../../src/components/ui/switch/Switch.vue';
 import PagePagination from "../../components/PagePagination.vue";
 import PaginationBeMixin from "../../mixins/PaginationBeMixin";
-import { getAccountById, updateAccount } from "../../services/accountService";
+import { getAccountById, updateAccount, uploadImage } from "../../services/accountService";
 export default {
     components: {
         Switch,
@@ -54,7 +54,11 @@ export default {
             isLoadingProfile: false,
             profileError: null,
             isSavingProfile: false, // Loading state for the save button
-
+            // --- NEW Avatar Upload State ---
+            isUploadingAvatar: false,
+            avatarUploadError: null,
+            newAvatarPreviewUrl: null, // For local preview before saving
+            // --- End NEW Avatar Upload State ---                         
             // Holds the data being edited in the modal
             editableProfileData: {
                 alias: '',
@@ -149,7 +153,10 @@ export default {
             default: // Catch UNIDENTIFIED and any unexpected values
                 return 'Chưa cung cấp';
         }
-    }
+    },
+    profileAvatar() {
+             return this.displayProfile?.avatarPath || this.avatarDefault;
+         }
     },
 
     methods: {
@@ -181,7 +188,13 @@ export default {
         openEditModal() {
             if (!this.profileData) return; // Don't open if no data
 
-            // Populate editableProfileData from the fetched profileData
+            // Reset upload state when opening modal
+            this.isUploadingAvatar = false;
+            this.avatarUploadError = null;
+            if (this.newAvatarPreviewUrl) {
+                URL.revokeObjectURL(this.newAvatarPreviewUrl); // Clean up previous preview if modal was closed without saving
+            }
+            this.newAvatarPreviewUrl = null;
             this.editableProfileData = {
                 // Use structuredClone for a deep copy if needed, otherwise spread is fine for shallow
                 // ...JSON.parse(JSON.stringify(this.profileData)), // Deep copy alternative
@@ -207,6 +220,15 @@ export default {
             };
             this.showEditModal = true;
         },
+                // Add a method to properly close the modal and clean up
+                closeEditModal() {
+             this.showEditModal = false;
+             // Clean up preview URL if the modal is closed without saving
+             if (this.newAvatarPreviewUrl) {
+                 URL.revokeObjectURL(this.newAvatarPreviewUrl);
+                 this.newAvatarPreviewUrl = null;
+             }
+         },
         async saveChanges() {
             if (!this.editableProfileData.accountId) {
                 console.log("Không tìm thấy ID người dùng để cập nhật.");
@@ -229,6 +251,7 @@ export default {
                 address: this.editableProfileData.address,
                 birthDate: this.editableProfileData.birthDate, // Ensure format is correct (e.g., ISO string)
                 avatarPath: this.editableProfileData.avatarPath,
+                uploadAvatarPath : this.editableProfileData.avatarPath,
                 backgroundPath: this.editableProfileData.backgroundPath,
                 facebookLink: this.editableProfileData.facebookLink,
                 twitterLink: this.editableProfileData.twitterLink,
@@ -383,7 +406,90 @@ export default {
                 default: return 'Không rõ';
             }
         },
-        // --- END NEW TRANSACTION METHODS ---
+        // --- Avatar Upload Methods ---
+        triggerAvatarUpload() {
+            this.avatarUploadError = null; // Clear previous error
+            this.$refs.avatarInput.click(); // Programmatically click the hidden file input
+        },
+
+        handleAvatarSelected(event) {
+            const file = event.target.files[0];
+            if (!file) {
+                return;
+            }
+
+            // Basic Validation (Example)
+            const allowedTypes = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'];
+            if (!allowedTypes.includes(file.type)) {
+                this.avatarUploadError = 'Loại tệp không hợp lệ. Chỉ chấp nhận PNG, JPG, GIF, WEBP.';
+                console.log(this.avatarUploadError);
+                this.$refs.avatarInput.value = ''; // Clear the input
+                return;
+            }
+            const maxSizeInMB = 5; // Example: 5MB limit
+            if (file.size > maxSizeInMB * 1024 * 1024) {
+                 this.avatarUploadError = `Kích thước tệp quá lớn. Tối đa ${maxSizeInMB}MB.`;
+                 console.log(this.avatarUploadError);
+                 this.$refs.avatarInput.value = ''; // Clear the input
+                 return;
+             }
+
+            // Create local preview URL
+            if (this.newAvatarPreviewUrl) {
+                URL.revokeObjectURL(this.newAvatarPreviewUrl); // Revoke old preview URL if exists
+            }
+            this.newAvatarPreviewUrl = URL.createObjectURL(file);
+
+            // Start the actual upload process
+            this.uploadSelectedAvatar(file);
+
+             // Clear the file input value after selection to allow re-selecting the same file
+             event.target.value = '';
+        },
+
+        async uploadSelectedAvatar(file) {
+            this.isUploadingAvatar = true;
+            this.avatarUploadError = null;
+
+            const formData = new FormData();
+            formData.append('file', file); // Key 'file' must match backend expectation
+
+            try {
+                console.log("Uploading avatar...");
+                const response = await uploadImage(formData);
+
+                if (response && response.payload) {
+                    console.log("Upload successful, URL:", response.payload);
+                    // Update the editable data's avatarPath - this will be saved later
+                    this.editableProfileData.avatarPath = response.payload;
+                    console.log("Tải ảnh lên thành công!");
+
+                    // Optional: Clear the local preview URL now that we have the real one
+                    // if (this.newAvatarPreviewUrl) {
+                    //    URL.revokeObjectURL(this.newAvatarPreviewUrl);
+                    //    this.newAvatarPreviewUrl = null;
+                    // }
+
+                } else {
+                    // Handle cases where upload seems successful but payload is missing
+                    throw new Error("Phản hồi tải lên không hợp lệ.");
+                }
+
+            } catch (error) {
+                console.error("Avatar upload failed:", error);
+                this.avatarUploadError = error.message || "Lỗi tải ảnh lên. Vui lòng thử lại.";
+                console.log(this.avatarUploadError);
+                // Optionally clear preview on error
+                // if (this.newAvatarPreviewUrl) {
+                //     URL.revokeObjectURL(this.newAvatarPreviewUrl);
+                //     this.newAvatarPreviewUrl = null;
+                // }
+                // Reset avatar path in editable data if upload fails? Maybe not, let user retry.
+            } finally {
+                this.isUploadingAvatar = false;
+            }
+        },
+        // --- End Avatar Upload Methods ---
     },
 
     watch: {
@@ -448,6 +554,12 @@ export default {
         }
         // --- END NEW WATCHER ---
     },
+    beforeUnmount() {
+         // Clean up preview URL when component is destroyed
+         if (this.newAvatarPreviewUrl) {
+             URL.revokeObjectURL(this.newAvatarPreviewUrl);
+         }
+     },
     mounted() {
         console.log("Profile Component Mounted. User data:", this.user);
         // Initial fetch if starting on the transaction tab
@@ -556,6 +668,32 @@ export default {
                                 <h2 class="text-2xl font-bold mb-1">Chỉnh sửa thông tin cá nhân</h2>
                                 <p class="text-sm text-gray-500 mb-6">Cập nhật thông tin cá nhân của bạn ở đây. Nhấn lưu
                                     khi hoàn thành.</p>
+ <!-- === Avatar Upload Section === -->
+ <div class="mb-6 flex flex-col items-center">
+            <div class="relative w-24 h-24 mb-3">
+                <!-- Avatar Preview -->
+                <img :src="newAvatarPreviewUrl || editableProfileData.avatarPath || avatarDefault"
+                     alt="Avatar Preview"
+                     class="w-full h-full rounded-full object-cover border-2 border-gray-300 shadow-sm"
+                     :class="{ 'opacity-50': isUploadingAvatar }">
+                <!-- Loading Spinner -->
+                <div v-if="isUploadingAvatar"
+                     class="absolute inset-0 flex items-center justify-center bg-black bg-opacity-30 rounded-full">
+                    <i class="fas fa-spinner fa-spin text-white text-2xl"></i>
+                </div>
+            </div>
+            <!-- Change Button -->
+            <button type="button" @click="triggerAvatarUpload"
+                    :disabled="isUploadingAvatar"
+                    class="px-3 py-1 text-sm bg-gray-200 text-gray-800 rounded-md hover:bg-gray-300 transition disabled:opacity-50 disabled:cursor-not-allowed">
+                {{ isUploadingAvatar ? 'Đang tải...' : 'Thay đổi ảnh' }}
+            </button>
+            <!-- Hidden File Input -->
+            <input type="file" ref="avatarInput" @change="handleAvatarSelected" accept="image/png, image/jpeg, image/gif, image/webp" class="hidden">
+            <!-- Upload Error Message -->
+            <p v-if="avatarUploadError" class="text-red-600 text-xs mt-2 text-center">{{ avatarUploadError }}</p>
+        </div>
+        <!-- === End Avatar Upload Section === -->
                                 <form @submit.prevent="saveChanges" class="space-y-4">
                                     <!-- Form fields (Alias, Username, Email, Phone, Address, Gender) -->
                                     <div><label class="block font-medium mb-1 text-sm">Họ và tên</label><input
