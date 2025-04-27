@@ -26,6 +26,7 @@ import com.account.account_service.dtos.request.AccountFullUpdateReqDTO;
 import com.account.account_service.exceptions.business.DuplicateResourceException;
 import com.account.account_service.exceptions.business.ResourceNotFoundException;
 import com.account.account_service.models.AccountEntity;
+import com.account.account_service.models.dependence.BasicInfoEntity;
 import com.account.account_service.repositories.AccountRepository;
 import com.account.account_service.services.AccountService;
 import com.account.account_service.services.ContentGrpcClientService;
@@ -121,7 +122,10 @@ public class AccountServiceImpl implements AccountService {
 
         // Set additional properties
         existingAccount.setUpdated(new Date());
-        
+        BasicInfoEntity basic = existingAccount.getBasicInfo();
+        basic.setAvatarPath(accountDTO.getUploadAvatarPath());
+        basic.setBackgroundPath(accountDTO.getUploadBackgroundPath());
+        existingAccount.setBasicInfo(basic);
         if (accountDTO.getPassword() != null) {
             existingAccount.setPassword(HashUtil.hashPassword(accountDTO.getPassword()));
         }

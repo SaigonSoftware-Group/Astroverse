@@ -165,8 +165,8 @@ public class TransactionService {
         return transactionRepository.findByTransactionId(id);
     }
 
-    public List<Transaction> getTransactionByUser(String userId) {
-        return transactionRepository.findByUserId(userId);
+    public Page<Transaction> getTransactionByUser(String userId, Pageable pageable) {
+        return transactionRepository.findByUserId(userId, pageable);
     }
 
     public Page<Transaction> getAllTransaction(Pageable pageable) {

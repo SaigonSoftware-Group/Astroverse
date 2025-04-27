@@ -15,6 +15,7 @@ import java.util.List;
 public interface TransactionRepository extends MongoRepository<Transaction, String> {
     List<Transaction> findByUserId(String userId);
     List<Transaction> findByStatus(String novelId);
+    Page<Transaction> findByUserId(String userId, Pageable pageable);
     Transaction findByTransactionId(String transactionId);
 
     @Query(value = "{ $or: [ { 'userId': { $regex: ?0, $options: 'i' } }, { 'transactionId': { $regex: ?1, $options: 'i' } } ] }")
