@@ -137,7 +137,7 @@ public class TransactionController {
     ){
         return ResponseEntity.status(HttpStatus.OK)
                 .body(ApiResponse.success("Processed Withdraw successfully",
-                transactionService.processWithdraw(transactionId),
+                transactionService.processWithdraw(transactionId, accepted),
                         request.getRequest().getRequestURI()));
     }
 
