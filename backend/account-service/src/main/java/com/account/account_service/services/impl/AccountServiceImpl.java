@@ -336,6 +336,21 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Override
+    public boolean updatePremiumState(String accountId, Boolean state) {
+        LOGGER.info("Updating premium state for account with ID: {}", accountId);
+        try {
+            AccountEntity account = accountRepository.findOneByAccountId(accountId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Account not found"));
+            account.setIsPremium(state);
+            accountRepository.save(account);
+            return true;
+        } catch (Exception e) {
+            LOGGER.error("Error updating premium state for account with ID: {}", accountId, e);
+            return false;
+        }
+    }
+
+    @Override
     public Map<String, Object> addHistory(String accountId, String novelId, String chapterId) {
         LOGGER.info("Adding watched chapter {} to account with ID: {}", chapterId, accountId);
         try {

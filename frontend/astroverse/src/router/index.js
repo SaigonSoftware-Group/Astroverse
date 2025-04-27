@@ -12,7 +12,7 @@ import ContentPageTemplate from "../views/ContentPageTemplate.vue";
 import RatingPage from "../views/contents/RatingPage.vue";
 import VerifyEmailState from "../components/authentication/VerifyEmailState.vue";
 import AuthorPermissionRequired from "../components/common/AuthorPermissionRequired.vue";
-
+import PremiumUpgradePage from "../views/contents/PremiumUpgradePage.vue";
 
 import WritingPage from "../views/contents/WritingPage.vue";
 import ProfilePage from "../components/user/old/Profile.vue";
@@ -93,6 +93,7 @@ const routes = [
             { path: "/all/:type", name: "AllNovelPage", component: AllNovelPage, props: true },
             { path: "/search/:keyword", name: "SearchPage", component: SearchPage, props: true },
             { path: '/author-permission-required', name: 'AuthorPermissionRequired', component: AuthorPermissionRequired },
+            { path: '/premium-upgrade', name: 'PremiumUpgradePage', component: PremiumUpgradePage },
         ],
     },
     {
