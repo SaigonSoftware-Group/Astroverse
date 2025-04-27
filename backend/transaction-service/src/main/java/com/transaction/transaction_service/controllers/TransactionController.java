@@ -78,11 +78,12 @@ public class TransactionController {
         // Get all transactions of a user
         @GetMapping("/user/{userId}")
         @ResponseStatus(HttpStatus.OK)
-        public ResponseEntity<ApiResponse<List<Transaction>>> getTransactionByUser(@PathVariable String userId,
+        public ResponseEntity<ApiResponse<Page<Transaction>>> getTransactionByUser(@PathVariable String userId,
+                        @Parameter(description = "Pagination parameters") @PageableDefault(size = 20) Pageable pageable,
                         ServletWebRequest webRequest) {
 
                 LOGGER.info("GET all transaction of user by user id {}", userId);
-                List<Transaction> transactions = transactionService.getTransactionByUser(userId);
+                Page<Transaction> transactions = transactionService.getTransactionByUser(userId, pageable);
                 return ResponseEntity.status(HttpStatus.OK)
                                 .body(ApiResponse.success("User Transactions retrieved successfully",
                                                 transactions, webRequest.getRequest().getRequestURI()));

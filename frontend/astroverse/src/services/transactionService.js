@@ -29,3 +29,12 @@ export const getTransactionHistory = async (page, size) => {
         throw error;
     }
 }
+export const getUserTransactionHistory = async (userId, page, size) => {
+    try {
+        const response = await axios.get(`/transaction/user/${userId}?page=${page}&size=${size}`);
+        return response.data;
+    } catch (error) {
+        console.error("Error fetching user transaction history:", error);
+        throw error;
+    }
+}

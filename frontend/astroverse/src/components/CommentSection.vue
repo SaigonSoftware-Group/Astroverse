@@ -240,7 +240,7 @@ export default {
 
                     this.emitShowToast({ message: 'Bình luận của bạn đã được gửi!', type: 'success' });
                     this.newCommentText = ''; // Clear input
-                    // quill?.setContents([]); // Optional force clear
+                    quill?.setContents([]); // Optional force clear
 
                 } else {
                     const errorMessage = response?.message || `Không thể gửi bình luận ${this.targetType === 'NOVEL' ? 'truyện' : 'chương'}. Vui lòng thử lại.`;
