@@ -306,10 +306,22 @@ public class TransactionService {
             Transaction transaction = getTransactionByTransId(transactionId);
             if(accepted) {
                 transaction.setStatus("SUCCESS");
-                accountGrpcService.withdraw(transaction.getUserId(), (long) transaction.getAmount());
+                CompletableFuture.runAsync(() -> {
+                    try {
+                        accountGrpcService.withdraw(transaction.getUserId(), (long) transaction.getAmount());
+                    } catch (Exception e) {
+                        throw new RuntimeException(e);
+                    }
+                });
             } else {
                 transaction.setStatus("DECLINED");
-                blockchainForwardService.deposit(transaction.getAccountWalletAddress(), String.valueOf(transaction.getAmount()), transactionId);
+                CompletableFuture.runAsync(() -> {
+                    try {
+                        blockchainForwardService.deposit(transaction.getAccountWalletAddress(), String.valueOf(transaction.getAmount()), transactionId);
+                    } catch (Exception e) {
+                        throw new RuntimeException(e);
+                    }
+                });
             }
             transactionRepository.save(transaction);
             return true;
