@@ -156,7 +156,7 @@ export default {
         // Placeholder methods for button actions
         createNewStory() {
             console.log('Navigate to create new story');
-            this.$router.push('/author/writing');
+            this.$router.push('/author/stories/new');
         },
         openReviewBox() {
             console.log('Open review box');

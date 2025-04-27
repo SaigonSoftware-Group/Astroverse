@@ -180,6 +180,17 @@ export const getChapterById = async (id) => {
   }
 };
 
+export const getChaptersByNovelId = async (novelId) => {
+  try {
+  const response = await axios.get(`/chapter/novel/${novelId}`);
+    return response.data;
+  }
+  catch (error) {
+    console.error("Error getting chapters by novel ID:", error);
+    throw error;
+  }
+};
+
 // Create a new chapter for a novel
 export const createChapter = async (chapterData) => {
   try {

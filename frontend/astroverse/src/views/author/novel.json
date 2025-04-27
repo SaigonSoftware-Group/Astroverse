@@ -1,0 +1,83 @@
+{
+  "_id": {
+    "$oid": "67f629632a757465daae77c4"
+  },
+  "novelId": "NOV0000064",
+  "title": "The Chronicles of Astroverse 11",
+  "altTitle": "Astroverse Chronicles",
+  "slug": "the-chronicles-of-astroverse-11",
+  "authorId": "ACC0000038",
+  "genreList": [
+    "GEN0000001",
+    "GEN0000002"
+  ],
+  "tagList": [
+    "TAG0000001",
+    "TAG0000002",
+    "TAG0000003"
+  ],
+  "description": "A sprawling space epic that spans galaxies and millennia, following the journey of humanity as it reaches for the stars.",
+  "source": "Original Work",
+  "wordCount": 120000,
+  "chapterCount": 42,
+  "chapterList": [
+    "CHA0000001",
+    "CHA0000002",
+    "CHA0000003",
+    "CHA0000004",
+    "CHA0000005",
+    "CHA0000006",
+    "CHA0000007",
+    "CHA0000008",
+    "CHA0000009",
+    "CHA0000010",
+    "CHA0000011",
+    "CHA0000012",
+    "CHA0000013",
+    "CHA0000014",
+    "CHA0000015",
+    "CHA0000017",
+    "CHA0000018",
+    "CHA0000019",
+    "CHA0000020",
+    "CHA0000021",
+    "CHA0000022",
+    "CHA0000023",
+    "CHA0000024",
+    "CHA0000025",
+    "CHA0000026",
+    "CHA0000027",
+    "CHA0000028",
+    "CHA0000029",
+    "CHA0000030",
+    "CHA0000031",
+    "CHA0000032"
+  ],
+  "ratingAverage": 4.949999809265137,
+  "totalRating": 128,
+  "totalLikes": 9230,
+  "totalViews": 27315,
+  "totalComments": 1907,
+  "totalUpvotes": 6897,
+  "totalFollow": 0,
+  "viewsToday": 431,
+  "viewsThisWeek": 2477,
+  "viewsThisMonth": 4759,
+  "viewsThisYear": 27311,
+  "publicationDate": {
+    "$date": "2025-01-15T00:00:00.000Z"
+  },
+  "language": "English",
+  "status": "completed",
+  "approved": false,
+  "targetAudience": "all",
+  "publisher": "Astroverse Publishing",
+  "coverArt": "https://i.pinimg.com/736x/05/f1/31/05f131983c81f14a9f1d06cf1aaf3683.jpg",
+  "created": {
+    "$date": "2025-04-09T08:01:39.782Z"
+  },
+  "updated": {
+    "$date": "2025-04-20T09:08:17.642Z"
+  },
+  "_class": "com.content.content_service.models.NovelEntity"
+}
