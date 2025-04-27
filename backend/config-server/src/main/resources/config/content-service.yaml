@@ -16,6 +16,7 @@ spring:
   redis:
     host: 13.228.80.23
     port: 6379
+    password: bku@??hcmut
   servlet:
     multipart:
       enabled: true

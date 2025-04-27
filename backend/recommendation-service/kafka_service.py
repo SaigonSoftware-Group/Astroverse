@@ -50,6 +50,7 @@ class RecommendationService:
         # Redis configuration
         self.redis_host = os.getenv("REDIS_HOST", "13.228.80.23")
         self.redis_port = int(os.getenv("REDIS_PORT", 6379))
+        self.redis_password = os.getenv("REDIS_PASSWORD", "bku@??hcmut")
         self.redis_db = int(os.getenv("REDIS_DB", 0))
         self.cache_ttl = int(os.getenv("REDIS_CACHE_TTL", 3600))  # 1 hour by default
 
@@ -58,6 +59,7 @@ class RecommendationService:
             self.redis = redis.Redis(
                 host=self.redis_host,
                 port=self.redis_port,
+                password=self.redis_password,
                 db=self.redis_db,
                 decode_responses=False,  # Keep bytes response for compatibility with JSON
             )

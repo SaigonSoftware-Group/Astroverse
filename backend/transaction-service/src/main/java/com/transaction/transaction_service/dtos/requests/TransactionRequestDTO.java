@@ -14,6 +14,8 @@ public class TransactionRequestDTO {
     @Schema(description = "UserID", example = "duynguyen38")
     private String userId;
 
+    private String accountWalletAddress;
+
     @Schema(description = "amount", example = "100000")
     @DecimalMin(value = "1000", message = "Amount must be greater than 10000")
     private int amount;

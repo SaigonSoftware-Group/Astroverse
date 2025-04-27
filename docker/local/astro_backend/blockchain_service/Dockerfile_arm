@@ -1,6 +1,45 @@
-FROM --platform=arm64 amazoncorretto:21-al2023-jdk
+# Step 1: Build stage to install dependencies
+FROM --platform=arm64 node:20-alpine
 
+# Set the working directory for the build
 WORKDIR /app
-COPY ./backend/blockchain-service/target/blockchain-service-1.0.0.jar ./
 
-ENTRYPOINT ["java", "-jar", "/app/blockchain-service-1.0.0.jar"]
+# Copy only package.json and package-lock.json first for optimized caching
+COPY ./backend/blockchain-service/package*.json ./
+
+# Install dependencies (use npm ci for faster, reproducible builds)
+RUN npm ci
+
+COPY ./backend/blockchain-service/hardhat.config.js ./
+COPY ./backend/blockchain-service/contracts/ ./contracts
+
+
+RUN npx hardhat compile
+
+# Copy the rest of the app code
+COPY ./backend/blockchain-service/ .
+
+# Run the application
+CMD ["node", "index.js"]
+# Step 1: Build stage to install dependencies
+FROM --platform=arm64 node:20-alpine
+
+# Set the working directory for the build
+WORKDIR /app
+
+# Copy only package.json and package-lock.json first for optimized caching
+COPY ./backend/blockchain-service/package*.json ./
+
+# Install dependencies (use npm ci for faster, reproducible builds)
+RUN npm ci
+
+COPY ./backend/blockchain-service/hardhat.config.js ./
+COPY ./backend/blockchain-service/contracts/ ./contracts
+
+RUN npx hardhat compile
+
+# Copy the rest of the app code
+COPY ./backend/blockchain-service/ .
+
+# Run the application
+CMD ["node", "index.js"]
