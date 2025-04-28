@@ -22,10 +22,6 @@ const mockStories = [
 
 export default {
     name: 'PublishingManagement',
-    setup() { // Use setup function for composition API features like useRouter
-        // const router = useRouter();
-        // return { router };
-    },
     data() {
         return {
             // Use mock data for now
@@ -40,16 +36,16 @@ export default {
         }
     },
     computed: {
-         // Using Options API style
-         ...mapGetters(['user']), // Map the 'user' getter from Vuex
+        // Using Options API style
+        ...mapGetters(['user']), // Map the 'user' getter from Vuex
 
-         // Or define manually
-         loggedInUser() {
-           return this.$store.state.user;
-         },
-         authorId() {
-           return this.loggedInUser?.accountId; // Safely access accountId
-         }
+        // Or define manually
+        loggedInUser() {
+            return this.$store.state.user;
+        },
+        authorId() {
+            return this.loggedInUser?.accountId;
+        }
     },
     // async created() {
     //     // Replace with your actual API call
@@ -110,15 +106,8 @@ export default {
                     return 'text-gray-500'; // Default color for unknown status
             }
         },
+        
         async fetchNovelsByAuthor() {
-
-            // console.log("Fetching novels by author:", this.$route.params.authorId);
-            // try {
-            //     const response = await getNovelsByAuthor(this.$route.params.authorId);
-            //     this.novels = response.data;
-            // } catch (error) {
-            //     console.error("Error fetching novels by author:", error);
-            // }
 
             if (!this.authorId) {
                 console.error("Cannot fetch novels: Author ID is missing.");
@@ -156,21 +145,23 @@ export default {
         // Placeholder methods for button actions
         createNewStory() {
             console.log('Navigate to create new story');
-            this.$router.push('/author/stories/new');
+            this.$router.push({ name: 'WritingPage', path: '/author/stories/new' }); // Use path if name isn't specific for new
         },
         openReviewBox() {
             console.log('Open review box');
             console.log("Fetching novels by author:", this.authorId);
+            // Add actual logic if needed
         },
         publishAll() {
             console.log('Publish all');
-        },
-        showStoryOptions(storyId) {
-            console.log('Show options for story:', storyId);
+            // Add actual logic if needed
         },
         viewStory(storyId) {
             console.log('Navigate to edit story:', storyId);
-            this.router.push({ name: 'StoryEditor', params: { id: storyId } });
+            // Navigate to the WritingPage route, passing the storyId as the 'id' parameter
+            // This assumes your route for WritingPage when editing is named 'WritingPage'
+            // and expects an 'id' parameter, like '/author/stories/edit/:id'
+            this.$router.push({ name: 'WritingPageEdit', params: { id: storyId } });
         },
         showStoryOptions(storyId, event) {
             event.stopPropagation(); // Prevent triggering viewStory when clicking the options button
@@ -185,6 +176,7 @@ export default {
 <template>
     <div class="background-img text-gray-800 p-8 min-h-screen">
         <div class="max-w-4xl mx-auto">
+            <!-- Header -->
             <div class="flex justify-between items-center mb-8">
                 <h1 class="text-2xl font-bold text-gray-700">Các truyện đã viết</h1>
                 <div class="flex space-x-3">
@@ -227,6 +219,7 @@ export default {
                 </div>
             </div> -->
 
+            <!-- Story List -->
             <div class="space-y-4">
                 <div v-if="isLoading" class="text-center py-10 text-gray-500">Đang tải truyện...</div>
                 <div v-else-if="fetchError" class="text-center py-10 text-red-500">{{ fetchError }}</div>
@@ -235,12 +228,14 @@ export default {
                         class="flex justify-between items-center px-6 py-4 border border-gray-200 rounded-full bg-white shadow-sm cursor-pointer hover:shadow-md transition-shadow duration-200">
                         <div>
                             <h2 class="text-lg font-semibold text-gray-800">{{ novel.title }}</h2>
+                            <!-- Optional: Add more details like last updated date -->
                         </div>
                         <div class="flex items-center space-x-3">
                             <span class="text-sm font-medium" :class="getStatusColor(novel.status)">
                                 {{ getStatusLabel(novel.status) }}
                             </span>
                             <span>{{ getStatusIcon(novel.status) }}</span>
+                            <!-- Pass novel.novelId to showStoryOptions -->
                             <button @click="showStoryOptions(novel.id, $event)" class="text-gray-400 hover:text-gray-600">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20"
                                     fill="currentColor">
@@ -256,7 +251,7 @@ export default {
                     </div>
                 </div>
             </div>
-
+            <!-- Optional: Add Pagination Controls here if needed -->
         </div>
     </div>
 </template>

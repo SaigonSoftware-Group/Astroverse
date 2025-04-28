@@ -145,7 +145,7 @@ const routes = [
                 path: 'stories/edit/:id', // Route with ID parameter
                 // name: 'StoryEditor',
                 // component: StoryEditor,
-                name: 'WritingPage',
+                name: 'WritingPageEdit',
                 component: WritingPage,
                 props: true // Pass route params as props
             },
