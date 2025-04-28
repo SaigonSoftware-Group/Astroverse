@@ -22,7 +22,7 @@ const UserService = {
     const userData = await User.findOne({ address: address });
 
     const username = userData.username;
-    const email =    userData.email;
+    const email = userData.email;
 
     const privateKey = KeyUtil.reconstructPrivateKey(userData.dbShare, share, userData.encryptedPrivateKey);
 
@@ -31,19 +31,15 @@ const UserService = {
     await User.findOneAndUpdate(
       { address: address },
       { dbShare: dbShare, encryptedPrivateKey: encryptedPrivateKey },
-      { new: true }    );
+      { new: true });
 
     return {
-        username: username,
-        email: email,
-        address: address,
-        shares: {
-            userShare1,
-            userShare2,
-            userShare3
-        }
+      username: username,
+      email: email,
+      address: address,
+      shares: [userShare1, userShare2, userShare3]
     };
-    
+
   },
 
   async handleCreateUser(username, email) {
