@@ -13,7 +13,7 @@ import java.util.List;
 @AllArgsConstructor
 public class RegainShareResDTO {
     private String username;
+    private String email;
     private String address;
     private List<String> shares;
-    private String password;
 }

@@ -87,7 +87,7 @@ public class BlockchainForwardService {
         body.put("address",address);
         body.put("share",share);
 
-        return  postRequest(url,body);
+        return postRequest(url,body);
 
     }
 
@@ -134,6 +134,7 @@ public class BlockchainForwardService {
         headers.setContentType(MediaType.APPLICATION_JSON);
         HttpEntity<Map<String, String>> request = new HttpEntity<>(body, headers);
         ResponseEntity<Map> response = restTemplate.postForEntity(url, request, Map.class);
+        LOGGER.info("Response from Blockchain Service: {}", response.getBody());
         return response.getBody();
     }
 }
