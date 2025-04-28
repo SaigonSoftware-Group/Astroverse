@@ -66,7 +66,8 @@ public class AuthServiceImpl implements AuthService {
     @Autowired
     private BlockchainCallbackService blockchainCallbackService;
 
-    @Autowired AccountService accountService;
+    @Autowired
+    AccountService accountService;
 
     @Autowired
     private ModelMapper modelMapper;
@@ -109,7 +110,8 @@ public class AuthServiceImpl implements AuthService {
 
         CompletableFuture.runAsync(() -> {
             try {
-                blockchainForwardService.createUser(accountEntity.getUsername(),accountEntity.getEmail(),accountDTO.getPassword());
+                blockchainForwardService.createUser(accountEntity.getUsername(), accountEntity.getEmail(),
+                        accountDTO.getPassword());
             } catch (Exception e) {
                 LOGGER.error("Failed to make wallet: " + e.getMessage());
             }
@@ -124,7 +126,7 @@ public class AuthServiceImpl implements AuthService {
         VerificationTokenEntity tokenEntity = tokenRepository.findOneByVerificationToken(token)
                 .orElseThrow(() -> new ResourceNotFoundException("Invalid OTP"));
 
-        AccountEntity account = accountService.findOneByAccountId(tokenEntity.getAccountId(),AccountEntity.class);
+        AccountEntity account = accountService.findOneByAccountId(tokenEntity.getAccountId(), AccountEntity.class);
 
         if (new Date(tokenEntity.getExpiredAt()).before(new Date())) {
             // remove OTP from db
@@ -272,8 +274,11 @@ public class AuthServiceImpl implements AuthService {
 
             String share = BlockchainUtil.decryptShare(account.getEncryptedRecoveryCode(), reqDTO.getRecoveryCode());
 
-            RegainShareResDTO res = (RegainShareResDTO) blockchainForwardService.regainShare(account.getWalletAddress(),share);
-            blockchainCallbackService.updateAccountState(account.getUsername(),account.getWalletAddress(),res.getShares(), res.getPassword(), false, false);
+            Map<String, Object> response = blockchainForwardService.regainShare(account.getWalletAddress(), share);
+            RegainShareResDTO convertedResponse = modelMapper.map(response, RegainShareResDTO.class);
+            blockchainCallbackService.updateAccountState(convertedResponse.getUsername(),
+                    convertedResponse.getAddress(),
+                    convertedResponse.getShares(), reqDTO.getNewPassword(), false, false);
 
             return true;
         } catch (Exception e) {
