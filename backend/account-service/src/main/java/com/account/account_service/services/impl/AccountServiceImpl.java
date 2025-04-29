@@ -160,18 +160,6 @@ public class AccountServiceImpl implements AccountService {
         try {
             // ! iam pretty sure this will cause error because of modelMapper will not
             // ! understand the context and how to convert btw DTO and Entity
-            Page<AccountEntity> accounts = accountRepository.findAll(pageable);
-
-            accounts.forEach(account -> {
-                LOGGER.info("Account before map: {}", account);
-            });
-
-            accounts.map(account -> modelMapper.map(account, responseType));
-
-            accounts.forEach(account -> {
-                LOGGER.info("Account after map: {}", account);
-            });
-
             return accountRepository.findAll(pageable)
                     .map(account -> modelMapper.map(account, responseType));
         } catch (Exception e) {

@@ -27,10 +27,10 @@ public class EmailService {
             LOGGER.info("Sending verification email to: " + email);
 
             MimeMessage message = mailSender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(message, true);
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
 
             helper.setTo(email);
-            helper.setSubject("Welcome to AstroVerse - Verify Your Account");
+            helper.setSubject("Chào mừng đến với AstroVerse - Xác thực tài khoản của bạn");
 
             String verificationUrl = baseUrl + "/api/v1/auth/verify?token=" + token;
             String htmlContent = "<!DOCTYPE html>" +
@@ -59,22 +59,22 @@ public class EmailService {
                     "            <h1>🌌 AstroVerse</h1>" +
                     "        </div>" +
                     "        <div class=\"content\">" +
-                    "            <h2>Hello, " + username + "! 👋</h2>" +
-                    "            <p>Thank you for joining AstroVerse. We're excited to have you on board!</p>" +
-                    "            <p>To complete your registration and activate your account, please verify your email address by clicking the button below:</p>"
+                    "            <h2>Xin chào, " + username + "! 👋</h2>" +
+                    "            <p>Cảm ơn bạn đã tham gia AstroVerse. Chúng tôi rất vui mừng khi có bạn!</p>" +
+                    "            <p>Để hoàn tất đăng ký và kích hoạt tài khoản, vui lòng xác minh địa chỉ email của bạn bằng cách nhấp vào nút bên dưới:</p>"
                     +
                     "            <div style=\"text-align: center;\">" +
-                    "                <a href='" + verificationUrl + "' class=\"button\">Verify My Account</a>" +
+                    "                <a href='" + verificationUrl + "' class=\"button\">Xác thực tài khoản</a>" +
                     "            </div>" +
-                    "            <p>This link will expire in 2 minutes. If you didn't create an account with AstroVerse, please ignore this email.</p>"
+                    "            <p>Liên kết này sẽ hết hạn trong vòng 2 phút. Nếu bạn không tạo tài khoản với AstroVerse, vui lòng bỏ qua email này.</p>"
                     +
-                    "            <p>After verification, you'll have full access to explore the universe with us!</p>" +
+                    "            <p>Sau khi xác minh, bạn sẽ có quyền truy cập đầy đủ để khám phá vũ trụ cùng chúng tôi!</p>" +
                     "        </div>" +
                     "        <div class=\"footer\">" +
-                    "            <p>© " + java.time.Year.now().getValue() + " AstroVerse. All rights reserved.</p>" +
-                    "            <p>If you have any questions, please contact our support team at <a href=\"mailto:support@astroverse.com\">support@astroverse.com</a></p>"
+                    "            <p>© " + java.time.Year.now().getValue() + " AstroVerse. Tất cả các quyền được bảo lưu.</p>" +
+                    "            <p>Nếu bạn có bất kỳ câu hỏi nào, vui lòng liên hệ với đội hỗ trợ của chúng tôi tại <a href=\"mailto:support@astroverse.com\">support@astroverse.com</a></p>"
                     +
-                    "            <p><small>This is an automated message, please do not reply to this email.</small></p>"
+                    "            <p><small>Đây là tin nhắn tự động, vui lòng không trả lời email này.</small></p>"
                     +
                     "        </div>" +
                     "    </div>" +
@@ -97,13 +97,12 @@ public class EmailService {
             LOGGER.info("Sending password reset email to: " + email);
 
             MimeMessage message = mailSender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(message, true);
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
 
             helper.setTo(email);
-            helper.setSubject("AstroVerse - Reset Your Password");
+            helper.setSubject("AstroVerse - Đặt lại mật khẩu của bạn");
 
-            String resetUrl = baseUrl + "/api/v1/auth/reset-password?token=" + token; // ! this is the endpoint of
-                                                                                      // frontend to reset the password
+            String resetUrl = baseUrl + "/api/v1/auth/reset-password?token=" + token;
             String htmlContent = "<!DOCTYPE html>" +
                     "<html>" +
                     "<head>" +
@@ -132,22 +131,22 @@ public class EmailService {
                     "            <h1>🌌 AstroVerse</h1>" +
                     "        </div>" +
                     "        <div class=\"content\">" +
-                    "            <h2>Hello, " + username + "!</h2>" +
-                    "            <p>We received a request to reset your password for your AstroVerse account.</p>" +
-                    "            <p>To set a new password, please click the button below:</p>" +
+                    "            <h2>Xin chào, " + username + "!</h2>" +
+                    "            <p>Chúng tôi đã nhận được yêu cầu đặt lại mật khẩu cho tài khoản AstroVerse của bạn.</p>" +
+                    "            <p>Để đặt mật khẩu mới, vui lòng nhấp vào nút bên dưới:</p>" +
                     "            <div style=\"text-align: center;\">" +
-                    "                <a href='" + resetUrl + "' class=\"button\">Reset My Password</a>" +
+                    "                <a href='" + resetUrl + "' class=\"button\">Đặt lại mật khẩu</a>" +
                     "            </div>" +
-                    "            <p class=\"alert\">This link will expire in 15 minutes for security reasons.</p>" +
-                    "            <p>If you didn't request a password reset, please ignore this email or contact our support team immediately if you believe your account may be compromised.</p>"
+                    "            <p class=\"alert\">Liên kết này sẽ hết hạn trong 15 phút vì lý do bảo mật.</p>" +
+                    "            <p>Nếu bạn không yêu cầu đặt lại mật khẩu, vui lòng bỏ qua email này hoặc liên hệ ngay với đội hỗ trợ của chúng tôi nếu bạn cho rằng tài khoản của mình có thể đã bị xâm phạm.</p>"
                     +
-                    "            <p>Your account security is important to us!</p>" +
+                    "            <p>Bảo mật tài khoản của bạn là điều quan trọng đối với chúng tôi!</p>" +
                     "        </div>" +
                     "        <div class=\"footer\">" +
-                    "            <p>© " + java.time.Year.now().getValue() + " AstroVerse. All rights reserved.</p>" +
-                    "            <p>If you have any questions, please contact our support team at <a href=\"mailto:support@astroverse.com\">support@astroverse.com</a></p>"
+                    "            <p>© " + java.time.Year.now().getValue() + " AstroVerse. Tất cả các quyền được bảo lưu.</p>" +
+                    "            <p>Nếu bạn có bất kỳ câu hỏi nào, vui lòng liên hệ với đội hỗ trợ của chúng tôi tại <a href=\"mailto:support@astroverse.com\">support@astroverse.com</a></p>"
                     +
-                    "            <p><small>This is an automated message, please do not reply to this email.</small></p>"
+                    "            <p><small>Đây là tin nhắn tự động, vui lòng không trả lời email này.</small></p>"
                     +
                     "        </div>" +
                     "    </div>" +
@@ -170,10 +169,10 @@ public class EmailService {
             LOGGER.info("Sending password email to: " + email);
 
             MimeMessage message = mailSender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(message, true);
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
 
             helper.setTo(email);
-            helper.setSubject("AstroVerse - Your Account Password");
+            helper.setSubject("AstroVerse - Mật khẩu tài khoản của bạn");
 
             String loginUrl = baseUrl + "/login";
             String htmlContent = "<!DOCTYPE html>" +
@@ -205,20 +204,20 @@ public class EmailService {
                     "            <h1>🌌 AstroVerse</h1>" +
                     "        </div>" +
                     "        <div class=\"content\">" +
-                    "            <h2>Hello, " + username + "!</h2>" +
-                    "            <p>Your AstroVerse account has been created successfully.</p>" +
-                    "            <p>Here is your automatically generated password:</p>" +
+                    "            <h2>Xin chào, " + username + "!</h2>" +
+                    "            <p>Tài khoản AstroVerse của bạn đã được tạo thành công.</p>" +
+                    "            <p>Đây là mật khẩu được tạo tự động của bạn:</p>" +
                     "            <div class=\"password-box\">" + password + "</div>" +
-                    "            <p class=\"alert\">For security reasons, please change this password immediately after your first login.</p>"
+                    "            <p class=\"alert\">Vì lý do bảo mật, vui lòng thay đổi mật khẩu này ngay sau lần đăng nhập đầu tiên của bạn.</p>"
                     +
-                    "            <p>Never share your password with anyone. AstroVerse support will never ask for your password.</p>"
+                    "            <p>Không bao giờ chia sẻ mật khẩu của bạn với bất kỳ ai. Bộ phận hỗ trợ của AstroVerse sẽ không bao giờ yêu cầu mật khẩu của bạn.</p>"
                     +
                     "        </div>" +
                     "        <div class=\"footer\">" +
-                    "            <p>© " + java.time.Year.now().getValue() + " AstroVerse. All rights reserved.</p>" +
-                    "            <p>If you have any questions, please contact our support team at <a href=\"mailto:support@astroverse.com\">support@astroverse.com</a></p>"
+                    "            <p>© " + java.time.Year.now().getValue() + " AstroVerse. Tất cả các quyền được bảo lưu.</p>" +
+                    "            <p>Nếu bạn có bất kỳ câu hỏi nào, vui lòng liên hệ với đội hỗ trợ của chúng tôi tại <a href=\"mailto:support@astroverse.com\">support@astroverse.com</a></p>"
                     +
-                    "            <p><small>This is an automated message, please do not reply to this email.</small></p>"
+                    "            <p><small>Đây là tin nhắn tự động, vui lòng không trả lời email này.</small></p>"
                     +
                     "        </div>" +
                     "    </div>" +
@@ -241,23 +240,22 @@ public class EmailService {
             LOGGER.info("Sending welcome email with recovery code to: " + email);
 
             MimeMessage message = mailSender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(message, true);
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
 
             helper.setTo(email);
-            helper.setSubject("Welcome to AstroVerse - Your Journey Begins!");
+            helper.setSubject("Chào mừng đến với AstroVerse - Hành trình của bạn bắt đầu!");
 
             // Create recovery code file attachment
-            String recoveryFileName = "astroverse_recovery_code.txt";
-            String recoveryContent = "AstroVerse Account Recovery Code\n" +
+            String recoveryFileName = "astroverse_ma_khoi_phuc.txt";
+            String recoveryContent = "Mã Khôi Phục Tài Khoản AstroVerse\n" +
                     "================================\n\n" +
-                    "Username: " + username + "\n" +
-                    "Recovery Code: " + recoveryCode + "\n\n" +
-                    "IMPORTANT: Keep this file in a secure location. You will need this code if you ever lose access to your account.\n"
-                    +
-                    "Do not share this code with anyone. AstroVerse support will never ask for your recovery code.";
+                    "Tên người dùng: " + username + "\n" +
+                    "Mã khôi phục: " + recoveryCode + "\n\n" +
+                    "QUAN TRỌNG: Hãy lưu giữ tập tin này ở một vị trí an toàn. Bạn sẽ cần mã này nếu bạn mất quyền truy cập vào tài khoản của mình.\n" +
+                    "Không chia sẻ mã này với bất kỳ ai. Bộ phận hỗ trợ của AstroVerse sẽ không bao giờ yêu cầu mã khôi phục của bạn.";
 
             // Add attachment
-            helper.addAttachment(recoveryFileName, new ByteArrayResource(recoveryContent.getBytes()));
+            helper.addAttachment(recoveryFileName, new ByteArrayResource(recoveryContent.getBytes("UTF-8")));
 
             // Create email body
             String loginUrl = baseUrl + "/login";
@@ -289,25 +287,25 @@ public class EmailService {
                     "            <h1>🌌 AstroVerse</h1>" +
                     "        </div>" +
                     "        <div class=\"content\">" +
-                    "            <h2>Welcome to AstroVerse, " + username + "! 🎉</h2>" +
-                    "            <p>Congratulations on joining our community of space enthusiasts and explorers!</p>" +
-                    "            <p>Your journey through the cosmos begins today, and we're thrilled to have you on board.</p>"
+                    "            <h2>Chào mừng đến với AstroVerse, " + username + "! 🎉</h2>" +
+                    "            <p>Chúc mừng bạn đã tham gia cộng đồng những người đam mê và khám phá vũ trụ của chúng tôi!</p>" +
+                    "            <p>Hành trình của bạn qua vũ trụ bắt đầu từ hôm nay, và chúng tôi rất vui mừng khi có bạn đồng hành.</p>"
                     +
                     "            <div class=\"info-box\">" +
-                    "                <strong>Important:</strong> We've attached a recovery code file to this email. Please download and store it in a secure location. This code will help you recover your account if you ever lose access."
+                    "                <strong>Quan trọng:</strong> Chúng tôi đã đính kèm tệp mã khôi phục vào email này. Vui lòng tải xuống và lưu trữ ở một vị trí an toàn. Mã này sẽ giúp bạn khôi phục tài khoản nếu bạn mất quyền truy cập."
                     +
                     "            </div>" +
-                    "            <p>Ready to start exploring?</p>" +
+                    "            <p>Sẵn sàng bắt đầu khám phá?</p>" +
                     "            <div style=\"text-align: center;\">" +
-                    "                <a href='" + loginUrl + "' class=\"button\">Log In Now</a>" +
+                    "                <a href='" + loginUrl + "' class=\"button\">Đăng nhập ngay</a>" +
                     "            </div>" +
-                    "            <p>We can't wait to see your contributions to our growing community!</p>" +
+                    "            <p>Chúng tôi rất mong chờ được thấy những đóng góp của bạn cho cộng đồng ngày càng phát triển của chúng tôi!</p>" +
                     "        </div>" +
                     "        <div class=\"footer\">" +
-                    "            <p>© " + java.time.Year.now().getValue() + " AstroVerse. All rights reserved.</p>" +
-                    "            <p>If you have any questions, please contact our support team at <a href=\"mailto:support@astroverse.com\">support@astroverse.com</a></p>"
+                    "            <p>© " + java.time.Year.now().getValue() + " AstroVerse. Tất cả các quyền được bảo lưu.</p>" +
+                    "            <p>Nếu bạn có bất kỳ câu hỏi nào, vui lòng liên hệ với đội hỗ trợ của chúng tôi tại <a href=\"mailto:support@astroverse.com\">support@astroverse.com</a></p>"
                     +
-                    "            <p><small>This is an automated message, please do not reply to this email.</small></p>"
+                    "            <p><small>Đây là tin nhắn tự động, vui lòng không trả lời email này.</small></p>"
                     +
                     "        </div>" +
                     "    </div>" +

@@ -4,16 +4,6 @@ networks:
   astro-network:
     driver: bridge
 
-volumes:
-  kafka_data:
-    driver: local
-  zookeeper_data:
-    driver: local
-  redis-data:
-    driver: local
-  geth-data:
-    driver: local
-
 services:
   gw:
     build:
@@ -30,12 +20,12 @@ services:
       asv:
         condition: service_healthy
         restart: true
-#      ctsv:
-#        condition: service_healthy
-#        restart: true
-      tsv:
-        condition: service_healthy
-        restart: true
+      # ctsv:
+      #  condition: service_healthy
+      #  restart: true
+      # tsv:
+      #   condition: service_healthy
+      #   restart: true
   cs:
     build:
       context: ./
