@@ -1,5 +1,6 @@
 import { createStore } from "vuex";
 import createPersistedState from "vuex-persistedstate";
+import writing from "./modules/writing";
 
 const roleMap = {
   "ROL0001": "admin",
@@ -191,7 +192,9 @@ const store = createStore({
       return state.objectToHandlePay;
     },
   },
-
+  modules: {
+    writing,
+  },
   plugins: [createPersistedState()],
 });
 
