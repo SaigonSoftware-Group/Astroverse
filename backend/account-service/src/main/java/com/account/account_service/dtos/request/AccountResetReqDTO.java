@@ -12,4 +12,5 @@ import lombok.NoArgsConstructor;
 public class AccountResetReqDTO {
     private String accountId;
     private String newPassword;
+    private String recoveryCode;
 }

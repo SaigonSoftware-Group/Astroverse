@@ -75,13 +75,15 @@ import DateFormatMixin from "../../mixins/DateFormatMixin";
 import ChapterMixin from "../../mixins/ChapterMixin";
 import NovelMixin from "../../mixins/NovelMixin";
 import AccountMixin from "../../mixins/UserAccount/AccountMixin";
+import PagePagination from "../../components/PagePagination.vue";
+import PaginationMixin from "../../mixins/PaginationMixin";
 
 const StoryStatusBadge = defineAsyncComponent(() =>
   import("../../components/stories/StoryStatusBadge.vue")
 );
 
 export default {
-  mixins: [GenreMixin, DateFormatMixin, NovelMixin, ChapterMixin, AccountMixin],
+  mixins: [GenreMixin, DateFormatMixin, NovelMixin, ChapterMixin, AccountMixin, PaginationMixin],
   props: {
     novelId: {
       type: String,
@@ -89,6 +91,7 @@ export default {
     },
   },
   components: {
+    PagePagination,
     Trash2,
     Pencil,
     List,
@@ -279,7 +282,7 @@ export default {
 
         // Reset data to default
         this.chapterData = {
-          
+
           novelId: this.novelId,
           title: "",
           content: "",
@@ -722,9 +725,8 @@ export default {
                         Chưa có chương nào
                       </TableCell>
                     </TableRow>
-                    <TableRow v-else v-for="(chapter, index) in chapters.sort(
-                      (a, b) => a.chapterNumber - b.chapterNumber
-                    )" :key="chapter.id" class="hover:bg-gray-50 even:bg-gray-50/50 transition">
+                    <TableRow v-else v-for="(chapter, index) in paginatedList('chapterList')" :key="chapter.id"
+                      class="hover:bg-gray-50 even:bg-gray-50/50 transition">
                       <TableCell>{{ chapter.chapterNumber }}</TableCell>
                       <TableCell class="font-medium">{{ chapter.title }}</TableCell>
                       <TableCell>{{ formatedDate(chapter.created) || "N/A" }}</TableCell>
@@ -744,6 +746,12 @@ export default {
                     </TableRow>
                   </TableBody>
                 </Table>
+
+                <div class="pt-4 mb-2">
+                  <PagePagination :currentPage="this.pagination.chapterList.currentPage"
+                    :totalPages="calculateTotalPages('chapterList')" @previousPage="previousPage('chapterList')"
+                    @nextPage="nextPage('chapterList')" @goToPage="goToPage('chapterList', $event)" />
+                </div>
               </div>
             </TabsContent>
 

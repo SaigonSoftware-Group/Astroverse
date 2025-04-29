@@ -15,8 +15,11 @@ public class ContentGrpcService {
     @Autowired
     private ContentInfoServiceGrpc.ContentInfoServiceBlockingStub contentInfoServiceStub;
 
-    public boolean isChapterExist(String chapterId) {
-        LOGGER.info("Calling isChapterExist for chapterId: {}", chapterId);
-        return ContentGrpcClient.isChapterExist(contentInfoServiceStub, chapterId);
+    public boolean isProductExist(String productId) {
+        LOGGER.info("Calling isChapterExist for chapterId: {}", productId);
+        if(productId.contains("PREMIUM")) {
+            return true;
+        }
+        return ContentGrpcClient.isChapterExist(contentInfoServiceStub, productId);
     }
 }

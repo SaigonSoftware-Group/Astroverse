@@ -1,8 +1,9 @@
 <template>
     <div class="flex flex-col items-center justify-center sm:flex-row shadow-inner border rounded-lg p-1">
-        <!-- Image - Use coverArt -->
-        <img :src="book.coverArt || '/path/to/default-cover.png'" :alt="'Cover art for ' + book.title"
-            class="max-sm:w-full max-sm:h-48 w-36 h-auto sm:mr-4 rounded-lg object-cover" loading="lazy" />
+    
+        <!-- Image -->
+        <img :src="book.coverArt" @error="handleImageError" alt="Book image"
+            class="max-sm:w-full max-sm:h-48 w-36 h-auto sm:mr-4 rounded-lg" />
 
         <!-- Info -->
         <div class="flex flex-col flex-grow p-2 h-auto">
@@ -64,7 +65,6 @@
                     <span v-if="book.lastReadChapterId != -1"> - Chapter {{ lastReadChapterDisplay }}</span>
                     <!-- Using computed properties for better organization -->
                 </p>
-
                 <!-- Use novelId for routing -->
                 <!-- Assuming ReviewPage route expects 'novelId' as param -->
                 <router-link :to="{ name: 'ReviewPage', params: { novelId: book.novelId } }"
@@ -85,7 +85,10 @@
 </template>
 
 <script>
+import ImageFallbackMixin from '../../mixins/ImageFallbackMixin';
+
 export default {
+    mixins: [ImageFallbackMixin],
     props: {
         book: { // Renamed prop still acceptable, it receives the merged object
             type: Object,

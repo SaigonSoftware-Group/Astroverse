@@ -1,6 +1,10 @@
 server:
   port: 8081
 
+blockchain:
+  api:
+    base-url: http://blockchain-service:3000/api
+
 spring:
   application:
     name: account-service

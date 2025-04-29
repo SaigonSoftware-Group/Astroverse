@@ -2,6 +2,7 @@ package com.transaction.transaction_service.models.transaction;
 
 import java.time.LocalDateTime;
 
+import com.transaction.transaction_service.enums.Legitimate;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
@@ -25,7 +26,9 @@ public class Transaction {
     private String id; // object id
     private String transactionId; // id from vnpay
     private String userId; // User who made the purchase
-    private String toAccoountId; // Account id of the user receiving the money
+    private String accountWalletAddress;
+    private String toAccountId; // Account id of the user receiving the money
+    private String toAccountWalletAddress;
     private String productId; // Product id
     private int amount;
     private String status;
@@ -34,6 +37,8 @@ public class Transaction {
     private LocalDateTime createAt = LocalDateTime.now(); // Time of transaction creation
     private LocalDateTime updateAt; // Time of transaction updated
     private String description; // Description of the transaction
+    @Builder.Default
+    private Legitimate legitimate = Legitimate.OFFCHAIN;
 
     @Builder.Default
     private TransactionType transactionType = TransactionType.DEPOSIT; // Type of transaction (transfer, purchase, etc.)

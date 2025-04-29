@@ -219,14 +219,9 @@ export default {
                          />
                 </div>
 
-                <!-- Pagination -->
-                <PagePagination v-if="totalPages > 1"
-                    :currentPage="currentPage + 1"
-                    :totalPages="totalPages"
-                    @previousPage="previousPage"
-                    @nextPage="nextPage"
-                    @goToPage="handlePageChange($event - 1)"
-                    />
+                <PagePagination :currentPage="1" :totalPages="10" @previousPage="previousPage('recList')"
+                    @nextPage="nextPage('recList')" @goToPage="goToPage('recList', $event)" />
+
             </div>
 
             <!-- Right Sidebar (Adapt or Remove) -->

@@ -1,20 +1,28 @@
 <script>
-import { getNovelById, getGenreById } from '../../services/contentService';
-import PagePagination from "../../components/PagePagination.vue";
-import PaymentModal from '../../components/PaymentModal.vue'
+import { getNovelById, getGenreById, getChapterById } from '../../services/contentService';
 import { getLikedNovel, likeNovel, unlikeNovel } from '../../services/accountService';
+
+// Import components
+import PagePagination from "../../components/PagePagination.vue";
+import PaymentModal from '../../components/PaymentModal.vue';
+import CommentSection from "../../components/CommentSection.vue"; // <--- ADDED
+
+// Import Mixins
 import DateFormatMixin from '../../mixins/DateFormatMixin';
 import ChapterMixin from '../../mixins/ChapterMixin';
 import PaginationMixin from '../../mixins/PaginationMixin';
 import NovelMixin from '../../mixins/NovelMixin';
 import ScrollToTop from '../../mixins/Behavior/ScrollToTop';
 import { mapGetters } from 'vuex';
+import AccountMixin from '../../mixins/UserAccount/AccountMixin';
+import PaymentMixin from '../../mixins/PaymentMixin';
 
 export default {
-    mixins: [DateFormatMixin, NovelMixin, ChapterMixin, PaginationMixin, ScrollToTop],
+    mixins: [PaymentMixin, DateFormatMixin, NovelMixin, ChapterMixin, AccountMixin, PaginationMixin, ScrollToTop],
     components: {
         PagePagination,
         PaymentModal,
+        CommentSection, // <-- Register CommentItem
     },
     props: {
         novelId: {
@@ -27,83 +35,46 @@ export default {
         return {
             novel: {},
             genres: [],
+            author: "",
             selectedFilter: "all",
+            showFullDescription: false,
             isPaymentModalOpen: false,
-            userBalance: 1000,
-            chapterPrice: 20000,
+            userBalance: 1000, // Example, get from Vuex/user
+            chapterPrice: 100, // Example price
             isPaying: false,
-            toast: {
-                type: '', // success | error
-                message: ''
-            },
-            isLiked: false, // Track if novel is liked
-            isLiking: false, // Track if like operation is in progress
-            likedNovels: [], // Store user's liked novels
-
-            comments: [
-                {
-                    username: "Hàm Ngư",
-                    avatar: "https://via.placeholder.com/50",
-                    timestamp: "2 năm trước",
-                    text: "sau khi tham khảo sách Tiền cổ *** và sách lịch sử vương quốc đàng ngoài và một số tài liệu khác trên mạng...",
-                    likes: 113,
-                    replies: 12,
-                },
-                {
-                    username: "Nguyễn Văn A",
-                    avatar: "https://via.placeholder.com/50",
-                    timestamp: "1 năm trước",
-                    text: "Theo lịch sử và những tài liệu cổ, tiền tệ thời đó được quy định rất khác so với bây giờ...",
-                    likes: 45,
-                    replies: 7,
-                },
-                {
-                    username: "Trần Bảo",
-                    avatar: "https://via.placeholder.com/50",
-                    timestamp: "3 tháng trước",
-                    text: "Những quy định về tiền tệ thời xưa luôn là chủ đề thú vị để nghiên cứu...",
-                    likes: 67,
-                    replies: 5,
-                },
-                {
-                    username: "Lê Huy",
-                    avatar: "https://via.placeholder.com/50",
-                    timestamp: "6 tháng trước",
-                    text: "Thời đó, việc đổi từ tiền đồng sang tiền bạc có nhiều biến động theo các triều đại...",
-                    likes: 29,
-                    replies: 3,
-                },
-            ],
-
+            toast: { type: '', message: '' }, // Page-level toast
+            isLiked: false,
+            isLiking: false,
+            likedNovels: [],
             topRecommend: [
-                {
-                    image: new URL("../../assets/images/ranking/top1.png", import.meta.url).href,
-                },
-                {
-                    image: new URL("../../assets/images/ranking/top2.png", import.meta.url).href,
-                },
-                {
-                    image: new URL("../../assets/images/ranking/top3s.png", import.meta.url).href,
-                },
-                {
-                    image: new URL("../../assets/images/ranking/top4.png", import.meta.url).href,
-                },
-                {
-                    image: new URL("../../assets/images/ranking/top5.png", import.meta.url).href,
-                },
-                {
-                    image: new URL("../../assets/images/ranking/top6.png", import.meta.url).href,
-                },
-                {
-                    image: new URL("../../assets/images/ranking/top7.png", import.meta.url).href,
-                },
-                {
-                    image: new URL("../../assets/images/ranking/top8.png", import.meta.url).href,
-                },
-                {
-                    image: new URL("../../assets/images/ranking/top9.png", import.meta.url).href,
-                },
+                // Your static recommended images (replace with actual data fetching later)
+                { image: new URL("../../assets/images/ranking/top1.png", import.meta.url).href },
+                { image: new URL("../../assets/images/ranking/top2.png", import.meta.url).href },
+                { image: new URL("../../assets/images/ranking/top3s.png", import.meta.url).href },
+                { image: new URL("../../assets/images/ranking/top4.png", import.meta.url).href },
+                { image: new URL("../../assets/images/ranking/top5.png", import.meta.url).href },
+                { image: new URL("../../assets/images/ranking/top6.png", import.meta.url).href },
+                { image: new URL("../../assets/images/ranking/top7.png", import.meta.url).href },
+                { image: new URL("../../assets/images/ranking/top8.png", import.meta.url).href },
+                { image: new URL("../../assets/images/ranking/top9.png", import.meta.url).href },
             ],
+
+            // Payment var
+            isPaymentModalOpen: false,
+
+            objectToHandlePay: {
+                fromAccountId: null,
+                toAccountId: null,
+                amount: null,
+
+                isPaying: false,
+                userBalance: 0,
+                chapterPrice: 100,
+
+                novelId: null,
+                novelTitle: null,
+                selectedChapter: null,
+            }
         };
     },
 
@@ -111,26 +82,24 @@ export default {
         ...mapGetters(['isLoggedIn', 'user']), // Lấy getter từ Vuex
 
         filteredChapters() {
-            // Áp dụng bộ lọc
+            // Apply filter to the chapters fetched via ChapterMixin
+            // Make sure chapters array is available from ChapterMixin
+            const chaptersToFilter = [...this.chapters]; // Create a copy to avoid mutating original array
             switch (this.selectedFilter) {
                 case "newest":
-                    return this.chapters.sort((a, b) => new Date(b.updated) - new Date(a.updated));
+                    return chaptersToFilter.sort((a, b) => new Date(b.updated) - new Date(a.updated));
                 case "oldest":
-                    return this.chapters.sort((a, b) => new Date(a.updated) - new Date(b.updated));
+                    return chaptersToFilter.sort((a, b) => new Date(a.updated) - new Date(b.updated));
                 case "most-viewed":
-                    return this.chapters.sort((a, b) => b.views - a.views);
+                    // Assuming chapters have a 'views' property
+                    return chaptersToFilter.sort((a, b) => b.views - a.views);
                 case "all":
-                    console.log("Tất cả các chương");
-                    return this.chapters.sort((a, b) => a.chapterNumber - b.chapterNumber);
+                    // Assuming chapters have a 'chapterNumber' property
+                    return chaptersToFilter.sort((a, b) => a.chapterNumber - b.chapterNumber);
+                default:
+                    return chaptersToFilter; // Default to 'all' sort or original order
             }
         },
-
-        toastClass() {
-            return {
-                'bg-green-500 text-white': this.toast.type === 'success',
-                'bg-red-500 text-white': this.toast.type === 'error'
-            }
-        }
     },
 
     methods: {
@@ -138,6 +107,9 @@ export default {
             console.log("Fetching user liked novels...");
             if (!this.isLoggedIn || !this.user || !this.user.accountId) {
                 console.log("User not logged in, can't fetch liked novels");
+                // If user logs out, reset liked status
+                this.isLiked = false;
+                this.likedNovels = [];
                 return;
             }
             try {
@@ -145,82 +117,202 @@ export default {
                 console.log("User liked novels response:", response);
                 if (response && response.payload && response.payload.content) {
                     this.likedNovels = response.payload.content;
-                    
+
                     // Check if current novel is in liked novels
                     this.isLiked = this.likedNovels.some(item => item.novelId === this.novelId);
                     console.log(`Current novel ${this.novelId} is liked: ${this.isLiked}`);
+                } else {
+                    // Handle cases where payload or content is missing but status is OK
+                    this.likedNovels = [];
+                    this.isLiked = false;
                 }
             } catch (error) {
                 console.error("Error fetching liked novels:", error);
+                this.likedNovels = [];
+                this.isLiked = false; // Assume not liked on error
             }
         },
+
         async handleLikeNovel() {
-    // Check if user is logged in
-    if (!this.isLoggedIn) {
-        this.showToast('Bạn cần đăng nhập để theo dõi truyện này.', 'error');
-        return;
-    }
+            // Check if user is logged in
+            if (!this.isLoggedIn) {
+                this.showToast('Bạn cần đăng nhập để theo dõi truyện này.', 'error');
+                return;
+            }
 
-    // Prevent multiple clicks
-    if (this.isLiking) return;
+            // Prevent multiple clicks
+            if (this.isLiking) return;
 
-    this.isLiking = true;
+            this.isLiking = true;
 
-    try {
-        const accountId = this.user.accountId;
-        const novelId = this.novelId;
-        let response;
+            try {
+                const accountId = this.user.accountId;
+                const novelId = this.novelId;
+                let response;
 
-        if (this.isLiked) {
-            // If already liked, call unlikeNovel
-            console.log(`Unliking novel ${novelId} for account ${accountId}`);
-            response = await unlikeNovel(accountId, novelId);
-            console.log('Unlike novel response:', response);
-        } else {
-            // If not liked, call likeNovel
-            console.log(`Liking novel ${novelId} for account ${accountId}`);
-            response = await likeNovel(accountId, novelId);
-            console.log('Like novel response:', response);
-        }
-        console.log('Like/Unlike novel response:', response);
-        if (response && response.status == 200) {
-            // Toggle the like status
-            this.isLiked = !this.isLiked;
-            
-            // Update UI with toast message
-            const message = this.isLiked 
-                ? 'Đã thêm truyện vào danh sách theo dõi!' 
-                : 'Đã bỏ theo dõi truyện!';
-            this.showToast(message, 'success');
-        } else {
-            this.showToast('Không thể thực hiện. Vui lòng thử lại.', 'error');
-        }
-    } catch (error) {
-        console.error('Like/Unlike novel error:', error);
-        const action = this.isLiked ? 'bỏ theo dõi' : 'theo dõi';
-        this.showToast(`Không thể ${action} truyện lúc này.`, 'error');
-    } finally {
-        this.isLiking = false;
-    }
-},
+                if (this.isLiked) {
+                    // If already liked, call unlikeNovel
+                    console.log(`Unliking novel ${novelId} for account ${accountId}`);
+                    response = await unlikeNovel(accountId, novelId);
+                    console.log('Unlike novel response:', response);
+                } else {
+                    // If not liked, call likeNovel
+                    console.log(`Liking novel ${novelId} for account ${accountId}`);
+                    response = await likeNovel(accountId, novelId);
+                    console.log('Like novel response:', response);
+                }
+
+                if (response && response.status === 200) {
+                    // Toggle the like status
+                    this.isLiked = !this.isLiked;
+
+                    // Update UI with toast message
+                    const message = this.isLiked
+                        ? 'Đã thêm truyện vào danh sách theo dõi!'
+                        : 'Đã bỏ theo dõi truyện!';
+                    this.showToast(message, 'success');
+                    // Optionally re-fetch liked novels to update the list,
+                    // but simply toggling isLiked is often sufficient for UI responsiveness.
+                    // this.fetchUserLikedNovels();
+                } else {
+                    // Handle specific error codes if your API provides them
+                    const errorMessage = response?.message || 'Không thể thực hiện. Vui lòng thử lại.';
+                    this.showToast(errorMessage, 'error');
+                }
+            } catch (error) {
+                console.error('Like/Unlike novel error:', error);
+                const action = this.isLiked ? 'bỏ theo dõi' : 'theo dõi';
+                this.showToast(`Không thể ${action} truyện lúc này.`, 'error');
+            } finally {
+                this.isLiking = false;
+            }
+        },
 
         applyFilter() {
             console.log(`Đã chọn bộ lọc: ${this.selectedFilter}`);
-            this.filteredChapters;
+            // The computed property `filteredChapters` will update automatically
+            // We might need to re-apply pagination after sorting
+            // Reset pagination to first page if filter changes significantly
+            this.pagination.chapterList.currentPage = 1;
+            // The paginatedList computed property should now use filteredChapters
         },
 
+        // The removeVietnameseTones is useful for URL slug generation, keep it.
         removeVietnameseTones(str) {
             return str
                 .normalize("NFD") // Tách các ký tự có dấu thành ký tự cơ bản và dấu
                 .replace(/[\u0300-\u036f]/g, "") // Loại bỏ các dấu
                 .replace(/đ/g, "d") // Thay thế chữ "đ" thường thành "d"
                 .replace(/Đ/g, "D") // Thay thế chữ "Đ" hoa thành "D"
-                .replace(/[^a-zA-Z0-9\s-]/g, "") // Loại bỏ các ký tự đặc biệt
+                .replace(/[^a-zA-Z0-9\s-]/g, "") // Loại bỏ các ký tự đặc biệt (keep space and hyphen)
                 .replace(/\s+/g, "-") // Thay khoảng trắng bằng dấu gạch ngang
                 .toLowerCase(); // Chuyển tất cả thành chữ thường
         },
 
+        goToChapter(chapterNumber, chapterId) {
+            // Ensure novel and chapters are loaded before attempting to navigate
+            if (!this.novel || !this.chapters || this.chapters.length === 0) {
+                console.warn("Cannot navigate to chapter: Novel or chapters not loaded.");
+                // Optionally show a toast or message to the user
+                return;
+            }
+            // Ensure chapterId is valid (might check if it exists in this.chapters)
+            const chapter = this.chapters.find(c => c.chapterId === chapterId);
+            if (!chapter) {
+                console.error(`Chapter with ID ${chapterId} not found.`);
+                this.showToast('Không tìm thấy chương này.', 'error'); // Inform user
+                return;
+            }
 
+
+            // Determine if chapter is premium and user is not premium
+            if (chapter.premium && !this.user?.isPremium) {
+                this.requirePayment(); // Open payment modal
+                return; // Stop navigation
+            }
+
+            // Proceed with navigation if not premium or user is premium
+            const novelTitleSlug = this.removeVietnameseTones(this.novel.title);
+
+            // Store chapters in Vuex or pass them, depending on your state management strategy
+            // Passing the whole chapters array might be large, storing relevant info is better.
+            // Your current approach updates Vuex, which is good.
+            this.$store.dispatch("updateChapters", this.chapters);
+
+            this.$router.push({
+                name: "ReadingPage",
+                params: {
+                    novelTitle: novelTitleSlug, // Use the slug for friendly URLs
+                    chapterNumber: chapterNumber,
+                    chapterId: chapterId
+                }
+            });
+        },
+
+        scrollToComment() {
+            // Scroll to the CommentSection component ref
+            const commentSectionEl = this.$refs.commentSectionRef?.$el; // Access underlying element
+            if (commentSectionEl) {
+                commentSectionEl.scrollIntoView({ behavior: "smooth", block: "start" });
+                // Optional: Focus input inside CommentSection (might be complex/fragile)
+                // this.$refs.commentSectionRef.focusInput(); // Requires adding focusInput method to CommentSection
+            } else {
+                console.warn("Could not find comment section to scroll to.");
+            }
+        },
+
+        async fetchGenreById() {
+            try {
+                if (!this.novel || !this.novel.genreList || this.novel.genreList.length === 0) {
+                    console.log("No genre IDs found for novel.");
+                    this.genres = []; // Ensure genres is empty if none found
+                    return;
+                }
+
+                console.log("Fetching genres for IDs:", this.novel.genreList);
+                const promises = this.novel.genreList.map(id => getGenreById(id).catch(e => {
+                    console.error(`Error fetching genre ${id}:`, e);
+                    return null; // Return null or undefined for failed fetches
+                }));
+                const responses = await Promise.all(promises);
+
+                // Filter out failed responses and map to names
+                this.genres = responses
+                    .filter(response => response && response.payload && response.payload.name)
+                    .map(response => response.payload.name);
+
+                console.log("Fetched genres:", this.genres);
+
+            } catch (error) {
+                console.error("Get genre failed:", error);
+                this.genres = []; // Reset genres on error
+            }
+        },
+
+        async fetchNovelById() {
+            try {
+                if (!this.novelId) {
+                    console.log("No novelId provided.");
+                    this.novel = {}; // Reset novel
+                    return;
+                }
+
+                console.log("Fetching novel by ID:", this.novelId);
+                const res = await getNovelById(this.novelId);
+                console.log("Novel fetch response:", res.payload);
+                this.novel = res.payload || {}; // Set to empty object if payload is null/undefined
+
+            } catch (error) {
+                console.error("Get novel failed:", error);
+                this.novel = {}; // Reset novel on error
+            }
+        },
+        goToReviewPage(novelId) {
+            console.log("Refreshing/Scrolling to Review section for novel:", novelId);
+            this.scrollToComment(); // Better action for a button on the same page
+            // Recommended novels methods from NovelMixin should be used here
+            // fetchRecommendedNovelsWithLimit, fetchRecommendedNovelsWithCondition are expected from NovelMixin
+        },
         goToChapter(chapterNumber, chapterId) {
             // Điều hướng đến trang đọc chương
             // const chapNumberOnly = chapNumber.replace(/\D/g, "");
@@ -230,199 +322,249 @@ export default {
 
             this.$store.dispatch("updateChapters", this.chapters);
 
-            this.$router.push({ name: "ReadingPage", params: { novelTitle, chapterNumber, chapterId } });
-        },
-
-        scrollToComment() {
-            const commentSection = this.$refs.commentSection;
-            const commentInput = this.$refs.commentInput;
-
-            if (commentSection) {
-                commentSection.scrollIntoView({ behavior: "smooth" });
-            }
-
-            if (commentInput) {
-                commentInput.focus();
-            }
-        },
-
-
-        async fetchGenreById() {
-            try {
-
-                if (!this.novel || !this.novel.genreId || this.novel.genreList.length === 0) {
-                    console.log("No genre found")
-                }
-
-                const promises = this.novel.genreList.map(id => getGenreById(id));
-                const responses = await Promise.all(promises);
-
-                this.genres = responses.map(response => response.payload.name);
-
-                // console.log("Fetch all genres by ID: ", response.payload);
-
-            } catch (error) {
-                console.log("Get genre failed: ", error);
-            }
-        },
-
-        async fetchNovelById() {
-            try {
-                if (!this.novelId) {
-                    console.log("No novel found")
-                }
-
-                console.log("Fetch novel by ID: ", this.novelId);
-                const res = await getNovelById(this.novelId);
-                console.log("Fetch novel by ID: ", res.payload);
-                this.novel = res.payload;
-
-
-            } catch (error) {
-                console.log("Get novel failed: ", error);
-            }
-        },
-
-        async fetchAuthorOfNovel() {
-            try {
-                if (!this.novel || !this.novel.authorId) {
-                    console.log("No author found")
-                }
-
-                const res = await getAuthorById(this.novel.authorId);
-                this.author = res.payload.name;
-
-            } catch (error) {
-                console.log("Get author failed: ", error);
-            }
-        },
-
-        goToReviewPage(novelId) {
-            // Điều hướng đến trang review của truyện
-            this.$router.push({ name: "ReviewPage", params: { novelId } });
-            this.scrollToTop();
+            this.$router.push({ name: "ReadingPage", params: { novelTitle, chapterNumber, chapterId }, query: { authorName: this.author } });
         },
 
         fetchRecommendedNovels(isLoggedIn) {
+            // Ensure NovelMixin is correctly providing these methods and the recommendedNovels data property
+            if (!this.fetchRecommendedNovelsWithLimit || !this.fetchRecommendedNovelsWithCondition) {
+                console.error("NovelMixin methods are not available.");
+                return;
+            }
+
             if (!isLoggedIn) {
                 console.log("User is not logged in. Fetching recommended novels for guest.");
-                this.fetchRecommendedNovelsWithLimit(9);
-            }
-            else {
+                this.fetchRecommendedNovelsWithLimit(9); // Assuming this method exists in NovelMixin
+            } else {
                 console.log("User is logged in. Fetching recommended novels for logged-in user.");
-                console.log("User is: ", this.user)
+                console.log("User is:", this.user);
+                // Assuming this method exists in NovelMixin and handles the API call
                 this.fetchRecommendedNovelsWithCondition(this.user.accountId, this.novel.title, 9);
             }
         },
 
-        requirePayment() {
-            this.isPaymentModalOpen = true
-        },
-        handlePay() {
-            if (this.isPaying) return
-
-            if (this.userBalance < this.chapterPrice) {
-                this.showToast('Không đủ số dư để thanh toán.', 'error')
-                return
+        showToast(payload) { // Expect { message, type }
+            console.log("ReviewPage: Show Toast Event Received:", payload);
+            if (payload && payload.message) {
+                this.toast.message = payload.message;
+                this.toast.type = payload.type || 'success';
+            } else {
+                console.warn("ReviewPage received invalid payload for showToast:", payload); return;
             }
-
-            this.isPaying = true
-
-            // Giả lập thanh toán delay
-            setTimeout(() => {
-                this.userBalance -= this.chapterPrice
-                this.isPaying = false
-                this.isPaymentModalOpen = false
-                this.showToast('Thanh toán thành công! Chương đã được mở khóa.', 'success')
-            }, 1500)
+            if (this._toastTimeout) clearTimeout(this._toastTimeout);
+            this._toastTimeout = setTimeout(() => {
+                this.toast.message = ''; this.toast.type = ''; this._toastTimeout = null;
+            }, 3000);
         },
+
+        requirePayment(chapter) {
+            this.isPaymentModalOpen = true;
+            this.objectToHandlePay.selectedChapter = chapter;
+        },
+
+        getChapterById(chapterNumber) {
+            return chapterId = this.chapters.find(chapter => chapter.chapterNumber === chapterNumber)?.chapterId
+        },
+
         redirectToTopup() {
             this.isPaymentModalOpen = false
             this.showToast('Chuyển đến trang nạp tiền...', 'success')
-            // Chuyển hướng (giả lập)
-            setTimeout(() => {
-                window.location.href = '/nap-tien'
-            }, 1000)
+            this.$router.push('/payment')
         },
 
-        showToast(message, type = 'success') {
-            this.toast.message = message
-            this.toast.type = type
+        getAuthorName() {
+            if (this.novel && this.novel.authorId) {
+                this.fetchAccountById(this.novel.authorId)
+                    .then((author) => {
+                        console.log("Author name: ", author.alias);
+                        this.author = author.alias;
+                    })
+                    .catch((error) => {
+                        console.error("Error fetching author name:", error);
+                    })
+            }
+            else {
+                console.log("No author found")
+            }
+        },
 
-            setTimeout(() => {
-                this.toast.message = ''
-                this.toast.type = ''
-            }, 3000)
+        handleChapterClick(chapter) {
+            const isPremiumChapter = chapter.premium
+            const isUserPremium = this.user?.isPremium
+            const isChapterBought = this.user?.boughtList?.includes(chapter.chapterId)
+
+            if (!isPremiumChapter || isUserPremium || isChapterBought) {
+                this.goToChapter(chapter.chapterNumber, chapter.chapterId)
+            } else {
+                this.requirePayment(chapter)
+            }
         }
-
     },
 
     watch: {
         '$route.params.novelId': {
             immediate: true,
-            async handler(newNovelId) {
-                await this.fetchNovelById();
-                this.fetchGenreById();
-                await this.fetchChapterById(this.novel.chapterList);
-                this.applyFilter();
+            async handler(newNovelId, oldNovelId) {
+                if (newNovelId && newNovelId !== oldNovelId) {
+                    console.log(`ReviewPage: Novel ID changed from ${oldNovelId} to ${newNovelId}. Re-fetching data.`);
+                    // Reset data
+                    this.novel = {}; this.genres = []; this.chapters = []; this.isLiked = false;
 
-                if (this.isLoggedIn) {
-                    this.fetchUserLikedNovels();
+                    await this.fetchNovelById();
+                    this.fetchGenreById();
+                    if (this.novel && this.novel.chapterList) {
+                        await this.fetchChapterById(this.novel.chapterList); // From ChapterMixin
+                        this.applyFilter();
+                    } else { this.chapters = []; }
+
+                    if (this.isLoggedIn) { await this.fetchUserLikedNovels(); }
+                    else { this.isLiked = false; this.likedNovels = []; }
+
+                    this.fetchRecommendedNovels(this.isLoggedIn);
+                    this.scrollToTop();
+                }
+                else if (newNovelId && newNovelId === oldNovelId) {
+                    console.log("ReviewPage: Novel ID is the same, checking for user-specific updates.");
+                    if (this.isLoggedIn && this.user?.accountId && !this.isLiked && this.likedNovels.length === 0) { // Check if status might be stale
+                        this.fetchUserLikedNovels();
+                    }
+                    this.fetchRecommendedNovels(this.isLoggedIn); // Refresh recommendations based on login state
                 }
             }
-            
+        },
+        // Watch for changes in login status to potentially update liked status 
+        isLoggedIn(newValue, oldValue) {
+            if (newValue !== oldValue) {
+                console.log("Login status changed. Refetching user specific data.");
+                // Refetch user-specific data (liked novels)
+                this.fetchUserLikedNovels();
+                this.fetchRecommendedNovels(newValue);
+            }
+        },
+        // Watch for user data changing (e.g., after login/logout)
+        user(newValue, oldValue) {
+            if (newValue?.accountId !== oldValue?.accountId) {
+                console.log("ReviewPage: User data changed. Refetching user specific data.");
+                if (newValue?.accountId) { this.fetchUserLikedNovels(); }
+                else { this.isLiked = false; this.likedNovels = []; }
+                this.fetchRecommendedNovels(!!newValue?.accountId); // Refresh recommendations
+            }
         }
     },
 
     async mounted() {
+        if (this.isLoggedIn && this.user?.accountId) {
+            await this.fetchUserLikedNovels();
+        }
+
         await this.fetchNovelById();
         this.fetchGenreById();
+        this.getAuthorName();
         await this.fetchChapterById(this.novel.chapterList);
         this.applyFilter();
         this.fetchRecommendedNovels(this.isLoggedIn);
+
+        // Update Info User when mounted if logged in
+        if (this.isLoggedIn) {
+            const user = await this.fetchAccountById(this.user.accountId);
+            this.$store.dispatch('updateUser', user);
+            this.objectToHandlePay.userBalance = user?.balance || 0;
+            this.objectToHandlePay.fromAccountId = user?.accountId || null;
+            this.objectToHandlePay.toAccountId = this.novel?.authorId || null;
+            this.objectToHandlePay.novelTitle = this.novel?.title || null;
+            this.objectToHandlePay.novelId = this.novel?.novelId || null;
+            this.$store.dispatch('updateObjectToHandlePay', this.objectToHandlePay);
+        }
     },
+
+    // Optional: Add beforeDestroy to clear timeouts or intervals if any
+    beforeDestroy() {
+        if (this._toastTimeout) {
+            clearTimeout(this._toastTimeout);
+            this._toastTimeout = null;
+        }
+        // Clear any other timers/listeners
+    }
 };
 </script>
+
 <template>
     <div class="background-img text-gray-800 px-16 max-md:px-0 py-10 min-h-screen border-b-4">
+        <!-- Toast -->
+        <div v-if="toast.message" :class="toastClass"
+            class="fixed bottom-4 right-4 px-4 py-2 rounded shadow-md z-[1050]">
+            {{ toast.message }}
+        </div>
+
         <!-- Header Section -->
         <div
             class="mt-16 flex flex-row max-md:flex-col w-full h-full items-start pt-4 p-8 max-md:p-2 bg-white rounded-lg shadow-lg">
+            <!-- Mobile Title -->
             <div class="flex-1 mx-auto text-center md:hidden">
                 <h1 class="text-3xl title-mobile-scale font-bold text-blue-600">{{ novel.title }}</h1>
-                <h2 class="italic update-mobile-scale text-black">{{ "[Cập nhật lúc: 2025-02-22 20:00]" }}</h2>
+                <!-- Assuming novel.updated is available for mobile -->
+                <h2 class="italic update-mobile-scale text-black">[Cập nhật lúc: {{ formatedDate(novel.updated) }}]</h2>
             </div>
 
             <div class="flex-1 lg:flex flex-row pt-2">
                 <div class="flex max-sm:flex-col flex-row">
                     <!-- novel Cover -->
                     <div class="avar-width-custom avar-mobile-scale mr-3 rounded-lg">
-                        <img :src="novel.coverArt" alt="novel Cover"
+                        <!-- Use v-if or a placeholder if novel.coverArt might be null -->
+                        <img :src="novel.coverArt || 'placeholder-cover.jpg'" :alt="novel.title + ' Cover'"
                             class="rounded-xl shadow-md transition-transform hover:scale-105 fixed-size" />
                     </div>
 
                     <!-- novel Information -->
-                    <div class="w-3/4 flex flex-col mx-auto">
+                    <div class="w-full max-w-xl flex flex-col mx-auto">
+                        <!-- Added max-w-xl for better control on larger screens -->
                         <div class="ml-3 max-md:hidden">
                             <h1 class="text-3xl title-mobile-scale font-bold text-blue-600">{{ novel.title }}</h1>
                             <h2 class="italic update-mobile-scale text-black">[Cập nhật lúc: {{
-                                formatedDate(this.novel.updated) }}]
-                            </h2>
+                                formatedDate(novel.updated) }}]</h2>
                         </div>
                         <div class="w-full ml-3">
                             <div class="">
                                 <h2 class="text-lg font-semibold text-blue-600">Thông Tin</h2>
-                                <p class="my-2"><strong class="text-gray-800">Tên khác: </strong>{{ novel.altTitle }}
-                                </p>
-                                <p class="my-2"><strong class="text-gray-800">Tác giả: </strong>{{ }}</p>
-                                <p class="my-2"><strong class="text-gray-800">Trạng thái: </strong>{{ novel.status }}
-                                </p>
+                                <p class="my-2"><strong class="text-gray-800">Tên khác: </strong>{{ novel.altTitle ||
+                                    'N/A' }}</p>
+                                <!-- NOTE: Author name display requires fetching author details -->
+                                <p class="my-2"><strong class="text-gray-800">Tác giả: </strong>{{ novel.authorName ||
+                                    'Unknown Author' }}</p>
+                                <p class="my-2"><strong class="text-gray-800">Trạng thái: </strong>{{ novel.status ||
+                                    'Loading...' }}</p>
                             </div>
                         </div>
-                        <p class="block mx-3 text-gray-600 leading-relaxed">{{ novel.description }}</p>
+                        <p class="block mx-3 text-gray-600 leading-relaxed line-clamp-4">{{ novel.description ||
+                            'Loadingdescription...' }}</p>
+
+
+                        <button v-if="novel.description?.length > 0" @click="showFullDescription = true"
+                            class="text-blue-500 hover:underline my-1 ml-3 text-left">
+                            Xem thêm
+                        </button>
+                        <div v-if="showFullDescription"
+                            class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                            <div class="bg-white rounded-lg shadow-lg p-6 max-w-2xl w-full">
+                                <h2 class="text-xl font-bold mb-4">Mô tả</h2>
+                                <p class="text-gray-600 leading-relaxed">
+                                    {{ novel.description }}
+                                </p>
+                                <div class="flex justify-end mt-4">
+                                    <button @click="showFullDescription = false"
+                                        class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600">
+                                        Đóng
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
 
                         <!-- Tags -->
                         <div class="flex flex-wrap text-sm mx-2 my-2">
+                            <span v-if="genres.length === 0" class="px-2 py-1 bg-gray-200 rounded-full mr-1 mb-1">
+                                <i class="fas fa-tag pr-1"></i>
+                                <span>Loading Genres...</span>
+                            </span>
                             <span v-for="genre in genres" :key="genre"
                                 class="px-2 py-1 bg-gray-200 rounded-full mr-1 mb-1">
                                 <i class="fas fa-tag pr-1"></i>
@@ -430,100 +572,117 @@ export default {
                             </span>
                         </div>
                     </div>
+
+
                 </div>
+            </div>
 
-                <!-- Control Center -->
-                <div class="max-w-96 min-w-80 max-lg:mt-4 flex flex-col items-center gap-4 max-lg:mx-auto lg:ml-auto">
-                    <!-- Main Content Container -->
-                    <div class="w-4/5 gap-4 bg-gray-50 py-4 px-3 rounded-lg shadow-md text-black sm:max-w-md">
-                        <!-- Stats Section -->
-                        <div class="flex gap-4 justify-center">
-                            <!-- Stat Item -->
-                            <div
-                                class="w-14 flex flex-col h-16 shadow-inner items-center justify-center p-4 stat-bg rounded-md">
-                                <i class="fas fa-star text-xl"></i>
-                                <span class="mt-1 text-sm">{{ novel.totalRating }} </span>
-                            </div>
-                            <!-- Stat Item -->
-                            <div
-                                class="flex flex-col w-40 h-16 shadow-inner items-center justify-center p-4 stat-bg rounded-md">
-                                <i class="fas fa-eye text-xl"></i>
-                                <span class="mt-1 text-sm">{{ novel.totalViews }}</span>
-                            </div>
-                            <!-- Stat Item -->
-                            <div
-                                class="w-14 flex flex-col h-16 shadow-inner items-center justify-center p-4 stat-bg rounded-md">
-                                <i class="fas fa-comment text-xl mb-1"></i>
-                                <span class="mt-1 text-sm">{{ novel.totalComments }}</span>
-                            </div>
+            <!-- Control Center -->
+            <div class="max-w-96 min-w-80 max-lg:mt-4 flex flex-col items-center gap-4 max-lg:mx-auto lg:ml-auto">
+                <!-- Main Content Container -->
+                <div class="w-4/5 gap-4 bg-gray-50 py-4 px-3 rounded-lg shadow-md text-black sm:max-w-md">
+                    <!-- Stats Section -->
+                    <div class="flex gap-4 justify-center">
+                        <!-- Stat Item -->
+                        <div
+                            class="w-14 flex flex-col h-16 shadow-inner items-center justify-center p-4 stat-bg rounded-md">
+                            <i class="fas fa-star text-xl"></i>
+                            <span class="mt-1 text-sm">{{ novel.totalRating || 0 }} </span>
                         </div>
-
-                        <!-- Rating Section -->
-                        <div class="flex items-center gap-2 justify-center mt-4">
-                            <div class="flex">
-                                <template v-for="n in 5">
-                                    <i v-if="n <= Math.floor(novel.ratingAverage || 0)" :key="'full-' + n"
-                                        class="fas fa-star text-yellow-400 text-xl"></i>
-
-                                    <i v-else-if="n === Math.floor(novel.ratingAverage || 0) + 1 && novel.ratingAverage % 1 >= 0.5"
-                                        :key="'half-' + n" class="fas fa-star-half-alt text-yellow-400 text-xl"></i>
-
-                                    <i v-else :key="'empty-' + n" class="fas fa-star text-gray-400 text-xl"></i>
-                                </template>
-                            </div>
-                            <span class="ml-2 text-sm">{{ novel.ratingAverage || "0.0" }}/5</span>
+                        <!-- Stat Item -->
+                        <div
+                            class="flex flex-col w-40 h-16 shadow-inner items-center justify-center p-4 stat-bg rounded-md">
+                            <i class="fas fa-eye text-xl"></i>
+                            <span class="mt-1 text-sm">{{ novel.totalViews || 0 }}</span>
                         </div>
+                        <!-- Stat Item -->
+                        <div
+                            class="w-14 flex flex-col h-16 shadow-inner items-center justify-center p-4 stat-bg rounded-md">
+                            <i class="fas fa-comment text-xl mb-1"></i>
+                            <span class="mt-1 text-sm">{{ novel.totalComments || 0 }}</span>
+                        </div>
+                    </div>
+
+                    <!-- Rating Section -->
+                    <div class="flex items-center gap-2 justify-center mt-4">
+                        <div class="flex">
+                            <template v-for="n in 5">
+                                <i v-if="n <= Math.floor(novel.ratingAverage || 0)" :key="'full-' + n"
+                                    class="fas fa-star text-yellow-400 text-xl"></i>
+
+                                <i v-else-if="n === Math.floor(novel.ratingAverage || 0) + 1 && (novel.ratingAverage || 0) % 1 >= 0.5"
+                                    :key="'half-' + n" class="fas fa-star-half-alt text-yellow-400 text-xl"></i>
+
+                                <i v-else :key="'empty-' + n" class="fas fa-star text-gray-400 text-xl"></i>
+                            </template>
+                        </div>
+                        <span class="ml-2 text-sm">{{ (novel.ratingAverage || 0).toFixed(1) }}/5</span>
+                    </div>
 
 
-                        <!-- Action Buttons Container -->
-                        <div class="flex flex-col gap-2 w-full mt-4">
-                            <!-- Action Buttons -->
-                            <div class="flex gap-2 w-full whitespace-nowrap">
-                                <button class="flex-1 flex items-center justify-center gap-2 px-1 py-2"
-                                    :class="[isLiked ? 'bg-red-600 hover:bg-red-700' : 'bg-heart hover:bg-heart']"
-                                    :disabled="isLiking" @click="handleLikeNovel">
-                                    <i class="fas" :class="[isLiked ? 'fa-heart-circle-check' : 'fa-heart']"
-                                        className="text-white"></i>
-                                    <span>{{ isLiked ? 'Đã Theo Dõi' : 'Theo Dõi' }}</span>
-                                </button>
-                                <button
-                                    class="flex-1 flex items-center justify-center gap-2 px-1 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition">
-                                    <i class="fas fa-share-alt"></i>
-                                    <span>Chia sẻ</span>
-                                </button>
-                            </div>
-
-                            <!-- Main Action Buttons -->
-                            <div class="flex gap-2 w-full my-2 whitespace-nowrap">
-                                <button
-                                    class="flex-1 flex items-center justify-center gap-2 px-1 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-lg transition"
-                                    @click="goToChapter(1, chapters[0]?.chapterId)">
-                                    <i class="fas fa-book-open"></i>
-                                    <span>Đọc từ đầu</span>
-                                </button>
-                            </div>
-
-                            <!-- Comment button -->
+                    <!-- Action Buttons Container -->
+                    <div class="flex flex-col gap-2 w-full mt-4">
+                        <!-- Action Buttons -->
+                        <div class="flex gap-2 w-full whitespace-nowrap">
+                            <button class="flex-1 flex items-center justify-center gap-2 px-2 py-2 rounded-md"
+                                :class="[isLiked ? 'bg-red-600 hover:bg-red-700 text-white' : 'bg-heart hover:bg-heart-dark text-white']"
+                                :disabled="isLiking" @click="handleLikeNovel">
+                                <i class="fas" :class="[isLiked ? 'fa-heart-circle-check' : 'fa-heart']"></i>
+                                <span>{{ isLiked ? 'Đã Theo Dõi' : 'Theo Dõi' }}</span>
+                            </button>
                             <button
-                                class="flex-1 flex items-center justify-center gap-2 px-1 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition"
-                                @click="scrollToComment">
-                                <i class="fas fa-comment text-white"></i>
-                                <span>Bình Luận</span>
+                                class="flex-1 flex items-center justify-center gap-2 px-1 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition">
+                                <i class="fas fa-share-alt"></i>
+                                <span>Chia sẻ</span>
                             </button>
                         </div>
-                    </div>
 
-                    <!-- Report Section -->
-                    <div
-                        class="w-4/5 flex items-center whitespace-nowrap gap-4 bg-gray-50 px-4 py-3 rounded-lg shadow-md text-black max-w-md">
-                        <i class="fas fa-flag text-red-500"></i>
-                        <!-- Report Icon -->
-                        <p class="">Báo cáo truyện này</p>
-                        <i class="fa-solid fa-arrow-right ml-auto"></i>
+                        <!-- Main Action Buttons -->
+                        <div class="flex gap-2 w-full my-2 whitespace-nowrap">
+                            <!-- Check if chapters exist before enabling "Read from start" -->
+                            <button
+                                class="flex-1 flex items-center justify-center gap-2 px-1 py-2 text-white rounded-lg transition"
+                                :class="{
+                                    'bg-orange-500 hover:bg-orange-600': chapters && chapters.length > 0,
+                                    'bg-gray-400 cursor-not-allowed': !chapters || chapters.length === 0
+                                }" :disabled="!chapters || chapters.length === 0"
+                                @click="goToChapter(1, chapters[0]?.chapterId)">
+                                <!-- <i class="fas fa-book-open"></i> -->
+                                <span>Đọc từ đầu</span>
+                            </button>
+                            <button
+                                class="flex-1 flex items-center justify-center gap-2 px-1 py-2 text-white rounded-lg transition"
+                                :class="{
+                                    'bg-yellow-500 hover:bg-yellow-600': chapters && chapters.length > 0,
+                                    'bg-gray-400 cursor-not-allowed': !chapters || chapters.length === 0
+                                }" :disabled="!chapters || chapters.length === 0"
+                                @click="goToChapter(chapters?.length, chapters[chapters?.length - 1]?.chapterId)">
+                                <!-- <i class="fas fa-book-open"></i> -->
+                                <span>Đọc mới nhất</span>
+                            </button>
+                        </div>
+
+                        <!-- Comment button -->
+                        <button
+                            class="flex-1 flex items-center justify-center gap-2 px-1 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition"
+                            @click="scrollToComment">
+                            <i class="fas fa-comment"></i>
+                            <span>Bình Luận</span>
+                        </button>
                     </div>
+                </div>
+
+                <!-- Report Section -->
+                <div
+                    class="w-4/5 flex items-center whitespace-nowrap gap-4 bg-gray-50 px-4 py-3 rounded-lg shadow-md text-black max-w-md cursor-pointer hover:bg-gray-100 transition">
+                    <i class="fas fa-flag text-red-500"></i>
+                    <!-- Report Icon -->
+                    <p class="">Báo cáo truyện này</p>
+                    <i class="fa-solid fa-arrow-right ml-auto"></i>
                 </div>
             </div>
         </div>
+
 
         <!-- Chapter List -->
         <div class="flex flex-col lg:flex-row gap-4">
@@ -534,14 +693,14 @@ export default {
                     </h2>
 
                     <!-- Bộ lọc -->
-                    <div class="sm:w-1/2 flex items-center sm:justify-between">
+                    <div class="sm:w-1/2 flex items-center sm:justify-end max-sm:mt-2"> <!-- Align right on desktop -->
                         <label for="filter"
-                            class="sm:ml-auto mr-2 text-lg max-sm:text-base font-medium text-gray-700">Lọc
+                            class="mr-2 text-lg max-sm:text-base font-medium text-gray-700 whitespace-nowrap">Lọc
                             theo:</label>
                         <select id="filter"
-                            class="block w-2/5 px-3 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                            class="block w-auto px-3 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                             v-model="selectedFilter" @change="applyFilter">
-                            <option value="all">Tất cả</option>
+                            <option value="all">Mặc định</option>
                             <option value="newest">Mới nhất</option>
                             <option value="oldest">Cũ nhất</option>
                             <option value="most-viewed">Xem nhiều nhất</option>
@@ -551,121 +710,106 @@ export default {
 
                 <hr class="border-t-2 border-gray-300 my-4" />
 
-                <div class="flex flex-col h-85c">
+                <div v-if="paginatedList('chapterList')?.length !== 0" class="flex flex-col h-85c">
                     <!-- Danh sách chapter -->
-                    <div class="md:grid grid-cols-1 lg:grid-cols-2 gap-4 h-fit flex-1 overflow-auto">
+                    <div v-if="chapters && chapters.length > 0"
+                        class="md:grid grid-cols-1 lg:grid-cols-2 gap-4 overflow-auto pr-2">
                         <div v-for="chapter in paginatedList('chapterList')" :key="chapter.chapterId"
-                            @click="!chapter.premium || user?.isPremium ? goToChapter(chapter.chapterNumber, chapter.chapterId) : requirePayment()"
-                            :class="{
-                                'bg-gray-100': !chapter.premium || user?.isPremium,
-                                'bg-yellow-100': chapter.premium && !user?.isPremium,
-                                'cursor-pointer': !chapter.premium || user?.isPremium,
-                                'cursor-not-allowed': chapter.premium && !user?.isPremium,
-                            }" class="p-4 h-fit max-md:mb-3 rounded-lg shadow hover:bg-blue-50 transition-colors">
+                            @click="handleChapterClick(chapter)"
+                            class="cursor-pointer p-4 h-fit max-md:mb-3 rounded-lg bg-gray-100 shadow hover:bg-blue-50 transition-colors">
                             <div class="flex flex-row items-center">
-                                <div class="chap-text-color font-semibold sm:text-lg whitespace-nowrap">
+                                <div class="chap-text-color font-semibold sm:text-lg whitespace-nowrap shrink-0 mr-2">
                                     Chương {{ chapter.chapterNumber }}
                                 </div>
                                 <div
-                                    class="text-black font-medium sm:text-lg overflow-hidden overflow-ellipsis whitespace-nowrap">
-                                    : {{ chapter.title }}
+                                    class="text-black font-medium sm:text-lg overflow-hidden overflow-ellipsis whitespace-nowrap flex-grow">
+                                    : {{ chapter.title || 'Không tiêu đề' }}
                                 </div>
                                 <!-- Hiển thị giá nếu chương là premium và user không có premium -->
-                                <span v-if="chapter.premium && !user?.isPremium"
+                                <!-- Nếu chưa mua chương premium -->
+                                <span
+                                    v-if="chapter.premium && !user?.isPremium && !user?.boughtList.includes(chapter.chapterId)"
                                     class="ml-auto flex items-center text-yellow-500 font-medium text-sm">
-                                    100
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1" fill="none"
-                                        viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    <i class="fas fa-lock mr-1"></i>
+                                    500
+                                    <svg xmlns="http://www.w3.org/2000/svg"
+                                        class="h-4 w-4 ml-1 fill-current text-yellow-500" viewBox="0 0 24 24"
+                                        stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="0"
                                             d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
                                     </svg>
+                                </span>
+
+                                <!-- Nếu đã mua chương premium -->
+                                <span v-if="chapter.premium && user?.boughtList.includes(chapter.chapterId)"
+                                    class="ml-auto flex items-center text-green-500 font-medium text-sm">
+                                    <i class="fas fa-lock-open mr-1"></i>
                                 </span>
                             </div>
                             <p class="text-sm text-gray-500">{{ formatedDate(chapter.updated) }}</p>
                         </div>
                     </div>
+                    <div v-else-if="chapters" class="text-center text-gray-600 py-10">
+                        Không có chương nào được tìm thấy.
+                    </div>
+                    <div v-else class="text-center text-gray-600 py-10">
+                        Đang tải chương...
+                    </div>
 
-                    <!-- Pagination luôn ở dưới cùng -->
-                    <div class="mt-auto pt-4">
+                    <!-- Pagination always at the bottom -->
+                    <div v-if="chapters && chapters.length > 0" class="mb-2">
                         <PagePagination :currentPage="this.pagination.chapterList.currentPage"
                             :totalPages="calculateTotalPages('chapterList')" @previousPage="previousPage('chapterList')"
-                            @nextPage="nextPage('chapterList')" />
+                            @nextPage="nextPage('chapterList')" @goToPage="goToPage('chapterList', $event)" />
                     </div>
                 </div>
 
                 <!-- Modal thanh toán -->
-                <PaymentModal v-model="isPaymentModalOpen" :balance="userBalance" @pay="handlePay"
-                    @topup="redirectToTopup" />
+                <PaymentModal v-model="isPaymentModalOpen" :balance="objectToHandlePay.userBalance"
+                    @pay="handlePay(objectToHandlePay)" @topup="redirectToTopup" />
 
             </div>
 
-            <!-- Toast -->
-            <div v-if="toast.message" :class="toastClass"
-                class="fixed bottom-4 right-4 px-4 py-2 rounded shadow-md z-[1050]">
-                {{ toast.message }}
-            </div>
 
             <!-- RecommendedStories -->
+            <!-- Ensure recommendedNovels data is provided by NovelMixin -->
             <div class="lg:w-2/6 mt-5 px-5 py-4 bg-white rounded-xl border-2 border-slate-600">
                 <h2 class="text-2xl font-bold text-blue-600 mb-4">Truyện bạn có thể thích</h2>
 
                 <hr class="border-t-2 border-gray-300 my-4" />
 
-                <div v-for="(novel, index) in recommendedNovels" :key="index" class="flex gap-3 py-2 border-b"
-                    :class="{ 'mt-2': index === 0 }">
-                    <img :src="topRecommend[index]?.image" :alt="novel.title" loading="lazy"
-                        class="object-contain shrink-0 aspect-[1.09] w-[47px]" />
-                    <div class="self-start mt-2 text-lg overflow-hidden overflow-ellipsis whitespace-nowrap cursor-pointer"
-                        @click="goToReviewPage(novel.novelId)">
-                        {{ novel.title }}
+                <div v-if="recommendedNovels && recommendedNovels.length > 0">
+                    <div v-for="(recNovel, index) in recommendedNovels" :key="recNovel.novelId"
+                        class="flex gap-3 py-2 border-b" :class="{ 'mt-2': index === 0 }">
+                        <!-- Using static images for top recommend, replace with actual coverArt from recNovel if available -->
+                        <img :src="topRecommend[index % topRecommend.length]?.image || recNovel.coverArt || 'placeholder-cover.jpg'"
+                            :alt="recNovel.title" loading="lazy"
+                            class="object-contain shrink-0 aspect-[1.09] w-[47px]" />
+                        <div class="self-start mt-2 text-lg overflow-hidden overflow-ellipsis whitespace-nowrap cursor-pointer hover:text-blue-600 transition"
+                            @click="goToReviewPage(recNovel.novelId)">
+                            <!-- Clicking navigates to the detail page of the recommended novel -->
+                            {{ recNovel.title || 'Loading...' }}
+                        </div>
                     </div>
+                </div>
+                <div v-else-if="recommendedNovels" class="text-center text-gray-600 py-10">
+                    Không tìm thấy truyện đề xuất.
+                </div>
+                <div v-else class="text-center text-gray-600 py-10">
+                    Đang tải truyện đề xuất...
                 </div>
             </div>
         </div>
 
         <!-- Comment section -->
-        <div ref="commentSection"
-            class="mt-6 p-8 justify-center items-center bg-white rounded-lg border-2 border-black">
-            <!-- Centered Div -->
-            <h2 class="text-2xl font-bold text-blue-600 mb-6">Bình luận</h2>
-
-            <div
-                class="mb-6 flex items-center border border-gray-300 rounded-lg bg-gray-50 focus-within:ring-2 focus-within:ring-blue-500">
-                <input ref="commentInput" type="text" placeholder="Hãy bình luận ý kiến của bạn..."
-                    class="flex-1 p-4 text-gray-900 bg-transparent border-none focus:outline-none" />
-                <button
-                    class="w-16 p-3 m-4 text-white bg-blue-500 rounded-lg hover:bg-blue-600 focus:outline-none">Gửi</button>
-            </div>
-
-            <div class="space-y-6">
-                <!-- Comment Section using v-for -->
-                <div v-for="(comment, index) in comments" :key="index"
-                    class="flex items-start space-x-4 p-4 bg-gray-50 rounded-lg border border-gray-200">
-                    <img :src="comment.avatar" alt="User Avatar" class="w-12 h-12 rounded-full" />
-                    <div class="flex-1">
-                        <div class="flex items-center justify-between">
-                            <span class="font-semibold text-gray-800">{{ comment.username }}</span>
-                            <span class="text-gray-500 text-sm">{{ comment.timestamp }}</span>
-                        </div>
-                        <p class="text-gray-700 mt-2">
-                            {{ comment.text }}
-                        </p>
-                        <div class="flex items-center space-x-4 mt-4">
-                            <button class="flex items-center text-gray-600 hover:text-blue-500">
-                                <i class="w-5 h-5 mr-1 mt-1 fa-regular fa-thumbs-up"></i>
-                                {{ comment.likes }}
-                            </button>
-                            <button class="flex items-center text-gray-600 hover:text-blue-500">
-                                <i class="w-5 h-5 mr-1 mt-1 fa-regular fa-comment"></i>
-                                {{ comment.replies }}
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
+        <CommentSection ref="commentSectionRef" v-if="novelId" :targetId="novelId" targetType="NOVEL"
+            :formatedDate="formatedDate" @show-toast="showToast" :initialRepliesLimit="3" />
+        <div v-else class="mt-6 p-8 bg-white rounded-lg border-2 border-black text-center text-gray-500">
+            Đang tải ID truyện để hiển thị bình luận...
         </div>
     </div>
 </template>
+
 <style scoped>
 /* Custom styles for further customization if needed */
 .bg-orange-cus {
@@ -680,6 +824,8 @@ export default {
     background-image: url("../../assets/images/bg-1.png");
     background-size: cover;
     background-position: center;
+    background-attachment: fixed;
+    /* Optional: makes background fixed */
 }
 
 .stat-bg {
@@ -710,9 +856,26 @@ export default {
 }
 
 .h-85c {
-    height: 86%;
+
+    /* Use vh for viewport height */
+
+    /* Optional: Set a max height */
+    height: 90%;
 }
 
+/* Add some padding/margin for the scrollbar area in the chapter list */
+.md\:grid>div {
+    /* Add padding or margin if scrollbar is visible */
+}
+
+.line-clamp-4 {
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    /* Giới hạn 4 dòng */
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
 
 @media screen and (max-width: 768px) {
     .custom-size {
@@ -722,9 +885,18 @@ export default {
 }
 
 @media screen and (max-width: 640px) {
+    .px-16.max-md\:px-0 {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+
+    .p-8.max-md\:p-2 {
+        padding: 0.5rem;
+    }
+
     .title-mobile-scale {
         font-size: 1.5rem;
-        text-transform: uppercase;
+        /* text-transform: uppercase; /* Keep if you want uppercase on mobile */
     }
 
     .update-mobile-scale {
@@ -733,8 +905,57 @@ export default {
 
     .avar-mobile-scale {
         width: 70%;
-        margin: 1rem auto 1rem auto;
+        height: auto;
+        /* Allow height to adjust */
+        margin: 1rem auto;
         display: block;
+    }
+
+    .avar-width-custom,
+    .fixed-size {
+        width: 70%;
+        height: auto;
+    }
+
+    .lg\:flex,
+    .max-sm\:flex-col {
+        flex-direction: column;
+    }
+
+    .sm\:w-1\/2 {
+        width: 100%;
+    }
+
+    .sm\:items-center {
+        align-items: flex-start;
+    }
+
+    .sm\:justify-between,
+    .sm\:justify-end {
+        justify-content: flex-start;
+    }
+
+    .sm\:ml-auto {
+        margin-left: 0;
+    }
+
+    .max-sm\:mt-2 {
+        margin-top: 0.5rem;
+    }
+
+    .h-85c {
+        height: auto;
+        /* Allow height to be auto on small screens */
+        max-height: none;
+    }
+
+    .md\:grid {
+        display: block;
+        /* Disable grid on small screens */
+    }
+
+    .max-md\:mb-3 {
+        margin-bottom: 0.75rem;
     }
 }
 
