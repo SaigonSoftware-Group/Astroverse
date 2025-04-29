@@ -14,7 +14,7 @@ import VerifyEmailState from "../components/authentication/VerifyEmailState.vue"
 import AuthorPermissionRequired from "../components/common/AuthorPermissionRequired.vue";
 import PremiumUpgradePage from "../views/contents/PremiumUpgradePage.vue";
 
-import WritingPage from "../views/contents/WritingPage.vue";
+import WritingPage from "../views/author/WritingPage.vue";
 import ProfilePage from "../components/user/old/Profile.vue";
 import AccountPage from "../components/user/AccountPage.vue";
 import UserProfile from "../components/user/UserProfile.vue";
@@ -61,8 +61,9 @@ import AuthorPrivacy from "../views/author/Privacy.vue"
 import AuthorCopyright from "../views/author/Copyright.vue"
 import AuthorHelp from "../views/author/Help.vue"
 import AuthorSettings from "../views/author/Settings.vue"
+import PublishingManagement from '../views/author/PublishingManagement.vue'
+import StoryEditor from '../views/author/StoryEditor.vue'
 import PaymentPage from "../components/common/PaymentPage.vue";
-
 
 const routes = [
     { path: "/", redirect: "/home" },
@@ -143,6 +144,27 @@ const routes = [
             { path: "Copyright", name: "authorCopyright", component: AuthorCopyright },
             { path: "Help", name: "authorHelp", component: AuthorHelp },
             { path: "Settings", name: "authorSettings", component: AuthorSettings },
+            {
+                path: 'stories',
+                name: 'PublishingManagement',
+                component: PublishingManagement
+            },
+            { // Add route for StoryEditor
+                path: 'stories/edit/:id', // Route with ID parameter
+                // name: 'StoryEditor',
+                // component: StoryEditor,
+                name: 'WritingPageEdit',
+                component: WritingPage,
+                props: true // Pass route params as props
+            },
+            { // Optional: Route for creating a new story
+                path: 'stories/new',
+                // name: 'NewStoryEditor',
+                // component: StoryEditor,
+                name: 'WritingPage',
+                component: WritingPage,
+                props: { isNew: true } // Pass isNew prop
+            }
         ]
     }
 ];
