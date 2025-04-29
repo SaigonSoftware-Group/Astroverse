@@ -3,28 +3,33 @@
         class="group border border-gray-200 rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-shadow duration-300 flex h-60 bg-white hover:scale-[1.01] hover:border-blue-500">
 
         <!-- Cover Image -->
-        <img :src="novel.coverArt" alt="novel image" class="flex-shrink-0 w-28 h-full rounded-l-2lg object-coverl" />
+        <img :src="novel.coverArt" @error="handleImageError" alt="novel image"
+            class="flex-shrink-0 w-28 h-full rounded-l-2xl object-cover" />
 
         <!-- Content -->
-        <div class="flex flex-col justify-between px-4 py-3 w-full">
+        <div class="flex flex-col justify-between px-4 py-3 w-[calc(100%-7rem)]">
 
-            <div class="flex flex-row items-center justify-center">
+            <div class="flex flex-row items-center justify-center w-full">
                 <!-- Title -->
-                <h3 class="text-lg font-bold text-gray-800 truncate group-hover:text-blue-600 transition">
-                    {{ novel.title }}
-                </h3>
+                <div class="overflow-hidden">
+                    <h3 class="text-lg font-bold truncate text-gray-800 group-hover:text-blue-600 transition">
+                        {{ novel.title }}
+                    </h3>
+                </div>
+
                 <!-- Rating -->
-                <div class="ml-2 flex items-center text-sm text-yellow-500 font-semibold">
-                    <i class="fas fa-star mr-1"></i>
+                <div class="ml-auto flex items-center text-sm text-yellow-500 font-semibold">
                     {{ novel.ratingAverage }}
+                    <i class="fas fa-star ml-1 mb-1"></i>
                 </div>
             </div>
 
-
             <!-- Author -->
-            <p class="text-sm text-gray-500 mb-1">
-                <i class="fas fa-user mr-1"></i>{{ novel.authorName || 'Tác giả ẩn danh' }}
-            </p>
+            <div class="w-full">
+                <p class="text-sm text-gray-500 mb-1 truncate">
+                    <i class="fas fa-user mr-1"></i>{{ novel.authorName || 'Tác giả ẩn danh' }}
+                </p>
+            </div>
 
             <!-- Stats -->
             <div class="flex justify-between items-center text-gray-500 text-xs mb-1">
@@ -43,7 +48,7 @@
             </div>
 
             <!-- Tags -->
-            <div class="flex  gap-1 text-xs text-blue-600 font-medium mb-2">
+            <div class="flex gap-1 text-xs text-blue-600 font-medium mb-2">
                 <span v-for="genre in genres.slice(0, 3)" :key="genre" class="bg-blue-50 px-2 py-1 rounded-full">
                     <i class="fas fa-tag mr-1 text-xs"></i>{{ genre }}
                 </span>
@@ -64,11 +69,13 @@
 </template>
 
 
+
 <script>
 import GenreMixin from '../../mixins/GenreMixin';
+import ImageFallbackMixin from '../../mixins/ImageFallbackMixin';
 
 export default {
-    mixins: [GenreMixin],
+    mixins: [GenreMixin, ImageFallbackMixin],
     props: {
         novel: {
             type: Object,

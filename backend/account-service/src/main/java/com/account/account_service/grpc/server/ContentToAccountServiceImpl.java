@@ -1,12 +1,20 @@
 package com.account.account_service.grpc.server;
 
+import com.astro.shared.grpc.AccountInfoRequests;
+import com.astro.shared.grpc.AccountInfoResponse;
+import com.astro.shared.grpc.AccountInfoResponses;
 import com.astro.shared.grpc.ContentToAccountServiceGrpc;
 import com.astro.shared.grpc.RatingRequest;
 import com.astro.shared.grpc.RatingResponse;
+import com.account.account_service.models.AccountEntity;
 import com.account.account_service.services.ContentToAccountService;
 
 import io.grpc.stub.StreamObserver;
 import net.devh.boot.grpc.server.service.GrpcService;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -85,4 +93,48 @@ public class ContentToAccountServiceImpl extends ContentToAccountServiceGrpc.Con
             responseObserver.onCompleted();
         }
     }
+@Override
+    public void getAccountsInfo(AccountInfoRequests request, StreamObserver<AccountInfoResponses> responseObserver) {
+        LOGGER.info("Received getAccountsInfo request for {} accounts", request.getAccountIdCount());
+        
+        List<String> accountIds = request.getAccountIdList();
+        List<AccountEntity> accounts = contentToAccountService.getAccountInfos(accountIds);
+        
+        // Create a map for quick lookup of accounts by ID
+        Map<String, AccountEntity> accountMap = new HashMap<>();
+        for (AccountEntity account : accounts) {
+            accountMap.put(account.getAccountId(), account);
+        }
+        
+        // Build the response with account information
+        AccountInfoResponses.Builder responsesBuilder = AccountInfoResponses.newBuilder();
+        
+        for (String accountId : accountIds) {
+            AccountInfoResponse.Builder accountInfoBuilder = AccountInfoResponse.newBuilder()
+                    .setAccountId(accountId);
+            
+            // If we found the account, add its details
+            if (accountMap.containsKey(accountId)) {
+                AccountEntity account = accountMap.get(accountId);
+                accountInfoBuilder.setAccountName(account.getUsername())
+                        .setAccountAlias(account.getAlias() != null ? account.getAlias() : "")
+                        .setAccountAvatar(account.getBasicInfo().getAvatarPath() != null ? account.getBasicInfo().getAvatarPath() : "");
+            } else {
+                // If account not found, set default values
+                accountInfoBuilder.setAccountName("Unknown User")
+                        .setAccountAlias("")
+                        .setAccountAvatar("");
+                        LOGGER.warn("Account not found for ID: {}", accountId);
+            }
+            
+            responsesBuilder.addAccountInfo(accountInfoBuilder.build());
+        }
+        
+        // Send the response
+        responseObserver.onNext(responsesBuilder.build());
+        responseObserver.onCompleted();
+        
+        LOGGER.info("Successfully processed getAccountsInfo request for {} accounts", accountIds.size());
+    }
+
 }

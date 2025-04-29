@@ -39,9 +39,9 @@ export const getNovelsByGenre = async (genreId, currentPage, pageSize) => {
   }
 };
 
-export const getNovelsPaginated = async (currentPage, pageSize) => {
+export const getNovelsPaginated = async (currentPage, pageSize, sort) => {
   try {
-    const response = await axios.get(`/novel/paginated?page=${currentPage}&size=${pageSize}`);
+    const response = await axios.get(`/novel/paginated?page=${currentPage}&size=${pageSize}&sort=${sort}`);
     return response.data;
   } catch (error) {
     console.error("Error getting novels with pagination:", error);
@@ -304,5 +304,60 @@ export const getNovelsByNovelIds = async (novelIdPayload) => {
       throw error.response?.data || { message: 'Error getting novels by IDs. Please try again.' };
   }
 };
+export const getCommentTreeByTarget = async (targetId, targetType) => {
+  try {
+    console.log("Fetching comment tree for targetId:", targetId, "and targetType:", targetType); // Log the parameters
+    const response = await axios.get(`/comment/target/${targetId}/type/${targetType}/tree`);
+    return response.data;
+  } catch (error) {
+    console.error("Error getting comment tree:", error);
+    throw error;
+  }
+}
+export const createComment = async (commentData) => {
+  try {
+    console.log("Comment data:", commentData); // Log the comment data
+    const response = await axios.post("/comment", commentData);
+    return response.data;
+  } catch (error) {
+    console.error("Error creating comment:", error);
+    throw error;
+  }
+}
+export const increaseChapterView = async (accountId, novelId, chapterId) => {
+  try {
+      // Using query parameters instead of request body
+      const response = await axios.patch(`/chapter/${accountId}/view?novelId=${novelId}&chapterId=${chapterId}`);
+      
+      console.log(`Response from /chapter/${accountId}/view:`, response.data);
+      return response.data;
+  } catch (error) {
+      console.error(`Error increasing chapter view for ${accountId}:`, error.response?.data || error.message);
+      throw error.response?.data || { message: 'Increase chapter view failed. Please try again.' };
+  }
+}
+export const likeComment = async (commentId, userId) => {
+  try {
+    // Assuming userId is passed as a query parameter as per the controller
+    const response = await axios.patch(`/comment/${commentId}/like?userId=${userId}`);
+    console.log("Like comment response:", response.data);
+    return response.data; // Returns the full ApiResponse structure
+  } catch (error) {
+    console.error(`Error liking comment ${commentId} by user ${userId}:`, error.response?.data || error.message);
+    // Re-throw the specific error structure from the backend if available
+    throw error.response?.data || { message: 'Liking comment failed. Please try again.' };
+  }
+};
 
-
+export const unlikeComment = async (commentId, userId) => {
+  try {
+    // Assuming userId is passed as a query parameter as per the controller
+    const response = await axios.patch(`/comment/${commentId}/unlike?userId=${userId}`);
+    console.log("Unlike comment response:", response.data);
+    return response.data; // Returns the full ApiResponse structure
+  } catch (error) {
+    console.error(`Error unliking comment ${commentId} by user ${userId}:`, error.response?.data || error.message);
+    // Re-throw the specific error structure from the backend if available
+    throw error.response?.data || { message: 'Unliking comment failed. Please try again.' };
+  }
+};

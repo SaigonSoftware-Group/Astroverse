@@ -4,6 +4,7 @@ import java.util.Date;
 import java.util.List;
 
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
@@ -19,6 +20,8 @@ public class NovelResponseDTO extends NovelBaseDTO {
     private String novelId;
     private boolean approved;
     private String authorId;
+    @Builder.Default
+    private String authorName = "Unknown";
     private String slug;
     private float ratingAverage;
     private int totalRating;

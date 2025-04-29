@@ -1,5 +1,6 @@
 package com.account.account_service.services.impl;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -8,6 +9,8 @@ import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
+import com.account.account_service.dtos.request.PincodeEnableReqDTO;
+import com.account.account_service.utils.BlockchainUtil;
 import org.modelmapper.ModelMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,12 +26,15 @@ import com.account.account_service.dtos.request.AccountFullUpdateReqDTO;
 import com.account.account_service.exceptions.business.DuplicateResourceException;
 import com.account.account_service.exceptions.business.ResourceNotFoundException;
 import com.account.account_service.models.AccountEntity;
+import com.account.account_service.models.dependence.BasicInfoEntity;
 import com.account.account_service.repositories.AccountRepository;
 import com.account.account_service.services.AccountService;
 import com.account.account_service.services.ContentGrpcClientService;
 import com.account.account_service.services.EmailService;
 import com.account.account_service.services.SequenceGeneratorService;
 import com.account.account_service.utils.HashUtil;
+
+import jakarta.xml.bind.DatatypeConverter;
 
 @Service
 public class AccountServiceImpl implements AccountService {
@@ -116,7 +122,13 @@ public class AccountServiceImpl implements AccountService {
 
         // Set additional properties
         existingAccount.setUpdated(new Date());
-        existingAccount.setPassword(HashUtil.hashPassword(accountDTO.getPassword()));
+        BasicInfoEntity basic = existingAccount.getBasicInfo();
+        basic.setAvatarPath(accountDTO.getUploadAvatarPath());
+        basic.setBackgroundPath(accountDTO.getUploadBackgroundPath());
+        existingAccount.setBasicInfo(basic);
+        if (accountDTO.getPassword() != null) {
+            existingAccount.setPassword(HashUtil.hashPassword(accountDTO.getPassword()));
+        }
 
         // Save and return
         AccountEntity saved = accountRepository.save(existingAccount);
@@ -299,6 +311,25 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Override
+    public boolean setPincode(String accountId, PincodeEnableReqDTO dto) {
+        try {
+            AccountEntity account = findOneByAccountId(accountId, AccountEntity.class);
+
+            account.setPinCodeEnable(true);
+
+            byte[] pinCodeShare = DatatypeConverter.parseHexBinary(BlockchainUtil.decryptShare(account.getEncryptedPinCode(), dto.getPassword()));
+            
+            account.setEncryptedPinCode(BlockchainUtil.encryptShare(pinCodeShare,dto.getPincode()));
+
+            accountRepository.save(account);
+            return true;
+
+        } catch (Exception e){
+            return false;
+        }
+    }
+
+    @Override
     public long deleteAll() {
         LOGGER.info("Deleting all accounts");
         try {
@@ -328,6 +359,21 @@ public class AccountServiceImpl implements AccountService {
             return true;
         } catch (Exception e) {
             LOGGER.error("Error adding bought chapter to account with ID: {}", accountId, e);
+            return false;
+        }
+    }
+
+    @Override
+    public boolean updatePremiumState(String accountId, Boolean state) {
+        LOGGER.info("Updating premium state for account with ID: {}", accountId);
+        try {
+            AccountEntity account = accountRepository.findOneByAccountId(accountId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Account not found"));
+            account.setIsPremium(state);
+            accountRepository.save(account);
+            return true;
+        } catch (Exception e) {
+            LOGGER.error("Error updating premium state for account with ID: {}", accountId, e);
             return false;
         }
     }
@@ -487,6 +533,17 @@ public class AccountServiceImpl implements AccountService {
             LOGGER.error("Error fetching liked list for account with ID: {}", accountId, e);
             throw new ResourceNotFoundException("Failed to fetch liked list");
         }
+    }
+
+    @Override
+    public String getEncryptedShare(String verifyType, String accountId) {
+        AccountEntity account = findOneByAccountId(accountId, AccountEntity.class);
+        if ("PINCODE".equalsIgnoreCase(verifyType)){
+            return account.getEncryptedPinCode();
+        } else if ("PASSWORD".equalsIgnoreCase(verifyType)) {
+            return account.getShareEncryptedByPassword();
+        }
+        return "Something wrong";
     }
 
     /*

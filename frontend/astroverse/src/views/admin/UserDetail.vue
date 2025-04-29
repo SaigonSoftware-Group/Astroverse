@@ -1,5 +1,6 @@
 <script>
 import { defineComponent, ref, computed, defineAsyncComponent } from 'vue';
+import { useToast } from '../../components/ui/toast';
 
 import {
   ChevronLeft, Mail, Phone, User as UserIcon, Edit, Shield,
@@ -73,6 +74,8 @@ export default defineComponent({
       activeTab: 'info',
 
       user: {},
+
+      toast: useToast().toast
     };
   },
   computed: {
@@ -94,10 +97,39 @@ export default defineComponent({
     },
 
     toggleUserStatus() {
-      alert(`User status would be updated to: ${this.user?.status === 'Hoạt động' ? 'Bị khóa' : 'Hoạt động'}`);
+      const newStatus = this.user.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
+      const message = newStatus === 'ACTIVE' ? 'Mở khóa tài khoản thành công!' : 'Khóa tài khoản thành công!';
+
+      const data = {
+        accountId: this.user.accountId,
+        username: this.user.username,
+        email: this.user.email,
+        alias: this.user.alias,
+        status: newStatus 
+      };
+
+
+
+      this.updateUserInfo(data)
+        .then(() => {
+          this.user.status = newStatus;
+          this.toast({
+            title: 'Thành công',
+            description: message,
+            variant: 'default'
+          });
+        })
+        .catch((error) => {
+          console.error('Error updating user status:', error);
+          this.toast({
+            title: 'Lỗi',
+            description: 'Có lỗi xảy ra khi cập nhật trạng thái người dùng.',
+            variant: 'destructive'
+          });
+        })
     },
-    handleEditUser(user) {
-      this.$router.push(`/admin/UserManagement/edit/${user.id}`);
+    handleEditUser() {
+      this.$router.push(`/admin/UserManagement/edit/${this.accountId}`);
     }
   },
 
@@ -105,7 +137,6 @@ export default defineComponent({
     console.log('UserDetailPage mounted');
     this.user = await this.fetchAccountById(this.accountId);
     console.log('User data:', this.user);
-
   }
 });
 </script>
@@ -143,11 +174,11 @@ export default defineComponent({
         <h1 class="text-2xl font-bold">Quản lý người dùng</h1>
       </div> -->
       <div class="flex space-x-2">
-        <Button class="bg-blue-500 hover:bg-blue-700" @click="handleEditUser(user)">
+        <Button class="bg-blue-500 hover:bg-blue-700" @click="handleEditUser()">
           <Edit :size="16" class="mr-2" />
           Chỉnh sửa
         </Button>
-        <Button v-if="user?.status === 'Hoạt động'" variant="outline"
+        <Button v-if="user?.status === 'ACTIVE'" variant="outline"
           class="border-red-500 text-red-500 hover:bg-red-50" @click="toggleUserStatus">
           <Lock :size="16" class="mr-2" />
           Khóa tài khoản
@@ -203,11 +234,11 @@ export default defineComponent({
                   </div>
 
                   <InfoRow label="Hạng thành viên">
-                    <MembershipBadge :type="user?.isPremium" />
+                    <MembershipBadge :type="user?.isPremium || false" />
                   </InfoRow>
 
                   <InfoRow label="Trạng thái">
-                    <UserStatusBadge :status="user?.status" />
+                    <UserStatusBadge :status="user?.status || 'Đang cập nhật'" />
                   </InfoRow>
 
                   <InfoRow label="Xác thực" :value="user?.status === 'ACTIVE' ? 'Đã xác thực' : 'Chưa xác thực'" />
@@ -216,7 +247,7 @@ export default defineComponent({
 
                   <InfoRow label="Giới tính" :value="user.gender || 'Đang cập nhật'" />
 
-                  <InfoRow label="Số dư" :value="user.balance || 0 "/>
+                  <InfoRow label="Số dư" :value="String(user.balance) || 0 "/>
 
                   <InfoRow label="Đăng nhập lần cuối" :value="formatedDate(user.lastLogin)" />
                   <InfoRow label="Ngày tạo tài khoản" :value="formatedDate(user.created)" />

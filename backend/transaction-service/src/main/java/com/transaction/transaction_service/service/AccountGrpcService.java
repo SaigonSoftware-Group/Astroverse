@@ -1,5 +1,6 @@
 package com.transaction.transaction_service.service;
 
+import com.transaction.transaction_service.enums.VerifyType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,6 +23,13 @@ public class AccountGrpcService {
     public Long getAccountBalance(String accountId) {
         LOGGER.info("Calling getAccountBalance for accountId: {}", accountId);
         return AccountGrpcClient.getAccountBalance(infoServiceStub, accountId);
+    }
+
+    public String getEncryptedShare(VerifyType verifyType, String accountId){
+        LOGGER.info("Calling Account Service to get EncryptedShare");
+        String encryptedShare = AccountGrpcClient.getEncryptedShare(infoServiceStub, verifyType, accountId);
+        LOGGER.info("EncryptedShare: {}", encryptedShare);
+        return encryptedShare;
     }
 
     public boolean deposit(String accountId, Long amount) {

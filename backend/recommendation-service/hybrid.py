@@ -133,7 +133,7 @@ def evaluate_hybrid_model(user_id, novel_title, collaborative_model_dir='collabo
 
 if __name__ == "__main__":
     # Example usage
-    user_id = 42  # Example user ID
-    novel_title = "Thiên sứ sa ngã"  # Example novel title
+    user_id = 39  # Example user ID
+    novel_title = "Thần Đạo Đan Tôn"  # Example novel title
     recommendations = hybrid_recommendations(user_id, novel_title)
     # print(recommendations.iloc)

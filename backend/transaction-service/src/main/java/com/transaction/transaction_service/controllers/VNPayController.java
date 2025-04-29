@@ -2,33 +2,28 @@ package com.transaction.transaction_service.controllers;
 
 import com.transaction.transaction_service.dtos.requests.TransactionRequestDTO;
 import com.transaction.transaction_service.dtos.responses.VnPayResponseDTO;
+import com.transaction.transaction_service.enums.VerifyType;
 import com.transaction.transaction_service.events.TransactionStatusEvent;
+import com.transaction.transaction_service.service.VNPayService;
+import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import com.transaction.transaction_service.service.VNPayService;
-import io.swagger.v3.oas.annotations.parameters.RequestBody;
-import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.web.bind.annotation.*;
 
 @Controller
 @RequestMapping("/api/v1/payment/vnpay")
 @Tag(name = "VNPay", description = "VNPay API")
 public class VNPayController {
 
+    private final ApplicationEventPublisher eventPublisher;
     @Autowired
     private VNPayService vnPayService;
-
     private String transactionId;
-
-    private final ApplicationEventPublisher eventPublisher;
 
     @Autowired
     public VNPayController(ApplicationEventPublisher eventPublisher) {
@@ -43,7 +38,7 @@ public class VNPayController {
     @PostMapping("/createOrder")
     @ResponseStatus(HttpStatus.CREATED)
     public VnPayResponseDTO createPaymentTransaction(String transId, @RequestBody TransactionRequestDTO requestDTO,
-            HttpServletRequest webRequest) {
+                                                     HttpServletRequest webRequest) {
         // String baseUrl = webRequest.getScheme() + "://" + webRequest.getServerName()
         // + ":" + webRequest.getServerPort();
         String baseUrl = webRequest.getScheme() + "://" + "localhost" + ":" + "8080";

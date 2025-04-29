@@ -12,18 +12,51 @@ export default {
     },
 
     data() {
-        return {};
+        return {
+            inputPage: this.currentPage,
+        };
     },
 
-    computed: {},
+    watch: {
+        currentPage(newPage) {
+            this.inputPage = newPage;
+        },
+    },
+    methods: {
+        goToPage() {
+            if (this.inputPage >= 1 && this.inputPage <= this.totalPages) {
+                this.$emit('goToPage', this.inputPage);
+            } else {
+                this.inputPage = this.currentPage; // Reset to current page if invalid
+            }
+        },
 
-    methods: {},
+        goToFirstPage() {
+            this.$emit('goToPage', 1); // Emit event to go to the first page
+        },
+        goToLastPage() {
+            this.$emit('goToPage', this.totalPages); // Emit event to go to the last page
+        },
+
+    },
 };
 </script>
 
 <template>
     <!-- Pagination -->
-    <nav class="flex justify-center items-center gap-2" aria-label="Pagination">
+    <nav class="flex justify-center items-center gap-2 mt-4" aria-label="Pagination">
+
+        <!-- First Button -->
+        <button type="button" @click="goToFirstPage" :disabled="currentPage === 1"
+            class="w-10 h-10 flex items-center justify-center rounded-xl border border-gray-300 bg-white text-gray-600 hover:bg-gray-100 disabled:opacity-40 disabled:pointer-events-none"
+            aria-label="First">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M11 19L2 12l9-7" />
+                <path d="M22 19L13 12l9-7" />
+            </svg>
+        </button>
+
         <!-- Previous Button -->
         <button type="button" @click="$emit('previousPage')" :disabled="currentPage === 1"
             class="w-10 h-10 flex items-center justify-center rounded-xl border border-gray-300 bg-white text-gray-600 hover:bg-gray-100 disabled:opacity-40 disabled:pointer-events-none"
@@ -36,12 +69,11 @@ export default {
 
         <!-- Current Page -->
         <div class="flex items-center space-x-1">
-            <span
-                class="min-w-[42px] h-10 flex items-center justify-center border border-gray-300 text-gray-800 bg-white text-sm rounded-xl">
-                {{ currentPage }}
-            </span>
+            <input type="number" v-model.number="inputPage" @keyup.enter="goToPage" :min="1" :max="totalPages"
+                class="min-w-[42px] h-10 text-center border border-gray-300 text-gray-800 bg-white text-sm rounded-xl" />
             <span class="text-gray-500 text-sm">of</span>
-            <span class="min-w-[42px] h-10 flex items-center justify-center text-gray-500 text-sm">{{ totalPages }}</span>
+            <span class="min-w-[42px] h-10 flex items-center justify-center text-gray-500 text-sm">{{ totalPages
+                }}</span>
         </div>
 
         <!-- Next Button -->
@@ -51,6 +83,17 @@ export default {
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
                 stroke-linecap="round" stroke-linejoin="round">
                 <path d="M9 18l6-6-6-6" />
+            </svg>
+        </button>
+
+        <!-- Last Button -->
+        <button type="button" @click="goToLastPage" :disabled="currentPage === totalPages"
+            class="w-10 h-10 flex items-center justify-center rounded-xl border border-gray-300 bg-white text-gray-600 hover:bg-gray-100 disabled:opacity-40 disabled:pointer-events-none"
+            aria-label="Last">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M13 5l9 7-9 7" />
+                <path d="M2 5l9 7-9 7" />
             </svg>
         </button>
     </nav>

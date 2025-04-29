@@ -2,9 +2,17 @@ import { getNovelsPaginated, getNovelsByGenre, getNovelsByKeyWord } from '../ser
 import { getNovelsByTopViews, getNovelsByTopLikes, getNovelsByTopUpVotes, getNovelsByTopFollows } from '../services/contentService'; // Adjust the import path as necessary
 import ScrollSmooth from './Behavior/ScrollSmooth';
 import { getUsersPaginated } from '../services/accountService'
+import { getTransactionHistory, getUserTransactionHistory } from '../services/transactionService';
 
 export default {
     mixins: [ScrollSmooth], // Include the ScrollSmooth mixin for smooth scrolling behavior
+    props: {
+        isCrollToTop: {
+            type: Boolean,
+            require: false,
+            default: false,
+        },
+    },
     data() {
         return {
             pagination: {
@@ -14,12 +22,28 @@ export default {
                     totalPages: 0, // Total pages from the backend
                     items: [], // Fetched items
                 },
+
+                recentAllList: {
+                    currentPage: 1,
+                    numberOfItems: 12, // Number of items per page
+                    totalPages: 0, // Total pages from the backend
+                    items: [], // Fetched items
+                },
+
                 recommendList: {
                     currentPage: 1,
                     numberOfItems: 6,
                     totalPages: 0,
                     items: [],
                 },
+
+                recommendAllList: {
+                    currentPage: 1,
+                    numberOfItems: 12,
+                    totalPages: 0,
+                    items: [],
+                },
+
                 chapterList: {
                     currentPage: 1,
                     numberOfItems: 10,
@@ -62,6 +86,28 @@ export default {
                     totalPages: 0,
                     items: [],
                 },
+
+                transactionManagement: {
+                    currentPage: 1,
+                    numberOfItems: 10,
+                    totalPages: 0,
+                    items: [],
+                },
+
+                searchTrans: {
+                    currentPage: 1,
+                    numberOfItems: 10,
+                    totalPages: 0,
+                    items: [],
+                },
+                userTransactions: {
+                    currentPage: 1,
+                    numberOfItems: 10, // Default page size for user transactions
+                    totalPages: 0,
+                    items: [],
+                    isLoading: false,
+                    error: null,
+                },
             },
         };
     },
@@ -93,26 +139,24 @@ export default {
         async fetchNovelsPaginated(listType) {
             const { currentPage, numberOfItems } = this.pagination[listType];
             try {
-
-                // console.log(`Fetching ${listType}...`);
-                const response = await getNovelsPaginated(currentPage - 1, numberOfItems);
-                // console.log(`Fetched ${listType}:`, response.payload);
+                let response;
+                console.log(`Fetching ${listType}...`);
+                if (listType === 'recentList' || listType === 'recentAllList') {
+                    response = await getNovelsPaginated(currentPage - 1, numberOfItems, ['updated', 'desc']);
+                } else if (listType === 'recommendList' || listType === 'recommendAllList') {
+                    response = await getNovelsPaginated(currentPage - 1, numberOfItems, ['totalUpvotes', 'desc']);
+                } else {
+                    response = await getNovelsPaginated(currentPage - 1, numberOfItems);
+                }
+                console.log(`Fetched ${listType}:`, response.payload);
+                
 
                 const data = response.payload;
                 this.pagination[listType].items = data.content; // Items for the current page
                 if (listType === 'novelsManagement') {
                     this.pagination[listType].totalElements = data.totalElements; // Total elements for management
                 }
-
-                // Sắp xếp nếu là recommendList
-                if (listType === 'recommendList') {
-                    this.pagination[listType].items.sort((a, b) => b.totalUpvotes - a.totalUpvotes);
-                }
-
-                this.pagination[listType].totalPages = data.totalPages; // Total pages
-
-                // console.log("Pagination data:", this.pagination[listType]);
-                // console.log("This list will be stored in VUEX", this.pagination[listType]);
+                this.pagination[listType].totalPages = data.totalPages; 
 
                 // Lưu vào Vuex
                 if (listType === 'recentList') {
@@ -199,38 +243,102 @@ export default {
             }
         },
 
+        async fetchTransactionData() {
+            const { currentPage, numberOfItems } = this.pagination['transactionManagement'];
+            try {
+                console.log(`Fetching TransactionManagement...`);
+                const response = await getTransactionHistory(currentPage - 1, numberOfItems);
+                console.log(`Fetched TransactionManagement:`, response.payload);
 
+                const data = response.payload;
+                this.pagination['transactionManagement'].items = data.content; // Items for the current page
+                this.pagination['transactionManagement'].totalPages = data.totalPages; // Total pages
+            } catch (error) {
+                console.error(`Error fetching transactionManagement:`, error);
+            }
+        },
+        async fetchUserTransactionData() {
+            const listState = this.pagination.userTransactions;
+            // --- This method relies on the consuming component providing `userIdForApi` ---
+             if (!this.userIdForApi) { // Accessing computed property expected from component
+                listState.error = "User ID not available.";
+                console.error("fetchUserTransactionData: userIdForApi is missing in the component context.");
+                return;
+            }
+            listState.isLoading = true;
+            listState.error = null;
+
+            try {
+                // console.log(`Fetching user transactions for ${this.userIdForApi}, page ${listState.currentPage}...`);
+                const response = await getUserTransactionHistory(this.userIdForApi, listState.currentPage - 1, listState.numberOfItems);
+                // console.log("Fetched user transactions:", response); // Check raw response
+
+                 // Adjust based on getUserTransactionHistory's actual response structure
+                 // Assuming it returns { content: [], totalPages: X, number: Y } like others
+                 const data = response; // Or response.payload if nested
+                 if (data && data.payload.content !== undefined) {
+                    listState.items = data.payload.content;
+                    listState.totalPages = data.payload.totalPages;
+                    listState.currentPage = data.payload.number + 1; // API is 0-based, we use 1-based
+                 } else {
+                     console.warn("Unexpected user transaction response structure:", response);
+                     listState.items = [];
+                     listState.totalPages = 0;
+                     listState.error = "Invalid data format received.";
+                 }
+
+            } catch (error) {
+                console.error("Failed to fetch user transactions:", error);
+                listState.error = "Could not load transaction history.";
+                listState.items = [];
+                listState.totalPages = 0;
+            } finally {
+                listState.isLoading = false;
+            }
+        },
         async nextPage(listType) {
-            if (listType === 'novelByGenre') {
-                this.scrollToTop(); // Scroll to top when changing pages
+            if (this.isCrollToTop) {
+                console.log("Scrolling to top..."); // Log the action of scrolling to top
+                this.scrollToTop(); 
             }
             if (this.pagination[listType].currentPage < this.pagination[listType].totalPages) {
                 this.pagination[listType].currentPage++;
-                if (listType === 'novelByGenre') {
-                    await this.fetchNovelsByGenre(this.$store.getters.genreId);
-                } else {
-                    await this.fetchNovelsPaginated(listType);
-                }
+                this.checkTypeToCallFucntion(listType);
             }
         },
 
         async previousPage(listType) {
-            if (listType === 'novelByGenre') {
-                this.scrollToTop(); // Scroll to top when changing pages
+            if (this.isCrollToTop) {
+                console.log("Scrolling to top..."); // Log the action of scrolling to top
+                this.scrollToTop();
             }
 
             if (this.pagination[listType].currentPage > 1) {
                 this.pagination[listType].currentPage--;
-                if (listType === 'novelByGenre') {
-                    await this.fetchNovelsByGenre(this.$store.getters.genreId);
-                } else {
-                    await this.fetchNovelsPaginated(listType);
-                }
+                this.checkTypeToCallFucntion(listType);
+            }
+        },
+
+        async goToPage(listType, pageNumber) {
+            if (this.isCrollToTop) {
+                console.log("Scrolling to top..."); // Log the action of scrolling to top
+                this.scrollToTop();
+            }
+
+            if (pageNumber >= 1 && pageNumber <= this.pagination[listType].totalPages) {
+                this.pagination[listType].currentPage = pageNumber;
+                this.checkTypeToCallFucntion(listType);
+            }
+        },
+
+        async checkTypeToCallFucntion(listType) {
+            if (listType === 'novelByGenre') {
+                await this.fetchNovelsByGenre(this.$store.getters.genreId);
+            }
+            else if (listType !== 'transactionManagement') {
+                await this.fetchNovelsPaginated(listType);
             }
         },
     },
-
-
-
 
 };

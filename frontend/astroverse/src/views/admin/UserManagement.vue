@@ -155,7 +155,7 @@ export default defineComponent({
         </div>
       </CardHeader>
       <CardContent>
-        <div class="rounded-md border overflow-hidden">
+        <div class="rounded-md border overflow-hidden mb-4">
           <Table>
             <TableHeader>
               <TableRow>
@@ -185,10 +185,10 @@ export default defineComponent({
                         'bg-red-500': !['ADMIN', 'AUTHOR', 'USER'].includes(checkRole(user.roleIdList))
                       }">
                       {{
-                      checkRole(user.roleIdList) === 'ADMIN' ? 'Admin' :
-                      checkRole(user.roleIdList) === 'AUTHOR' ? 'Author' :
-                      checkRole(user.roleIdList) === 'USER' ? 'User' :
-                      'Không xác định'
+                        checkRole(user.roleIdList) === 'ADMIN' ? 'Admin' :
+                          checkRole(user.roleIdList) === 'AUTHOR' ? 'Author' :
+                            checkRole(user.roleIdList) === 'USER' ? 'User' :
+                              'Không xác định'
                       }}
                     </span>
                   </div>
@@ -231,9 +231,6 @@ export default defineComponent({
                       @click="navigateToUserDetail(user.accountId)">
                       Chi tiết
                     </Button>
-                    <Button size="sm" class="bg-amber-500 text-white hover:bg-amber-600" @click="handleEditUser(user)">
-                      Chỉnh sửa
-                    </Button>
                   </div>
                 </TableCell>
 
@@ -250,7 +247,7 @@ export default defineComponent({
 
         <PagePagination :currentPage="pagination['usersManagement'].currentPage"
           :totalPages="pagination['usersManagement'].totalPages" @previousPage="previousPage('usersManagement')"
-          @nextPage="nextPage('usersManagement')" />
+          @nextPage="nextPage('usersManagement')" @goToPage="goToPage('usersManagement', $event)" />
 
       </CardContent>
     </Card>

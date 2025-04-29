@@ -11,8 +11,10 @@ import lombok.*;
 @Builder
 public class TransactionRequestDTO {
 
-    @Schema(description = "UserID", example = "duynguyen38")
+    @Schema(description = "UserID", example = "ACC0000039")
     private String userId;
+
+    private String accountWalletAddress;
 
     @Schema(description = "amount", example = "100000")
     @DecimalMin(value = "1000", message = "Amount must be greater than 10000")
