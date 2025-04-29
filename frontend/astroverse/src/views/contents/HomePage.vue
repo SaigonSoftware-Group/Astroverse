@@ -134,7 +134,7 @@ export default {
             <div class="w-full max-w-6xl sm:mx-auto py-1">
 
                 <div v-if="isLoggedIn" class="text-left mb-4 max-sm:ml-2">
-                    <h2 class="text-xl font-bold">Hi, {{ user?.alias.toUpperCase() }}</h2>
+                    <h2 class="text-xl font-bold">Hi, {{ user?.alias?.toUpperCase() || 'username' }}</h2>
                     <p class="text-gray-500">Sẵn sàng bước vào thế giới truyện chưa?</p>
                 </div>
 

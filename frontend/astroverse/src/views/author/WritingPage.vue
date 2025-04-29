@@ -46,6 +46,7 @@ export default {
             isInitialized: false, // Flag to prevent checks before data is loaded
             reviewStatus: 'Not Reviewed', // Static for now, can be fetched later
             mainRowStyle: { height: 'calc(100vh - 150px)' }, // Default height, calculated in mounted
+            isChapterLoading: false,
 
             availableGenres: ["Viễn tưởng", "Tình cảm", "Giật gân", "Khoa học viễn tưởng", "Trinh thám", "Kinh dị", "Phiêu lưu", "Lịch sử", "Hành động", "Hài hước", "Chính kịch"],
 
@@ -133,12 +134,12 @@ export default {
         ...mapGetters(['user']),
         // Local computed properties
         currentAccountId() { return this.user?.accountId; },
-        // currentAuthorName() { return this.user?.username; },
+        currentAuthorName() { return this.user?.username; },
 
         daysAgo() {
-            if (!this.novel || !this.novel.createdAt) return ''; // Check if novel and createdAt exist
+            if (!this.novel || !this.novel.updated) return ''; // Check if novel and created exist
             try {
-                const date = new Date(this.novel.createdAt);
+                const date = new Date(this.novel.updated);
                 if (isNaN(date)) return ''; // Invalid date
                 const now = new Date();
                 const diffTime = Math.abs(now - date);
@@ -342,16 +343,17 @@ export default {
                     console.log(`Fetching data for existing novel: ${novelIdParam}`);
                     // console.log('this.chapters[0].chapterId', this.chapters[0].chapterId);
                     // console.log('this.chapters[0]._id', this.chapters[0]._id);
+
                     this.isNewNovel = false;
-                    const novelResponse = await getNovelById(novelIdParam);
-                    if (!novelResponse?.payload) throw new Error("Novel data not found.");
+                    // const novelResponse = await getNovelById(novelIdParam);
+                    // if (!novelResponse?.payload) throw new Error("Novel data not found.");
         
-                    const chaptersResponse = await getChaptersByNovelId(novelIdParam);
-                    console.log("Fetched novel data:", novelResponse.payload);
-                    console.log("Fetched chapters data:", chaptersResponse.payload[0]);
+                    // const chaptersResponse = await getChaptersByNovelId(novelIdParam);
+                    // console.log("Fetched novel data:", novelResponse.payload);
+                    // console.log("Fetched chapters data:", chaptersResponse.payload[0]);
 
                     await this.fetchNovelData(novelIdParam); // Dispatch Vuex action to load novel and chapters
-                    console.log("Chapters: ", this.chapters[1]);
+                    console.log("Chapters: ", this.chapters[0]);
                     if (this.chapters.length > 0) {
                         // Chapters are sorted in mutation, select the first one
                         // Use selectChapter to set currentChapterId and trigger watcher
@@ -457,30 +459,44 @@ export default {
             // this.editor.quill.on('selection-change', (range, oldRange, source) => { ... });
         },
 
-        updateQuillContent() {
+        async updateQuillContent() {
             if (!this.editor.quill) {
                 console.warn("Quill not initialized, cannot update content.");
+                this.isChapterLoading = false;
+                try { if (this.editor.quill) this.editor.quill.enable(); } catch(e) {}
                 return;
             }
 
-            // Get content from the computed currentChapter
-            const contentToLoad = this.currentChapter ? this.currentChapter.content : '';
-            const currentQuillContent = this.editor.quill.root.innerHTML;
+            try {
+                // Get content from the computed currentChapter
+                const contentToLoad = this.currentChapter ? this.currentChapter.content : '';
+                const currentQuillContent = this.editor.quill.root.innerHTML;
+                const safeContentToLoad = contentToLoad || '<p><br></p>'; // Default empty content
 
-            // Only update if the content is different to avoid resetting cursor
-            // Use a safe default for empty content
-            const safeContentToLoad = contentToLoad || '<p><br></p>';
-            if (currentQuillContent !== safeContentToLoad) {
-                console.log("Updating Quill content for chapter:", this.currentChapterId);
-                this.editor.quill.root.innerHTML = safeContentToLoad;
-                // Optionally reset cursor position to the start after loading new content
-                // this.$nextTick(() => {
-                //     if (this.editor.quill) { // Check again inside nextTick
-                //        this.editor.quill.setSelection(0, 0); // Reset cursor
-                //     }
-                // });
-            } else {
-                // console.log("Quill content matches current chapter, no update needed.");
+                // Only update if content is different
+                if (currentQuillContent !== safeContentToLoad) {
+                    console.log("Updating Quill content for chapter:", this.currentChapterId);
+                    this.editor.quill.root.innerHTML = safeContentToLoad;
+                }
+
+                // Re-enable the editor *before* the nextTick that turns off loading
+                // This ensures the editor is usable as soon as the content is visually updated.
+                this.editor.quill.enable();
+
+            } catch (error) {
+                console.error("Error setting Quill content:", error);
+                // Ensure editor is enabled even if setting content fails
+                try { if (this.editor.quill) this.editor.quill.enable(); } catch(e) {}
+            } finally {
+                // Use nextTick to ensure Quill has processed the innerHTML change
+                // before turning off the loading state visually.
+                this.$nextTick(() => {
+                    this.isChapterLoading = false; // End loading AFTER content is set/processed
+                    // Optional: Reset cursor position if needed
+                    // if (this.editor.quill) {
+                    //    this.editor.quill.setSelection(0, 0);
+                    // }
+                });
             }
 
             // Optional: Set cursor position after loading content
@@ -496,13 +512,16 @@ export default {
 
         selectChapter(chapterId) {
             // Only update if the ID is different or if no chapter is currently selected
-            if (this.currentChapterId !== chapterId) { // || !this.currentChapterId
+            if (this.currentChapterId !== chapterId && !this.isChapterLoading) { // Prevent selection during loading
                 console.log(`Selecting chapter: ${chapterId}`);
-                this.currentChapterId = chapterId;
                 // The watcher for currentChapterId will handle updating Quill content
                 // and local chapter summary.
+                // this.currentChapterId = chapterId;
+                this.handleChapterSelectionChange(chapterId);
+            } else if (this.isChapterLoading) {
+                 console.log("Chapter change blocked: Already loading another chapter.");
             } else {
-                console.log(`Chapter ${chapterId} is already selected.`);
+                 console.log(`Chapter ${chapterId} is already selected.`);
             }
         },
 
@@ -512,6 +531,45 @@ export default {
             this.$nextTick(() => {
                 this.selectChapter(newChapterTempId); // Select the new chapter
             });
+        },
+
+        // Extracted logic from watcher to be callable directly
+        handleChapterSelectionChange(newId) {
+            if (!this.isInitialized) return;
+
+            this.isChapterLoading = true; // Start loading indicator IMMEDIATELY
+
+            try {
+                // Disable editor interaction while loading
+                // No need to set placeholder text if using an overlay
+                if (this.editor.quill) {
+                    this.editor.quill.disable();
+                } else {
+                    console.warn("Quill not ready during chapter selection start.");
+                }
+
+                // Optional: Clear local summary model immediately
+                // this.chapterSummary = "";
+
+                // Update the actual currentChapterId - this will make the 'currentChapter' computed prop update
+                this.currentChapterId = newId;
+
+                // Use nextTick to allow Vue to process the state change and render the loading overlay
+                // before proceeding with the potentially heavy Quill update.
+                this.$nextTick(() => {
+                    // Update Quill content (this will also re-enable editor and turn off loading flag via its finally block)
+                    this.updateQuillContent();
+
+                    // Optional: Update local chapter summary based on the *new* currentChapter
+                    // this.chapterSummary = this.currentChapter?.summary || "";
+                    // this.$nextTick(this.autoGrowChapterSummary);
+                });
+            } catch (error) {
+                 console.error("Error during chapter selection change:", error);
+                 // Ensure loading stops and editor is potentially re-enabled on error
+                 this.isChapterLoading = false;
+                 try { if (this.editor.quill) this.editor.quill.enable(); } catch(e) {}
+            }
         },
 
         handleDeleteChapter(chapterIdToDelete) {
@@ -742,22 +800,18 @@ export default {
 
         // Watch currentChapterId to update Quill and local chapter summary
         currentChapterId(newId, oldId) {
-            console.log(`currentChapterId changed from ${oldId} to ${newId}`);
-            if (newId !== oldId && this.isInitialized) { // Ensure initialized
-                // Update Quill content when the selected chapter changes
-                // Ensure Quill is ready before updating
-                if (this.editor.quill) {
-                    this.updateQuillContent();
-                } else {
-                    // If Quill isn't ready yet (e.g., during initial load), wait for next tick
-                    this.$nextTick(() => {
-                        if (this.editor.quill) this.updateQuillContent();
-                        else console.error("Quill editor still not available after nextTick in watcher.");
-                    });
+            console.log(`Watcher: currentChapterId changed from ${oldId} to ${newId}`);
+            // Avoid re-triggering the full loading sequence if handleChapterSelectionChange already ran
+            if (this.isInitialized && !this.isChapterLoading) {
+                console.warn("Watcher detected chapter change outside selectChapter, applying update.");
+                // Use try-finally here as well for robustness
+                try {
+                    this.handleChapterSelectionChange(newId);
+                } catch (error) {
+                    console.error("Error in watcher handling chapter change:", error);
+                    this.isChapterLoading = false; // Ensure loading stops
+                    try { if (this.editor.quill) this.editor.quill.enable(); } catch(e) {}
                 }
-                // Update local chapter summary from the new chapter's Vuex state
-                this.chapterSummary = this.currentChapter?.summary || "";
-                this.$nextTick(this.autoGrowChapterSummary); // this.$nextTick(() => this.autoGrowChapterSummary());
             }
         },
         // Watch for errors from Vuex
@@ -766,6 +820,10 @@ export default {
                 this.toast({ title: 'Lỗi', description: newError, variant: 'destructive' });
             }
         },
+
+        isChapterLoading(newValue) {
+            console.log("isChapterLoading = ", this.isChapterLoading);
+        }
     },
     // Lifecycle Hooks
     async created() {
@@ -819,9 +877,9 @@ export default {
                             <!-- Display based on whether it's new or has been saved -->
                             <div v-if="isNewNovel || !novel?.novelId">Chưa lưu vào hệ thống</div>
                             <!-- Display publication time if available -->
-                            <div v-else-if="novel.createdAt && daysAgo">Xuất bản {{ daysAgo }} ngày trước</div>
+                            <div v-else-if="novel.created && daysAgo">Xuất bản {{ daysAgo }} ngày trước</div>
                             <!-- Display author name if available -->
-                            <div v-if="novel?.authorName">Bởi {{ novel.authorName }}</div>
+                            <div>Bởi {{ currentAuthorName }}</div>
                         </div>
                     </div>
 
@@ -851,13 +909,27 @@ export default {
             <div class="w-full mx-0 flex flex-row gap-4 items-start" :style="mainRowStyle">
 
                 <!-- Left Editor -->
-                <div class="flex flex-col bg-white border rounded-3xl w-2/3 px-4 pb-4 h-full">
+                <div class="relative flex flex-col bg-white border rounded-3xl w-2/3 px-4 pb-4 h-full">
                     <!-- <div class="font-extrabold text-xl py-2 mt-4">
                         {{ editor.title }}
                     </div> -->
+                    <!-- Loading Overlay -->
+                    <div v-if="isChapterLoading" class="absolute inset-0 bg-white bg-opacity-75 flex items-center justify-center z-10 rounded-3xl">
+                        <svg class="animate-spin h-8 w-8 text-indigo-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        <span class="ml-2 text-gray-600">Đang tải chương...</span>
+                    </div>
                     <!-- Chapter Title Input - Uses computed property -->
                     <div class="py-2 mt-2 mb-2 border-b border-gray-200">
-                        <input type="text" v-model="currentChapterTitle" placeholder="Tiêu đề chương" class="text-xl font-semibold bg-transparent border-none focus:ring-0 p-0 w-full" :disabled="!currentChapter"/>
+                        <input
+                            type="text"
+                            v-model="currentChapterTitle"
+                            placeholder="Tiêu đề chương"
+                            class="text-xl font-semibold bg-transparent border-none focus:ring-0 p-0 w-full"
+                            :disabled="!currentChapter || isChapterLoading"
+                        />
                     </div>
                     <!-- Editor Quill-->
                     <div id="editor" class="flex-grow min-h-[300px] overflow-auto">
@@ -1076,12 +1148,14 @@ export default {
                                 @click="selectChapter(chap.chapterId || chap._id)"
                                 :class="[
                                     'flex flex-row items-center border rounded-xl px-4 py-2 cursor-pointer hover:bg-gray-100 transition-colors duration-150',
-                                    currentChapterId === (chap.chapterId || chap._id) ? 'border-indigo-500 bg-indigo-50 font-semibold text-indigo-800' : 'border-gray-300 text-gray-700'
+                                    isChapterLoading ? 'cursor-not-allowed bg-gray-100 text-gray-400' : 'cursor-pointer hover:bg-gray-100',
+                                    currentChapterId === (chap.chapterId || chap._id) && !isChapterLoading ? 'border-indigo-500 bg-indigo-50 font-semibold text-indigo-800' : 'border-gray-300 text-gray-700'
                                 ]">
                                 <span class="flex-grow truncate">{{ chap.title || `Chương ${chap.chapterNumber}` }}</span> <!-- Fallback title -->
-                                <button @click.stop="handleDeleteChapter(chap.chapterId || chap._id)"
+                                <button @click.stop="!isChapterLoading && handleDeleteChapter(chap.chapterId || chap._id)"
+                                    :disabled="isChapterLoading"
                                     :class="[
-                                        'ml-2 p-1 rounded-full opacity-50 hover:opacity-100 transition-opacity',
+                                        'ml-2 p-1 rounded-full opacity-50 hover:opacity-100 transition-opacity disabled:opacity-25 disabled:cursor-not-allowed',
                                         currentChapterId === (chap.chapterId || chap._id) ? 'text-red-500 hover:bg-red-100' : 'text-red-400 hover:bg-red-50'
                                     ]">
                                         <!-- Delete Icon -->
@@ -1099,13 +1173,13 @@ export default {
                         <div class="font-bold text-lg">Tóm tắt chương</div>
                         <div class="relative mt-2">
                             <Textarea
+                                ref="chapterSummaryTextarea"
                                 v-model="chapterSummary"
                                 @input="autoGrowChapterSummary"
-                                maxlength="300"
-                                rows="4"
+                                maxlength="300" rows="4"
                                 placeholder="Nhập tóm tắt cho chương hiện tại..."
                                 class="w-full px-4 py-2 border border-[#CBD5E1] rounded-xl resize-none focus:outline-none focus:ring-1 focus:ring-indigo-500 min-h-[100px] overflow-hidden text-sm"
-                                :disabled="!currentChapter"
+                                :disabled="!currentChapter || isChapterLoading"
                             ></Textarea>
                             <div class="absolute bottom-2 right-4 text-xs text-gray-500">{{ chapterSummary.length }}/300</div>
                         </div>
