@@ -1,25 +1,29 @@
 <script>
 import Quill from "quill";
 import "quill/dist/quill.snow.css";
-import { ref, onMounted, nextTick, computed, watch } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
 import { mapGetters, mapActions, mapState } from 'vuex';
-import {
-    getNovelById,
-    getChaptersByNovelId,
-    createNovel,
-    updateNovelById,
-    createChapter,
-    updateChapterById,
- } from '../../services/contentService';
-import { useToast } from '../../components/ui/toast/use-toast';
+import { useToast } from '../../components/ui/toast/use-toast'; // Assuming useToast is globally available or provided
 import AccountMixin from '../../mixins/UserAccount/AccountMixin';
 import GenreMixin from '../../mixins/GenreMixin';
+// Import UI components
+import { Input } from '../../components/ui/input';
+import { Textarea } from '../../components/ui/textarea';
+import { Button } from '../../components/ui/button';
+import { Popover, PopoverContent, PopoverTrigger } from '../../components/ui/popover';
+// import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '../../components/ui/command';
+import { Check, ChevronsUpDown } from 'lucide-vue-next';
+import { getNovelById, getChaptersByNovelId, createNovel, updateNovelById, createChapter, updateChapterById } from '../../services/contentService';
 
 export default {
-    name: 'WritingPage', // Consider renaming to StoryEditor if it handles both new/edit
+    name: 'WritingPage',
     components: {
-        // ... components
+        // Register UI components used in the template
+        Input,
+        Textarea,
+        Button,
+        Popover, PopoverContent, PopoverTrigger,
+        // Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList,
+        Check, ChevronsUpDown,
     },
     mixins: [AccountMixin, GenreMixin],
     props: {
@@ -31,18 +35,19 @@ export default {
     },
     data() {
         return {
+            // Component State
             currentChapterId: null, // Tracks the selected chapter (_id or chapterId)
-            isNewNovel: false, // Renamed from isNewStory
+            isNewNovel: false,
             editor: { quill: null },
-            novelSummaryLocal: "", // Initialize local model for novel description
-            selectedGenresLocal: [], // Initialize local model for genre selection
+            novelSummaryLocal: "", // Local model for novel description textarea
+            selectedGenresLocal: [], // Local model for genre selection dropdown
             isGenreDropdownOpen: false,
             chapterSummary: "", // Local model for chapter summary textarea
+            isInitialized: false, // Flag to prevent checks before data is loaded
+            reviewStatus: 'Not Reviewed', // Static for now, can be fetched later
+            mainRowStyle: { height: 'calc(100vh - 150px)' }, // Default height, calculated in mounted
 
-            // State for button logic
-            // isDirty: false, // Tracks if there are unsaved changes compared to last backend save
-            isInitialized: false, // Flag to prevent marking dirty on initial load
-            reviewStatus: 'Not Reviewed', // Static for now
+            availableGenres: ["Viễn tưởng", "Tình cảm", "Giật gân", "Khoa học viễn tưởng", "Trinh thám", "Kinh dị", "Phiêu lưu", "Lịch sử", "Hành động", "Hài hước", "Chính kịch"],
 
             novelSummary: "", // Local model for novel description textarea
             selectedGenres: [], // Local model for genre selection
@@ -65,7 +70,6 @@ export default {
             // },
             // chapterSummary: "", // Summary for the *current* chapter
             // novelSummary: "", // Bound to the novel description textarea
-            availableGenres: ["Viễn tưởng", "Tình cảm", "Giật gân", "Khoa học viễn tưởng", "Trinh thám", "Kinh dị", "Phiêu lưu", "Lịch sử", "Hành động", "Hài hước", "Chính kịch"],
             // selectedGenres: [], // Holds selected genres for the novel
             // isGenreDropdownOpen: false,
             // isLoading: false, // Loading state for API calls
@@ -74,69 +78,76 @@ export default {
         };
     },
 
-    setup() {
-        const route = useRoute();
-        const router = useRouter();
-        const { toast } = useToast();
-        const headerSection = ref(null); // Ref for the header section
-        const mainRowStyle = ref({}); // Reactive style for the main row
+    // setup() {
+    //     const route = useRoute();
+    //     const router = useRouter();
+    //     const { toast } = useToast();
+    //     const headerSection = ref(null); // Ref for the header section
+    //     const mainRowStyle = ref({}); // Reactive style for the main row
 
-        const calculateMainRowHeight = async () => {
-            await nextTick(); // Ensure DOM is updated
-            if (headerSection.value) {
-                const headerHeight = headerSection.value.offsetHeight;
-                // Assuming p-8 on the main container (2rem top, 2rem bottom = 4rem total vertical padding)
-                // And mb-4 on the header (1rem bottom margin)
-                const verticalPaddingAndMargin = '5rem'; // 4rem padding + 1rem margin
-                mainRowStyle.value = {
-                    // Calculate height based on viewport, header, and padding/margins
-                    height: `calc(100vh - ${headerHeight}px - ${verticalPaddingAndMargin})`
-                };
-                console.log("Calculated main row style:", mainRowStyle.value);
-            } else {
-                 console.warn("Header section ref not found for height calculation.");
-                 // Fallback height if calculation fails
-                 mainRowStyle.value = { height: 'calc(100vh - 150px)' }; // Adjust fallback as needed
-            }
-        };
+    //     const calculateMainRowHeight = async () => {
+    //         await nextTick(); // Ensure DOM is updated
+    //         if (headerSection.value) {
+    //             const headerHeight = headerSection.value.offsetHeight;
+    //             // Assuming p-8 on the main container (2rem top, 2rem bottom = 4rem total vertical padding)
+    //             // And mb-4 on the header (1rem bottom margin)
+    //             const verticalPaddingAndMargin = '5rem'; // 4rem padding + 1rem margin
+    //             mainRowStyle.value = {
+    //                 // Calculate height based on viewport, header, and padding/margins
+    //                 height: `calc(100vh - ${headerHeight}px - ${verticalPaddingAndMargin})`
+    //             };
+    //             console.log("Calculated main row style:", mainRowStyle.value);
+    //         } else {
+    //              console.warn("Header section ref not found for height calculation.");
+    //              // Fallback height if calculation fails
+    //              mainRowStyle.value = { height: 'calc(100vh - 150px)' }; // Adjust fallback as needed
+    //         }
+    //     };
 
-        onMounted(() => {
-            calculateMainRowHeight();
-            // Optional: Recalculate on window resize if header height might change
-            // window.addEventListener('resize', calculateMainRowHeight);
-        });
+    //     onMounted(() => {
+    //         calculateMainRowHeight();
+    //         // Optional: Recalculate on window resize if header height might change
+    //         // window.addEventListener('resize', calculateMainRowHeight);
+    //     });
 
-        // Optional: Cleanup listener if added
-        // onBeforeUnmount(() => {
-        //     window.removeEventListener('resize', calculateMainRowHeight);
-        // });
+    //     // Optional: Cleanup listener if added
+    //     // onBeforeUnmount(() => {
+    //     //     window.removeEventListener('resize', calculateMainRowHeight);
+    //     // });
 
 
-        return { route, router, toast, headerSection, mainRowStyle };
-    },
+    //     return { route, router, toast, headerSection, mainRowStyle };
+    // },
     
     computed: {
         // Map Vuex state from 'writing' module
         ...mapState('writing', {
-            novel: state => state.novel, // Renamed from story
+            novel: state => state.novel,
             chapters: state => state.chapters,
             isLoading: state => state.isLoading,
             isSaving: state => state.isSaving,
             fetchError: state => state.error,
             lastSavedTimestamp: state => state.lastSaved,
         }),
-        // Get logged-in user ID (adjust based on your auth implementation)
+        // Get logged-in user ID
         ...mapGetters(['user']),
         // Local computed properties
         currentAccountId() { return this.user?.accountId; },
-        currentAuthorName() { return this.user?.username; },
+        // currentAuthorName() { return this.user?.username; },
 
         daysAgo() {
-            if (!this.novel.createdAt) return 0; // Use novel.createdAt
-            const date = new Date(this.novel.createdAt);
-            const now = new Date();
-            const diffTime = Math.abs(now - date);
-            return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            if (!this.novel || !this.novel.createdAt) return ''; // Check if novel and createdAt exist
+            try {
+                const date = new Date(this.novel.createdAt);
+                if (isNaN(date)) return ''; // Invalid date
+                const now = new Date();
+                const diffTime = Math.abs(now - date);
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                return `${diffDays}`; // Return only the number
+            } catch (e) {
+                console.error("Error calculating daysAgo:", e);
+                return '';
+            }
         },
         wordCount_Time() {
             const content = this.editor.quill ? this.editor.quill.getText() : '';
@@ -147,7 +158,8 @@ export default {
 
         currentChapter() {
             if (!this.currentChapterId || !this.chapters) return null;
-            return this.chapters.find(c => (c.chapterId || c._id) === this.currentChapterId);
+            // Find chapter by backend ID first, then by temporary frontend ID
+            return this.chapters.find(c => (c.chapterId || c._id) === this.currentChapterId) || null;
         },
 
         // Computed properties with Getters/Setters for v-model binding
@@ -162,16 +174,20 @@ export default {
         currentChapterTitle: {
             get() { return this.currentChapter ? this.currentChapter.title : ''; },
             set(value) {
-                if (this.currentChapter && this.currentChapter.title !== value) {
-                    this.updateChapterField({ chapterId: this.currentChapterId, field: 'title', value });
+                if (this.currentChapter) {
+                    this.updateChapterField({
+                        chapterId: this.currentChapterId,
+                        field: 'title',
+                        value: value
+                    });
                 }
             }
         },
-        currentSelectedGenres: {
-            get() { return this.novel.genreList; }, // Use novel.genreList
+        currentSelectedGenres: { // Used by isDirty comparison
+            get() { return this.novel ? this.novel.genreList || [] : []; },
             set(value) {
-                if (JSON.stringify(this.novel.genreList) !== JSON.stringify(value)) {
-                    this.updateNovelField({ field: 'genreList', value }); // Dispatch updateNovelField
+                if (this.novel && JSON.stringify(this.novel.genreList || []) !== JSON.stringify(value)) {
+                    this.updateNovelField({ field: 'genreList', value });
                 }
             }
         },
@@ -179,7 +195,7 @@ export default {
         // --- Computed isDirty ---
         isDirty() {
             // Don't check dirty status until component is fully initialized and data loaded
-            if (!this.isInitialized) {
+            if (!this.isInitialized || !this.novel) { // Ensure novel exists
                 return false;
             }
 
@@ -297,15 +313,21 @@ export default {
             'saveToBackend',
             'resetWritingState'
         ]),
+        // Use toast (assuming it's provided globally or via mixin)
+        toast(options) {
+            const { toast } = useToast(); // Call useToast inside the method
+            toast(options);
+        },
+
         // Component Methods
         async createdInitialization() {
             this.isInitialized = false; // Ensure flag is false at the start
-            const novelIdParam = this.novelIdFromProp || this.route.params.id; // Use 'id' from route params or prop
+            const novelIdParam = this.novelIdFromProp || this.$route.params.id; // Access route via this.$route
 
             // Determine if creating a new novel or editing an existing one
             // Assumes '/new' path segment for new novels, and presence of novelIdParam for editing
             const isEditingRoute = !!novelIdParam;
-            const isNewRoute = this.route.path.endsWith('/new'); // More specific check for new route
+            const isNewRoute = this.$route.path.endsWith('/new'); // More specific check for new route
 
             try {
                 if (isNewRoute) {
@@ -314,34 +336,42 @@ export default {
                     await this.initializeNewNovel(); // Dispatch Vuex action to set up default novel/chapter state
                     // Set the current chapter to the first (and only) one created
                     if (this.chapters.length > 0) {
-                        this.currentChapterId = this.chapters[0]._id; // Use the temporary frontend ID
+                        this.selectChapter(this.chapters[0]._id);
                     }
                 } else if (isEditingRoute) {
                     console.log(`Fetching data for existing novel: ${novelIdParam}`);
+                    // console.log('this.chapters[0].chapterId', this.chapters[0].chapterId);
+                    // console.log('this.chapters[0]._id', this.chapters[0]._id);
                     this.isNewNovel = false;
+                    const novelResponse = await getNovelById(novelIdParam);
+                    if (!novelResponse?.payload) throw new Error("Novel data not found.");
+        
+                    const chaptersResponse = await getChaptersByNovelId(novelIdParam);
+                    console.log("Fetched novel data:", novelResponse.payload);
+                    console.log("Fetched chapters data:", chaptersResponse.payload[0]);
+
                     await this.fetchNovelData(novelIdParam); // Dispatch Vuex action to load novel and chapters
-                    // Set the current chapter to the first one fetched, using backend ID if available
+                    console.log("Chapters: ", this.chapters[1]);
                     if (this.chapters.length > 0) {
-                        this.currentChapterId = this.chapters[0].chapterId || this.chapters[0]._id;
+                        // Chapters are sorted in mutation, select the first one
+                        // Use selectChapter to set currentChapterId and trigger watcher
+                        this.selectChapter(this.chapters[0].chapterId || this.chapters[0]._id);
+                    } else {
+                        console.warn("No chapters found for this novel.");
+                        this.currentChapterId = null; // Ensure no chapter is selected if none exist
                     }
                 } else {
                     // Handle cases where the route doesn't match expected patterns (e.g., missing ID for edit)
                     console.error("Novel ID is missing or route is invalid for WritingPage.");
-                    this.toast({
-                        title: 'Lỗi',
-                        description: 'Không thể xác định truyện để chỉnh sửa hoặc tạo mới.',
-                        variant: 'destructive'
-                    });
-                    // Optionally redirect the user if the state is invalid
-                    // this.router.push({ name: 'AuthorDashboard' }); // Example redirect
-                    return; // Stop further execution if the route is invalid
+                    this.toast({ title: 'Lỗi', description: 'Không thể xác định truyện.', variant: 'destructive' });
+                    this.$router.push({ name: 'AuthorDashboard' }); // Redirect if invalid
+                    return;
                 }
 
                 // Initialize local component models based on the Vuex state (either newly initialized or fetched)
                 this.novelSummaryLocal = this.novel.description || "";
                 this.selectedGenresLocal = [...(this.novel.genreList || [])];
-                this.chapterSummary = this.currentChapter?.summary || ""; // Initialize if summary exists
-                // this.isDirty = false; // Reset dirty flag after successful load/init
+                // this.chapterSummary = this.currentChapter?.summary || ""; // Chapter summary is now handled by the currentChapterId watcher
 
             } catch (error) {
                 // Error handling is already done within fetchNovelData/initializeNewNovel via SET_ERROR mutation
@@ -354,7 +384,11 @@ export default {
                 // Ensure Quill is initialized and content is loaded *after* data is ready and DOM is updated
                 this.$nextTick(() => {
                     this.initializeQuill(); // Initialize Quill editor
-                    this.updateQuillContent(); // Load content into Quill
+                    // updateQuillContent will be called by the currentChapterId watcher
+                    // or selectChapter method after initialization
+                    // updateQuillContent is called by watcher
+                    // this.updateQuillContent(); // Load content into Quill
+                    this.calculateMainRowHeight(); // Calculate height after DOM is ready
                     this.autoGrow(); // Adjust textarea height if needed
                     this.autoGrowChapterSummary(); // Adjust chapter summary textarea height
                 });
@@ -405,19 +439,16 @@ export default {
             // Load initial content
             // this.updateQuillContent(); // Called in $nextTick of createdInitialization
 
-            // Add listener for text changes to update Vuex store
+            // Add listener for text changes
             this.editor.quill.on('text-change', (delta, oldDelta, source) => {
                  if (source === 'user' && this.currentChapter && this.isInitialized) {
                     const newContent = this.editor.quill.root.innerHTML;
-                    // Update Vuex immediately - the isDirty computed prop will detect the difference
-                    // until the Vuex state update cycle completes.
                     if (this.currentChapter.content !== newContent) {
                         this.updateChapterField({
                             chapterId: this.currentChapterId,
                             field: 'content',
                             value: newContent
                         });
-                        // this.isDirty = true;
                     }
                  }
             });
@@ -427,16 +458,29 @@ export default {
         },
 
         updateQuillContent() {
-            if (!this.editor.quill) return; // Ensure Quill is initialized
+            if (!this.editor.quill) {
+                console.warn("Quill not initialized, cannot update content.");
+                return;
+            }
 
-            // Get content from the current chapter in Vuex state
-            const content = this.currentChapter ? this.currentChapter.content : '';
+            // Get content from the computed currentChapter
+            const contentToLoad = this.currentChapter ? this.currentChapter.content : '';
             const currentQuillContent = this.editor.quill.root.innerHTML;
 
-            // Only update if the content is different to avoid resetting cursor position unnecessarily
-            if (currentQuillContent !== content) {
-                 // Use innerHTML to set content, preserving existing formatting
-                 this.editor.quill.root.innerHTML = content || '';
+            // Only update if the content is different to avoid resetting cursor
+            // Use a safe default for empty content
+            const safeContentToLoad = contentToLoad || '<p><br></p>';
+            if (currentQuillContent !== safeContentToLoad) {
+                console.log("Updating Quill content for chapter:", this.currentChapterId);
+                this.editor.quill.root.innerHTML = safeContentToLoad;
+                // Optionally reset cursor position to the start after loading new content
+                // this.$nextTick(() => {
+                //     if (this.editor.quill) { // Check again inside nextTick
+                //        this.editor.quill.setSelection(0, 0); // Reset cursor
+                //     }
+                // });
+            } else {
+                // console.log("Quill content matches current chapter, no update needed.");
             }
 
             // Optional: Set cursor position after loading content
@@ -451,32 +495,51 @@ export default {
         },
 
         selectChapter(chapterId) {
-            if (this.currentChapterId !== chapterId) {
+            // Only update if the ID is different or if no chapter is currently selected
+            if (this.currentChapterId !== chapterId) { // || !this.currentChapterId
+                console.log(`Selecting chapter: ${chapterId}`);
                 this.currentChapterId = chapterId;
-                // Quill content updates via watcher
-                this.chapterSummary = ""; // Reset local chapter summary
+                // The watcher for currentChapterId will handle updating Quill content
+                // and local chapter summary.
+            } else {
+                console.log(`Chapter ${chapterId} is already selected.`);
             }
         },
 
         async handleAddChapter() {
-            const newChapterTempId = await this.addChapter();
-            this.selectChapter(newChapterTempId);
+            const newChapterTempId = await this.addChapter(); // Vuex action returns temp ID
+            // Wait for next tick to ensure chapter is in the list before selecting
+            this.$nextTick(() => {
+                this.selectChapter(newChapterTempId); // Select the new chapter
+            });
         },
 
-        handleDeleteChapter(chapterId) {
-            // Confirmation recommended
-            this.deleteChapter(chapterId); // Dispatch Vuex action
+        handleDeleteChapter(chapterIdToDelete) {
+            // Confirmation dialog is recommended here
 
-            if (this.currentChapterId === chapterId) {
-                // Find the index *before* deletion might have completed in state
-                const deletedIndex = this.chapters.findIndex(c => (c.chapterId || c._id) === chapterId);
-                if (this.chapters.length > 1) { // If more chapters remain after deletion
-                     const newIndex = Math.max(0, deletedIndex - 1);
-                     const nextChapter = this.chapters.filter(c => (c.chapterId || c._id) !== chapterId)[newIndex];
-                     this.selectChapter(nextChapter?.chapterId || nextChapter?._id || null);
-                } else {
-                     this.currentChapterId = null; // No chapters left
-                }
+            const currentIndex = this.chapters.findIndex(c => (c.chapterId || c._id) === chapterIdToDelete);
+            const wasCurrentChapter = this.currentChapterId === chapterIdToDelete;
+            this.deleteChapter(chapterIdToDelete); // Call Vuex action
+
+            // If the deleted chapter was the currently selected one, select another
+            if (wasCurrentChapter) {
+                // Wait for Vuex state update (if chapters array changes immediately)
+                this.$nextTick(() => {
+                    if (this.chapters.length > 0) {
+                        // Try selecting the previous chapter, or the first one if deleting the first
+                        const newIndex = Math.max(0, currentIndex - 1);
+                        const nextChapter = this.chapters[newIndex];
+                        this.selectChapter(nextChapter?.chapterId || nextChapter?._id || null);
+                    } else {
+                        // No chapters left, clear selection and editor
+                        this.currentChapterId = null;
+                        // Explicitly clear Quill
+                        if (this.editor.quill) {
+                            this.editor.quill.root.innerHTML = '<p><br></p>'; // Clear editor
+                        }
+                        this.chapterSummary = ""; // Clear summary
+                    }
+                });
             }
         },
 
@@ -504,11 +567,10 @@ export default {
             }
             const formData = new FormData();
             formData.append('file', file);
-            this.isLoading = true; // Indicate loading state
+            this.$store.commit('writing/SET_LOADING', true); // Use mutation directly for sync loading state
             try {
                 const response = await this.uploadImage(formData);
                 const imageUrl = typeof response === 'string' ? response : response?.payload;
-
                 if (imageUrl) {
                     // Dispatch action to update the coverArt URL in the Vuex store
                     this.updateNovelField({ field: 'coverArt', value: imageUrl });
@@ -517,7 +579,7 @@ export default {
                         description: 'Ảnh bìa đã được tải lên và cập nhật.',
                     });
                 } else {
-                    throw new Error(response.message || 'Phản hồi tải lên không hợp lệ.');
+                    throw new Error('Invalid upload response.');
                 }
             } catch (error) {
                 console.error('Error uploading file:', error);
@@ -527,24 +589,40 @@ export default {
                     variant: 'destructive',
                 });
             } finally {
-                // commit('writing/SET_LOADING', false); // Example if using Vuex loading
-                this.isLoading = false; // Using local isLoading
-
+                this.$store.commit('writing/SET_LOADING', false);
                 // Reset file input value
                 const inputElement = this.$refs.coverArtInput;
-                if (inputElement?.$el) { // If using a component wrapper like Shadcn Input
-                    inputElement.$el.value = null;
-                } else if (inputElement) { // If using a native input
-                    inputElement.value = null;
-                }
+                if (inputElement) inputElement.value = null; // Assuming native input or simple wrapper
             }
         },
 
         triggerFileUpload() {
-            const inputElement = this.$refs.coverArtInput;
-            if (inputElement?.$el?.click) inputElement.$el.click();
-            else if (inputElement?.click) inputElement.click();
-            else console.error("File input ref not found or cannot click.");
+            // const inputElement = this.$refs.coverArtInput;
+            // if (inputElement?.$el?.click) inputElement.$el.click();
+            // else if (inputElement?.click) inputElement.click();
+            // else console.error("File input ref not found or cannot click.");
+
+            // Access the underlying native input element of the custom Input component
+            const inputComponent = this.$refs.coverArtInput;
+            // Shadcn-vue Input component might expose the element via $el or a specific ref internally.
+            // Check common patterns. If using Radix-Vue directly, it might be different.
+            // Safest is often to access $el if the component root is the input.
+            const nativeInputElement = inputComponent?.$el; // Try accessing the root element
+
+            if (nativeInputElement && typeof nativeInputElement.click === 'function') {
+                nativeInputElement.click();
+            } else {
+                // Fallback or alternative access if $el is not the input
+                // This depends on the internal structure of your Input component
+                // Example: If Input wraps a native input with ref="input"
+                // const internalInput = inputComponent?.$refs?.input;
+                // if (internalInput && typeof internalInput.click === 'function') {
+                //     internalInput.click();
+                // } else {
+                    console.error("Could not trigger click on the file input element. Check the ref and the Input component structure.");
+                    this.toast({ title: 'Lỗi', description: 'Không thể mở hộp thoại chọn tệp.', variant: 'destructive' });
+                // }
+            }
         },
 
         async handleSaveButtonClick() { // Triggered by Publish button
@@ -552,31 +630,52 @@ export default {
                 this.toast({ title: 'Chưa sẵn sàng', description: 'Vui lòng chờ lưu thay đổi hoặc hoàn tất chỉnh sửa.', variant: 'default' });
                 return;
             }
-
             const success = await this.saveToBackend(); // Dispatch Vuex action
             if (success) {
-                this.toast({ title: 'Đã xuất bản', description: 'Truyện đã được lưu và (logic xuất bản nếu có).', variant: 'success' }); // Adjusted message
-                // REMOVED: this.isDirty = false; // isDirty computed prop handles this
-                // After successful save, Vuex state is updated. If local models are watched, they sync, making isDirty false.
+                this.toast({ title: 'Đã lưu', description: 'Thay đổi đã được lưu.', variant: 'success' });
             } else {
-                this.toast({ title: 'Lỗi Xuất bản', description: this.fetchError || 'Không thể lưu/xuất bản.', variant: 'destructive' });
+                this.toast({ title: 'Lỗi Lưu', description: this.fetchError || 'Không thể lưu.', variant: 'destructive' });
             }
         },
 
         // UI Control Methods
+        calculateMainRowHeight() {
+            this.$nextTick(() => { // Ensure DOM is updated
+                const headerEl = this.$refs.headerSection;
+                if (headerEl) {
+                    const headerHeight = headerEl.offsetHeight;
+                    const verticalPaddingAndMargin = '5rem'; // p-8 (4rem) + mb-4 (1rem)
+                    this.mainRowStyle = { height: `calc(100vh - ${headerHeight}px - ${verticalPaddingAndMargin})` };
+                } else {
+                    console.warn("Header section ref not found for height calculation.");
+                }
+            });
+        },
         autoGrow() {
-             const textarea = this.$refs.textarea; // Ref for novel description
-             if (textarea) {
-                 textarea.style.height = "auto";
-                 textarea.style.height = textarea.scrollHeight + "px";
-             }
+            // Access the custom Textarea component instance
+            const textareaComponent = this.$refs.novelDescriptionTextarea;
+            // Access the underlying native textarea element, likely via $el
+            const nativeTextarea = textareaComponent?.$el;
+
+            if (nativeTextarea && nativeTextarea.style) { // Check if element and style exist
+                nativeTextarea.style.height = "auto"; // Reset height
+                nativeTextarea.style.height = nativeTextarea.scrollHeight + "px"; // Set to scroll height
+            } else {
+                console.warn("Could not find native textarea element for autoGrow.");
+            }
         },
         autoGrowChapterSummary() {
-             const textarea = this.$refs.chapterSummaryTextarea; // Ref for chapter summary
-             if (textarea) {
-                textarea.style.height = "auto";
-                textarea.style.height = textarea.scrollHeight + "px";
-             }
+            // Access the custom Textarea component instance for chapter summary
+            const textareaComponent = this.$refs.chapterSummaryTextarea;
+            // Access the underlying native textarea element
+            const nativeTextarea = textareaComponent?.$el;
+
+            if (nativeTextarea && nativeTextarea.style) { // Check if element and style exist
+                nativeTextarea.style.height = "auto";
+                nativeTextarea.style.height = nativeTextarea.scrollHeight + "px";
+            } else {
+                console.warn("Could not find native chapter summary textarea element for autoGrowChapterSummary.");
+            }
         },
         toggleGenreDropdown() { this.isGenreDropdownOpen = !this.isGenreDropdownOpen; },
         toggleGenre(genre) {
@@ -584,7 +683,6 @@ export default {
             let updatedGenres = [...this.selectedGenresLocal];
             if (index === -1) { updatedGenres.push(genre); }
             else { updatedGenres.splice(index, 1); }
-            
             this.selectedGenresLocal = updatedGenres; // Update local model
             this.currentSelectedGenres = updatedGenres; // Trigger computed setter to update Vuex
             // if (this.isInitialized) { // Mark dirty on change after init
@@ -593,11 +691,11 @@ export default {
         },
         isSelected(genre) { return this.selectedGenresLocal.includes(genre); },
         handleClickOutside(event) {
-             const dropdownElement = this.$refs.genreDropdown;
-             const toggleElement = this.$refs.genreToggle;
-             if (this.isGenreDropdownOpen && dropdownElement && !dropdownElement.contains(event.target) && toggleElement && !toggleElement.contains(event.target)) {
-                 this.isGenreDropdownOpen = false;
-             }
+            const dropdownElement = this.$refs.genreDropdown;
+            const toggleElement = this.$refs.genreToggle;
+            if (this.isGenreDropdownOpen && dropdownElement && !dropdownElement.contains(event.target) && toggleElement && !toggleElement.contains(event.target)) {
+                this.isGenreDropdownOpen = false;
+            }
         },
         // Optional: Method to close dropdown when clicking outside
         closeGenreDropdown(event) {
@@ -606,17 +704,17 @@ export default {
             }
         }
     },
-    beforeDestroy() {
-        // Optional: Remove event listener on component destroy
-        document.removeEventListener('click', this.closeGenreDropdown);
-    },
+    // beforeDestroy() {
+    //     // Optional: Remove event listener on component destroy
+    //     document.removeEventListener('click', this.closeGenreDropdown);
+    // },
     watch: {
         // Watch Vuex state changes to update local models if needed (e.g., after save)
         'novel.description'(newVal) {
             // Only update local model if it differs from the new Vuex value AND component is initialized
             if (this.isInitialized && this.novelSummaryLocal !== (newVal || "")) {
                 this.novelSummaryLocal = newVal || "";
-                this.$nextTick(() => this.autoGrow());
+                this.$nextTick(this.autoGrow); // this.$nextTick(() => this.autoGrow());
             }
         },
         'novel.genreList': {
@@ -632,13 +730,11 @@ export default {
         },
         // Watch local models to update Vuex via computed setters
         novelSummaryLocal(newVal) {
-            // Update Vuex only if different AND component is initialized
-            if (this.isInitialized && this.novel.description !== newVal) {
+            if (this.isInitialized && this.novel && this.novel.description !== newVal) {
                 this.currentNovelDescription = newVal; // Use computed setter
             }
         },
         chapterSummary(newValue) {
-            // Update Vuex only if different AND component is initialized AND chapter exists
             if (this.isInitialized && this.currentChapter && this.currentChapter.summary !== newValue) {
                 this.updateChapterField({ chapterId: this.currentChapterId, field: 'summary', value: newValue });
             }
@@ -646,11 +742,22 @@ export default {
 
         // Watch currentChapterId to update Quill and local chapter summary
         currentChapterId(newId, oldId) {
-            if (newId !== oldId) {
-                this.updateQuillContent();
-                // Update local chapter summary from the NEW chapter's Vuex state
+            console.log(`currentChapterId changed from ${oldId} to ${newId}`);
+            if (newId !== oldId && this.isInitialized) { // Ensure initialized
+                // Update Quill content when the selected chapter changes
+                // Ensure Quill is ready before updating
+                if (this.editor.quill) {
+                    this.updateQuillContent();
+                } else {
+                    // If Quill isn't ready yet (e.g., during initial load), wait for next tick
+                    this.$nextTick(() => {
+                        if (this.editor.quill) this.updateQuillContent();
+                        else console.error("Quill editor still not available after nextTick in watcher.");
+                    });
+                }
+                // Update local chapter summary from the new chapter's Vuex state
                 this.chapterSummary = this.currentChapter?.summary || "";
-                this.$nextTick(() => this.autoGrowChapterSummary());
+                this.$nextTick(this.autoGrowChapterSummary); // this.$nextTick(() => this.autoGrowChapterSummary());
             }
         },
         // Watch for errors from Vuex
@@ -662,7 +769,7 @@ export default {
     },
     // Lifecycle Hooks
     async created() {
-        this.isInitialized = false; // Ensure flag is false initially
+        this.resetWritingState(); // Clear any previous state before loading
         await this.createdInitialization();
     },
     mounted() {
@@ -670,12 +777,18 @@ export default {
         // Moved Quill init to end of createdInitialization after data fetch
         // this.initializeQuill(); // Initialize Quill editor AFTER data might be loaded
 
-        // Add click outside listener when component mounts
-        document.addEventListener('click', this.handleClickOutside);
         // For Genres Dropdown
         // document.addEventListener('click', this.closeGenreDropdown);
+
+        // Add click outside listener when component mounts
+        // document.addEventListener('click', this.handleClickOutside);
+
+        this.calculateMainRowHeight(); // Calculate initial height
+        window.addEventListener('resize', this.calculateMainRowHeight); // Recalculate on resize
+        document.addEventListener('click', this.handleClickOutside); // For genre dropdown
     },
     beforeUnmount() {
+        window.removeEventListener('resize', this.calculateMainRowHeight);
         document.removeEventListener('click', this.handleClickOutside);
         // Optional: Reset Vuex state when leaving the editor
         // this.resetWritingState();
@@ -694,7 +807,7 @@ export default {
         <div v-else class="flex flex-col flex-grow">
             <!-- Header Section -->
             <div class="mt-0 mx-0 flex flex-col mb-4" ref="headerSection">
-                 <div class="flex flex-row justify-between">
+                <div class="flex flex-row justify-between">
 
                     <!-- Novel Title / Author -->
                     <div class="flex flex-col">
@@ -703,46 +816,31 @@ export default {
                             <input type="text" v-model="currentNovelTitle" placeholder="Tiêu đề truyện" class="text-2xl font-bold bg-transparent border-none focus:ring-0 p-0 w-full"/>
                         </div>
                         <div class="flex flex-row gap-4 text-gray-600 text-sm">
-                            <!-- Use novel.novelId -->
-                            <div v-if="isNewNovel || !novel.novelId">Chưa lưu vào hệ thống</div>
-                            <!-- Use novel.createdAt -->
-                            <div v-else>Xuất bản {{ daysAgo }} ngày trước</div>
-                            <!-- Use novel.authorName -->
-                            <div>Bởi {{ novel.authorName }}</div>
+                            <!-- Display based on whether it's new or has been saved -->
+                            <div v-if="isNewNovel || !novel?.novelId">Chưa lưu vào hệ thống</div>
+                            <!-- Display publication time if available -->
+                            <div v-else-if="novel.createdAt && daysAgo">Xuất bản {{ daysAgo }} ngày trước</div>
+                            <!-- Display author name if available -->
+                            <div v-if="novel?.authorName">Bởi {{ novel.authorName }}</div>
                         </div>
                     </div>
 
                     <!-- Action Buttons -->
                     <div class="flex flex-row gap-4 mt-1 font-semibold flex-shrink-0">
-
-                        <!-- Save Status Button uses computed saveStatus (Display Only)-->
-                        <button
-                            :class="['flex items-center gap-2 px-4 py-1.5 border rounded-3xl text-sm cursor-default', saveStatus.class]"
-                            disabled
-                        >
-                            <!-- Icons based on saveStatus -->
+                        <!-- Save Status Button -->
+                        <button :class="['flex items-center gap-2 px-4 py-1.5 border rounded-3xl text-sm cursor-default', saveStatus.class]" disabled>
+                            <!-- Icons -->
                             <svg v-if="saveStatus.icon === 'saved'" width="16" height="16" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg" class="flex-shrink-0"><path d="M9 0.875C7.39303 0.875 5.82214 1.35152 4.486 2.24431C3.14985 3.1371 2.10844 4.40605 1.49348 5.8907C0.87852 7.37535 0.717618 9.00901 1.03112 10.5851C1.34463 12.1612 2.11846 13.6089 3.25476 14.7452C4.39106 15.8815 5.8388 16.6554 7.41489 16.9689C8.99099 17.2824 10.6247 17.1215 12.1093 16.5065C13.594 15.8916 14.8629 14.8502 15.7557 13.514C16.6485 12.1779 17.125 10.607 17.125 9C17.1227 6.84581 16.266 4.78051 14.7427 3.25727C13.2195 1.73403 11.1542 0.877275 9 0.875ZM12.5672 7.56719L8.19219 11.9422C8.13414 12.0003 8.06521 12.0464 7.98934 12.0778C7.91347 12.1093 7.83214 12.1255 7.75 12.1255C7.66787 12.1255 7.58654 12.1093 7.51067 12.0778C7.43479 12.0464 7.36586 12.0003 7.30782 11.9422L5.43282 10.0672C5.31554 9.94991 5.24966 9.79085 5.24966 9.625C5.24966 9.45915 5.31554 9.30009 5.43282 9.18281C5.55009 9.06554 5.70915 8.99965 5.875 8.99965C6.04086 8.99965 6.19992 9.06554 6.31719 9.18281L7.75 10.6164L11.6828 6.68281C11.7409 6.62474 11.8098 6.57868 11.8857 6.54725C11.9616 6.51583 12.0429 6.49965 12.125 6.49965C12.2071 6.49965 12.2884 6.51583 12.3643 6.54725C12.4402 6.57868 12.5091 6.62474 12.5672 6.68281C12.6253 6.74088 12.6713 6.80982 12.7027 6.88569C12.7342 6.96156 12.7504 7.04288 12.7504 7.125C12.7504 7.20712 12.7342 7.28844 12.7027 7.36431C12.6713 7.44018 12.6253 7.50912 12.5672 7.56719Z" fill="#16A34A"/></svg>
                             <svg v-else-if="saveStatus.icon === 'saving'" class="animate-spin h-4 w-4 text-gray-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
                             <svg v-else-if="saveStatus.icon === 'dirty'" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-blue-700"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
                             {{ saveStatus.text }}
                         </button>
-
-                        <!-- Review Status Button (Display Only) -->
-                        <button
-                            :class="['flex items-center gap-2 px-4 py-1.5 border rounded-3xl text-sm cursor-default', reviewStatusDisplay.class]"
-                            disabled
-                        >
+                        <!-- Review Status Button -->
+                        <button :class="['flex items-center gap-2 px-4 py-1.5 border rounded-3xl text-sm cursor-default', reviewStatusDisplay.class]" disabled>
                             {{ reviewStatusDisplay.text }}
                         </button>
-
-                        <!-- Publish Button uses computed canPublish (Clickable) -->
-                        <button
-                            @click="handleSaveButtonClick"
-                            :class="['flex items-center gap-2 px-4 py-1.5 border rounded-3xl text-sm transition-colors duration-150',
-                                canPublish ? 'bg-indigo-600 text-white hover:bg-indigo-700 border-indigo-600' : 'bg-gray-300 text-gray-500 border-gray-300 cursor-not-allowed'
-                            ]"
-                            :disabled="!canPublish"
-                        >
+                        <!-- Publish Button -->
+                        <button @click="handleSaveButtonClick" :class="['flex items-center gap-2 px-4 py-1.5 border rounded-3xl text-sm transition-colors duration-150', canPublish ? 'bg-indigo-600 text-white hover:bg-indigo-700 border-indigo-600' : 'bg-gray-300 text-gray-500 border-gray-300 cursor-not-allowed']" :disabled="!canPublish">
                             Xuất bản
                         </button>
                     </div>
@@ -757,15 +855,9 @@ export default {
                     <!-- <div class="font-extrabold text-xl py-2 mt-4">
                         {{ editor.title }}
                     </div> -->
-                    <!-- Chapter Title Input  -->
+                    <!-- Chapter Title Input - Uses computed property -->
                     <div class="py-2 mt-2 mb-2 border-b border-gray-200">
-                        <input
-                            type="text"
-                            v-model="currentChapterTitle"
-                            placeholder="Tiêu đề chương"
-                            class="text-xl font-semibold bg-transparent border-none focus:ring-0 p-0 w-full"
-                            :disabled="!currentChapter"
-                        />
+                        <input type="text" v-model="currentChapterTitle" placeholder="Tiêu đề chương" class="text-xl font-semibold bg-transparent border-none focus:ring-0 p-0 w-full" :disabled="!currentChapter"/>
                     </div>
                     <!-- Editor Quill-->
                     <div id="editor" class="flex-grow min-h-[300px] overflow-auto">
@@ -773,7 +865,9 @@ export default {
                     </div>
                     <!-- Word Count Footer -->
                     <div class="flex-shrink-0 flex flex-row mt-4 mx-2 mb-0 font-medium text-gray-500 pt-2 border-t">
-                        Số từ: {{ wordCount_Time.words }} từ - Thời gian đọc: ~ {{ wordCount_Time.minutes }} phút
+                        <!-- Số từ: {{ wordCount_Time.words }} từ - Thời gian đọc: ~ {{ wordCount_Time.minutes }} phút -->
+                        <div class="flex-grow">Số chữ: {{ wordCount_Time.words }}</div>
+                        <div>Thời gian đọc: {{ wordCount_Time.minutes }} phút</div>
                     </div>
                 </div>
 
@@ -782,11 +876,11 @@ export default {
 
                     <!-- Novel Description -->
                     <div class="px-6 py-4 border border-[#E2E8F0] rounded-3xl bg-white space-y-2 flex-shrink-0">
-                        <div class="flex flex-row justify-between">
+                        <!-- <div class="flex flex-row justify-between">
                             <div class="font-bold text-lg">Mô tả truyện</div>
-                        </div>
-                        <div class="relative mt-2">
-                            <!-- Bind to local model -->
+                        </div> -->
+                        <div class="font-bold text-lg">Mô tả truyện</div>
+                        <!-- <div class="relative mt-2">
                             <textarea
                                 v-model="novelSummaryLocal"
                                 maxlength="300" rows="4" ref="textarea" @input="autoGrow"
@@ -794,10 +888,12 @@ export default {
                                 class="w-full px-4 py-2 border border-[#CBD5E1] rounded-xl resize-none focus:outline-none focus:ring-1 focus:ring-indigo-500 min-h-[100px] overflow-hidden text-sm"
                             ></textarea>
                             <div class="absolute bottom-2 right-4 text-xs text-gray-500">{{ novelSummaryLocal.length }}/300</div>
-                        </div>
+                        </div> -->
+                        <Textarea ref="novelDescriptionTextarea" v-model="novelSummaryLocal" @input="autoGrow" placeholder="Nhập mô tả cho truyện..." class="w-full px-4 py-2 border border-[#CBD5E1] rounded-xl resize-none focus:outline-none focus:ring-1 focus:ring-indigo-500 min-h-[100px] overflow-hidden text-sm"/>
+                        <div class="text-right text-xs text-gray-500">{{ novelSummaryLocal.length }}/300</div> <!-- Assuming max length -->
                     </div>
 
-                    <!-- Novel Genres -->
+                    <!-- Genres -->
                     <div class="px-8 py-4 border border-[#E2E8F0] rounded-3xl bg-white space-y-2 flex-shrink-0">
                         <div class="flex flex-row justify-between">
                             <div class="font-bold text-lg">Thể loại truyện</div>
@@ -809,7 +905,6 @@ export default {
                         </div>
 
                         <div class="relative">
-                           <!-- Use local model for display -->
                            <div ref="genreToggle" @click="toggleGenreDropdown" class="flex flex-wrap items-center border border-[#CBD5E1] rounded-3xl mt-2 px-4 py-2 min-h-[40px] cursor-pointer">
                                 <span v-if="selectedGenresLocal.length === 0" class="text-gray-400">Chọn thể loại</span>
                                 <span v-for="(genre, index) in selectedGenresLocal" :key="index" class="bg-[#E0E7FF] text-[#4F46E5] text-xs font-medium mr-2 mb-1 px-2.5 py-0.5 rounded-full flex items-center">
@@ -819,10 +914,8 @@ export default {
                                 <svg class="absolute right-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
                             </div>
 
-                            <!-- Dropdown List -->
                             <div ref="genreDropdown" v-if="isGenreDropdownOpen" class="absolute z-10 w-full mt-1 bg-white border border-[#E2E8F0] rounded-xl shadow-lg max-h-60 overflow-y-auto text-sm">
                                 <ul>
-                                    <!-- Use availableGenres from GenreMixin or data -->
                                     <li v-for="genre in availableGenres" :key="genre" @click="toggleGenre(genre)"
                                         :class="['px-4 py-2 hover:bg-gray-100 cursor-pointer flex justify-between items-center', isSelected(genre) ? 'bg-indigo-50 font-semibold' : '']">
                                         {{ genre }}
@@ -914,7 +1007,7 @@ export default {
                         <div class="flex flex-col items-center">
                             <!-- Image Display Area -->
                             <div class="w-full bg-gray-100 rounded-xl flex items-center justify-center mb-2 overflow-hidden border border-gray-200 min-h-[10rem]">
-                                <img v-if="novel.coverArt" :src="novel.coverArt" alt="Ảnh bìa" class="block w-full h-auto object-cover" />
+                                <img v-if="novel?.coverArt" :src="novel.coverArt" alt="Ảnh bìa" class="block w-full h-auto object-cover" />
                                 <span v-else class="text-gray-400 text-sm">Chưa có ảnh bìa</span>
                             </div>
                             <!-- Hidden File Input -->
@@ -928,7 +1021,7 @@ export default {
                             />
                             <!-- Edit Button -->
                             <button @click="triggerFileUpload" class="w-full text-center py-2 text-sm text-indigo-600 font-semibold hover:bg-indigo-50 rounded-lg transition duration-150">
-                                {{ novel.coverArt ? 'Chỉnh sửa ảnh bìa' : 'Thêm ảnh bìa' }}
+                                {{ novel?.coverArt ? 'Chỉnh sửa ảnh bìa' : 'Thêm ảnh bìa' }}
                             </button>
                         </div>
                         <!-- <div>
@@ -952,7 +1045,7 @@ export default {
                         <div>
                             <div class="font-bold text-sm">Tóm tắt chương</div>
                             <div class="relative mt-2">
-                                <textarea
+                                <Textarea
                                     v-model="chapterSummary"
                                     maxlength="300"
                                     rows="4"
@@ -960,7 +1053,7 @@ export default {
                                     @input="autoGrow"
                                     placeholder="Nhập nội dung của bạn ở đây..."
                                     class="w-full px-4 py-2 border border-[#CBD5E1] rounded-3xl resize-none focus:outline-none focus:ring-0 min-h-[100px] overflow-hidden"
-                                ></textarea>
+                                ></Textarea>
                                 <div class="absolute bottom-4 left-4 text-sm text-gray-500">{{ chapterSummary.length }}/300</div>
                             </div>
                         </div>
@@ -976,32 +1069,44 @@ export default {
                                 </svg>
                             </button>
                         </div>
+                        <!-- Chapter List Items -->
                         <div class="flex flex-col max-h-[calc(10*2.75rem)] overflow-y-auto space-y-2 pr-2">
+                            <!-- Add dynamic class binding for highlighting -->
                             <div v-for="chap in chapters" :key="chap.chapterId || chap._id"
                                 @click="selectChapter(chap.chapterId || chap._id)"
-                                :class="['flex flex-row items-center border rounded-xl px-4 py-2 cursor-pointer hover:bg-gray-100', currentChapterId === (chap.chapterId || chap._id) ? 'border-indigo-500 bg-indigo-50 font-semibold' : 'border-[#CBD5E1]']">
-                                <span class="flex-grow truncate">{{ chap.title }}</span>
-                                <button @click.stop="handleDeleteChapter(chap.chapterId || chap._id)" class="text-red-400 hover:text-red-600 ml-2 p-1 opacity-50 hover:opacity-100">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                    </svg>
+                                :class="[
+                                    'flex flex-row items-center border rounded-xl px-4 py-2 cursor-pointer hover:bg-gray-100 transition-colors duration-150',
+                                    currentChapterId === (chap.chapterId || chap._id) ? 'border-indigo-500 bg-indigo-50 font-semibold text-indigo-800' : 'border-gray-300 text-gray-700'
+                                ]">
+                                <span class="flex-grow truncate">{{ chap.title || `Chương ${chap.chapterNumber}` }}</span> <!-- Fallback title -->
+                                <button @click.stop="handleDeleteChapter(chap.chapterId || chap._id)"
+                                    :class="[
+                                        'ml-2 p-1 rounded-full opacity-50 hover:opacity-100 transition-opacity',
+                                        currentChapterId === (chap.chapterId || chap._id) ? 'text-red-500 hover:bg-red-100' : 'text-red-400 hover:bg-red-50'
+                                    ]">
+                                        <!-- Delete Icon -->
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                        </svg>
                                 </button>
                             </div>
-                            <div v-if="chapters.length === 0" class="text-sm text-gray-500 text-center py-2">Chưa có chương nào.</div>
+                            <div v-if="!chapters || chapters.length === 0" class="text-sm text-gray-500 text-center py-2">Chưa có chương nào.</div>
                         </div>
                     </div>
+
                     <!-- Chapter Summary -->
                     <div class="px-6 py-4 border border-[#E2E8F0] rounded-3xl bg-white space-y-2 flex-shrink-0">
                         <div class="font-bold text-lg">Tóm tắt chương</div>
                         <div class="relative mt-2">
-                            <textarea
+                            <Textarea
                                 v-model="chapterSummary"
+                                @input="autoGrowChapterSummary"
                                 maxlength="300"
                                 rows="4"
                                 placeholder="Nhập tóm tắt cho chương hiện tại..."
                                 class="w-full px-4 py-2 border border-[#CBD5E1] rounded-xl resize-none focus:outline-none focus:ring-1 focus:ring-indigo-500 min-h-[100px] overflow-hidden text-sm"
                                 :disabled="!currentChapter"
-                            ></textarea>
+                            ></Textarea>
                             <div class="absolute bottom-2 right-4 text-xs text-gray-500">{{ chapterSummary.length }}/300</div>
                         </div>
                     </div>
@@ -1144,6 +1249,47 @@ export default {
 </template>
 
 <style>
+@import 'quill/dist/quill.snow.css';
+
+.background-img {
+    background-image: url("../../assets/images/bg-1.png");
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+}
+.ql-container {
+    font-size: 1rem; /* Adjust base font size if needed */
+    height: calc(100% - 42px); /* Subtract toolbar height */
+    overflow-y: auto;
+}
+.ql-editor {
+    min-height: 200px; /* Minimum editing height */
+}
+
+/* Style for selected chapter */
+.chapter-item-selected {
+    border-color: #6366f1; /* indigo-500 */
+    background-color: #eef2ff; /* indigo-50 */
+    font-weight: 600;
+    color: #4338ca; /* indigo-800 */
+}
+
+/* Custom scrollbar for chapter list (optional) */
+.max-h-\[calc\(10\*2\.75rem\)\]::-webkit-scrollbar {
+  width: 6px;
+}
+.max-h-\[calc\(10\*2\.75rem\)\]::-webkit-scrollbar-track {
+  background: #f1f5f9; /* gray-100 */
+  border-radius: 3px;
+}
+.max-h-\[calc\(10\*2\.75rem\)\]::-webkit-scrollbar-thumb {
+  background: #cbd5e1; /* gray-300 */
+  border-radius: 3px;
+}
+.max-h-\[calc\(10\*2\.75rem\)\]::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8; /* gray-400 */
+}
+
 .ql-toolbar.ql-snow {
     border: none !important;
     margin-bottom: 10px !important;
@@ -1159,10 +1305,7 @@ export default {
     padding-top: 10px;
     display: flex;
     flex-direction: column;
-}
-
-.ql-editor {
-    min-height: 200px;
+    height: 100%; /* Make sure parent provides height */
 }
 
 /* Custom Scrollbar */
@@ -1194,11 +1337,5 @@ export default {
 
 .red-custom {
     color: #c66264;
-}
-
-.background-img {
-    background-image: url("../../assets/images/bg-1.png");
-    background-size: cover;
-    background-position: center;
 }
 </style>
