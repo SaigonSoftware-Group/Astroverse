@@ -49,7 +49,7 @@ export default {
             mainRowStyle: { height: 'calc(100vh - 150px)' }, // Default height, calculated in mounted
             isChapterLoading: false,
 
-            availableGenres: ["Viễn tưởng", "Tình cảm", "Giật gân", "Khoa học viễn tưởng", "Trinh thám", "Kinh dị", "Phiêu lưu", "Lịch sử", "Hành động", "Hài hước", "Chính kịch"],
+            // availableGenres: ["Viễn tưởng", "Tình cảm", "Giật gân", "Khoa học viễn tưởng", "Trinh thám", "Kinh dị", "Phiêu lưu", "Lịch sử", "Hành động", "Hài hước", "Chính kịch"],
 
             novelSummary: "", // Local model for novel description textarea
             selectedGenres: [], // Local model for genre selection
@@ -64,63 +64,9 @@ export default {
                 schedulePublish: "Tắt",
                 marketing: "Tắt",
             },
-            // editor: { // Quill instance holder
-            //     quill: null,
-            //     title: null,
-            //     chapter: null,
-            //     content: null,
-            // },
-            // chapterSummary: "", // Summary for the *current* chapter
-            // novelSummary: "", // Bound to the novel description textarea
-            // selectedGenres: [], // Holds selected genres for the novel
-            // isGenreDropdownOpen: false,
-            // isLoading: false, // Loading state for API calls
-            // fetchError: null, // Error state for API calls
-            // ... other data properties like currentPage, totalPages if needed
         };
     },
 
-    // setup() {
-    //     const route = useRoute();
-    //     const router = useRouter();
-    //     const { toast } = useToast();
-    //     const headerSection = ref(null); // Ref for the header section
-    //     const mainRowStyle = ref({}); // Reactive style for the main row
-
-    //     const calculateMainRowHeight = async () => {
-    //         await nextTick(); // Ensure DOM is updated
-    //         if (headerSection.value) {
-    //             const headerHeight = headerSection.value.offsetHeight;
-    //             // Assuming p-8 on the main container (2rem top, 2rem bottom = 4rem total vertical padding)
-    //             // And mb-4 on the header (1rem bottom margin)
-    //             const verticalPaddingAndMargin = '5rem'; // 4rem padding + 1rem margin
-    //             mainRowStyle.value = {
-    //                 // Calculate height based on viewport, header, and padding/margins
-    //                 height: `calc(100vh - ${headerHeight}px - ${verticalPaddingAndMargin})`
-    //             };
-    //             console.log("Calculated main row style:", mainRowStyle.value);
-    //         } else {
-    //              console.warn("Header section ref not found for height calculation.");
-    //              // Fallback height if calculation fails
-    //              mainRowStyle.value = { height: 'calc(100vh - 150px)' }; // Adjust fallback as needed
-    //         }
-    //     };
-
-    //     onMounted(() => {
-    //         calculateMainRowHeight();
-    //         // Optional: Recalculate on window resize if header height might change
-    //         // window.addEventListener('resize', calculateMainRowHeight);
-    //     });
-
-    //     // Optional: Cleanup listener if added
-    //     // onBeforeUnmount(() => {
-    //     //     window.removeEventListener('resize', calculateMainRowHeight);
-    //     // });
-
-
-    //     return { route, router, toast, headerSection, mainRowStyle };
-    // },
-    
     computed: {
         // Map Vuex state from 'writing' module
         ...mapState('writing', {
@@ -185,11 +131,19 @@ export default {
                 }
             }
         },
-        currentSelectedGenres: { // Used by isDirty comparison
-            get() { return this.novel ? this.novel.genreList || [] : []; },
-            set(value) {
-                if (this.novel && JSON.stringify(this.novel.genreList || []) !== JSON.stringify(value)) {
-                    this.updateNovelField({ field: 'genreList', value });
+        // Computed property to sync with Vuex (expects/provides IDs)
+        currentSelectedGenres: {
+            get() {
+                // Directly return the array of IDs stored locally
+                return this.selectedGenresLocal;
+            },
+            set(arrayOfIds) {
+                // Update Vuex state with the array of IDs
+                const currentIdsSorted = JSON.stringify([...(this.novel.genreList || [])].sort());
+                const newIdsSorted = JSON.stringify([...(arrayOfIds || [])].sort());
+
+                if (this.novel && currentIdsSorted !== newIdsSorted) {
+                    this.updateNovelField({ field: 'genreList', value: arrayOfIds });
                 }
             }
         },
@@ -197,9 +151,7 @@ export default {
         // --- Computed isDirty ---
         isDirty() {
             // Don't check dirty status until component is fully initialized and data loaded
-            if (!this.isInitialized || !this.novel) { // Ensure novel exists
-                return false;
-            }
+            if (!this.isInitialized || !this.novel) return false;
 
             // --- Deep Comparisons ---
 
@@ -217,7 +169,7 @@ export default {
                 contentDirty = (this.editor.quill.root.innerHTML || '') !== (this.currentChapter.content || '');
             } else if (this.editor.quill && !this.currentChapter) {
                 // If editor exists but no chapter selected (e.g., after deleting last chapter)
-                contentDirty = (this.editor.quill.root.innerHTML || '') !== '';
+                contentDirty = (this.editor.quill.root.innerHTML || '') !== '<p><br></p>';
             }
 
             // 4. Chapter Summary: Compare local model with Vuex state for the current chapter
@@ -269,39 +221,32 @@ export default {
         canPublish() {
             // Publish allowed only when not actively saving AND local UI matches Vuex state
             return !this.isSaving && !this.isDirty;
-        }
+        },
+        sortedGenres() {
+            if (!this.allGenres || this.allGenres.length === 0) return [];
+            return [...this.allGenres].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+        },
+        // Helper map for ID -> Name lookup
+        genreIdToNameMap() {
+            if (!this.allGenres || this.allGenres.length === 0) return new Map();
+            // Ensure genreId is used as the key
+            return new Map(this.allGenres.map(g => [g.genreId, g.name]));
+        },
+        // Helper map for Name -> ID lookup (used for removal)
+        genreNameToIdMap() {
+            if (!this.allGenres || this.allGenres.length === 0) return new Map();
+             // Ensure name is the key and genreId is the value
+            return new Map(this.allGenres.map(g => [g.name, g.genreId]));
+        },
+        // Computed property to get names for display based on selected IDs
+        selectedGenreNames() {
+            const map = this.genreIdToNameMap;
+            // Map IDs in selectedGenresLocal to names
+            return this.selectedGenresLocal
+                       .map(id => map.get(id) || id) // id is Unknown id in selectedGenres cause of new Genres // Provide fallback for missing names
+                       .filter(Boolean);
+        },
     },
-
-    // async created() {
-    //     // Determine if it's a new story or editing an existing one
-    //     // Using route name check is generally reliable
-    //     if (this.route.name === 'WritingPage') { // Adjust 'NewStoryEditor' if your route name is different
-    //         this.isNewStory = true;
-    //         this.initializeNewStory();
-    //     } else if (this.route.name === 'StoryEditor' || this.route.name === 'writing') { // Adjust route names as needed
-    //          this.isNewStory = false;
-    //          // Get novelId from route params (or props if configured)
-    //          this.novelId = this.novelIdFromProp || this.route.params.novelId;
-    //          if (this.novelId) {
-    //              await this.fetchStoryData(this.novelId);
-    //          } else {
-    //              console.error("Novel ID is missing from route parameters.");
-    //              this.fetchError = "Không thể tải truyện: Thiếu ID.";
-    //              // Optionally redirect or show a persistent error
-    //          }
-    //     } else {
-    //          // Handle unexpected route if necessary
-    //          console.warn("Unknown route for WritingPage/StoryEditor:", this.route.name);
-    //     }
-    // },
-
-    
-    // beforeUnmount() {
-    //     // Remove click outside listener before component unmounts
-    //     document.removeEventListener('click', this.handleClickOutside);
-    //     // Remove genre dropdown listener if it exists
-    //     document.removeEventListener('click', this.closeGenreDropdown);
-    // },
 
     methods: {
         // Map Vuex actions from 'writing' module
@@ -320,12 +265,17 @@ export default {
             const { toast } = useToast(); // Call useToast inside the method
             toast(options);
         },
-
+        // Helper to map IDs to Names (used in watcher)
+        mapGenreIdsToNames(ids) {
+            if (!ids || !this.allGenres || this.allGenres.length === 0) return [];
+            const map = this.genreIdToNameMap; // Use computed map
+            return ids.map(id => map.get(id)).filter(Boolean);
+        },
         // Component Methods
         async createdInitialization() {
-            this.isInitialized = false; // Ensure flag is false at the start
-            const novelIdParam = this.novelIdFromProp || this.$route.params.id; // Access route via this.$route
+            this.isInitialized = false;
 
+            const novelIdParam = this.novelIdFromProp || this.$route.params.id;
             // Determine if creating a new novel or editing an existing one
             // Assumes '/new' path segment for new novels, and presence of novelIdParam for editing
             const isEditingRoute = !!novelIdParam;
@@ -336,34 +286,13 @@ export default {
                     console.log("Initializing for a new novel.");
                     this.isNewNovel = true;
                     await this.initializeNewNovel(); // Dispatch Vuex action to set up default novel/chapter state
-                    // Set the current chapter to the first (and only) one created
-                    if (this.chapters.length > 0) {
-                        this.selectChapter(this.chapters[0]._id);
-                    }
                 } else if (isEditingRoute) {
                     console.log(`Fetching data for existing novel: ${novelIdParam}`);
-                    // console.log('this.chapters[0].chapterId', this.chapters[0].chapterId);
-                    // console.log('this.chapters[0]._id', this.chapters[0]._id);
 
                     this.isNewNovel = false;
-                    // const novelResponse = await getNovelById(novelIdParam);
-                    // if (!novelResponse?.payload) throw new Error("Novel data not found.");
-        
-                    // const chaptersResponse = await getChaptersByNovelId(novelIdParam);
-                    // console.log("Fetched novel data:", novelResponse.payload);
-                    // console.log("Fetched chapters data:", chaptersResponse.payload[0]);
-
                     await this.fetchNovelData(novelIdParam); // Dispatch Vuex action to load novel and chapters
                     console.log("Chapters: ", this.chapters[0]);
                     console.log("Chapters: ", this.chapters[0].chapterId);
-                    if (this.chapters.length > 0) {
-                        // Chapters are sorted in mutation, select the first one
-                        // Use selectChapter to set currentChapterId and trigger watcher
-                        this.selectChapter(this.chapters[0].chapterId || this.chapters[0]._id);
-                    } else {
-                        console.warn("No chapters found for this novel.");
-                        this.currentChapterId = null; // Ensure no chapter is selected if none exist
-                    }
                 } else {
                     // Handle cases where the route doesn't match expected patterns (e.g., missing ID for edit)
                     console.error("Novel ID is missing or route is invalid for WritingPage.");
@@ -371,31 +300,39 @@ export default {
                     this.$router.push({ name: 'AuthorDashboard' }); // Redirect if invalid
                     return;
                 }
-
+                
                 // Initialize local component models based on the Vuex state (either newly initialized or fetched)
                 this.novelSummaryLocal = this.novel.description || "";
                 this.selectedGenresLocal = [...(this.novel.genreList || [])];
                 // this.chapterSummary = this.currentChapter?.summary || ""; // Chapter summary is now handled by the currentChapterId watcher
 
+                // Select first chapter if available
+                if (this.chapters.length > 0) {
+                    this.selectChapter(this.chapters[0].chapterId || this.chapters[0]._id);
+                } else if (!isNewRoute) {
+                    console.warn("No chapters found for this novel.");
+                    this.currentChapterId = null;
+                }
             } catch (error) {
-                // Error handling is already done within fetchNovelData/initializeNewNovel via SET_ERROR mutation
-                // The fetchError computed property and watcher will display the toast
                 console.error("Error during component initialization:", error);
                 // Ensure loading state is false even if fetch fails early
                 if (this.isLoading) this.$store.commit('writing/SET_LOADING', false); // Use mutation directly if needed
             } finally {
-                this.isInitialized = true; // Mark initialization as complete
+                this.isInitialized = true;
                 // Ensure Quill is initialized and content is loaded *after* data is ready and DOM is updated
                 this.$nextTick(() => {
                     this.initializeQuill(); // Initialize Quill editor
-                    // updateQuillContent will be called by the currentChapterId watcher
-                    // or selectChapter method after initialization
+                    // updateQuillContent will be called by the currentChapterId watcher or selectChapter method after initialization
                     // updateQuillContent is called by watcher
                     // this.updateQuillContent(); // Load content into Quill
                     this.calculateMainRowHeight(); // Calculate height after DOM is ready
                     this.autoGrow(); // Adjust textarea height if needed
                     // this.autoGrowChapterSummary(); // Adjust chapter summary textarea height
+                    if (this.currentChapterId && this.editor.quill && !this.isChapterLoading) {
+                        this.updateQuillContent();
+                    }
                 });
+                await this.fetchAllGenres();
             }
         },
 
@@ -406,7 +343,6 @@ export default {
                 return;
             }
 
-            // Define the toolbar configuration
             const toolbarOptions = [
                 ["bold", "italic", "underline", "strike"],        // toggled buttons
                 ["blockquote", "code-block"],
@@ -477,14 +413,14 @@ export default {
 
                 // Get content
                 const html = this.currentChapter?.content || "<p><br></p>";
-                
+
                 // TWO-STEP APPROACH: First clear everything, then add new content
                 // Step 1: Clear editor completely
                 quill.setText('', 'silent');
-                
+
                 // Step 2: Wait a tick for the DOM to stabilize after clearing
                 await this.$nextTick();
-                
+
                 // Step 3: Use the clipboard API to insert the HTML content
                 try {
                     quill.clipboard.dangerouslyPasteHTML(0, html, 'silent');
@@ -493,10 +429,10 @@ export default {
                     // Fallback: Strip HTML tags and set as plain text
                     quill.setText(html.replace(/<[^>]*>?/gm, ' ').replace(/\s+/g, ' ').trim(), 'silent');
                 }
-                
+
                 // Wait for content to be fully processed before continuing
                 await this.$nextTick();
-                
+
             } catch (err) {
                 console.error("Failed to update Quill content:", err);
             } finally {
@@ -508,7 +444,7 @@ export default {
                         if (quill && quill.isEnabled && !quill.isEnabled()) {
                             quill.enable();
                         }
-                        
+
                         // Delay ending loading state slightly
                         setTimeout(() => {
                             // REMOVED: Explicit cursor positioning which caused console errors.
@@ -536,24 +472,12 @@ export default {
                 });
             }
         },
-
-        // selectChapter(chapterId) {
-        //     // Only start the process if the ID is different AND not already loading
-        //     if (this.currentChapterId !== chapterId && !this.isChapterLoading) {
-        //         console.log(`Selecting chapter: ${chapterId}`);
-        //         this.handleChapterSelectionChange(chapterId); // Directly call the handler
-        //     } else if (this.isChapterLoading) {
-        //          console.log("Chapter change blocked: Already loading another chapter.");
-        //     } else {
-        //          console.log(`Chapter ${chapterId} is already selected.`);
-        //     }
-        // },
         selectChapter(chapterId) {
             if (this.currentChapterId === chapterId || this.isChapterLoading) return;
-            
+
             // Set the ID first
             this.currentChapterId = chapterId;
-            
+
             // Then update the content in the next tick
             this.$nextTick(() => {
                 if (this.editor.quill) {
@@ -572,8 +496,8 @@ export default {
         // Extracted logic from watcher to be callable directly
         handleChapterSelectionChange(newId) {
             if (!this.isInitialized) {
-                 console.warn("Chapter selection change ignored: Component not initialized.");
-                 return;
+                console.warn("Chapter selection change ignored: Component not initialized.");
+                return;
             }
             // Prevent starting a new load if already loading (redundant check, but safe)
             if (this.isChapterLoading) {
@@ -709,11 +633,6 @@ export default {
         },
 
         triggerFileUpload() {
-            // const inputElement = this.$refs.coverArtInput;
-            // if (inputElement?.$el?.click) inputElement.$el.click();
-            // else if (inputElement?.click) inputElement.click();
-            // else console.error("File input ref not found or cannot click.");
-
             // Access the underlying native input element of the custom Input component
             const inputComponent = this.$refs.coverArtInput;
             // Shadcn-vue Input component might expose the element via $el or a specific ref internally.
@@ -790,18 +709,33 @@ export default {
         //     }
         // },
         toggleGenreDropdown() { this.isGenreDropdownOpen = !this.isGenreDropdownOpen; },
-        toggleGenre(genre) {
-            const index = this.selectedGenresLocal.indexOf(genre);
-            let updatedGenres = [...this.selectedGenresLocal];
-            if (index === -1) { updatedGenres.push(genre); }
-            else { updatedGenres.splice(index, 1); }
-            this.selectedGenresLocal = updatedGenres; // Update local model
-            this.currentSelectedGenres = updatedGenres; // Trigger computed setter to update Vuex
-            // if (this.isInitialized) { // Mark dirty on change after init
-            //     this.isDirty = true;
-            // }
+        // Method called when clicking a genre in the dropdown (receives ID)
+        toggleGenre(genreId) {
+            if (!genreId) return;
+            const index = this.selectedGenresLocal.indexOf(genreId);
+            let updatedIds = [...this.selectedGenresLocal];
+            if (index === -1) {
+                updatedIds.push(genreId); // Add ID
+            } else {
+                updatedIds.splice(index, 1); // Remove ID
+            }
+            this.selectedGenresLocal = updatedIds; // Update local array of IDs
+
+            // Trigger the computed setter to update Vuex
+            this.currentSelectedGenres = updatedIds;
         },
-        isSelected(genre) { return this.selectedGenresLocal.includes(genre); },
+        removeGenreByName(genreName) {
+            const idToRemove = this.genreNameToIdMap.get(genreName);
+            if (idToRemove) {
+                this.toggleGenre(idToRemove); // Call toggleGenre with the ID
+            } else {
+                console.warn(`Could not find ID for genre name: ${genreName}`);
+            }
+        },
+        // Checks if a genre ID is currently selected
+        isSelected(genreId) {
+            return this.selectedGenresLocal.includes(genreId);
+        },
         handleClickOutside(event) {
             const dropdownElement = this.$refs.genreDropdown;
             const toggleElement = this.$refs.genreToggle;
@@ -830,15 +764,18 @@ export default {
             }
         },
         'novel.genreList': {
-            handler(newVal) {
-                const currentLocalSorted = JSON.stringify([...this.selectedGenresLocal].sort());
-                const newVuexSorted = JSON.stringify([...(newVal || [])].sort());
-                // Only update local model if it differs from the new Vuex value AND component is initialized
-                if (this.isInitialized && currentLocalSorted !== newVuexSorted) {
-                    this.selectedGenresLocal = [...(newVal || [])];
+            handler(newIds) {
+                // When Vuex state (IDs) changes externally, update the local state (IDs)
+                const currentLocalIdsSorted = JSON.stringify([...this.selectedGenresLocal].sort());
+                const newIdsSorted = JSON.stringify([...(newIds || [])].sort());
+
+                if (this.isInitialized && currentLocalIdsSorted !== newIdsSorted) {
+                    console.log("Watcher: novel.genreList changed, updating selectedGenresLocal.");
+                    this.selectedGenresLocal = [...(newIds || [])];
                 }
             },
             deep: true,
+            immediate: false // Prevent running before createdInitialization finishes mapping
         },
         // Watch local models to update Vuex via computed setters
         novelSummaryLocal(newVal) {
@@ -886,9 +823,6 @@ export default {
         // For Genres Dropdown
         // document.addEventListener('click', this.closeGenreDropdown);
 
-        // Add click outside listener when component mounts
-        // document.addEventListener('click', this.handleClickOutside);
-
         this.calculateMainRowHeight(); // Calculate initial height
         window.addEventListener('resize', this.calculateMainRowHeight); // Recalculate on resize
         document.addEventListener('click', this.handleClickOutside); // For genre dropdown
@@ -896,6 +830,12 @@ export default {
     beforeUnmount() {
         window.removeEventListener('resize', this.calculateMainRowHeight);
         document.removeEventListener('click', this.handleClickOutside);
+        if (this.editor.quill && typeof this.editor.quill.disable === 'function') {
+            try { this.editor.quill.disable(); }
+            catch (e) { console.error("Error disabling Quill on unmount:", e); }
+            this.editor.quill = null;
+            console.log("Quill instance cleaned up.");
+        }
         // Optional: Reset Vuex state when leaving the editor
         // this.resetWritingState();
     },
@@ -907,8 +847,6 @@ export default {
         <!-- Loading and Error States -->
         <div v-if="isLoading && !isInitialized" class="text-center py-10 text-gray-500">Đang tải dữ liệu truyện...</div>
         <div v-else-if="fetchError && !novel.novelId" class="text-center py-10 text-red-500 bg-red-100 p-4 rounded-lg">Lỗi tải dữ liệu: {{ fetchError }}</div>
-        <!-- <div v-if="isLoading" class="text-center py-10 text-gray-500">Đang tải...</div> -->
-        
         <!-- Main Content -->
         <div v-else class="flex flex-col flex-grow">
             <!-- Header Section -->
@@ -955,12 +893,8 @@ export default {
 
             <!-- Main Content Area -->
             <div class="w-full mx-0 flex flex-row gap-4 items-start" :style="mainRowStyle">
-
                 <!-- Left Editor -->
                 <div class="relative flex flex-col bg-white border rounded-3xl w-2/3 px-4 pb-4 h-full">
-                    <!-- <div class="font-extrabold text-xl py-2 mt-4">
-                        {{ editor.title }}
-                    </div> -->
                     <!-- Loading Overlay -->
                     <div v-if="isChapterLoading" class="absolute inset-0 bg-white bg-opacity-75 flex items-center justify-center z-10 rounded-3xl">
                         <svg class="animate-spin h-8 w-8 text-indigo-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
@@ -996,19 +930,7 @@ export default {
 
                     <!-- Novel Description -->
                     <div class="px-6 py-4 border border-[#E2E8F0] rounded-3xl bg-white space-y-2 flex-shrink-0">
-                        <!-- <div class="flex flex-row justify-between">
-                            <div class="font-bold text-lg">Mô tả truyện</div>
-                        </div> -->
                         <div class="font-bold text-lg">Mô tả truyện</div>
-                        <!-- <div class="relative mt-2">
-                            <textarea
-                                v-model="novelSummaryLocal"
-                                maxlength="300" rows="4" ref="textarea" @input="autoGrow"
-                                placeholder="Nhập mô tả cho truyện..."
-                                class="w-full px-4 py-2 border border-[#CBD5E1] rounded-xl resize-none focus:outline-none focus:ring-1 focus:ring-indigo-500 min-h-[100px] overflow-hidden text-sm"
-                            ></textarea>
-                            <div class="absolute bottom-2 right-4 text-xs text-gray-500">{{ novelSummaryLocal.length }}/300</div>
-                        </div> -->
                         <Textarea ref="novelDescriptionTextarea" v-model="novelSummaryLocal" @input="autoGrow" placeholder="Nhập mô tả cho truyện..." class="w-full px-4 py-2 border border-[#CBD5E1] rounded-xl resize-none focus:outline-none focus:ring-1 focus:ring-indigo-500 min-h-[100px] overflow-hidden text-sm"/>
                         <div class="text-right text-xs text-gray-500">{{ novelSummaryLocal.length }}/300</div> <!-- Assuming max length -->
                     </div>
@@ -1026,29 +948,27 @@ export default {
 
                         <div class="relative">
                            <div ref="genreToggle" @click="toggleGenreDropdown" class="flex flex-wrap items-center border border-[#CBD5E1] rounded-3xl mt-2 px-4 py-2 min-h-[40px] cursor-pointer">
-                                <span v-if="selectedGenresLocal.length === 0" class="text-gray-400">Chọn thể loại</span>
-                                <span v-for="(genre, index) in selectedGenresLocal" :key="index" class="bg-[#E0E7FF] text-[#4F46E5] text-xs font-medium mr-2 mb-1 px-2.5 py-0.5 rounded-full flex items-center">
-                                    {{ genre }}
-                                    <button @click.stop="toggleGenre(genre)" class="ml-1 text-[#6366F1] hover:text-[#4338CA] focus:outline-none text-xs leading-none">&times;</button>
+                                <span v-if="selectedGenreNames.length === 0" class="text-gray-400">Chọn thể loại</span>
+                                <!-- Display selected genre names using computed property -->
+                                <span v-for="(genreName, index) in selectedGenreNames" :key="index" class="bg-[#E0E7FF] text-[#4F46E5] text-xs font-medium mr-2 mb-1 px-2.5 py-0.5 rounded-full flex items-center">
+                                    {{ genreName }}
+                                    <!-- Remove button calls removeGenreByName -->
+                                    <button @click.stop="removeGenreByName(genreName)" class="ml-1 text-[#6366F1] hover:text-[#4338CA] focus:outline-none text-xs leading-none">&times;</button>
                                 </span>
                                 <svg class="absolute right-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
                             </div>
-
+                            <!-- Dropdown populated with sorted genres -->
                             <div ref="genreDropdown" v-if="isGenreDropdownOpen" class="absolute z-10 w-full mt-1 bg-white border border-[#E2E8F0] rounded-xl shadow-lg max-h-60 overflow-y-auto text-sm">
                                 <ul>
-                                    <li v-for="genre in availableGenres" :key="genre" @click="toggleGenre(genre)"
-                                        :class="['px-4 py-2 hover:bg-gray-100 cursor-pointer flex justify-between items-center', isSelected(genre) ? 'bg-indigo-50 font-semibold' : '']">
-                                        {{ genre }}
-                                        <svg v-if="isSelected(genre)" class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                    <li v-for="genre in sortedGenres" :key="genre.genreId" @click="toggleGenre(genre.name)"
+                                        :class="['px-4 py-2 hover:bg-gray-100 cursor-pointer flex justify-between items-center', isSelected(genre.name) ? 'bg-indigo-50 font-semibold' : '']">
+                                        {{ genre.name }}
+                                        <svg v-if="isSelected(genre.name)" class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                                     </li>
                                 </ul>
+                                <li v-if="sortedGenres.length === 0" class="px-4 py-2 text-gray-500">Đang tải thể loại...</li>
                             </div>
                         </div>
-                        <!-- <DropdownMenu
-                            :items="availableGenres"
-                            v-model="selectedGenres"
-                            placeholder="Chọn thể loại"
-                                :multiple="true" class="mt-2" /> -->
                     </div>
                     <!-- Author Config -->
                     <!-- <div class="px-8 py-4 border border-[#E2E8F0] rounded-3xl bg-white space-y-2">
@@ -1199,7 +1119,7 @@ export default {
                                     isChapterLoading ? 'cursor-not-allowed bg-gray-100 text-gray-400' : 'cursor-pointer hover:bg-gray-100',
                                     currentChapterId === (chap.chapterId || chap._id) && !isChapterLoading ? 'border-indigo-500 bg-indigo-50 font-semibold text-indigo-800' : 'border-gray-300 text-gray-700'
                                 ]">
-                                <span class="flex-grow truncate">{{ chap.title || `Chương ${chap.chapterNumber}` }}</span> <!-- Fallback title -->
+                                <span class="flex-grow truncate">{{ chap.chapterNumber + '. ' + chap.title || `Chương ${chap.chapterNumber}` }}</span> <!-- Fallback title -->
                                 <button @click.stop="!isChapterLoading && handleDeleteChapter(chap.chapterId || chap._id)"
                                     :disabled="isChapterLoading"
                                     :class="[
@@ -1275,7 +1195,7 @@ export default {
                             </div>
                         </div>
                     </div> -->
-                    
+
                     <!-- Publish Config -->
                     <div class="px-6 py-4 border border-[#E2E8F0] rounded-3xl bg-white space-y-2">
                         <div class="flex flex-row justify-between items-center">
