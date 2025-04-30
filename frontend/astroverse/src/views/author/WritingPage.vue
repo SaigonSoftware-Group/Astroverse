@@ -171,6 +171,13 @@ export default {
                 // If editor exists but no chapter selected (e.g., after deleting last chapter)
                 contentDirty = (this.editor.quill.root.innerHTML || '') !== '<p><br></p>';
             }
+            // Check if any chapter's premium status differs from Vuex state
+            let premiumStatusDirty = false;
+            // Need to compare the current state in the component (if tracked locally)
+            // or assume Vuex is the source of truth and only check other fields.
+            // Since we update Vuex directly on toggle, we don't need a separate local model for premium status.
+            // The isDirty check primarily focuses on user inputs not yet synced to Vuex (like textarea, quill).
+            // Toggling premium updates Vuex immediately, so it won't make the component "dirty" in this sense.
 
             // 4. Chapter Summary: Compare local model with Vuex state for the current chapter
             // Ensure this field exists in your Vuex chapter state if you want to track it
@@ -674,6 +681,25 @@ export default {
                 this.toast({ title: 'Lỗi Lưu', description: this.fetchError || 'Không thể lưu.', variant: 'destructive' });
             }
         },
+        // Method to toggle the premium status of a chapter
+        togglePremiumStatus(chapterId) {
+            const chapter = this.chapters.find(c => (c.chapterId || c._id) === chapterId);
+            if (chapter) {
+                const newPremiumStatus = !chapter.isPremium;
+                this.updateChapterField({
+                    chapterId: chapterId,
+                    field: 'isPremium',
+                    value: newPremiumStatus
+                });
+                // Optional: Add a toast notification
+                // this.toast({
+                //     title: 'Trạng thái chương',
+                //     description: `Chương "${chapter.title}" đã được cập nhật thành ${newPremiumStatus ? 'Premium' : 'Miễn phí'}.`,
+                // });
+            } else {
+                console.warn(`Chapter not found for toggling premium status: ${chapterId}`);
+            }
+        },
 
         // UI Control Methods
         calculateMainRowHeight() {
@@ -1125,18 +1151,41 @@ export default {
                                     isChapterLoading ? 'cursor-not-allowed bg-gray-100 text-gray-400' : 'cursor-pointer hover:bg-gray-100',
                                     currentChapterId === (chap.chapterId || chap._id) && !isChapterLoading ? 'border-indigo-500 bg-indigo-50 font-semibold text-indigo-800' : 'border-gray-300 text-gray-700'
                                 ]">
+                                <!-- Chapter Number and Chapter Title -->
                                 <span class="flex-grow truncate">{{ chap.chapterNumber + '. ' + chap.title || `Chương ${chap.chapterNumber}` }}</span> <!-- Fallback title -->
-                                <button @click.stop="!isChapterLoading && handleDeleteChapter(chap.chapterId || chap._id)"
-                                    :disabled="isChapterLoading"
-                                    :class="[
-                                        'ml-2 p-1 rounded-full opacity-50 hover:opacity-100 transition-opacity disabled:opacity-25 disabled:cursor-not-allowed',
-                                        currentChapterId === (chap.chapterId || chap._id) ? 'text-red-500 hover:bg-red-100' : 'text-red-400 hover:bg-red-50'
-                                    ]">
-                                        <!-- Delete Icon -->
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                
+                                <!-- Action Icons Container -->
+                                <div class="flex items-center flex-shrink-0">
+                                    <!-- Premium Status Toggle Button -->
+                                    <button @click.stop="togglePremiumStatus(chap.chapterId || chap._id)" class="text-yellow-500 hover:text-yellow-600 mr-2 focus:outline-none" title="Chuyển trạng thái Premium">
+                                        <!-- Filled Star (Premium) -->
+                                        <svg v-if="chap.isPremium" xmlns="http://www.w3.org/2000/svg"
+                                            class="h-4 w-4 fill-current text-yellow-500" viewBox="0 0 24 24"
+                                            stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="0"
+                                                d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
                                         </svg>
-                                </button>
+                                        <!-- Hollow Star (Not Premium) -->
+                                        <svg v-else xmlns="http://www.w3.org/2000/svg"
+                                            class="h-4 w-4 fill-none text-yellow-500" viewBox="0 0 24 24"
+                                            stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                                d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+                                        </svg>
+                                    </button>
+                                    <!-- Delete Chapter Button -->
+                                    <button @click.stop="!isChapterLoading && handleDeleteChapter(chap.chapterId || chap._id)"
+                                        :disabled="isChapterLoading"
+                                        :class="[
+                                            'ml-2 p-1 rounded-full opacity-50 hover:opacity-100 transition-opacity disabled:opacity-25 disabled:cursor-not-allowed',
+                                            currentChapterId === (chap.chapterId || chap._id) ? 'text-red-500 hover:bg-red-100' : 'text-red-400 hover:bg-red-50'
+                                        ]">
+                                            <!-- Delete Icon -->
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                            </svg>
+                                    </button>
+                                </div>
                             </div>
                             <div v-if="!chapters || chapters.length === 0" class="text-sm text-gray-500 text-center py-2">Chưa có chương nào.</div>
                         </div>
