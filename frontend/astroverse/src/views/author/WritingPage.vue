@@ -48,7 +48,7 @@ export default {
             reviewStatus: 'Not Reviewed', // Static for now, can be fetched later
             mainRowStyle: { height: 'calc(100vh - 150px)' }, // Default height, calculated in mounted
             isChapterLoading: false,
-
+            editorContentText: '', // Add reactive property to store editor's plain text
             // availableGenres: ["Viễn tưởng", "Tình cảm", "Giật gân", "Khoa học viễn tưởng", "Trinh thám", "Kinh dị", "Phiêu lưu", "Lịch sử", "Hành động", "Hài hước", "Chính kịch"],
 
             novelSummary: "", // Local model for novel description textarea
@@ -98,9 +98,9 @@ export default {
             }
         },
         wordCount_Time() {
-            const content = this.editor.quill ? this.editor.quill.getText() : '';
+            const content = this.editorContentText || ''; // Use the reactive data property
             const words = content.trim().split(/\s+/).filter(Boolean).length;
-            const minutes = Math.ceil(words / 250);
+            const minutes = Math.ceil(words / 250); // Assuming 250 WPM reading speed
             return { words, minutes };
         },
 
@@ -379,9 +379,12 @@ export default {
 
             // Add listener for text changes (use debounced handler if preferred)
             this.editor.quill.on('text-change', (delta, oldDelta, source) => {
-                 if (source === 'user' && this.currentChapter && this.isInitialized) {
+                // Update reactive text property for word count on every change
+                this.editorContentText = this.editor.quill.getText();
+
+                // Update Vuex store only if change is from user interaction
+                if (source === 'user' && this.currentChapter && this.isInitialized) {
                     const newContent = this.editor.quill.root.innerHTML;
-                    // Check if content actually changed before dispatching
                     if (this.currentChapter.content !== newContent) {
                         this.updateChapterField({
                             chapterId: this.currentChapterId,
@@ -400,6 +403,7 @@ export default {
             const quill = this.editor.quill;
             if (!quill) {
                 console.warn("Quill not initialized – cannot load chapter content.");
+                this.editorContentText = '';
                 this.isChapterLoading = false;
                 return;
             }
@@ -413,7 +417,8 @@ export default {
 
                 // Get content
                 const html = this.currentChapter?.content || "<p><br></p>";
-
+                // Update word counts
+                this.editorContentText = this.currentChapter?.content;
                 // TWO-STEP APPROACH: First clear everything, then add new content
                 // Step 1: Clear editor completely
                 quill.setText('', 'silent');
@@ -435,6 +440,7 @@ export default {
 
             } catch (err) {
                 console.error("Failed to update Quill content:", err);
+                this.editorContentText = ''; // Reset on error
             } finally {
                 // Final steps after ensuring content is loaded
                 this.$nextTick(() => {
