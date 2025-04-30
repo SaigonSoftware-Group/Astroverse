@@ -1,4 +1,5 @@
 <script>
+import { markRaw } from 'vue';
 import Quill from "quill";
 import "quill/dist/quill.snow.css";
 import { mapGetters, mapActions, mapState } from 'vuex';
@@ -354,6 +355,7 @@ export default {
 
                     await this.fetchNovelData(novelIdParam); // Dispatch Vuex action to load novel and chapters
                     console.log("Chapters: ", this.chapters[0]);
+                    console.log("Chapters: ", this.chapters[0].chapterId);
                     if (this.chapters.length > 0) {
                         // Chapters are sorted in mutation, select the first one
                         // Use selectChapter to set currentChapterId and trigger watcher
@@ -428,23 +430,22 @@ export default {
                 // ['link', 'image', 'video']
             ];
 
-            // Create the Quill instance
-            this.editor.quill = new Quill("#editor", {
-                modules: {
-                    toolbar: toolbarOptions // Pass the toolbar configuration
-                },
-                theme: "snow", // Use the 'snow' theme
-                placeholder: 'Nhập nội dung chương...', // Set placeholder text
-                // bounds: '#editor-container' // Optional: Define editor boundaries
+            // Create the Quill instance and wrap it with markRaw
+            const quillInstance = new Quill("#editor", {
+                modules: { toolbar: toolbarOptions },
+                theme: "snow",
+                placeholder: 'Nhập nội dung chương...',
             });
 
-            // Load initial content
-            // this.updateQuillContent(); // Called in $nextTick of createdInitialization
+            // Store the non-reactive instance
+            this.editor.quill = markRaw(quillInstance);
+            console.log("Quill initialized and marked as raw.");
 
-            // Add listener for text changes
+            // Add listener for text changes (use debounced handler if preferred)
             this.editor.quill.on('text-change', (delta, oldDelta, source) => {
                  if (source === 'user' && this.currentChapter && this.isInitialized) {
                     const newContent = this.editor.quill.root.innerHTML;
+                    // Check if content actually changed before dispatching
                     if (this.currentChapter.content !== newContent) {
                         this.updateChapterField({
                             chapterId: this.currentChapterId,
@@ -460,71 +461,106 @@ export default {
         },
 
         async updateQuillContent() {
-            if (!this.editor.quill) {
-                console.warn("Quill not initialized, cannot update content.");
+            const quill = this.editor.quill;
+            if (!quill) {
+                console.warn("Quill not initialized – cannot load chapter content.");
                 this.isChapterLoading = false;
-                try { if (this.editor.quill) this.editor.quill.enable(); } catch(e) {}
                 return;
             }
 
+            // Start loading state
+            this.isChapterLoading = true;
+
             try {
-                // Get content from the computed currentChapter
-                const contentToLoad = this.currentChapter ? this.currentChapter.content : '';
-                const currentQuillContent = this.editor.quill.root.innerHTML;
-                const safeContentToLoad = contentToLoad || '<p><br></p>'; // Default empty content
+                // Disable editor while loading
+                quill.disable();
 
-                // Only update if content is different
-                if (currentQuillContent !== safeContentToLoad) {
-                    console.log("Updating Quill content for chapter:", this.currentChapterId);
-                    this.editor.quill.root.innerHTML = safeContentToLoad;
+                // Get content
+                const html = this.currentChapter?.content || "<p><br></p>";
+                
+                // TWO-STEP APPROACH: First clear everything, then add new content
+                // Step 1: Clear editor completely
+                quill.setText('', 'silent');
+                
+                // Step 2: Wait a tick for the DOM to stabilize after clearing
+                await this.$nextTick();
+                
+                // Step 3: Use the clipboard API to insert the HTML content
+                try {
+                    quill.clipboard.dangerouslyPasteHTML(0, html, 'silent');
+                } catch (pasteError) {
+                    console.warn("Error pasting HTML, using fallback:", pasteError);
+                    // Fallback: Strip HTML tags and set as plain text
+                    quill.setText(html.replace(/<[^>]*>?/gm, ' ').replace(/\s+/g, ' ').trim(), 'silent');
                 }
-
-                // Re-enable the editor *before* the nextTick that turns off loading
-                // This ensures the editor is usable as soon as the content is visually updated.
-                this.editor.quill.enable();
-
-            } catch (error) {
-                console.error("Error setting Quill content:", error);
-                // Ensure editor is enabled even if setting content fails
-                try { if (this.editor.quill) this.editor.quill.enable(); } catch(e) {}
+                
+                // Wait for content to be fully processed before continuing
+                await this.$nextTick();
+                
+            } catch (err) {
+                console.error("Failed to update Quill content:", err);
             } finally {
-                // Use nextTick to ensure Quill has processed the innerHTML change
-                // before turning off the loading state visually.
+                // Final steps after ensuring content is loaded
                 this.$nextTick(() => {
-                    this.isChapterLoading = false; // End loading AFTER content is set/processed
-                    // Optional: Reset cursor position if needed
-                    // if (this.editor.quill) {
-                    //    this.editor.quill.setSelection(0, 0);
-                    // }
+                    try {
+                        // Re-enable editor
+                        // Check if quill instance still exists and is actually disabled
+                        if (quill && quill.isEnabled && !quill.isEnabled()) {
+                            quill.enable();
+                        }
+                        
+                        // Delay ending loading state slightly
+                        setTimeout(() => {
+                            // REMOVED: Explicit cursor positioning which caused console errors.
+                            // try {
+                            //     if (quill && document.contains(quill.root)) {
+                            //         const range = { index: 0, length: 0 };
+                            //         quill.selection.setRange(range, 'silent');
+                            //     }
+                            // } catch (e) {
+                            //     console.warn("Non-critical: Could not position cursor:", e);
+                            // } finally {
+                            //     this.isChapterLoading = false;
+                            // }
+
+                            // Directly end loading state after the delay, without selection manipulation.
+                            this.isChapterLoading = false;
+
+                        }, 50); // Keep the small delay before ending loading state visually
+
+                    } catch (e) {
+                        console.warn("Error in final editor setup (re-enabling):", e);
+                        // Ensure loading state is turned off even if re-enabling fails
+                        this.isChapterLoading = false;
+                    }
                 });
             }
-
-            // Optional: Set cursor position after loading content
-            // try {
-            //     if (this.editor.quill.hasFocus()) {
-            //         // Move cursor to the end if editor has focus
-            //         this.editor.quill.setSelection(this.editor.quill.getLength(), 0);
-            //     }
-            // } catch (e) {
-            //     console.warn("Quill selection error:", e);
-            // }
         },
 
+        // selectChapter(chapterId) {
+        //     // Only start the process if the ID is different AND not already loading
+        //     if (this.currentChapterId !== chapterId && !this.isChapterLoading) {
+        //         console.log(`Selecting chapter: ${chapterId}`);
+        //         this.handleChapterSelectionChange(chapterId); // Directly call the handler
+        //     } else if (this.isChapterLoading) {
+        //          console.log("Chapter change blocked: Already loading another chapter.");
+        //     } else {
+        //          console.log(`Chapter ${chapterId} is already selected.`);
+        //     }
+        // },
         selectChapter(chapterId) {
-            // Only update if the ID is different or if no chapter is currently selected
-            if (this.currentChapterId !== chapterId && !this.isChapterLoading) { // Prevent selection during loading
-                console.log(`Selecting chapter: ${chapterId}`);
-                // The watcher for currentChapterId will handle updating Quill content
-                // and local chapter summary.
-                // this.currentChapterId = chapterId;
-                this.handleChapterSelectionChange(chapterId);
-            } else if (this.isChapterLoading) {
-                 console.log("Chapter change blocked: Already loading another chapter.");
-            } else {
-                 console.log(`Chapter ${chapterId} is already selected.`);
-            }
+            if (this.currentChapterId === chapterId || this.isChapterLoading) return;
+            
+            // Set the ID first
+            this.currentChapterId = chapterId;
+            
+            // Then update the content in the next tick
+            this.$nextTick(() => {
+                if (this.editor.quill) {
+                this.updateQuillContent();
+                }
+            });
         },
-
         async handleAddChapter() {
             const newChapterTempId = await this.addChapter(); // Vuex action returns temp ID
             // Wait for next tick to ensure chapter is in the list before selecting
@@ -535,40 +571,58 @@ export default {
 
         // Extracted logic from watcher to be callable directly
         handleChapterSelectionChange(newId) {
-            if (!this.isInitialized) return;
+            if (!this.isInitialized) {
+                 console.warn("Chapter selection change ignored: Component not initialized.");
+                 return;
+            }
+            // Prevent starting a new load if already loading (redundant check, but safe)
+            if (this.isChapterLoading) {
+                console.warn("Chapter selection change ignored: Already loading.");
+                return;
+            }
 
             this.isChapterLoading = true; // Start loading indicator IMMEDIATELY
+            console.log("isChapterLoading set to true in handleChapterSelectionChange");
 
             try {
                 // Disable editor interaction while loading
-                // No need to set placeholder text if using an overlay
-                if (this.editor.quill) {
+                if (this.editor.quill && this.editor.quill.isEnabled()) {
                     this.editor.quill.disable();
-                } else {
+                } else if (!this.editor.quill) {
                     console.warn("Quill not ready during chapter selection start.");
                 }
 
-                // Optional: Clear local summary model immediately
-                // this.chapterSummary = "";
-
-                // Update the actual currentChapterId - this will make the 'currentChapter' computed prop update
+                // Update the actual currentChapterId - this triggers the 'currentChapter' computed prop update
                 this.currentChapterId = newId;
 
-                // Use nextTick to allow Vue to process the state change and render the loading overlay
-                // before proceeding with the potentially heavy Quill update.
+                // Use nextTick to allow Vue to:
+                // 1. Process the currentChapterId change.
+                // 2. Update the 'currentChapter' computed property.
+                // 3. Render the loading overlay (due to isChapterLoading=true).
+                // THEN, proceed with the Quill content update.
                 this.$nextTick(() => {
-                    // Update Quill content (this will also re-enable editor and turn off loading flag via its finally block)
+                    // Update Quill content using the robust method.
+                    // updateQuillContent will handle re-enabling the editor and setting isChapterLoading=false.
                     this.updateQuillContent();
 
-                    // Optional: Update local chapter summary based on the *new* currentChapter
-                    // this.chapterSummary = this.currentChapter?.summary || "";
-                    // this.$nextTick(this.autoGrowChapterSummary);
+                    // Update local chapter summary based on the *new* currentChapter
+                    // Ensure currentChapter computed prop has updated due to currentChapterId change
+                    this.chapterSummary = this.currentChapter?.summary || "";
+                    this.$nextTick(this.autoGrowChapterSummary); // Adjust height after summary update
                 });
             } catch (error) {
                  console.error("Error during chapter selection change:", error);
                  // Ensure loading stops and editor is potentially re-enabled on error
                  this.isChapterLoading = false;
-                 try { if (this.editor.quill) this.editor.quill.enable(); } catch(e) {}
+                 console.log("isChapterLoading reset in handleChapterSelectionChange catch block");
+                 try {
+                     // Check if quill exists and is disabled before enabling
+                     if (this.editor.quill && !this.editor.quill.isEnabled()) {
+                         this.editor.quill.enable();
+                     }
+                 } catch(e) {
+                     console.error("Error enabling Quill in chapter selection catch block:", e);
+                 }
             }
         },
 
@@ -802,16 +856,10 @@ export default {
         currentChapterId(newId, oldId) {
             console.log(`Watcher: currentChapterId changed from ${oldId} to ${newId}`);
             // Avoid re-triggering the full loading sequence if handleChapterSelectionChange already ran
-            if (this.isInitialized && !this.isChapterLoading) {
-                console.warn("Watcher detected chapter change outside selectChapter, applying update.");
-                // Use try-finally here as well for robustness
-                try {
-                    this.handleChapterSelectionChange(newId);
-                } catch (error) {
-                    console.error("Error in watcher handling chapter change:", error);
-                    this.isChapterLoading = false; // Ensure loading stops
-                    try { if (this.editor.quill) this.editor.quill.enable(); } catch(e) {}
-                }
+            // (i.e., if isChapterLoading is true) or if not initialized.
+            if (this.isInitialized && !this.isChapterLoading && newId !== oldId) {
+                console.warn("Watcher detected chapter change outside selectChapter click, applying update.");
+                this.handleChapterSelectionChange(newId); // Use the same handler
             }
         },
         // Watch for errors from Vuex

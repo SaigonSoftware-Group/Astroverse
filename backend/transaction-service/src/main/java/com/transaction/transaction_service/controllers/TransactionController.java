@@ -67,20 +67,6 @@ public class TransactionController {
                 }
         }
 
-        @GetMapping("/{id}")
-        @ResponseStatus(HttpStatus.OK)
-        public ResponseEntity<ApiResponse<Transaction>> getTransactionById(@PathVariable String id,
-                        ServletWebRequest webRequest) {
-
-                LOGGER.info("GET transaction by id: {}", id);
-                Transaction transaction = transactionService.getTransactionById(id);
-                return ResponseEntity.status(HttpStatus.OK)
-                                .body(ApiResponse.success("Transaction retrieved successfully",
-                                                transaction, webRequest.getRequest().getRequestURI()));
-        }
-
-
-
         // Get all transactions of a user
         @GetMapping("/user/{userId}")
         @ResponseStatus(HttpStatus.OK)
@@ -122,50 +108,6 @@ public class TransactionController {
         // @GetMapping("/status/{status}")
         // @PutMapping("/{id}")
 
-        @DeleteMapping("/{id}")
-        @ResponseStatus(HttpStatus.NO_CONTENT) // success without payload response
-        public ResponseEntity<ApiResponse<String>> deleteTransaction(@PathVariable String id,
-                        ServletWebRequest webRequest) {
-
-                LOGGER.info("DELETE transaction by id: {}", id);
-                transactionService.deleteTransaction(id);
-                return ResponseEntity.status(HttpStatus.NO_CONTENT).body(ApiResponse
-                                .no_content("Transaction " + id + " has been deleted.",
-                                                webRequest.getRequest().getRequestURI()));
-        }
-
-        @PostMapping("/transfer")
-        @ResponseStatus(HttpStatus.OK)
-        public ResponseEntity<ApiResponse<Boolean>> transferTransaction(
-                        @Parameter(description = "Transaction details to create", required = true, schema = @Schema(implementation = TransferRequestDTO.class)) @Valid @RequestBody TransferRequestDTO requestDTO,
-                        ServletWebRequest webRequest) {
-
-                LOGGER.info("POST:Creating transaction: {}", requestDTO);
-
-                return ResponseEntity.status(HttpStatus.OK)
-                                .body(ApiResponse.success("Transaction retrieved successfully",
-                                                transactionService.transferTransaction(requestDTO.getFromAccountId(),
-                                                                requestDTO.getToAccountId(), requestDTO.getAmount(),
-                                                                requestDTO.getProductId()),
-                                                webRequest.getRequest().getRequestURI()));
-
-        }
-
-        @PostMapping("/withdraw")
-        @ResponseStatus(HttpStatus.OK)
-        public ResponseEntity<ApiResponse<Boolean>> withdrawTransaction(
-                        @Parameter(description = "Transaction details to create", required = true, schema = @Schema(implementation = WithdrawRequestDTO.class)) @Valid @RequestBody WithdrawRequestDTO requestDTO,
-                        ServletWebRequest webRequest) {
-
-                LOGGER.info("POST:Creating transaction: {}", requestDTO);
-
-                return ResponseEntity.status(HttpStatus.OK)
-                                .body(ApiResponse.success("Transaction retrieved successfully",
-                                                transactionService.withdrawTransaction(requestDTO.getAccountId(),
-                                                                requestDTO.getAmount()),
-                                                webRequest.getRequest().getRequestURI()));
-        }
-    }
 
     @GetMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
@@ -177,19 +119,6 @@ public class TransactionController {
         return ResponseEntity.status(HttpStatus.OK)
                 .body(ApiResponse.success("Transaction retrieved successfully",
                         transaction, webRequest.getRequest().getRequestURI()));
-    }
-
-    // Get all transactions of a user
-    @GetMapping("/user/{userId}")
-    @ResponseStatus(HttpStatus.OK)
-    public ResponseEntity<ApiResponse<List<Transaction>>> getTransactionByUser(@PathVariable String userId,
-                                                                               ServletWebRequest webRequest) {
-
-        LOGGER.info("GET all transaction of user by user id {}", userId);
-        List<Transaction> transactions = transactionService.getTransactionByUser(userId);
-        return ResponseEntity.status(HttpStatus.OK)
-                .body(ApiResponse.success("User Transactions retrieved successfully",
-                        transactions, webRequest.getRequest().getRequestURI()));
     }
 
     // @GetMapping("/status/{status}")
