@@ -43,7 +43,7 @@ export default {
             novelSummaryLocal: "", // Local model for novel description textarea
             selectedGenresLocal: [], // Local model for genre selection dropdown
             isGenreDropdownOpen: false,
-            chapterSummary: "", // Local model for chapter summary textarea
+            // chapterSummary: "", // Local model for chapter summary textarea
             isInitialized: false, // Flag to prevent checks before data is loaded
             reviewStatus: 'Not Reviewed', // Static for now, can be fetched later
             mainRowStyle: { height: 'calc(100vh - 150px)' }, // Default height, calculated in mounted
@@ -222,7 +222,7 @@ export default {
 
             // 4. Chapter Summary: Compare local model with Vuex state for the current chapter
             // Ensure this field exists in your Vuex chapter state if you want to track it
-            const chapterSummaryDirty = this.chapterSummary !== (this.currentChapter?.summary || "");
+            // const chapterSummaryDirty = this.chapterSummary !== (this.currentChapter?.summary || "");
 
             // 5. Titles: Rely on computed setters updating Vuex.
             // If a title *input* differs from Vuex *before* the setter fires,
@@ -240,7 +240,7 @@ export default {
             // console.log("---------------------");
 
             // Return true if any comparison shows a difference
-            return descriptionDirty || genresDirty || contentDirty || chapterSummaryDirty;
+            return descriptionDirty || genresDirty || contentDirty; // remove chapterSummaryDirty
         },
 
 
@@ -394,7 +394,7 @@ export default {
                     // this.updateQuillContent(); // Load content into Quill
                     this.calculateMainRowHeight(); // Calculate height after DOM is ready
                     this.autoGrow(); // Adjust textarea height if needed
-                    this.autoGrowChapterSummary(); // Adjust chapter summary textarea height
+                    // this.autoGrowChapterSummary(); // Adjust chapter summary textarea height
                 });
             }
         },
@@ -607,8 +607,8 @@ export default {
 
                     // Update local chapter summary based on the *new* currentChapter
                     // Ensure currentChapter computed prop has updated due to currentChapterId change
-                    this.chapterSummary = this.currentChapter?.summary || "";
-                    this.$nextTick(this.autoGrowChapterSummary); // Adjust height after summary update
+                    // this.chapterSummary = this.currentChapter?.summary || "";
+                    // this.$nextTick(this.autoGrowChapterSummary); // Adjust height after summary update
                 });
             } catch (error) {
                  console.error("Error during chapter selection change:", error);
@@ -649,7 +649,7 @@ export default {
                         if (this.editor.quill) {
                             this.editor.quill.root.innerHTML = '<p><br></p>'; // Clear editor
                         }
-                        this.chapterSummary = ""; // Clear summary
+                        // this.chapterSummary = ""; // Clear summary
                     }
                 });
             }
@@ -776,19 +776,19 @@ export default {
                 console.warn("Could not find native textarea element for autoGrow.");
             }
         },
-        autoGrowChapterSummary() {
-            // Access the custom Textarea component instance for chapter summary
-            const textareaComponent = this.$refs.chapterSummaryTextarea;
-            // Access the underlying native textarea element
-            const nativeTextarea = textareaComponent?.$el;
+        // autoGrowChapterSummary() {
+        //     // Access the custom Textarea component instance for chapter summary
+        //     const textareaComponent = this.$refs.chapterSummaryTextarea;
+        //     // Access the underlying native textarea element
+        //     const nativeTextarea = textareaComponent?.$el;
 
-            if (nativeTextarea && nativeTextarea.style) { // Check if element and style exist
-                nativeTextarea.style.height = "auto";
-                nativeTextarea.style.height = nativeTextarea.scrollHeight + "px";
-            } else {
-                console.warn("Could not find native chapter summary textarea element for autoGrowChapterSummary.");
-            }
-        },
+        //     if (nativeTextarea && nativeTextarea.style) { // Check if element and style exist
+        //         nativeTextarea.style.height = "auto";
+        //         nativeTextarea.style.height = nativeTextarea.scrollHeight + "px";
+        //     } else {
+        //         console.warn("Could not find native chapter summary textarea element for autoGrowChapterSummary.");
+        //     }
+        // },
         toggleGenreDropdown() { this.isGenreDropdownOpen = !this.isGenreDropdownOpen; },
         toggleGenre(genre) {
             const index = this.selectedGenresLocal.indexOf(genre);
@@ -846,11 +846,11 @@ export default {
                 this.currentNovelDescription = newVal; // Use computed setter
             }
         },
-        chapterSummary(newValue) {
-            if (this.isInitialized && this.currentChapter && this.currentChapter.summary !== newValue) {
-                this.updateChapterField({ chapterId: this.currentChapterId, field: 'summary', value: newValue });
-            }
-        },
+        // chapterSummary(newValue) {
+        //     if (this.isInitialized && this.currentChapter && this.currentChapter.summary !== newValue) {
+        //         this.updateChapterField({ chapterId: this.currentChapterId, field: 'summary', value: newValue });
+        //     }
+        // },
 
         // Watch currentChapterId to update Quill and local chapter summary
         currentChapterId(newId, oldId) {
@@ -1162,7 +1162,7 @@ export default {
                                 </svg>
                             </div>
                         </div> -->
-                        <div>
+                        <!-- <div>
                             <div class="font-bold text-sm">Tóm tắt chương</div>
                             <div class="relative mt-2">
                                 <Textarea
@@ -1176,7 +1176,7 @@ export default {
                                 ></Textarea>
                                 <div class="absolute bottom-4 left-4 text-sm text-gray-500">{{ chapterSummary.length }}/300</div>
                             </div>
-                        </div>
+                        </div> -->
                     </div>
 
                     <!-- Chapter Management List -->
@@ -1217,7 +1217,7 @@ export default {
                     </div>
 
                     <!-- Chapter Summary -->
-                    <div class="px-6 py-4 border border-[#E2E8F0] rounded-3xl bg-white space-y-2 flex-shrink-0">
+                    <!-- <div class="px-6 py-4 border border-[#E2E8F0] rounded-3xl bg-white space-y-2 flex-shrink-0">
                         <div class="font-bold text-lg">Tóm tắt chương</div>
                         <div class="relative mt-2">
                             <Textarea
@@ -1231,7 +1231,7 @@ export default {
                             ></Textarea>
                             <div class="absolute bottom-2 right-4 text-xs text-gray-500">{{ chapterSummary.length }}/300</div>
                         </div>
-                    </div>
+                    </div> -->
                     <!-- Chapter Config -->
                     <!-- <div class="px-6 py-4 border border-[#E2E8F0] rounded-3xl bg-white space-y-2">
                         <div class="flex flex-row justify-between items-center">
