@@ -233,4 +233,3 @@ services:
         restart: true
     ports:
       - "2003:5173"
-
