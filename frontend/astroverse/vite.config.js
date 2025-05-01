@@ -10,7 +10,7 @@ export default defineConfig({
     },
     proxy: {
       '/api/v1': {
-        target: 'http://localhost:8080', // Backend URL
+        target: process.env.VITE_BACKEND_URL || 'http://localhost:8080', // Backend URL
         changeOrigin: true, // Thay đổi origin của yêu cầu thành backend
         // rewrite: (path) => path.replace(/^\/api/, ''), // Xóa tiền tố "/api" nếu cần
         configure: (proxy, options) => {

@@ -18,7 +18,7 @@ public class BlockchainCallbackController {
     private BlockchainCallbackService blockchainCallbackService;
 
     @GetMapping("/verify")
-    public void verify(@RequestParam(name = "transactionId") String transactionId){
+    public void verify(@RequestParam(name = "transactionId") String transactionId) {
         blockchainCallbackService.verify(transactionId);
     }
 
