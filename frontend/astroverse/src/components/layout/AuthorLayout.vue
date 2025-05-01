@@ -203,7 +203,7 @@ const isActive = (path: string) => route.path === path || route.path.startsWith(
           
           <div class="flex items-center gap-2">
             <img 
-              src="./user.jpg" 
+              src="" 
               alt="Profile" 
               class="h-8 w-8 rounded-full object-cover"
             />
