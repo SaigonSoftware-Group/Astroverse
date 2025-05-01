@@ -237,7 +237,7 @@ export default {
     <div class="flex bg-sky -50 min-h-screen mt-28">
 
         <!-- Sidebar -->
-        <aside class="mt-8 w-64 h-fit bg-white rounded-xl shadow-md p-6">
+        <aside class="mt-8 w-64 bg-white rounded-xl shadow-md p-6">
             <h2 class="text-lg font-semibold mb-6">Quản lý tài khoản</h2>
 
             <ul class="space-y-2">

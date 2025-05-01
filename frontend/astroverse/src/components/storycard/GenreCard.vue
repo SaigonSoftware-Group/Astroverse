@@ -1,6 +1,6 @@
 <template>
     <div
-        class="bg-white shadow-md rounded-xl overflow-hidden transition hover:shadow-lg hover:-translate-y-1 duration-300">
+        class="bg-white shadow-md rounded-xl  overflow-hidden transition hover:shadow-lg hover:-translate-y-1 duration-300">
         <!-- Image -->
         <div class="aspect-square bg-gray-100">
             <img :src="novel.coverArt" @error="handleImageError" :alt="novel.title"
@@ -28,9 +28,10 @@
             <div class="flex flex-wrap items-center text-sm text-gray-500 gap-3 mt-2">
                 <span><i class="fa-solid fa-star text-yellow-400"></i> {{ novel.ratingAverage }}</span>
                 <span><i class="fa-solid fa-book-open"></i> {{ novel.chapterCount }} chương</span>
+            </div>
+            <div class="text-gray-500">
                 <span><i class="fa-regular fa-eye"></i> {{ formatViews(novel.totalViews) }} lượt xem</span>
             </div>
-
             <!-- Button -->
             <router-link :to="{ name: 'ReviewPage', params: { novelId: novel.novelId } }"
                 class="w-full flex items-center justify-center gap-2 text-sm font-medium py-2 border rounded-lg hover:bg-gray-50 transition">

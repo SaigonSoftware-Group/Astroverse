@@ -139,7 +139,7 @@ const handleStoryClick = (id: string) => {
                 <TableCell>{{ story.author }}</TableCell>
                 <TableCell>{{ story.genre }}</TableCell>
                 <TableCell>{{ story.createdAt }}</TableCell>
-                <TableCell>
+                <TableCell class="whitespace-nowrap">
                   <span v-if="story.rejectionReason" class="inline-flex px-3 py-1 text-xs font-medium text-red-800 bg-red-100 rounded-full">
                     Từ chối
                   </span>
