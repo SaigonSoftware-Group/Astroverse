@@ -52,6 +52,7 @@ public class AccountFullCreateResDTO {
     private String threadLink;
 
     // wallet
+    private String walletAddress;
     private Long balance;
 
     // setting (update in the future)
