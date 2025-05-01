@@ -34,6 +34,7 @@ import com.account.account_service.repositories.TokenRepository;
 import com.account.account_service.repositories.RoleRepository;
 import com.account.account_service.utils.HashUtil;
 
+
 @Service
 public class AuthServiceImpl implements AuthService {
 
@@ -386,6 +387,15 @@ public class AuthServiceImpl implements AuthService {
             }
             account.setBasicInfo(basicInfo);
         }
+
+        CompletableFuture.runAsync(() -> {
+            try {
+                blockchainForwardService.createUser(account.getUsername(), account.getEmail(),
+                        account.getPassword());
+            } catch (Exception e) {
+                LOGGER.error("Failed to make wallet: " + e.getMessage());
+            }
+        });
 
         return accountRepository.save(account);
     }
