@@ -30,9 +30,9 @@ services:
       asv:
         condition: service_healthy
         restart: true
-#      ctsv:
-#        condition: service_healthy
-#        restart: true
+      ctsv:
+        condition: service_healthy
+        restart: true
       tsv:
         condition: service_healthy
         restart: true
@@ -243,4 +243,3 @@ services:
         restart: true
     ports:
       - "2003:5173"
-
