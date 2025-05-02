@@ -161,7 +161,7 @@ const routes = [
                 path: 'stories/new',
                 // name: 'NewStoryEditor',
                 // component: StoryEditor,
-                name: 'WritingPage',
+                name: 'WritingPageNew',
                 component: WritingPage,
                 props: { isNew: true } // Pass isNew prop
             }
