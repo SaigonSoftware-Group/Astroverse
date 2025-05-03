@@ -209,7 +209,17 @@ public class AccountController {
                                 .body(ApiResponse.success(accountService.likedList(accountId, pageable),
                                                 request.getRequest().getRequestURI()));
         }
+        @GetMapping("/rated/{accountId}")
+        public ResponseEntity<ApiResponse<Map<String, Object>>> rated(
+                        @Parameter(description = "Account ID unlike novel", required = true) @PathVariable(name = "accountId", required = true) String accountId,
+                        ServletWebRequest request) {
+                LOGGER.info("GET /rated/{}", accountId);
 
+                return ResponseEntity
+                                .status(HttpStatus.OK)
+                                .body(ApiResponse.success(accountService.ratedList(accountId),
+                                                request.getRequest().getRequestURI()));
+        }
         @PostMapping("/enablePincode/{accountId}")
         public ResponseEntity<ApiResponse<Object>> enablePincode(
                 @Parameter(description = "Account ID enable Pincode") @PathVariable(name = "accountId") String accountId,

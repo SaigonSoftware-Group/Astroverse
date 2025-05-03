@@ -1,8 +1,13 @@
 package com.content.content_service.services;
 
+import java.util.List;
+
 import org.springframework.stereotype.Service;
 
+import com.astro.shared.grpc.Rating;
+import com.astro.shared.grpc.RatingsResponse;
 import com.content.content_service.dtos.RatingDTO.RatingCreateDTO;
+import com.content.content_service.dtos.RatingDTO.RatingDeleteDTO;
 import com.content.content_service.dtos.RatingDTO.RatingResponseDTO;
 import com.content.content_service.mappers.RatingMapper;
 import com.content.content_service.models.NovelEntity;
@@ -69,19 +74,25 @@ public class RatingService {
         novel.setTotalRating(ratingCount);
         novelRepository.save(novel);
     }
-    public void deleteRating(RatingCreateDTO ratingCreateDTO) {
+    public void deleteRating(RatingDeleteDTO ratingDeleteDTO) {
         // Check if the user has rated the novel
-        RatingEntity existingRating = ratingRepository.findByAccountIdAndNovelId(ratingCreateDTO.getAccountId(), ratingCreateDTO.getNovelId())
+        RatingEntity existingRating = ratingRepository.findByAccountIdAndNovelId(ratingDeleteDTO.getAccountId(), ratingDeleteDTO.getNovelId())
                 .orElse(null);
 
         if (existingRating != null) {
             // Delete the rating
             ratingRepository.delete(existingRating);
             // Update the average rating of the novel
-            updateAverageRating(ratingCreateDTO.getNovelId());
+            updateAverageRating(ratingDeleteDTO.getNovelId());
             // Delete from Account Rating List
-            Boolean success = contentToAccountService.deleteRatingFromAccount(ratingCreateDTO.getAccountId(), existingRating.getRatingId());
-            log.info("Deleted rating {} for account {}", existingRating.getRatingId(), ratingCreateDTO.getAccountId());
+            Boolean success = contentToAccountService.deleteRatingFromAccount(ratingDeleteDTO.getAccountId(), existingRating.getRatingId());
+            log.info("Deleted rating {} for account {}", existingRating.getRatingId(), ratingDeleteDTO.getAccountId());
         } 
+    }
+    public List<Rating> getRatingsByRatingIds(com.astro.shared.grpc.RatingsRequest requests) {
+        log.info("Getting rating for novel with ID: {}", requests);
+        List<RatingEntity> ratings = ratingRepository.findByRatingIdIn(requests.getRatingIdsList());
+        List<Rating> ratingResponses = ratingMapper.toResponseDTOs(ratings);
+        return ratingResponses;
     }
 }
