@@ -1,6 +1,5 @@
 package com.account.account_service.services.impl;
 
-import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -33,6 +32,7 @@ import com.account.account_service.services.ContentGrpcClientService;
 import com.account.account_service.services.EmailService;
 import com.account.account_service.services.SequenceGeneratorService;
 import com.account.account_service.utils.HashUtil;
+import com.astro.shared.grpc.Rating;
 
 import jakarta.xml.bind.DatatypeConverter;
 
@@ -544,6 +544,33 @@ public class AccountServiceImpl implements AccountService {
             return account.getShareEncryptedByPassword();
         }
         return "Something wrong";
+    }
+
+    @Override
+    public Map<String, Object> ratedList(String accountId) {
+        LOGGER.info("Fetching rated list for account with ID: {}", accountId);
+        try {
+            AccountEntity account = accountRepository.findOneByAccountId(accountId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Account not found"));
+
+            List<String> ratedList = account.getRateList();
+            List<Rating> ratings = contentGrpcClientService.getRatingsByRatingIds(ratedList);
+            List<Map<String, String>> result = ratings.stream()
+                    .map(rating -> {
+                        Map<String, String> map = new HashMap<>();
+                        map.put("novelId", rating.getNovelId());
+                        map.put("ratingId", rating.getRatingId());
+                        map.put("rating", String.valueOf(rating.getRating()));
+                        return map;
+                    })
+                    .collect(Collectors.toList());
+            Map<String, Object> response = new HashMap<>();
+            response.put("ratedList", result);
+            return response;
+        } catch (Exception e) {
+            LOGGER.error("Error fetching rated list for account with ID: {}", accountId, e);
+            throw new ResourceNotFoundException("Failed to fetch rated list");
+        }
     }
 
     /*

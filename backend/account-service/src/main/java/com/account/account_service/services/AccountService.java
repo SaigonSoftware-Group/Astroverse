@@ -39,6 +39,8 @@ public interface AccountService {
 
     Map<String, Object> unlike(String accountId, String novelId);
 
+    Map<String, Object> ratedList(String accountId);
+
     Page<Map<String, Object>> watchedList(String accountId, Pageable pageable);
     
     Page<Map<String, String>> likedList(String accountId, Pageable pageable);

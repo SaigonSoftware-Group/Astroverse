@@ -338,3 +338,17 @@ export const unlikeComment = async (commentId, userId) => {
     throw error.response?.data || { message: 'Unliking comment failed. Please try again.' };
   }
 };
+export const rateNovel = async (novelId, accountId, rating) => {
+  try {
+    const response = await axios.post(`/rating`, { 
+      novelId: novelId,
+      accountId: accountId,
+      rating: rating
+    });
+    console.log("Rate novel response:", response.data); // Log the response data
+    return response.data; // The backend returns the full ApiResponse structure
+  } catch (error) {
+    console.error(`Error rating novel ${novelId} by account ${accountId}:`, error.response?.data || error.message);
+    throw error.response?.data || { message: 'Rate novel failed. Please try again.' };
+  }
+}
