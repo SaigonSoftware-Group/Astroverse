@@ -45,6 +45,12 @@ public class RecommendationKafkaClient {
     private KafkaConsumer<String, String> consumer;
     private volatile boolean isRunning = true;
 
+    @Value("${kafka.username}")
+    private String kafkaUsername;
+
+    @Value("${kafka.password}")
+    private String kafkaPassword;
+
     public RecommendationKafkaClient(
             @Value("${kafka.bootstrap-servers:13.228.80.23:9092}") String bootstrapServers,
             @Value("${kafka.recommendation.request-topic:recommendation-requests}") String requestTopic,
@@ -60,6 +66,10 @@ public class RecommendationKafkaClient {
     @PostConstruct
     public void init() {
         // Configure and initialize Kafka producer
+        String jaasConfig = String.format(
+                "org.apache.kafka.common.security.plain.PlainLoginModule required username=\"%s\" password=\"%s\";",
+                kafkaUsername, kafkaPassword);
+
         Properties producerProps = new Properties();
         producerProps.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
         producerProps.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class.getName());
@@ -67,7 +77,11 @@ public class RecommendationKafkaClient {
         producerProps.put(ProducerConfig.ACKS_CONFIG, "1");
         producerProps.put(ProducerConfig.RETRIES_CONFIG, 3);
         producerProps.put(CommonClientConfigs.CLIENT_ID_CONFIG, "recommendation-producer");
-    
+        // Add SASL authentication configuration
+        producerProps.put(CommonClientConfigs.SECURITY_PROTOCOL_CONFIG, "SASL_PLAINTEXT");
+        producerProps.put("sasl.mechanism", "PLAIN");
+
+        producerProps.put("sasl.jaas.config", jaasConfig);
 
         this.producer = new KafkaProducer<>(producerProps);
 
@@ -80,7 +94,10 @@ public class RecommendationKafkaClient {
         consumerProps.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "latest");
         consumerProps.put(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, "true");
         consumerProps.put(CommonClientConfigs.CLIENT_ID_CONFIG, "recommendation-consumer");
-    
+        // Add SASL authentication configuration
+        consumerProps.put(CommonClientConfigs.SECURITY_PROTOCOL_CONFIG, "SASL_PLAINTEXT");
+        consumerProps.put("sasl.mechanism", "PLAIN");
+        consumerProps.put("sasl.jaas.config", jaasConfig);
 
         this.consumer = new KafkaConsumer<>(consumerProps);
         consumer.subscribe(Collections.singletonList(responseTopic));
@@ -215,8 +232,7 @@ public class RecommendationKafkaClient {
                                 }
                                 if (recommendations.size() < 10) {
                                     future.complete(recommendations);
-                                }
-                                else {
+                                } else {
                                     log.warn("More than 10 recommendations received, returning only the first 10");
                                     future.complete(recommendations.subList(0, 9));
                                 }
