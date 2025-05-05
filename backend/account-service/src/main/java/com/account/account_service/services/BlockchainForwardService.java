@@ -69,13 +69,14 @@ public class BlockchainForwardService {
 
     // ---------------------- USER methods ----------------------
 
-    public void createUser(String username, String email, String password) {
+    public void createUser(String username, String email, String password, boolean isOauth) {
         String url = baseUrl + "/user";
-
+        LOGGER.info("Oauth: {}", isOauth);
         Map<String, String> body = new HashMap<>();
         body.put("username", username);
         body.put("email", email);
         body.put("password",password);
+        body.put("isOauth", String.valueOf(isOauth));
         LOGGER.info("Blockchain Service call: {}", url);
         postRequest(url, body);
     }

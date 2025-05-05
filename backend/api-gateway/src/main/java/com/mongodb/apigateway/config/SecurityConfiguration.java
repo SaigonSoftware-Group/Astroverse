@@ -55,6 +55,7 @@ public class SecurityConfiguration {
         public CorsConfigurationSource corsConfigurationSource() {
                 CorsConfiguration configuration = new CorsConfiguration();
                 configuration.addAllowedOrigin("http://localhost:5173"); // Allow your frontend origin
+                // configuration.addAllowedOrigin("*"); // Allow your frontend origin
                 configuration.addAllowedMethod("*"); // Allow all HTTP methods (GET, POST, etc.)
                 configuration.addAllowedHeader("*"); // Allow all headers
                 configuration.setAllowCredentials(true); // Allow credentials (e.g., cookies, Authorization headers)

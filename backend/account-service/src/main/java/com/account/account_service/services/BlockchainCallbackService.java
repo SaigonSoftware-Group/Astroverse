@@ -29,7 +29,7 @@ public class BlockchainCallbackService {
     @Autowired
     private EmailService emailService;
 
-    public void updateAccountState(String username, String walletAddress, List<String> shares, String password, boolean allowPayment, boolean sendWelcomeMail) throws Exception {
+    public void updateAccountState(String username, String walletAddress, List<String> shares, String password, boolean allowPayment, boolean sendWelcomeMail, boolean oauth) throws Exception {
         AccountEntity account = accountService.findOneByUsername(username, AccountEntity.class);
         if(allowPayment)
             account.setPaymentStatus(PaymentStatus.ACTIVE);
@@ -54,6 +54,10 @@ public class BlockchainCallbackService {
 
         account.setShareEncryptedByPassword(encryptedShare3);
 
+        // Create a new account with oauth will generate a new password and send it to the user
+        String tmpPassword = oauth ? password : null;
+        LOGGER.info("Temporary password: {}", tmpPassword);
+
         accountRepository.save(account);
         if(sendWelcomeMail)
             CompletableFuture.runAsync(() -> {
@@ -61,7 +65,8 @@ public class BlockchainCallbackService {
                     emailService.sendWelcomeEmailWithRecoveryCode(
                             account.getEmail(),
                             account.getUsername(),
-                            recoveryCode
+                            recoveryCode,
+                            tmpPassword
                     );
                 } catch (Exception e) {
                     LOGGER.error("Failed to send welcome email: " + e.getMessage());
