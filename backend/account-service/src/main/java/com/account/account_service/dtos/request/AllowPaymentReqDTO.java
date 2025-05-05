@@ -16,4 +16,5 @@ public class AllowPaymentReqDTO {
     private String username;
     private List<String> shares;
     private String password;
+    private String oauth;
 }
