@@ -9,7 +9,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/callback")
@@ -26,7 +25,9 @@ public class BlockchainCallbackController {
         String walletAddress = reqDTO.getAddress();
         List<String> shares = reqDTO.getShares();
         String password = reqDTO.getPassword();
-        callbackService.updateAccountState(username, walletAddress, shares, password, true, true);
+        boolean oauth = "true".equalsIgnoreCase(reqDTO.getOauth())? true : false;
+        LOGGER.info("Allowing payment for user: {} with shares: {}, {}, {} and oauth: {} {}", username, shares.get(0), shares.get(1), shares.get(2), oauth, reqDTO.getOauth());
+        callbackService.updateAccountState(username, walletAddress, shares, password, true, true, oauth);
     }
 
 }
