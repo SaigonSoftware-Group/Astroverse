@@ -30,6 +30,10 @@ spring:
     virtual:
       enabled: true
 
+kafka:
+  username: user1
+  password: someoneelse@#@!
+
 aws:
   service-endpoint: http://image.astroverse.online:4566
   s3:
