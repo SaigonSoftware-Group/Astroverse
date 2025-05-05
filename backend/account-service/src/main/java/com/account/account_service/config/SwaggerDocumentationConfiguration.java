@@ -2,6 +2,7 @@ package com.account.account_service.config;
 
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import io.swagger.v3.oas.models.Components;
@@ -14,6 +15,8 @@ import io.swagger.v3.oas.models.servers.Server;
 
 @Configuration
 public class SwaggerDocumentationConfiguration {
+	@Value("${app.base-url}")
+	private String baseUrl;
 
 	@Bean
 	public OpenAPI accountServiceOpenAPI() {
@@ -27,7 +30,7 @@ public class SwaggerDocumentationConfiguration {
 								.url("https://github.com/loc-phuoc")
 								.email("loc.le02032003@hcmut.edu.vn")))
 				.servers(List.of(new Server()
-						.url("http://localhost:8080")
+						.url(baseUrl)
 						.description("API Gateway server")))
 				.components(new Components()
 						.addSecuritySchemes("accessToken", new SecurityScheme()

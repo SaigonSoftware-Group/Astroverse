@@ -5,6 +5,7 @@ import java.net.URI;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -30,6 +31,9 @@ import jakarta.validation.Valid;
 @SecurityRequirements
 @Tag(name = "Authentication Operation", description = "API for Authentication Operation")
 public class AuthController {
+
+        @Value("${app.frontend-url}")
+        private String frontendUrl;
 
         @Autowired
         private AuthService authService;
@@ -111,20 +115,19 @@ public class AuthController {
                         ServletWebRequest request) {
                 LOGGER.info("GET /verify?token={}", token);
 
-
                 boolean result = authService.verifyAccount(token);
 
                 // Redirect to appropriate page in frontend
-                URI redirectUri = URI.create("http://localhost:5173/verify-email?state=" + (result ? "success" : "failed"));
+                URI redirectUri = URI.create(frontendUrl + "/verify-email?state=" + (result ? "success" : "failed"));
 
                 return ResponseEntity.status(HttpStatus.FOUND)
-                                        .location(redirectUri)
-                                        .build();
+                                .location(redirectUri)
+                                .build();
 
                 // return ResponseEntity
-                //                 .status(HttpStatus.OK)
-                //                 .body(ApiResponse.success(authService.verifyAccount(token),
-                //                                 request.getRequest().getRequestURI()));
+                // .status(HttpStatus.OK)
+                // .body(ApiResponse.success(authService.verifyAccount(token),
+                // request.getRequest().getRequestURI()));
         }
 
         @PostMapping("/reset-password")
