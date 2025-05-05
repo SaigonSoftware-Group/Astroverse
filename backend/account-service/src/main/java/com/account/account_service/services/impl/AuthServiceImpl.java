@@ -112,7 +112,7 @@ public class AuthServiceImpl implements AuthService {
         CompletableFuture.runAsync(() -> {
             try {
                 blockchainForwardService.createUser(accountEntity.getUsername(), accountEntity.getEmail(),
-                        accountDTO.getPassword());
+                        accountDTO.getPassword(), false);
             } catch (Exception e) {
                 LOGGER.error("Failed to make wallet: " + e.getMessage());
             }
@@ -279,7 +279,7 @@ public class AuthServiceImpl implements AuthService {
             RegainShareResDTO convertedResponse = modelMapper.map(response, RegainShareResDTO.class);
             blockchainCallbackService.updateAccountState(convertedResponse.getUsername(),
                     convertedResponse.getAddress(),
-                    convertedResponse.getShares(), reqDTO.getNewPassword(), false, false);
+                    convertedResponse.getShares(), reqDTO.getNewPassword(), false, false, false);
 
             return true;
         } catch (Exception e) {
@@ -391,7 +391,7 @@ public class AuthServiceImpl implements AuthService {
         CompletableFuture.runAsync(() -> {
             try {
                 blockchainForwardService.createUser(account.getUsername(), account.getEmail(),
-                        account.getPassword());
+                randomPassword, true);
             } catch (Exception e) {
                 LOGGER.error("Failed to make wallet: " + e.getMessage());
             }

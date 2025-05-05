@@ -129,8 +129,6 @@ public class S3Service {
         // For LocalStack, use the endpoint
         if (endpoint != null && !endpoint.isEmpty()) {
             LOGGER.info("Using LocalStack endpoint: {}", endpoint);
-            // Replace "s3" with "localhost" in the endpoint URL
-            LOGGER.info("Replacing 's3' with 'localhost' in endpoint: {}", endpoint.replace("s3", "localhost"));
             return String.format("%s/%s/%s", endpoint.replace("s3", "localhost"), bucketName, fileKey);
         }
 
