@@ -6,6 +6,7 @@ import { getLikedNovel, likeNovel, unlikeNovel } from '../../services/accountSer
 import PagePagination from "../../components/PagePagination.vue";
 import PaymentModal from '../../components/PaymentModal.vue';
 import CommentSection from "../../components/CommentSection.vue"; // <--- ADDED
+import CreatePinCodeModal from '../../components/authentication/CreatePinCodeModal.vue';
 
 // Import Mixins
 import DateFormatMixin from '../../mixins/DateFormatMixin';
@@ -17,12 +18,14 @@ import { mapGetters } from 'vuex';
 import AccountMixin from '../../mixins/UserAccount/AccountMixin';
 import PaymentMixin from '../../mixins/PaymentMixin';
 
+
 export default {
     mixins: [PaymentMixin, DateFormatMixin, NovelMixin, ChapterMixin, AccountMixin, PaginationMixin, ScrollToTop],
     components: {
         PagePagination,
         PaymentModal,
         CommentSection, // <-- Register CommentItem
+        CreatePinCodeModal,
     },
     props: {
         novelId: {
@@ -35,12 +38,17 @@ export default {
         return {
             novel: {},
             genres: [],
-            author: "",
+
+            authorInfo: {
+                name: null,
+                walletAddress: null,
+            },
+
             selectedFilter: "all",
             showFullDescription: false,
             isPaymentModalOpen: false,
             userBalance: 1000, // Example, get from Vuex/user
-            chapterPrice: 100, // Example price
+            chapterPrice: 10, // Example price
             isPaying: false,
             toast: { type: '', message: '' }, // Page-level toast
             isLiked: false,
@@ -61,10 +69,15 @@ export default {
 
             // Payment var
             isPaymentModalOpen: false,
+            openCreatePinCodeModal: false,
 
             objectToHandlePay: {
                 fromAccountId: null,
+                fromAccountWalletAddress: null,
                 toAccountId: null,
+                toAccountWalletAddress: null,
+                verifyType: "PINCODE",
+                verifyString: null,
                 amount: null,
 
                 isPaying: false,
@@ -367,17 +380,25 @@ export default {
         },
 
         redirectToTopup() {
-            this.isPaymentModalOpen = false
-            this.showToast('Chuyển đến trang nạp tiền...', 'success')
-            this.$router.push('/payment')
+            // Check if the user has a pincode
+            if (this.user.pinCodeEnable) {
+                this.isPaymentModalOpen = false
+                // this.showToast('Chuyển đến trang nạp tiền...', 'success')
+                this.$router.push('/payment')
+            } else {
+                this.openCreatePinCodeModal = true;
+            }
+
         },
 
-        getAuthorName() {
+        getAuthorInfo() {
             if (this.novel && this.novel.authorId) {
                 this.fetchAccountById(this.novel.authorId)
                     .then((author) => {
                         console.log("Author name: ", author.alias);
-                        this.author = author.alias;
+                        console.log("Author's walletAddress: ", author.walletAddress);
+                        this.authorInfo.name = author.alias;
+                        this.authorInfo.walletAddress = author.walletAddress;
                     })
                     .catch((error) => {
                         console.error("Error fetching author name:", error);
@@ -398,6 +419,12 @@ export default {
             } else {
                 this.requirePayment(chapter)
             }
+        },
+
+        handlePayWithPinCode(pincode) {
+            console.log("Handling payment with pin code:", pincode);
+            this.objectToHandlePay.verifyString = pincode;
+            this.handlePay(this.objectToHandlePay);
         }
     },
 
@@ -459,7 +486,10 @@ export default {
 
         await this.fetchNovelById();
         this.fetchGenreById();
-        this.getAuthorName();
+
+        // Get Author's information (name, walletAddress)
+        this.getAuthorInfo();
+
         await this.fetchChapterById(this.novel.chapterList);
         this.applyFilter();
         this.fetchRecommendedNovels(this.isLoggedIn);
@@ -470,7 +500,9 @@ export default {
             this.$store.dispatch('updateUser', user);
             this.objectToHandlePay.userBalance = user?.balance || 0;
             this.objectToHandlePay.fromAccountId = user?.accountId || null;
+            this.objectToHandlePay.fromAccountWalletAddress = user?.walletAddress || null;
             this.objectToHandlePay.toAccountId = this.novel?.authorId || null;
+            this.objectToHandlePay.toAccountWalletAddress = this.authorInfo.walletAddress || null;
             this.objectToHandlePay.novelTitle = this.novel?.title || null;
             this.objectToHandlePay.novelId = this.novel?.novelId || null;
             this.$store.dispatch('updateObjectToHandlePay', this.objectToHandlePay);
@@ -731,7 +763,7 @@ export default {
                                     v-if="chapter.premium && !user?.isPremium && !user?.boughtList.includes(chapter.chapterId)"
                                     class="ml-auto flex items-center text-yellow-500 font-medium text-sm">
                                     <i class="fas fa-lock mr-1"></i>
-                                    500
+                                    {{ chapterPrice || "Đang cập nhật" }}
                                     <svg xmlns="http://www.w3.org/2000/svg"
                                         class="h-4 w-4 ml-1 fill-current text-yellow-500" viewBox="0 0 24 24"
                                         stroke="currentColor">
@@ -764,9 +796,14 @@ export default {
                     </div>
                 </div>
 
-                <!-- Modal thanh toán -->
+                <!-- PaymentModal -->
                 <PaymentModal v-model="isPaymentModalOpen" :balance="objectToHandlePay.userBalance"
-                    @pay="handlePay(objectToHandlePay)" @topup="redirectToTopup" />
+                    @pay="handlePayWithPinCode" @topup="redirectToTopup" />
+
+                <!--  -->
+                <CreatePinCodeModal :isOpen="openCreatePinCodeModal" :accountId="user?.accountId"
+                    @close="openCreatePinCodeModal = false" />
+
 
             </div>
 

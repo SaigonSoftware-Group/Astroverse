@@ -51,11 +51,11 @@ const store = createStore({
     },
 
     SET_RECENT_LIST(state, recentList) {
-      console.log("updateRecentList", recentList);
+      // console.log("updateRecentList", recentList);
       state.recentList = recentList;
     },
     SET_RECOMMEND_LIST(state, recommendList) {
-      console.log("updateRecommendList", recommendList);
+      // console.log("updateRecommendList", recommendList);
       state.recommendList = recommendList;
     },
 
