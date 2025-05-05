@@ -83,6 +83,7 @@ public class SecurityConfiguration {
                                                 .pathMatchers("/api/v1/genre/**").permitAll()
                                                 .pathMatchers("/api/v1/comment/**").permitAll()
                                                 .pathMatchers("/api/v1/account/searchById").permitAll()
+                                                .pathMatchers("/api/v1/account/enablePincode").permitAll()
                                                 .pathMatchers("/api/v1/recommendations/**").permitAll()
                                                 .pathMatchers("/webjars/swagger-ui/**").permitAll()
                                                 .pathMatchers("/api/v1/payment/vnpay/payment-status/**").permitAll()
