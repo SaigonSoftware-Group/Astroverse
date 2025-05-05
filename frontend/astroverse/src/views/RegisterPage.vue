@@ -74,7 +74,7 @@
                 </div>
 
                 <!-- Register button -->
-                <button type="submit" :disabled="isLoading"
+                <button type="submit" :disabled="isLoading || !passwordsMatch"
                     class="w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 rounded-lg transition disabled:opacity-50">
                     <svg v-if="isLoading" class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg"
                         fill="none" viewBox="0 0 24 24">

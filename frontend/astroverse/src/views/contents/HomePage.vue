@@ -92,7 +92,7 @@ export default {
             const isSameWidth = this.windowWidth === window.innerWidth;
             if (isSameWidth) return; // Do not update if the width is the same
 
-            console.log("updateRecentList called", window.innerWidth);
+            // console.log("updateRecentList called", window.innerWidth);
             if (window.innerWidth >= 1024 && window.innerWidth < 1280) {
                 this.pagination.recentList.numberOfItems = 8;
             } else if (window.innerWidth < 1024) {
