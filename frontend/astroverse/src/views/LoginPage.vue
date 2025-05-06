@@ -37,7 +37,10 @@
                 <div>
                     <label for="password" class="text-sm font-medium text-gray-700 flex justify-between">
                         <span>Mật khẩu</span>
-                        <a href="#" class="text-sm text-blue-500 hover:underline">Quên mật khẩu?</a>
+                        <button type="button" @click="isForgotPasswordModalOpen = true"
+                            class="text-sm text-blue-500 hover:underline">
+                            Quên mật khẩu?
+                        </button>
                     </label>
                     <input type="password" id="password" v-model="password" required
                         class="mt-1 w-full px-4 py-2 border rounded-lg focus:ring-blue-500 focus:border-blue-500" />
@@ -77,10 +80,62 @@
         <!-- Footer -->
         <p class="mt-6 text-sm text-gray-400">© 2025 AstroVerse - Nền tảng đọc truyện hiện đại</p>
     </div>
+
+
+    <!-- Forgot Password Modal -->
+    <div v-if="isForgotPasswordModalOpen"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+        <div class="bg-white rounded-xl shadow-lg w-full max-w-sm p-6 relative animate-fade-in-down">
+            <h2 class="text-lg font-semibold mb-2 text-center">Đặt lại mật khẩu</h2>
+            <p class="text-sm text-gray-600 mb-4 text-center">
+                Nhập địa chỉ email của bạn để nhận liên kết xác minh.
+            </p>
+
+            <div v-if="errorMessage" class="text-red-500 text-sm mb-4">{{ errorMessage }}</div>
+
+            <input type="email" v-model="forgotPasswordEmail" placeholder="Email của bạn"
+                class="w-full px-4 py-2 border rounded-lg focus:ring-blue-500 focus:border-blue-500 mb-4" />
+
+            <div class="flex justify-between gap-3">
+                <button @click="isForgotPasswordModalOpen = false"
+                    class="flex-1 py-2 px-4 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100">
+                    Hủy
+                </button>
+                <button :disabled="isSendingEmail" @click="sendResetEmail"
+                    class="flex items-center justify-center gap-2 w-full py-2 px-4 bg-blue-600 text-white font-semibold rounded-lg transition-all duration-200 hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed">
+
+                    <!-- Spinner -->
+                    <svg v-if="isSendingEmail" class="animate-spin h-5 w-5 text-white"
+                        xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
+                    </svg>
+
+                    <!-- Text -->
+                    <span>{{ isSendingEmail ? 'Đang gửi...' : 'Gửi email' }}</span>
+                </button>
+
+            </div>
+
+            <!-- Close icon -->
+            <button @click="isForgotPasswordModalOpen = false"
+                class="absolute top-2 right-2 text-gray-400 hover:text-gray-600">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+
 </template>
 <script>
-import { login } from "../services/authService.js"; // Import the login function from authService
+import { login, sendEmailToResetPassword } from "../services/authService.js"; // Import the login function from authService
 import AuthMixin from '../mixins/UserAccount/AuthMixin.js'; // Import the authMixin
+import useNotificationHandler from "../mixins/useNotification";
+
+
 
 export default {
     mixins: [AuthMixin],
@@ -90,8 +145,23 @@ export default {
             password: '',
             isLoading: false,
             errorMessage: "",
+
+            isSendingEmail: false,
+
+            isForgotPasswordModalOpen: false,
+            forgotPasswordEmail: "",
         }
     },
+
+    setup() {
+        const { showSuccess, showError } = useNotificationHandler();
+
+        return {
+            showSuccess,
+            showError,
+        };
+    },
+
     methods: {
 
         async handleLogin() {
@@ -148,8 +218,60 @@ export default {
             } finally {
                 this.isLoading = false;
             }
-        }
+        },
+
+        async sendResetEmail() {
+            if (!this.forgotPasswordEmail) {
+                this.errorMessage = "Vui lòng nhập địa chỉ email của bạn.";
+                return;
+            }
+
+            if (this.isSendingEmail) return;
+            this.isSendingEmail = true;
+
+            try {
+                const res = await sendEmailToResetPassword(this.forgotPasswordEmail);
+                console.log("Reset email sent:", res);
+
+                if(res.payload) {
+                    this.showSuccess(
+                        "Email đã được gửi thành công!",
+                        "Vui lòng kiểm tra email của bạn để đặt lại mật khẩu.",
+                    );
+                } else {
+                    this.showError(
+                        "Gửi email thất bại!",
+                        "Đã xảy ra lỗi khi gửi email. Vui lòng thử lại.",
+                    );
+                }
+                this.isForgotPasswordModalOpen = false;
+            } catch (error) {
+                console.error("Error sending reset email:", error);
+                alert("Đã xảy ra lỗi khi gửi email. Vui lòng thử lại.");
+            } finally {
+                this.isSendingEmail = false;
+            }
+        },
     }
 }
 
 </script>
+
+
+<style scoped>
+@keyframes fade-in-down {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-fade-in-down {
+    animation: fade-in-down 0.3s ease-out;
+}
+</style>

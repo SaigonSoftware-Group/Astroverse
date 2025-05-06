@@ -73,7 +73,7 @@ public class AuthServiceImpl implements AuthService {
     @Autowired
     private ModelMapper modelMapper;
 
-    private static final long OTP_EXPIRATION = 2 * 60 * 1000; // 2 minutes
+    private static final long OTP_EXPIRATION = 10 * 60 * 1000; // 2 minutes
 
     @Override
     public AccountCreateResDTO save(AccountCreateReqDTO accountDTO) {
@@ -250,9 +250,9 @@ public class AuthServiceImpl implements AuthService {
                 throw new ResourceNotFoundException("Invalid OTP");
             }
 
-            if (!tokenEntity.getAccountId().equals(reqDTO.getAccountId())) {
-                throw new MalformedActionException();
-            }
+            // if (!tokenEntity.getAccountId().equals(reqDTO.getAccountId())) {
+            //     throw new MalformedActionException();
+            // }
 
             AccountEntity account = accountRepository.findOneByAccountId(tokenEntity.getAccountId())
                     .orElseThrow(() -> new ResourceNotFoundException(
@@ -289,13 +289,16 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
-    public boolean sendResetPasswordEmail(String accountId, String email) {
+    public boolean sendResetPasswordEmail(String email) {
         LOGGER.info("Sending reset password email to " + email);
+
+        AccountEntity account = accountRepository.findOneByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("Account not found with email: " + email));
 
         final long NOW = System.currentTimeMillis();
         final String verificationToken = UUID.randomUUID().toString().replace("-", "");
         tokenRepository.save(
-                new VerificationTokenEntity(verificationToken, accountId, NOW + OTP_EXPIRATION));
+                new VerificationTokenEntity(verificationToken, account.getAccountId(), NOW + OTP_EXPIRATION));
 
         try {
             emailService.sendPasswordResetEmail(email, email, verificationToken);

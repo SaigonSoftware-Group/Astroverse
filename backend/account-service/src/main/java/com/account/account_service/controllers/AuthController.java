@@ -146,13 +146,12 @@ public class AuthController {
         @GetMapping("/send-reset-email")
         public ResponseEntity<ApiResponse<Object>> sendResetEmail(
                         @RequestParam(name = "email", required = true) String email,
-                        @RequestParam(name = "accountId", required = true) String accountId,
                         ServletWebRequest request) {
                 LOGGER.info("GET /send-reset-email?email={}", email);
 
                 return ResponseEntity
                                 .status(HttpStatus.OK)
-                                .body(ApiResponse.success(authService.sendResetPasswordEmail(accountId, email),
+                                .body(ApiResponse.success(authService.sendResetPasswordEmail(email),
                                                 request.getRequest().getRequestURI()));
         }
 
