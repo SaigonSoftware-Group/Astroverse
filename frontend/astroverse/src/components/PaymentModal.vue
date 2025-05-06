@@ -49,7 +49,7 @@
         <slot name="footer"></slot>
     </VueFinalModal>
 
-    <PinCodeModal :isOpen="openRequiredInputPincodeModal" :accountId="user?.accountId"
+    <PinCodeModal :isOpen="openRequiredInputPincodeModal" :accountId="user?.accountId" :inReadingPage="inReadingPage"
         @close="openRequiredInputPincodeModal = false" @pinCodeEntered="handlePinCodeEntered" />
 
 
@@ -78,6 +78,11 @@ export default {
             default: 0
         },
         preventClose: {
+            type: Boolean,
+            required: false,
+            default: false,
+        },
+        inReadingPage: {
             type: Boolean,
             required: false,
             default: false,
@@ -117,10 +122,10 @@ export default {
     },
     methods: {
         close() {
-            if (this.preventClose) {
-                console.log("Prevented modal from closing.");
-                return; 
-            }
+            // if (this.preventClose) {
+            //     console.log("Prevented modal from closing.");
+            //     return; 
+            // }
             console.log("Modal closed.");
             this.modal = false;
         },
