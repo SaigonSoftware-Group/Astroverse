@@ -279,7 +279,7 @@ public class AuthServiceImpl implements AuthService {
             RegainShareResDTO convertedResponse = modelMapper.map(response, RegainShareResDTO.class);
             blockchainCallbackService.updateAccountState(convertedResponse.getUsername(),
                     convertedResponse.getAddress(),
-                    convertedResponse.getShares(), reqDTO.getNewPassword(), false, false, false);
+                    convertedResponse.getShares(), reqDTO.getNewPassword(), false, true, false);
 
             return true;
         } catch (Exception e) {
