@@ -388,6 +388,7 @@ export default {
                 // this.showToast('Chuyển đến trang nạp tiền...', 'success')
                 this.$router.push('/payment')
             } else {
+                this.isPaymentModalOpen = false;
                 this.openCreatePinCodeModal = true;
             }
 
@@ -802,7 +803,7 @@ export default {
 
                 <!-- PaymentModal -->
                 <PaymentModal v-model="isPaymentModalOpen" :balance="objectToHandlePay.userBalance"
-                    @pay="handlePayWithPinCode" @topup="redirectToTopup" />
+                    @pay="handlePayWithPinCode" @topup="redirectToTopup" @createPinCode="openCreatePinCodeModal = true"/>
 
                 <!--  -->
                 <CreatePinCodeModal :isOpen="openCreatePinCodeModal" :accountId="user?.accountId || ''"
