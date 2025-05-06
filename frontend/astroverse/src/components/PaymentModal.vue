@@ -131,7 +131,12 @@ export default {
         },
 
         requiredInputPincode() {
-            this.openRequiredInputPincodeModal = true;
+            if(this.user?.pinCodeEnable) {
+                this.openRequiredInputPincodeModal = true;
+            }
+            else {
+                this.$emit('createPinCode');
+            }
             this.close();
         },
 

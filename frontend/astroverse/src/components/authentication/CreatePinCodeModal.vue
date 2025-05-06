@@ -46,10 +46,12 @@
 
             <!-- Footer -->
             <div class="mt-6 flex justify-end space-x-2">
-                <button @click="closeModal" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300">
+                <button type="button" @click="closeModal"
+                    class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300">
                     Hủy
                 </button>
-                <button @click="createPinCode" class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600">
+                <button type="button" @click="validatePinCode"
+                    class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600">
                     Tạo mã PIN
                 </button>
             </div>
@@ -63,7 +65,6 @@ import useNotificationHandler from "../../mixins/useNotification";
 import AccountMixin from "../../mixins/UserAccount/AccountMixin";
 
 export default {
-    emits: ["close"],
     mixins: [AccountMixin],
     props: {
         isOpen: {
@@ -141,7 +142,7 @@ export default {
             this.shake = false;
             this.$emit("close");
         },
-        createPinCode() {
+        validatePinCode() {
             this.errorPin = "";
             this.errorPassword = "";
 
@@ -159,12 +160,12 @@ export default {
             if (!valid) {
                 this.triggerShake();
                 return;
+            } else {
+                this.handleCreatePin({
+                    pinCode: this.pinCode,
+                    password: this.password,
+                });
             }
-
-            this.handleCreatePin({
-                pinCode: this.pinCode,
-                password: this.password,
-            });
 
             this.closeModal();
         },
@@ -178,13 +179,13 @@ export default {
 
             if (res.payload) {
                 this.openCreatePinCodeModal = false; // Close the modal
-                this.$store.dispatch('updateUser', { ...this.user, pinCodeEnable: true }); // Update user state
+
                 this.showSuccess(
                     "Tạo mã PIN thành công!",
                     "Bạn đã tạo mã PIN thành công. Hãy sử dụng mã PIN này để thực hiện các giao dịch.",
                 );
 
-                this.navigateTo('/payment'); // Redirect to payment page
+                this.$router.push('/payment'); // Redirect to payment page
             } else {
                 // console.error("Error creating PIN code:", res);
                 this.showError(
