@@ -124,8 +124,8 @@ export default {
     mounted() {
 
         // update items per page based on screen size
-        this.updateRecentList();
-        window.addEventListener("resize", this.updateRecentList);
+        // this.updateRecentList();
+        // window.addEventListener("resize", this.updateRecentList);
 
         this.fetchRecentList();
         this.fetchRecommendList();
@@ -135,7 +135,7 @@ export default {
 
     },
     beforeDestroy() {
-        window.removeEventListener("resize", this.updateRecentList);
+        // window.removeEventListener("resize", this.updateRecentList);
     },
 };
 </script>

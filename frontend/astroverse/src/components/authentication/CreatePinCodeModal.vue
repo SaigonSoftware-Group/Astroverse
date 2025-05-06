@@ -63,6 +63,7 @@ import useNotificationHandler from "../../mixins/useNotification";
 import AccountMixin from "../../mixins/UserAccount/AccountMixin";
 
 export default {
+    emits: ["close"],
     mixins: [AccountMixin],
     props: {
         isOpen: {
