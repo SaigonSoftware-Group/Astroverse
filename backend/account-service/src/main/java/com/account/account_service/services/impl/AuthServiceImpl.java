@@ -273,18 +273,13 @@ public class AuthServiceImpl implements AuthService {
             accountRepository.updatePasswordByAccountId(account.getAccountId(),
                     HashUtil.hashPassword(reqDTO.getNewPassword()));
 
-            LOGGER.info("update password for accountId: {}", account.getAccountId());
-
             String share = BlockchainUtil.decryptShare(account.getEncryptedRecoveryCode(), reqDTO.getRecoveryCode());
-            LOGGER.info("after decrypt: {}",share);
 
             Map<String, Object> response = blockchainForwardService.regainShare(account.getWalletAddress(), share);
             RegainShareResDTO convertedResponse = modelMapper.map(response, RegainShareResDTO.class);
             blockchainCallbackService.updateAccountState(convertedResponse.getUsername(),
                     convertedResponse.getAddress(),
                     convertedResponse.getShares(), reqDTO.getNewPassword(), false, true, false);
-
-            LOGGER.info("update account state for user: {}", convertedResponse.getUsername());
 
             return true;
         } catch (Exception e) {
