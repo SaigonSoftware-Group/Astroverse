@@ -5,6 +5,7 @@ import { nextTick } from 'vue';
 import HomePage from "../views/contents/HomePage.vue";
 import LoginPage from "../views/LoginPage.vue";
 import RegisterPage from "../views/RegisterPage.vue";
+import ResetPasswordPage from "../views/ResetPasswordPage.vue";
 import ReadingPage from "../views/contents/ReadingPage.vue";
 import ReviewPage from "../views/contents/ReviewPage.vue";
 import HistoryPage from "../views/contents/HistoryPage.vue";
@@ -70,6 +71,7 @@ const routes = [
     { path: "/", redirect: "/home" },
     { path: "/login", name: "login", component: LoginPage },
     { path: "/register", name: "register", component: RegisterPage },
+    { path: "/reset-password", name: "ResetPasswordPage", component: ResetPasswordPage },
     { path: "/verify-email", name: "verify-email", component: VerifyEmailState, props: (route) => ({ state: route.query.state }) },
     { path: "/oauth-callback", name: "oauth-callback", component: OAuthCallback },
     { path: "/payment", name: "payment", component: PaymentPage },

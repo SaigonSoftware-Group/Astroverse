@@ -22,6 +22,9 @@ public class EmailService {
     @Value("${app.base-url}")
     private String baseUrl;
 
+    @Value("${app.frontend-url}")
+    private String frontendUrl;
+
     public boolean sendVerificationEmail(String email, String username, String token) {
         try {
             LOGGER.info("Sending verification email to: " + email);
@@ -102,7 +105,7 @@ public class EmailService {
             helper.setTo(email);
             helper.setSubject("AstroVerse - Reset Your Password");
 
-            String resetUrl = baseUrl + "/api/v1/auth/reset-password?token=" + token; // ! this is the endpoint of
+            String resetUrl = frontendUrl + "/reset-password?token=" + token; // ! this is the endpoint of
                                                                                       // frontend to reset the password
             String htmlContent = "<!DOCTYPE html>" +
                     "<html>" +
