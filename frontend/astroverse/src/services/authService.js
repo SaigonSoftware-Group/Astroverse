@@ -52,6 +52,7 @@ export const resetPassword = async (token, newPassword, recoveryCode) => {
             newPassword: newPassword,
             recoveryCode: recoveryCode,
         });
+        return response.data;
     } catch (error) {
         throw error.response?.data || { message: 'Failed to reset password. Please try again.' };
     }

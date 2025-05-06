@@ -7,7 +7,7 @@
                 <p class="text-sm text-gray-500 mt-2">Nhập mật khẩu mới và mã khôi phục từ email của bạn.</p>
             </div>
 
-            <form @submit.prevent="resetPassword" class="space-y-5">
+            <form @submit.prevent="handleResetPassword" class="space-y-5">
                 <!-- New Password -->
                 <div>
                     <label for="newPassword" class="block text-sm font-medium text-gray-700 mb-1">Mật khẩu mới</label>
@@ -112,7 +112,7 @@ export default {
 
         // ...useNotificationHandler(),
 
-        async resetPassword() {
+        async handleResetPassword() {
             this.errorMessage = "";
 
             if (!this.newPassword || !this.recoveryCode || !this.confirmPassword) {
@@ -132,6 +132,9 @@ export default {
                 console.log("Recovery Code:", this.recoveryCode);
 
                 const res = await resetPassword(this.token, this.newPassword, this.recoveryCode);
+
+                console.log("Response:", res);
+
                 if (res.payload) {
                     this.showSuccess("Mật khẩu đã được đặt lại thành công. Vui lòng đăng nhập.");
                     this.$router.push("/login");
