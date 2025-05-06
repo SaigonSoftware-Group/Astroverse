@@ -23,6 +23,7 @@ import ImageFallbackMixin from "../mixins/ImageFallbackMixin";
 import AccountMixin from "../mixins/UserAccount/AccountMixin";
 
 export default {
+    emits: ["open"],
     mixins: [RoleMixin, GenreMixin, PaginationBeMixin, ImageFallbackMixin, AccountMixin],
     components: {
         CreatePinCodeModal,

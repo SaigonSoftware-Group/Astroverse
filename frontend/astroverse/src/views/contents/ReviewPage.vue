@@ -648,7 +648,7 @@ export default {
                                 <i v-else :key="'empty-' + n" class="fas fa-star text-gray-400 text-xl"></i>
                             </template>
                         </div>
-                        <span class="ml-2 text-sm">{{ (novel.ratingAverage || 0).toFixed(1) }}/5</span>
+                        <span class="ml-2 text-sm">{{ novel.ratingAverage || 0 }}/5</span>
                     </div>
 
 

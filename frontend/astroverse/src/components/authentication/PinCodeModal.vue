@@ -134,6 +134,8 @@ export default {
 
             this.$emit("pinCodeEntered", this.pinCode);
 
+            this.showSuccess("Mã PIN hợp lệ. Thanh toán thành công");
+
             this.closeModal();
         },
     },
