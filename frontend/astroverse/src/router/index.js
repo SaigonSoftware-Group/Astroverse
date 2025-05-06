@@ -64,6 +64,7 @@ import AuthorSettings from "../views/author/Settings.vue"
 import PublishingManagement from '../views/author/PublishingManagement.vue'
 import StoryEditor from '../views/author/StoryEditor.vue'
 import PaymentPage from "../components/common/PaymentPage.vue";
+import { tabPaneProps } from "naive-ui";
 
 const routes = [
     { path: "/", redirect: "/home" },
@@ -209,6 +210,11 @@ router.beforeEach((to, from, next) => {
     const isAdmin = store.getters.isAdmin;
     const isAuthor = store.getters.isAuthor;
 
+    // console.log("isLoggedIn", isLoggedIn);
+    // console.log("isAdmin", isAdmin);
+    // console.log("isAuthor", isAuthor);
+
+
     if (to.path.startsWith('/admin')) {
         if (!isLoggedIn) {
             next('/home');
@@ -222,9 +228,10 @@ router.beforeEach((to, from, next) => {
         if (!isLoggedIn) {
             next('/home');
         } else if (!isAuthor) {
-            if (to.path === '/author-permission-required') {
-                next();
-            } else {
+            if (to.path !== '/author-permission-required') {
+                next('/author-permission-required');
+            }
+            else {
                 next();
             }
         } else {

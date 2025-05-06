@@ -46,13 +46,24 @@ export default {
             }
         },
 
+        async fetchNovelsByIds(novelIds) {
+            try {
+                const novelDetails = await Promise.all(
+                    novelIds.map((id) => this.fetchNovelById(id))
+                );
+                console.log("Fetched novel details:", novelDetails);
+                this.recommendedNovels = novelDetails;
+            } catch (error) {
+                console.error("Error fetching novels:", error);
+            }
+        },
+
         async fetchNovelsByGenre(genreId) {
             try {
                 const response = await getNovelsByGenre(genreId);
                 console.log("Fetch all novels by genre is successfully", response);
 
-                this.novels = response.payload.content;
-
+                this.novels = response.payload;
 
             } catch (error) {
                 console.error("Get list Novel by genre failed:", error);

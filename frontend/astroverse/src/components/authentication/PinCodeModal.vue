@@ -58,6 +58,11 @@ export default {
             type: String,
             required: true,
         },
+        inReadingPage: {
+            type: Boolean,
+            required: true,
+            default: false,
+        },
     },
     data() {
         return {
@@ -116,6 +121,9 @@ export default {
             this.errorPin = "";
             this.shake = false;
             this.$emit("close");
+            if (this.inReadingPage) {
+                this.$router.go(-1);
+            }
         },
         checkPinCode() {
             this.errorPin = "";

@@ -338,7 +338,7 @@ export default {
             this.$router.push({ name: "ReadingPage", params: { novelTitle, chapterNumber, chapterId }, query: { authorName: this.author } });
         },
 
-        fetchRecommendedNovels(isLoggedIn) {
+        async fetchRecommendedNovels(isLoggedIn) {
             // Ensure NovelMixin is correctly providing these methods and the recommendedNovels data property
             if (!this.fetchRecommendedNovelsWithLimit || !this.fetchRecommendedNovelsWithCondition) {
                 console.error("NovelMixin methods are not available.");
@@ -347,13 +347,15 @@ export default {
 
             if (!isLoggedIn) {
                 console.log("User is not logged in. Fetching recommended novels for guest.");
-                this.fetchRecommendedNovelsWithLimit(9); // Assuming this method exists in NovelMixin
+                await this.fetchRecommendedNovelsWithLimit(9); // Assuming this method exists in NovelMixin
             } else {
                 console.log("User is logged in. Fetching recommended novels for logged-in user.");
                 console.log("User is:", this.user);
                 // Assuming this method exists in NovelMixin and handles the API call
-                this.fetchRecommendedNovelsWithCondition(this.user.accountId, this.novel.title, 9);
+                await this.fetchRecommendedNovelsWithCondition(this.user.accountId, this.novel.title, 9);
             }
+
+            this.$store.dispatch("updateRecommendNovelWithAI", this.recommendedNovels);
         },
 
         showToast(payload) { // Expect { message, type }
@@ -492,7 +494,6 @@ export default {
 
         await this.fetchChapterById(this.novel.chapterList);
         this.applyFilter();
-        this.fetchRecommendedNovels(this.isLoggedIn);
 
         // Update Info User when mounted if logged in
         if (this.isLoggedIn) {
@@ -507,6 +508,9 @@ export default {
             this.objectToHandlePay.novelId = this.novel?.novelId || null;
             this.$store.dispatch('updateObjectToHandlePay', this.objectToHandlePay);
         }
+
+        // Get AI recommendations
+        this.fetchRecommendedNovels(this.isLoggedIn);
     },
 
     // Optional: Add beforeDestroy to clear timeouts or intervals if any
@@ -801,7 +805,7 @@ export default {
                     @pay="handlePayWithPinCode" @topup="redirectToTopup" />
 
                 <!--  -->
-                <CreatePinCodeModal :isOpen="openCreatePinCodeModal" :accountId="user?.accountId"
+                <CreatePinCodeModal :isOpen="openCreatePinCodeModal" :accountId="user?.accountId || ''"
                     @close="openCreatePinCodeModal = false" />
 
 
