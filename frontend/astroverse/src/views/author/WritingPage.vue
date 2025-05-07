@@ -259,11 +259,11 @@ export default {
         isRecoverEnabled() {
             // Enabled only if initialized, it's an existing novel,
             // and the Vuex timestamp differs from the initial DB timestamp.
-            console.log("this.isInitialized: ", this.isInitialized);
-            console.log("this.isNewNovel: ", this.isNewNovel);
-            console.log("this.initialNovelTimestamp: ", this.initialNovelTimestamp);
-            console.log("this.novel.updated: ", this.novel.updated);
-            console.log("this.novel.updated !== this.initialNovelTimestamp: ", this.novel.updated !== this.initialNovelTimestamp);
+            // console.log("this.isInitialized: ", this.isInitialized);
+            // console.log("this.isNewNovel: ", this.isNewNovel);
+            // console.log("this.initialNovelTimestamp: ", this.initialNovelTimestamp);
+            // console.log("this.novel.updated: ", this.novel.updated);
+            // console.log("this.novel.updated !== this.initialNovelTimestamp: ", this.novel.updated !== this.initialNovelTimestamp);
             return this.isInitialized &&
                    !this.isNewNovel &&
                    this.initialNovelTimestamp &&
