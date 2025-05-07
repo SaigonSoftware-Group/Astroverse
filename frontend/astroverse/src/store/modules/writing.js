@@ -6,7 +6,8 @@ import {
     getChapterById, 
     createChapter, 
     updateChapterById, 
-    deleteChapterById 
+    deleteChapterById,
+    createGenre,
 } from '../../services/contentService';
 
 const getDefaultNovelState = () => ({
@@ -69,7 +70,13 @@ const mutations = {
             .sort((a, b) => (a.chapterNumber || 0) - (b.chapterNumber || 0));
     },
     SET_ALL_GENRES: (state, genres) => {
-        state.allGenres = genres || [];
+        state.allGenres = (genres || []).sort((a, b) => (a.name || '').localeCompare(b.name || '')); // Keep sorted
+    },
+    ADD_TO_ALL_GENRES: (state, newGenre) => {
+        if (newGenre && !state.allGenres.find(g => g.genreId === newGenre.genreId)) {
+            state.allGenres.push(newGenre);
+            state.allGenres.sort((a, b) => (a.name || '').localeCompare(b.name || '')); // Keep sorted
+        }
     },
     UPDATE_NOVEL_FIELD: (state, { field, value }) => {
         if (state.novel.hasOwnProperty(field)) {
@@ -154,7 +161,33 @@ const actions = {
             commit('SET_ALL_GENRES', response?.payload || []);
         } catch (error) {
             console.error("[Vuex writing] Error fetching all genres:", error);
-            commit('SET_ALL_GENRES', []);
+            commit('SET_ALL_GENRES', []); // Ensure it's an array on error
+        }
+    },
+
+    async createNewGenreAndAddToNovel({ commit, state }, genrePayload) { // genrePayload = { name, description }
+        try {
+            // Call the API to create the genre
+            const response = await createGenre(genrePayload); // Assumes createGenre service exists
+            if (!response?.payload?.genreId) {
+                throw new Error(response?.message || "Không thể tạo thể loại mới hoặc không nhận được ID.");
+            }
+            const newGenre = response.payload; // { genreId, name, description, ... }
+
+            // Add the new genre to the global list of all genres
+            commit('ADD_TO_ALL_GENRES', newGenre);
+
+            // Add the new genre's ID to the current novel's genreList
+            const currentGenreIds = [...(state.novel.genreList || [])];
+            if (!currentGenreIds.includes(newGenre.genreId)) {
+                currentGenreIds.push(newGenre.genreId);
+                commit('UPDATE_NOVEL_FIELD', { field: 'genreList', value: currentGenreIds });
+            }
+            return newGenre; // Return the created genre object for UI feedback
+        } catch (error) {
+            console.error("[Vuex writing] Error creating new genre and adding to novel:", error);
+            commit('SET_ERROR', error.message || 'Lỗi khi tạo thể loại mới.');
+            throw error; // Re-throw to be caught by the component
         }
     },
 
