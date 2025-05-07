@@ -90,6 +90,11 @@ export default {
             isRecovering: false, // State while recovery is in progress
             isDeleteDialogOpen: false, // Add state for delete dialog
             chapterToDelete: null, // Add state to store chapter info for deletion { id: string, title: string }
+            isAddGenreDialogOpen: false, // For the new genre dialog
+            newGenreData: { // Data for the new genre
+                name: '',
+                description: ''
+            },
         };
     },
 
@@ -340,7 +345,8 @@ export default {
             'deleteChapter',
             'saveToBackend',
             'resetWritingState',
-            'fetchAllGenresForWriting', // Map the new action
+            'fetchAllGenresForWriting',
+            'createNewGenreAndAddToNovel',
         ]),
         // Use toast (assuming it's provided globally or via mixin)
         toast(options) { useToast().toast(options); },
@@ -906,6 +912,8 @@ export default {
         //         console.warn("Could not find native chapter summary textarea element for autoGrowChapterSummary.");
         //     }
         // },
+
+        // --- Genre Management ---
         toggleGenreDropdown() { this.isGenreDropdownOpen = !this.isGenreDropdownOpen; },
         // Method called when clicking a genre in the dropdown (receives ID)
         toggleGenre(genreId) {
@@ -937,10 +945,57 @@ export default {
         handleClickOutside(event) {
             const dropdownElement = this.$refs.genreDropdown;
             const toggleElement = this.$refs.genreToggle;
+            // Access the DOM element of the AlertDialogContent component
+            const addGenreDialogComponent = this.$refs.addGenreDialog;
+            const addGenreDialogElement = addGenreDialogComponent ? addGenreDialogComponent.$el : null; 
+
             if (this.isGenreDropdownOpen && dropdownElement && !dropdownElement.contains(event.target) && toggleElement && !toggleElement.contains(event.target)) {
                 this.isGenreDropdownOpen = false;
             }
+            
+            // Close add genre dialog if click is outside
+            if (this.isAddGenreDialogOpen && addGenreDialogElement && !addGenreDialogElement.contains(event.target)) {
+                // Check if the click was on the trigger button to prevent immediate re-opening
+                const addGenreButton = this.$refs.addGenreButton; 
+                if (addGenreButton && !addGenreButton.contains(event.target)) {
+                    // this.isAddGenreDialogOpen = false; // Decided against closing on outside click for this dialog
+                }
+            }
         },
+        openAddGenreDialog() {
+            this.newGenreData = { name: '', description: '' }; // Reset form
+            this.isAddGenreDialogOpen = true;
+        },
+        handleAddGenreCancel() {
+            this.isAddGenreDialogOpen = false;
+            this.newGenreData = { name: '', description: '' };
+        },
+        async handleAddGenreConfirm() {
+            if (!this.newGenreData.name.trim()) {
+                this.toast({ title: 'Lỗi', description: 'Tên thể loại không được để trống.', variant: 'destructive' });
+                return;
+            }
+            const existingGenre = this.allGenres.find(g => g.name.toLowerCase() === this.newGenreData.name.trim().toLowerCase());
+            if (existingGenre) {
+                this.toast({ title: 'Lỗi', description: `Thể loại "${this.newGenreData.name.trim()}" đã tồn tại.`, variant: 'destructive' });
+                return;
+            }
+
+            try {
+                const createdGenre = await this.createNewGenreAndAddToNovel({
+                    name: this.newGenreData.name.trim(),
+                    description: this.newGenreData.description.trim()
+                });
+                if (createdGenre) {
+                    this.toast({ title: 'Thành công', description: `Thể loại "${createdGenre.name}" đã được thêm và chọn.`, variant: 'success' });
+                    this.isAddGenreDialogOpen = false; // Close dialog on success
+                }
+            } catch (error) {
+                this.toast({ title: 'Lỗi', description: error.message || 'Không thể thêm thể loại mới.', variant: 'destructive' });
+            }
+        },
+        // --- End Genre Management ---
+
         // Optional: Method to close dropdown when clicking outside
         closeGenreDropdown(event) {
             if (!this.$el.contains(event.target)) {
@@ -1176,25 +1231,32 @@ export default {
                     <div class="px-8 py-4 border border-[#E2E8F0] rounded-3xl bg-white space-y-2 flex-shrink-0">
                         <div class="flex flex-row justify-between">
                             <div class="font-bold text-lg">Thể loại truyện</div>
+                            <button @click="openAddGenreDialog" ref="addGenreButton" class="text-indigo-600 hover:text-indigo-800 p-1 rounded-full" title="Thêm thể loại mới" :disabled="isSaving || isRecovering">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                                </svg>
+                            </button>
                         </div>
                         <div class="relative">
                            <div ref="genreToggle" @click="toggleGenreDropdown" :class="['flex flex-wrap items-center border border-[#CBD5E1] rounded-3xl mt-2 px-4 py-2 min-h-[40px]', isSaving || isRecovering ? 'cursor-not-allowed bg-gray-100' : 'cursor-pointer']">
                                 <span v-if="!selectedGenreNames || selectedGenreNames.length === 0" class="text-gray-400">Chọn thể loại</span>
-                                <span v-for="(genreName, index) in (selectedGenreNames || [])" :key="index" class="bg-[#E0E7FF] text-[#4F46E5] text-xs font-medium mr-2 mb-1 px-2.5 py-0.5 rounded-full flex items-center">
-                                    {{ genreName }}
-                                    <button @click.stop="removeGenreByName(genreName)" class="ml-1 text-[#6366F1] hover:text-[#4338CA] focus:outline-none text-xs leading-none" :disabled="isSaving || isRecovering">&times;</button>
-                                </span>
+                                <div v-else class="flex flex-wrap gap-1 max-h-16 overflow-y-auto">
+                                    <span v-for="(genreName, index) in (selectedGenreNames || [])" :key="index" class="bg-[#E0E7FF] text-[#4F46E5] text-xs font-medium mr-1 mb-1 px-2 py-0.5 rounded-full flex items-center">
+                                        {{ genreName }}
+                                        <button @click.stop="removeGenreByName(genreName)" class="ml-1 text-[#6366F1] hover:text-[#4338CA] focus:outline-none text-xs leading-none" :disabled="isSaving || isRecovering">&times;</button>
+                                    </span>
+                                </div>
                                 <svg class="absolute right-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
                             </div>
                             <!-- Dropdown -->
                             <div ref="genreDropdown" v-if="isGenreDropdownOpen && !isSaving && !isRecovering" class="absolute z-10 w-full mt-1 bg-white border border-[#E2E8F0] rounded-xl shadow-lg max-h-60 overflow-y-auto text-sm">
                                 <ul>
+                                    <li v-if="sortedGenres.length === 0" class="px-4 py-2 text-gray-500">Không có thể loại nào.</li>
                                     <li v-for="genre in sortedGenres" :key="genre.genreId" @click="toggleGenre(genre.genreId)"
-                                        :class="['px-4 py-2 hover:bg-gray-100 cursor-pointer flex justify-between items-center', isSelected(genre.genreId) ? 'bg-indigo-50 font-semibold' : '']">
+                                        :class="['px-4 py-2 hover:bg-indigo-50 cursor-pointer flex items-center justify-between', isSelected(genre.genreId) ? 'font-semibold text-indigo-600' : '']">
                                         {{ genre.name }}
                                         <Check v-if="isSelected(genre.genreId)" class="h-4 w-4 text-indigo-600" />
                                     </li>
-                                    <li v-if="!allGenres || allGenres.length === 0" class="px-4 py-2 text-gray-500">Đang tải thể loại...</li>
                                 </ul>
                             </div>
                         </div>
@@ -1556,6 +1618,33 @@ export default {
                     <AlertDialogCancel @click="isDeleteDialogOpen = false">Hủy</AlertDialogCancel>
                     <AlertDialogAction @click="confirmDeleteChapter" class="bg-red-600 hover:bg-red-700">
                         Xác nhận xóa
+                    </AlertDialogAction>
+                </AlertDialogFooter>
+            </AlertDialogContent>
+        </AlertDialog>
+        <!-- Add New Genre Dialog -->
+        <AlertDialog :open="isAddGenreDialogOpen" @update:open="isAddGenreDialogOpen = $event">
+            <AlertDialogContent ref="addGenreDialog">
+                <AlertDialogHeader>
+                    <AlertDialogTitle>Thêm thể loại mới</AlertDialogTitle>
+                    <AlertDialogDescription>
+                        Nhập tên và mô tả cho thể loại mới.
+                    </AlertDialogDescription>
+                </AlertDialogHeader>
+                <div class="space-y-4 py-2">
+                    <div>
+                        <label for="new-genre-name" class="block text-sm font-medium text-gray-700 mb-1">Tên thể loại <span class="text-red-500">*</span></label>
+                        <Input id="new-genre-name" v-model="newGenreData.name" placeholder="Ví dụ: Tiên Hiệp Hiện Đại" />
+                    </div>
+                    <div>
+                        <label for="new-genre-description" class="block text-sm font-medium text-gray-700 mb-1">Mô tả (tùy chọn)</label>
+                        <Textarea id="new-genre-description" v-model="newGenreData.description" placeholder="Mô tả ngắn về thể loại..." rows="3" />
+                    </div>
+                </div>
+                <AlertDialogFooter>
+                    <AlertDialogCancel @click="handleAddGenreCancel">Hủy</AlertDialogCancel>
+                    <AlertDialogAction @click="handleAddGenreConfirm" class="bg-indigo-600 hover:bg-indigo-700">
+                        Lưu thể loại
                     </AlertDialogAction>
                 </AlertDialogFooter>
             </AlertDialogContent>
