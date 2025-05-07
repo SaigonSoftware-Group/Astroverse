@@ -168,3 +168,21 @@ export const unlikeNovel = async (accountId, novelId) => {
     }
 }
 
+export const createPinCode = async (accountId, pinCode, password) => {
+    try {
+        const response = await axios.post(`/account/enablePincode/${accountId}`, {
+                pincode: pinCode,
+                password: password,
+        },
+        {
+            headers: {
+                'Content-Type': 'application/json',
+            },
+        });
+        // console.log('Response:', response.data); // Log the response data
+        return response.data;
+    } catch (error) {
+        console.error('Create pin code failed:', error);
+        throw error.response?.data || { message: 'Create pin code failed. Please try again.' };
+    }
+}

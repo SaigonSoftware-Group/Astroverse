@@ -1,6 +1,13 @@
 server:
   port: 8090
 
+app:
+  base-url: http://localhost:8080
+
+blockchain:
+  api:
+    base-url: http://blockchain-service:3000/api
+
 info:
   app:
     name: Transaction Microservice

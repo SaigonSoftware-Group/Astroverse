@@ -17,7 +17,7 @@ public interface AuthService {
 
     boolean resetPassword(String token, AccountResetReqDTO reqDTO);
 
-    boolean sendResetPasswordEmail(String accountId, String email);
+    boolean sendResetPasswordEmail(String email);
 
     <T> T login(AccountLoginReqDTO accountDTO, Class<T> responseType);
 
