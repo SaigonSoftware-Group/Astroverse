@@ -153,9 +153,11 @@ export default {
         },
 
         currentChapter() {
-            if (!this.currentChapterId || !this.chapters) return null;
+            if (!this.currentChapterId || !this.chapters || this.chapters.length === 0) {
+                return null;
+            }
             // Find chapter by backend ID first, then by temporary frontend ID
-            return this.chapters.find(c => (c.chapterId || c._id) === this.currentChapterId) || null;
+            return this.chapters.find(c => (c.chapterId || c._id) === this.currentChapterId);
         },
 
         // Computed properties with Getters/Setters for v-model binding
@@ -370,9 +372,6 @@ export default {
             this.isNewNovel = this.isNew || this.$route.path.endsWith('/new'); // Determine if new based on prop or route
             const novelIdParam = this.novelIdFromProp || this.$route.params.id;
 
-            // Fetch all genres first and store them in Vuex writing module
-            await this.fetchAllGenresForWriting();
-
             try {
                 if (this.isNewNovel) {
                     console.log("Initializing for a new novel.");
@@ -402,8 +401,12 @@ export default {
 
                 // Select first chapter if available
                 if (this.chapters.length > 0) {
-                    this.selectChapter(this.chapters[0].chapterId || this.chapters[0]._id);
-                } else if (!isNewRoute) {
+                    // Set currentChapterId without triggering load yet, watcher is guarded by isInitialized
+                    const firstChapterId = this.chapters[0].chapterId || this.chapters[0]._id;
+                    if (this.currentChapterId !== firstChapterId) {
+                        this.currentChapterId = firstChapterId;
+                    }
+                } else if (!this.isNewNovel) { // Corrected from isNewRoute
                     console.warn("No chapters found for this novel.");
                     this.currentChapterId = null;
                 }
@@ -427,6 +430,8 @@ export default {
                     }
                 });
                 // await this.fetchAllGenres();
+                // Fetch all genres first and store them in Vuex writing module
+                await this.fetchAllGenresForWriting();
             }
         },
 
@@ -504,6 +509,7 @@ export default {
 
             // Start loading state
             this.isChapterLoading = true;
+            this.editorContentText = ''; // Clear word count at the start of loading
 
             try {
                 // Disable editor while loading
@@ -512,25 +518,36 @@ export default {
                 // Get content
                 const html = this.currentChapter?.content || "<p><br></p>";
                 // Update word counts
-                this.editorContentText = this.currentChapter?.content;
+                // this.editorContentText = this.currentChapter?.content;
                 // TWO-STEP APPROACH: First clear everything, then add new content
                 // Step 1: Clear editor completely
-                quill.setText('', 'silent');
+                // Using deleteText is generally more robust for a full clear than setText('')
+                quill.deleteText(0, quill.getLength(), 'silent');
 
                 // Step 2: Wait a tick for the DOM to stabilize after clearing
                 await this.$nextTick();
 
                 // Step 3: Use the clipboard API to insert the HTML content
-                try {
-                    quill.clipboard.dangerouslyPasteHTML(0, html, 'silent');
-                } catch (pasteError) {
-                    console.warn("Error pasting HTML, using fallback:", pasteError);
-                    // Fallback: Strip HTML tags and set as plain text
-                    quill.setText(html.replace(/<[^>]*>?/gm, ' ').replace(/\s+/g, ' ').trim(), 'silent');
+                if (html === "<p><br></p>" && quill.getLength() === 1 && quill.getText().trim() === '') {
+                    // Editor is already effectively empty (just a blank line from deleteText).
+                    // No need to paste <p><br></p>, which might add an extra line.
+                    // editorContentText is already '', so word count will be 0.
+                } else {
+                    try {
+                        quill.clipboard.dangerouslyPasteHTML(0, html, 'silent');
+                    } catch (pasteError) {
+                        console.warn("Error pasting HTML, using fallback:", pasteError);
+                        // Fallback: Strip HTML tags and set as plain text
+                        const plainText = html.replace(/<[^>]*>?/gm, ' ').replace(/\s+/g, ' ').trim();
+                        quill.setText(plainText, 'silent');
+                    }
                 }
 
                 // Wait for content to be fully processed before continuing
                 await this.$nextTick();
+
+                // Update editorContentText with plain text from Quill AFTER content is loaded
+                this.editorContentText = quill.getText();
 
             } catch (err) {
                 console.error("Failed to update Quill content:", err);
@@ -577,13 +594,6 @@ export default {
 
             // Set the ID first
             this.currentChapterId = chapterId;
-
-            // Then update the content in the next tick
-            this.$nextTick(() => {
-                if (this.editor.quill) {
-                this.updateQuillContent();
-                }
-            });
         },
         async handleAddChapter() {
             const newChapterTempId = await this.addChapter(); // Vuex action returns temp ID
@@ -688,7 +698,8 @@ export default {
                     } else {
                         this.currentChapterId = null;
                         if (this.editor.quill) {
-                            this.editor.quill.root.innerHTML = '<p><br></p>';
+                            this.editor.quill.deleteText(0, this.editor.quill.getLength(), 'silent'); // Clear content
+                            this.editorContentText = ''; // Update for word count
                         }
                     }
                 });
@@ -1059,9 +1070,27 @@ export default {
         // Watch currentChapterId to update Quill and potentially other chapter-specific local models
         currentChapterId(newId, oldId) {
             console.log(`Watcher: currentChapterId changed from ${oldId} to ${newId}`);
+            if (!this.isInitialized) {
+                console.log("Watcher: currentChapterId change - component not initialized. Skipping load.");
+                return;
+            }
+            
+            if (newId === null || newId === undefined) {
+                console.log("Watcher: currentChapterId is null/undefined. Clearing editor.");
+                if (this.editor.quill) {
+                    this.editor.quill.deleteText(0, this.editor.quill.getLength(), 'silent'); // Clear content
+                    this.editorContentText = ''; // Ensure word count is zero
+                }
+                this.isChapterLoading = false; 
+                return;
+            }
+
+            // The handleChapterSelectionChange method is called if newId !== oldId
+            // which in turn calls updateQuillContent.
+            // The previous logic for calling handleChapterSelectionChange here is fine.
             if (this.isInitialized && !this.isChapterLoading && newId !== oldId) {
                 console.warn("Watcher detected chapter change outside selectChapter click, applying update.");
-                this.handleChapterSelectionChange(newId);
+                this.handleChapterSelectionChange(newId); // This will call the updated updateQuillContent
             }
             // Update chapter-specific local models if any (e.g., chapterSummary if it were local)
             // this.chapterSummary = this.currentChapter?.summary || "";
