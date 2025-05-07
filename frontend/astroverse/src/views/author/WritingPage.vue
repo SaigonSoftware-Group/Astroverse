@@ -5,7 +5,6 @@ import "quill/dist/quill.snow.css";
 import { mapGetters, mapActions, mapState } from 'vuex';
 import { useToast } from '../../components/ui/toast/use-toast'; // Assuming useToast is globally available or provided
 import AccountMixin from '../../mixins/UserAccount/AccountMixin';
-import GenreMixin from '../../mixins/GenreMixin';
 // Import UI components
 import { Input } from '../../components/ui/input';
 import { Textarea } from '../../components/ui/textarea';
@@ -44,7 +43,7 @@ export default {
         AlertDialogHeader,
         AlertDialogTitle,
     },
-    mixins: [AccountMixin, GenreMixin],
+    mixins: [AccountMixin],
     props: {
         // If router is configured with props: true for the edit route
         novelIdFromProp: { // Renamed from 'id' to avoid conflict if route param is also 'id'
@@ -67,7 +66,7 @@ export default {
             isGenreDropdownOpen: false,
             // chapterSummary: "", // Local model for chapter summary textarea
             isInitialized: false, // Flag to prevent checks before data is loaded
-            reviewStatus: 'Not Reviewed', // Static for now, can be fetched later
+            reviewStatus: 'Chưa duyệt', // Static for now, can be fetched later
             mainRowStyle: { height: 'calc(100vh - 150px)' }, // Default height, calculated in mounted
             isChapterLoading: false,
             editorContentText: '', // Add reactive property to store editor's plain text
@@ -106,8 +105,21 @@ export default {
         // }),
         // // Get logged-in user ID
         // ...mapGetters(['user']),
-        ...mapState('writing', ['novel', 'chapters', 'isLoading', 'isSaving', 'error', 'lastSaved']),
-        ...mapGetters('writing', ['writingNovel', 'writingChapters', /* other getters */]),
+        ...mapState('writing', [
+            'novel',
+            'chapters',
+            'isLoading',
+            'isSaving',
+            'error',
+            'lastSaved',
+            'allGenres', // Map allGenres from writing module state
+        ]),
+        ...mapGetters('writing', [
+            'writingNovel',
+            'writingChapters',
+            'writingAllGenres', // Can use getter if preferred
+            // ... other getters ...
+        ]),
         // Local computed properties
         currentAccountId() { return this.$store.state.user?.accountId; },
         currentAuthorName() { return this.$store.state.user?.alias; },
@@ -290,6 +302,7 @@ export default {
             // Publish allowed only when not actively saving AND local UI matches Vuex state
             return !this.isSaving && this.novel.updated !== this.initialNovelTimestamp; // !this.isDirty
         },
+        // These computed properties will now use `this.allGenres` from the Vuex store
         sortedGenres() {
             if (!this.allGenres || this.allGenres.length === 0) return [];
             return [...this.allGenres].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
@@ -326,29 +339,34 @@ export default {
             'addChapter',
             'deleteChapter',
             'saveToBackend',
-            'resetWritingState'
+            'resetWritingState',
+            'fetchAllGenresForWriting', // Map the new action
         ]),
         // Use toast (assuming it's provided globally or via mixin)
         toast(options) { useToast().toast(options); },
         // Helper to map IDs to Names (used in watcher)
-        mapGenreIdsToNames(ids) {
-            if (!ids || !this.allGenres || this.allGenres.length === 0) return [];
-            const map = this.genreIdToNameMap; // Use computed map
-            return ids.map(id => map.get(id)).filter(Boolean);
-        },
+        // mapGenreIdsToNames(ids) {
+        //     if (!ids || !this.allGenres || this.allGenres.length === 0) return [];
+        //     const map = this.genreIdToNameMap; // Use computed map
+        //     return ids.map(id => map.get(id)).filter(Boolean);
+        // },
         // Component Methods
         async createdInitialization() {
             this.isInitialized = false;
             this.isNewNovel = this.isNew || this.$route.path.endsWith('/new'); // Determine if new based on prop or route
             const novelIdParam = this.novelIdFromProp || this.$route.params.id;
+
+            // Fetch all genres first and store them in Vuex writing module
+            await this.fetchAllGenresForWriting();
+
             try {
                 if (this.isNewNovel) {
                     console.log("Initializing for a new novel.");
-                    await this.initializeNewNovel();
+                    await this.initializeNewNovel(); // This sets novel.genreList to []
                     this.initialNovelTimestamp = null; // No initial timestamp for new novel
                 } else if (novelIdParam) {
                     console.log(`Fetching data for existing novel: ${novelIdParam}`);
-                    await this.fetchNovelData(novelIdParam);
+                    await this.fetchNovelData(novelIdParam); // Fetches novel (genreList as IDs) and chapters
                     // Store the timestamp *after* fetching
                     this.initialNovelTimestamp = this.novel.updated;
                     console.log("Initial novel timestamp set:", this.initialNovelTimestamp);
@@ -364,6 +382,7 @@ export default {
 
                 // Initialize local models based on the Vuex state
                 this.novelSummaryLocal = this.novel.description || "";
+                // Initialize selectedGenresLocal with IDs from Vuex novel.genreList
                 this.selectedGenresLocal = [...(this.novel.genreList || [])];
                 // this.chapterSummary = this.currentChapter?.summary || ""; // Chapter summary is now handled by the currentChapterId watcher
 
@@ -393,7 +412,7 @@ export default {
                         this.updateQuillContent();
                     }
                 });
-                await this.fetchAllGenres();
+                // await this.fetchAllGenres();
             }
         },
 
@@ -1414,7 +1433,7 @@ export default {
                     </div> -->
 
                     <!-- Publish Config -->
-                    <div class="px-6 py-4 border border-[#E2E8F0] rounded-3xl bg-white space-y-2">
+                    <!-- <div class="px-6 py-4 border border-[#E2E8F0] rounded-3xl bg-white space-y-2">
                         <div class="flex flex-row justify-between items-center">
                             <div class="font-bold text-lg">Xuất bản</div>
                             <div class="flex flex-row">
@@ -1425,11 +1444,11 @@ export default {
                                     />
                                 </svg>
                             </div>
-                        </div>
+                        </div> -->
                         <!-- Division line -->
-                        <div class="border-b border-[#E2E8F0] my-4"></div>
+                        <!-- <div class="border-b border-[#E2E8F0] my-4"></div> -->
                         <!-- Publish config-->
-                        <div class="flex flex-row justify-between items-center">
+                        <!-- <div class="flex flex-row justify-between items-center">
                             <div class="flex flex-row items-center">
                                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <path
@@ -1499,8 +1518,8 @@ export default {
                         <div class="flex flex-row justify-between text-sm">
                             <button class="px-4 py-2 text-gray-500 font-bold border border-[#E2E8F0] rounded-3xl">Lưu bản nháp</button>
                             <button class="px-4 py-2 text-[#fff] font-bold bg-[#4F46E5] rounded-3xl">Xuất bản</button>
-                        </div>
-                    </div>
+                        </div> 
+                    </div> -->
                 </div>
             </div>
         </div>

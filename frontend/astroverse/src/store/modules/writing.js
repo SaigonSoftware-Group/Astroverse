@@ -1,55 +1,54 @@
 import { 
-    getNovelById,
-    getChaptersByNovelId, // Keep for potential summary use, but fetchNovelData will use getChapterById
-    createNovel,
-    updateNovelById,
-    createChapter,
-    updateChapterById,
-    getChapterById,
-    deleteChapterById
+    getAllGenres, 
+    getNovelById, 
+    createNovel, 
+    updateNovelById, 
+    getChapterById, 
+    createChapter, 
+    updateChapterById, 
+    deleteChapterById 
 } from '../../services/contentService';
 
 const getDefaultNovelState = () => ({
     novelId: null,
+    title: "",
+    altTitle: "",
+    description: "",
     authorId: null,
     authorName: "",
-    title: "",
-    altTitle: '',
-    description: "",
-    coverArt: '',
-    genreList: [],
+    coverArt: null,
+    genreList: [], // Stores genre IDs
     tagList: [],
     status: 'DRAFT', // e.g., DRAFT, PENDING, PUBLISHED, HIDDEN
-    wordCount: 0,
     chapterCount: 0,
-    totalViews: 0,
-    totalLikes: 0,
+    viewCount: 0,
+    likeCount: 0,
+    rating: 0,
     created: null,
-    updated: null, // Changed from updatedAt
-    // Add other fields from novel.json schema
+    updated: null,
 });
 
 const getDefaultChapterState = () => ({
-    chapterId: null,
     _id: null, // Frontend temporary ID for new chapters
+    chapterId: null,
     novelId: null,
     title: "",
-    content: "", // HTML content from Quill
+    content: "",
     chapterNumber: 1,
-    status: 'DRAFT', // e.g., DRAFT, PUBLISHED
+    status: 'DRAFT',
     isPremium: false,
     wordCount: 0,
     approved: false,
-    created: null, // Assuming chapters have this too
-    updated: null, // Changed from updatedAt
-    // Add other fields from chapter.json schema
-    summary: "", // Example: Added summary field
+    created: null,
+    updated: null,
+    summary: "",
 });
 
 
 const state = {
     novel: getDefaultNovelState(),
     chapters: [],
+    allGenres: [], // To store all available genre objects { genreId, name, ... }
     isLoading: false,
     isSaving: false, // Tracks backend saving state
     error: null,
@@ -57,245 +56,177 @@ const state = {
 };
 
 const mutations = {
-    SET_LOADING(state, isLoading) {
-        state.isLoading = isLoading;
+    SET_LOADING: (state, isLoading) => { state.isLoading = isLoading; },
+    SET_SAVING: (state, isSaving) => { state.isSaving = isSaving; },
+    SET_ERROR: (state, error) => { state.error = error; },
+    SET_NOVEL: (state, novelData) => {
+        // Ensure genreList is always an array when setting novel
+        const dataWithEnsuredGenreList = { ...novelData, genreList: novelData.genreList || [] };
+        state.novel = { ...getDefaultNovelState(), ...dataWithEnsuredGenreList };
     },
-    SET_SAVING(state, isSaving) {
-        state.isSaving = isSaving;
+    SET_CHAPTERS: (state, chaptersData) => {
+        state.chapters = (chaptersData || []).map(chap => ({ ...getDefaultChapterState(), ...chap }))
+            .sort((a, b) => (a.chapterNumber || 0) - (b.chapterNumber || 0));
     },
-    SET_ERROR(state, error) {
-        state.error = error;
+    SET_ALL_GENRES: (state, genres) => {
+        state.allGenres = genres || [];
     },
-    // Ensure SET_NOVEL and SET_CHAPTERS *don't* automatically update the timestamp,
-    // as they are used during initial load/recovery. The timestamp should come from the fetched data.
-    SET_NOVEL(state, novelData) {
-        state.novel = { ...getDefaultNovelState(), ...novelData };
-    },
-    SET_CHAPTERS(state, chaptersData) {
-        console.log("[Vuex SET_CHAPTERS] Received chaptersData:", chaptersData); // Log data received by mutation
-        state.chapters = chaptersData.map(chap => {
-            const mergedChapter = { ...getDefaultChapterState(), ...chap };
-            console.log(`[Vuex SET_CHAPTERS] Merged chapter ${mergedChapter._id}:`, mergedChapter); // Log merged chapter state
-            return mergedChapter;
-        })
-        .sort((a, b) => (a.chapterNumber || 0) - (b.chapterNumber || 0)); // Ensure sorting handles potential null/undefined chapterNumber
-    },
-    UPDATE_NOVEL_FIELD(state, { field, value }) {
+    UPDATE_NOVEL_FIELD: (state, { field, value }) => {
         if (state.novel.hasOwnProperty(field)) {
             state.novel[field] = value;
-            // Always update the novel's timestamp when any of its fields change
             state.novel.updated = new Date().toISOString();
-        } else {
-            console.warn(`[Vuex writing] Attempted to update non-existent novel field: ${field}`);
         }
     },
-    UPDATE_CHAPTER_FIELD(state, { chapterId, field, value }) {
+    UPDATE_CHAPTER_FIELD: (state, { chapterId, field, value }) => {
         const chapter = state.chapters.find(c => (c.chapterId || c._id) === chapterId);
         if (chapter && chapter.hasOwnProperty(field)) {
-            // Ensure the value is updated correctly, especially for booleans like isPremium
             chapter[field] = value;
-            // Also update the *novel's* timestamp when a chapter field changes
-            state.novel.updated = new Date().toISOString();
-            // console.log(`[Vuex] Updated chapter ${chapterId} field '${field}' to:`, value); // Add log
-        } else if (chapter) {
-            console.warn(`[Vuex writing] Attempted to update non-existent chapter field: ${field}`);
-        } else {
-            console.warn(`[Vuex writing] Chapter not found for update: ${chapterId}`);
+            state.novel.updated = new Date().toISOString(); // Also update novel timestamp
         }
     },
-    ADD_CHAPTER(state, chapterData) {
+    ADD_CHAPTER: (state, chapterData) => {
         state.chapters.push({ ...getDefaultChapterState(), ...chapterData });
-        state.chapters.sort((a, b) => a.chapterNumber - b.chapterNumber); // Keep sorted
-        state.novel.chapterCount = state.chapters.length; // Update count
-        // Update the novel's timestamp when a chapter is added
+        state.chapters.sort((a, b) => (a.chapterNumber || 0) - (b.chapterNumber || 0));
+        state.novel.chapterCount = state.chapters.length;
         state.novel.updated = new Date().toISOString();
     },
-    DELETE_CHAPTER(state, chapterId) {
+    DELETE_CHAPTER: (state, chapterId) => {
         state.chapters = state.chapters.filter(c => (c.chapterId || c._id) !== chapterId);
-        state.novel.chapterCount = state.chapters.length; // Update count
-        // Update the novel's timestamp when a chapter is deleted
+        state.novel.chapterCount = state.chapters.length;
         state.novel.updated = new Date().toISOString();
     },
-    UPDATE_CHAPTER_ID(state, { tempId, newId, novelId }) {
+    UPDATE_CHAPTER_ID: (state, { tempId, newId, novelId }) => {
         const chapter = state.chapters.find(c => c._id === tempId);
         if (chapter) {
             chapter.chapterId = newId;
-            chapter._id = newId; // Align IDs
-            chapter.novelId = novelId; // Ensure novelId is set
-            // Update the novel's timestamp when a chapter ID is finalized (part of save)
-            // This might be redundant if saveToBackend updates it, but safe to include
+            chapter._id = newId;
+            chapter.novelId = novelId;
             state.novel.updated = new Date().toISOString();
         }
     },
-    SET_NOVEL_ID_FOR_CHAPTERS(state, novelId) {
+    SET_NOVEL_ID_FOR_CHAPTERS: (state, novelId) => {
         let changed = false;
-        state.chapters.forEach(chap => {
-            if (!chap.novelId) {
-                chap.novelId = novelId;
-                changed = true;
-            }
-        });
-        // Update timestamp if any chapter's novelId was set
-        if (changed) {
-            state.novel.updated = new Date().toISOString();
-        }
+        state.chapters.forEach(chap => { if (!chap.novelId) { chap.novelId = novelId; changed = true; } });
+        if (changed) state.novel.updated = new Date().toISOString();
     },
-    RESET_WRITING_STATE(state) {
+    RESET_WRITING_STATE: (state) => {
         Object.assign(state, {
             novel: getDefaultNovelState(),
             chapters: [],
+            allGenres: state.allGenres, // Preserve allGenres if already fetched
             isLoading: false,
             isSaving: false,
             error: null,
             lastSaved: null,
         });
     },
-    SET_LAST_SAVED(state, timestamp) {
-        state.lastSaved = timestamp;
-    }
+    SET_LAST_SAVED: (state, timestamp) => { state.lastSaved = timestamp; },
 };
 
 const actions = {
     async initializeNewNovel({ commit, rootGetters }) {
         commit('RESET_WRITING_STATE');
-        const user = rootGetters['user']; // Access root getter from main store
+        const user = rootGetters['user'];
+        const now = new Date().toISOString();
         const novelData = {
+            ...getDefaultNovelState(), // Start with defaults
             authorId: user?.accountId,
-            authorName: user?.username, // Or appropriate field
-            created: new Date().toISOString(),
-            updated: new Date().toISOString(),
+            authorName: user?.username,
+            created: now,
+            updated: now,
+            genreList: [], // Explicitly ensure it's an empty array of IDs
         };
         commit('SET_NOVEL', novelData);
         const firstChapter = {
-            _id: Date.now(), // Temp ID
+            ...getDefaultChapterState(),
+            _id: `temp_${Date.now()}`,
             title: "Chương 1: ",
-            content: "",
             chapterNumber: 1,
-            created: new Date().toISOString(),
-            updated: new Date().toISOString(),
+            created: now,
+            updated: now,
         };
         commit('ADD_CHAPTER', firstChapter);
     },
 
-    async fetchNovelData({ commit }, novelId) {
+    async fetchAllGenresForWriting({ commit }) {
+        try {
+            const response = await getAllGenres();
+            commit('SET_ALL_GENRES', response?.payload || []);
+        } catch (error) {
+            console.error("[Vuex writing] Error fetching all genres:", error);
+            commit('SET_ALL_GENRES', []);
+        }
+    },
+
+    async fetchNovelData({ commit, dispatch }, novelId) {
         commit('SET_LOADING', true);
         commit('SET_ERROR', null);
-        console.log(`[Vuex fetchNovelData] Start fetching data for novelId: ${novelId}`);
+        await dispatch('fetchAllGenresForWriting'); // Ensure allGenres is available
+
         try {
-            // 1. Fetch Novel Details
             const novelResponse = await getNovelById(novelId);
             if (!novelResponse?.payload) throw new Error("Novel data not found.");
             const novelData = novelResponse.payload;
+            // Ensure genreList from backend is an array of IDs
+            novelData.genreList = novelData.genreList || [];
             commit('SET_NOVEL', novelData);
-            console.log("[Vuex fetchNovelData] Fetched Novel:", JSON.parse(JSON.stringify(novelData))); // Log fetched novel
 
-            // 2. Fetch Full Chapter Details
             const chapterIdList = novelData.chapterList || [];
             let chaptersData = [];
-            console.log("[Vuex fetchNovelData] Fetching chapters for IDs:", chapterIdList);
-
             if (chapterIdList.length > 0) {
-                // Fetch chapters sequentially or in batches if Promise.allSettled causes issues (e.g., rate limiting)
-                // Using Promise.allSettled for now
-                const chapterPromises = chapterIdList.map(id => getChapterById(id).catch(err => ({ status: 'rejected', reason: err, chapterId: id }))); // Add catch to individual promises
+                const chapterPromises = chapterIdList.map(id => getChapterById(id).catch(err => ({ status: 'rejected', chapterId: id, reason: err })));
                 const chapterResponses = await Promise.allSettled(chapterPromises);
-                console.log("[Vuex fetchNovelData] Raw Chapter Responses:", JSON.parse(JSON.stringify(chapterResponses))); // Log raw responses
-
                 chaptersData = chapterResponses
                     .filter(result => result.status === 'fulfilled' && result.value?.payload)
                     .map(result => {
                         const payload = result.value.payload;
-                        console.log(`[Vuex fetchNovelData] Raw chapter payload for ID ${payload?.chapterId}:`, JSON.parse(JSON.stringify(payload))); // Log individual raw payload
-
-                        // Robust check for premium status field name
-                        let isPremiumValue = false; // Default to false
-                        if (payload.hasOwnProperty('isPremium')) {
-                            isPremiumValue = payload.isPremium;
-                            console.log(`[Vuex fetchNovelData] Found 'isPremium': ${isPremiumValue} for chapter ${payload?.chapterId}`);
-                        } else if (payload.hasOwnProperty('premium')) {
-                            isPremiumValue = payload.premium;
-                            console.log(`[Vuex fetchNovelData] Found 'premium': ${isPremiumValue} for chapter ${payload?.chapterId}`);
-                        } else {
-                            console.warn(`[Vuex fetchNovelData] Neither 'isPremium' nor 'premium' found for chapter ${payload?.chapterId}. Defaulting to false.`);
-                        }
-
-                        const mappedChapter = {
-                            ...payload,
-                            _id: payload.chapterId, // Ensure _id is set for consistency
-                            isPremium: !!isPremiumValue // Use the determined value and cast to boolean
-                        };
-                        console.log(`[Vuex fetchNovelData] Mapped chapter data for ID ${payload?.chapterId}:`, JSON.parse(JSON.stringify(mappedChapter))); // Log after mapping
-                        return mappedChapter;
+                        let isPremiumValue = payload.hasOwnProperty('isPremium') ? payload.isPremium : (payload.hasOwnProperty('premium') ? payload.premium : false);
+                        return { ...payload, _id: payload.chapterId, isPremium: !!isPremiumValue };
                     });
-
-                // Log details about failed chapter fetches
-                const failedChapters = chapterResponses.filter(result => result.status === 'rejected');
-                if (failedChapters.length > 0) {
-                    console.warn(`[Vuex fetchNovelData] Failed to fetch details for ${failedChapters.length} chapters. Errors:`, failedChapters.map(f => ({ id: f.reason?.chapterId || 'unknown', reason: f.reason?.message || f.reason })));
-                }
-            } else {
-                console.log("[Vuex fetchNovelData] Novel has no chapters listed.");
             }
-
-            // 3. Commit the array of full chapter objects
-            console.log("[Vuex fetchNovelData] Committing chaptersData to SET_CHAPTERS:", JSON.parse(JSON.stringify(chaptersData))); // Log data before commit
             commit('SET_CHAPTERS', chaptersData);
-            // Set initialNovelTimestamp *after* successful fetch
-            commit('SET_LAST_SAVED', novelData.updated || new Date().toISOString()); // Use novel's updated timestamp if available
-
+            commit('SET_LAST_SAVED', novelData.updated || new Date().toISOString());
         } catch (error) {
-            console.error("[Vuex fetchNovelData] Error fetching novel data:", error);
-            commit('SET_ERROR', `Lỗi tải dữ liệu truyện: ${error.message || 'Unknown error'}`);
+            console.error("[Vuex fetchNovelData] Error:", error);
+            commit('SET_ERROR', `Lỗi tải dữ liệu: ${error.message}`);
         } finally {
             commit('SET_LOADING', false);
-            console.log("[Vuex fetchNovelData] Finished fetching data.");
         }
     },
 
-    updateNovelField({ commit }, payload) { // { field, value }
-        commit('UPDATE_NOVEL_FIELD', payload);
-    },
-
-    updateChapterField({ commit }, payload) { // { chapterId, field, value }
-        commit('UPDATE_CHAPTER_FIELD', payload);
-    },
-
+    updateNovelField({ commit }, payload) { commit('UPDATE_NOVEL_FIELD', payload); },
+    updateChapterField({ commit }, payload) { commit('UPDATE_CHAPTER_FIELD', payload); },
     addChapter({ commit, state }) {
-        const nextChapterNumber = state.chapters.length > 0 ? Math.max(...state.chapters.map(c => c.chapterNumber || 0)) + 1 : 1;
+        const nextChapterNumber = state.chapters.length > 0 ? Math.max(0, ...state.chapters.map(c => c.chapterNumber || 0)) + 1 : 1;
+        const now = new Date().toISOString();
         const newChapter = {
-            _id: Date.now(), // Temp ID
-            novelId: state.novel.novelId, // Link to parent if available
+            ...getDefaultChapterState(),
+            _id: `temp_${Date.now()}`,
+            novelId: state.novel.novelId,
             title: `Chương ${nextChapterNumber}: `,
-            content: "",
             chapterNumber: nextChapterNumber,
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
+            created: now,
+            updated: now,
         };
         commit('ADD_CHAPTER', newChapter);
-        return newChapter._id; // Return the temp ID
+        return newChapter._id;
     },
-
-    async deleteChapter({ commit, state }, chapterIdToDelete) {
-        // Find the chapter to get its backend ID if it exists
-        const chapter = state.chapters.find(c => (c.chapterId || c._id) === chapterIdToDelete);
-        const backendChapterId = chapter?.chapterId; // Use the actual chapterId for the API call
-
-        // Optimistic UI update
-        commit('DELETE_CHAPTER', chapterIdToDelete);
-
-        // Call backend API only if it's a saved chapter (has a backendChapterId)
-        if (backendChapterId && !String(backendChapterId).startsWith('temp_')) {
-            try {
-                await deleteChapterById(backendChapterId); // Use the actual backend ID
-                console.log(`Backend: Deleted chapter ${backendChapterId}`);
-            } catch (error) {
-                console.error(`Failed to delete chapter ${backendChapterId} from backend:`, error);
-                commit('SET_ERROR', `Lỗi xóa chương khỏi máy chủ: ${error.message}`);
-                // Optional: Revert UI change or notify user more strongly
-                // Re-adding might be complex, consider just showing error and letting user refresh/retry
-            }
-        } else {
-            console.log(`Chapter ${chapterIdToDelete} is temporary, only removed from local state.`);
+    async deleteChapter({ commit, dispatch }, chapterIdToDelete) { // Added dispatch
+        try {
+            // Optimistic update
+            commit('DELETE_CHAPTER', chapterIdToDelete);
+            // Call API to delete from backend
+            // await deleteChapterById(chapterIdToDelete); // Assuming this API call exists and works
+            // console.log(`Chapter ${chapterIdToDelete} deleted from backend.`);
+        } catch (error) {
+            console.error(`Error deleting chapter ${chapterIdToDelete} from backend:`, error);
+            // Revert optimistic update or fetch fresh data if deletion failed
+            // For simplicity, we can show an error. A more robust solution might re-fetch.
+            commit('SET_ERROR', `Lỗi xóa chương: ${error.message}`);
+            // Potentially re-fetch novel data to ensure consistency if backend delete failed
+            // if (state.novel.novelId) {
+            //     await dispatch('fetchNovelData', state.novel.novelId);
+            // }
         }
     },
 
@@ -304,137 +235,96 @@ const actions = {
         commit('SET_SAVING', true);
         commit('SET_ERROR', null);
         let success = true;
-        let novelResponse; // To capture backend response
+        let novelResponseData;
+
+        const genreIdsToNames = (ids) => {
+            if (!ids || ids.length === 0 || !state.allGenres || state.allGenres.length === 0) return [];
+            const idToNameMap = new Map(state.allGenres.map(g => [g.genreId, g.name]));
+            return ids.map(id => idToNameMap.get(id)).filter(Boolean);
+        };
 
         try {
             let currentNovelId = state.novel.novelId;
+            const novelDataForApi = { ...state.novel };
 
-            // 1. Save Novel (Create or Update)
-            if (!currentNovelId) {
-                // Create Novel logic...
-                const novelDataToCreate = { ...state.novel };
-                // ... (delete IDs, set author, remove timestamps) ...
-                delete novelDataToCreate.novelId;
-                if (!novelDataToCreate.authorId) { /* ... set author ... */ }
-                delete novelDataToCreate.created;
-                delete novelDataToCreate.updated;
+            // Convert genreList (IDs stored in Vuex) to genre names for the backend API
+            novelDataForApi.genreList = genreIdsToNames(state.novel.genreList || []);
+            console.log("[Vuex saveToBackend] Sending novel with genre names:", novelDataForApi.genreList);
 
-                novelResponse = await createNovel(novelDataToCreate); // Capture response
-                if (!novelResponse?.payload?.novelId) throw new Error("Failed to create novel.");
-                currentNovelId = novelResponse.payload.novelId;
-
-                // Commit the full novel data returned from backend
-                commit('SET_NOVEL', novelResponse.payload); // This includes the backend's 'updated' timestamp
-                commit('SET_NOVEL_ID_FOR_CHAPTERS', currentNovelId);
-                console.log("Vuex: Novel created:", novelResponse.payload);
-
-            } else {
-                // Update Novel logic...
-                const novelDataToUpdate = { /* Fields for NovelUpdateDTO */
-                    title: state.novel.title,
-                    altTitle: state.novel.altTitle,
-                    description: state.novel.description,
-                    coverArt: state.novel.coverArt,
-                    genreList: state.novel.genreList,
-                    tagList: state.novel.tagList,
-                    status: state.novel.status,
-                    // Include other updatable fields
-                };
-                novelResponse = await updateNovelById(currentNovelId, novelDataToUpdate); // Capture response
-                if (!novelResponse?.payload) throw new Error("Failed to update novel or no data returned.");
-
-                // Commit the full novel data returned from backend
-                commit('SET_NOVEL', novelResponse.payload); // This includes the backend's 'updated' timestamp
-                console.log("Vuex: Novel updated:", novelResponse.payload);
+            if (!currentNovelId) { // CREATE NOVEL
+                const { novelId, created, updated, chapterCount, viewCount, likeCount, rating, ...createDto } = novelDataForApi;
+                if (!createDto.authorId && rootGetters['user']?.accountId) {
+                    createDto.authorId = rootGetters['user'].accountId;
+                    createDto.authorName = rootGetters['user'].username; // or alias
+                }
+                const response = await createNovel(createDto);
+                if (!response?.payload?.novelId) throw new Error("Failed to create novel.");
+                novelResponseData = response.payload;
+                currentNovelId = novelResponseData.novelId;
+            } else { // UPDATE NOVEL
+                // Construct DTO based on what backend expects for update
+                const { novelId, authorId, authorName, created, updated, chapterCount, viewCount, likeCount, rating, chapters, ...updateDto } = novelDataForApi;
+                const response = await updateNovelById(currentNovelId, updateDto);
+                if (!response?.payload) throw new Error("Failed to update novel.");
+                novelResponseData = response.payload;
             }
 
-            // 2. Save Chapters (Create or Update)
-            const chaptersToSave = [...state.chapters];
-            const savedChaptersData = [];
+            // Backend should return novel with genreList as IDs.
+            // Ensure it's an array before committing.
+            novelResponseData.genreList = novelResponseData.genreList || [];
+            commit('SET_NOVEL', novelResponseData);
+            if (currentNovelId) commit('SET_NOVEL_ID_FOR_CHAPTERS', currentNovelId);
 
+            // Chapter saving logic
+            const chaptersToSave = [...state.chapters];
             for (const chapter of chaptersToSave) {
-                let chapterToProcess = chapter;
-                // Ensure novelId is set, especially for newly created chapters
-                if (!chapterToProcess.novelId && state.novel.novelId) {
-                    chapterToProcess.novelId = state.novel.novelId;
+                let chapterToProcess = { ...chapter }; // Clone
+                if (!chapterToProcess.novelId && currentNovelId) {
+                    chapterToProcess.novelId = currentNovelId;
                 }
+                const { _id, created, updated, wordCount, approved, ...chapterDto } = chapterToProcess;
 
                 let chapterResponse;
-
-                if (!chapterToProcess.chapterId || String(chapterToProcess._id).startsWith('temp_')) {
-                    // --- Create Chapter ---
-                    const chapterDataToCreate = {
-                        novelId: chapterToProcess.novelId,
-                        title: chapterToProcess.title,
-                        content: chapterToProcess.content,
-                        chapterNumber: chapterToProcess.chapterNumber,
-                        isPremium: chapterToProcess.isPremium, // Include isPremium for creation
-                        status: chapterToProcess.status || 'DRAFT', // Default status if needed
-                        // Add other relevant fields for creation DTO
-                    };
-                    chapterResponse = await createChapter(chapterDataToCreate);
-                    if (!chapterResponse?.payload?.chapterId) throw new Error(`Failed to create chapter "${chapterToProcess.title}".`);
-                    commit('UPDATE_CHAPTER_ID', { tempId: chapterToProcess._id, newId: chapterResponse.payload.chapterId, novelId: chapterToProcess.novelId });
-
-                    // Update the chapter in state with full data from response
-                    const updatedChapterIndex = state.chapters.findIndex(c => c.chapterId === chapterResponse.payload.chapterId);
-                    if (updatedChapterIndex !== -1) {
-                        Object.assign(state.chapters[updatedChapterIndex], chapterResponse.payload);
-                        savedChaptersData.push(state.chapters[updatedChapterIndex]);
-                    }
-                    console.log("Vuex: Chapter created:", chapterResponse.payload);
-
+                if (!chapterDto.chapterId || String(chapterDto.chapterId).startsWith('temp_') || String(_id).startsWith('temp_') ) { // Check temp ID also
+                    delete chapterDto.chapterId; // Remove if it's a temp one
+                    chapterResponse = await createChapter(chapterDto);
+                    if (chapterResponse?.payload?.chapterId) {
+                        commit('UPDATE_CHAPTER_ID', { tempId: _id, newId: chapterResponse.payload.chapterId, novelId: currentNovelId });
+                        // Merge backend response into the chapter in store
+                        const chapterInStore = state.chapters.find(c => c._id === chapterResponse.payload.chapterId);
+                        if(chapterInStore) Object.assign(chapterInStore, chapterResponse.payload);
+                    } else throw new Error(`Failed to create chapter "${chapterDto.title}".`);
                 } else {
-                    // --- Update Chapter ---
-                    // Populate the DTO with fields to update
-                    const chapterDataToUpdate = {
-                        title: chapterToProcess.title,
-                        content: chapterToProcess.content,
-                        chapterNumber: chapterToProcess.chapterNumber,
-                        isPremium: chapterToProcess.isPremium, // *** ADD isPremium HERE ***
-                        status: chapterToProcess.status || 'DRAFT', // Include status if updatable
-                        // Add other fields expected by the ChapterUpdateDTO
-                    };
-                    chapterResponse = await updateChapterById(chapterToProcess.chapterId, chapterDataToUpdate); // Pass the populated DTO
-                    if (!chapterResponse?.payload) throw new Error(`Failed to update chapter "${chapterToProcess.title}" or no data returned.`);
-
-                    // Update the chapter in state with full data from response
-                    const updatedChapterIndex = state.chapters.findIndex(c => c.chapterId === chapterToProcess.chapterId);
-                    if (updatedChapterIndex !== -1) {
-                        Object.assign(state.chapters[updatedChapterIndex], chapterResponse.payload);
-                        savedChaptersData.push(state.chapters[updatedChapterIndex]);
-                    }
-                    console.log("Vuex: Chapter updated:", chapterResponse.payload);
+                    chapterResponse = await updateChapterById(chapterDto.chapterId, chapterDto);
+                     if (chapterResponse?.payload) {
+                        // Merge backend response into the chapter in store
+                        const chapterInStore = state.chapters.find(c => c.chapterId === chapterDto.chapterId);
+                        if(chapterInStore) Object.assign(chapterInStore, chapterResponse.payload);
+                    } else throw new Error(`Failed to update chapter "${chapterDto.title}".`);
                 }
             }
-             // Optional: Re-commit chapters if backend responses were merged
-             // if (savedChaptersData.length > 0) {
-             //    commit('SET_CHAPTERS', [...state.chapters]);
-             // }
+            // Re-sort chapters after potential updates/creations
+            commit('SET_CHAPTERS', [...state.chapters]);
 
-            // 3. Update lastSaved timestamp locally *after* all saves succeed
-            commit('SET_LAST_SAVED', new Date().toISOString());
 
+            commit('SET_LAST_SAVED', novelResponseData.updated || new Date().toISOString());
         } catch (error) {
             console.error("Error saving to backend:", error);
             commit('SET_ERROR', `Lỗi lưu trữ: ${error.message}`);
             success = false;
-            // Do not update lastSaved on error
         } finally {
             commit('SET_SAVING', false);
         }
-        return success; // Indicate overall success/failure
+        return success;
     },
 
-
-    resetWritingState({ commit }) {
-        commit('RESET_WRITING_STATE');
-    }
+    resetWritingState({ commit }) { commit('RESET_WRITING_STATE'); },
 };
 
 const getters = {
     writingNovel: state => state.novel,
     writingChapters: state => state.chapters,
+    writingAllGenres: state => state.allGenres, // Getter for allGenres
     writingIsLoading: state => state.isLoading,
     writingIsSaving: state => state.isSaving,
     writingError: state => state.error,
