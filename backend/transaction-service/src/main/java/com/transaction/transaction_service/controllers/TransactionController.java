@@ -47,7 +47,7 @@ public class TransactionController {
     // an instance of TransactionService
     @Autowired // used to automatically inject dependencies into a Spring bean
     private final TransactionService transactionService;
-
+  
     @PostMapping("/deposit")
     @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<ApiResponse<TransactionResponseDTO>> createTransaction(
@@ -79,7 +79,7 @@ public class TransactionController {
                 .body(ApiResponse.success("Transaction retrieved successfully",
                         transaction, webRequest.getRequest().getRequestURI()));
     }
-
+  
     // Get all transactions of a user
     @GetMapping("/user/{userId}")
     @ResponseStatus(HttpStatus.OK)
