@@ -77,6 +77,7 @@ export default {
             username: '',
             form: {
                 accountId: '',
+                accountWalletAddress: '',
                 amount: '',
                 description: 'Nap tien vao tai khoan',
             },
@@ -125,6 +126,7 @@ export default {
 
             const data = {
                 userId: this.form.accountId,
+                accountWalletAddress: this.form.accountWalletAddress,
                 amount: rawAmount,
                 description: this.form.description,
                 paymentMethod: method === 'zalopay' ? 'zalopay' : 'vnpay',
@@ -151,6 +153,7 @@ export default {
     mounted() {
         console.log("User ID is paymenting: ", this.user?.accountId)
         this.form.accountId = this.user?.accountId;
+        this.form.accountWalletAddress = this.user?.walletAddress;
         this.username = this.user?.username;
     },
 }

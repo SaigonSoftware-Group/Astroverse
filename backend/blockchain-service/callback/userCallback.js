@@ -17,10 +17,10 @@ const logApiResponse = (action, response) => {
  */
 
 
-export async function updateUserAllowPayment(address, username, shares, password) {
+export async function updateUserAllowPayment(address, username, shares, password, isOauth) {
   try {
     const url = `${env.accountServiceURL}/api/v1/callback/allowPayment`;
-    console.log('url:', url); 
+    console.log('url:', url, isOauth); 
 
     const response = await axios.post(
       url,
@@ -28,7 +28,8 @@ export async function updateUserAllowPayment(address, username, shares, password
         username: username,
         address: address,
         shares: shares,
-        password: password
+        password: password,
+        oauth: isOauth
       },
       {
         headers: {

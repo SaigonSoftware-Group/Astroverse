@@ -109,6 +109,7 @@
 import { useNotification } from 'naive-ui'
 import { mapGetters } from 'vuex'
 
+import useNotificationHandler from '../../mixins/useNotification';
 import PaymentMixin from '../../mixins/PaymentMixin'
 import AccountMixin from '../../mixins/UserAccount/AccountMixin';
 
@@ -156,34 +157,12 @@ export default {
     },
 
     setup() {
-        const notification = useNotification()
-
-        const showSuccess = () => {
-            notification.success({
-                title: 'Nâng cấp Premium thành công!',
-                content: 'Bạn đã mở khoá toàn bộ truyện bản quyền.',
-                meta: 'Chúc bạn đọc vui vẻ!',
-                duration: 4000,
-                style: {
-                }
-            });
-        };
-
-        const showError = (msg) => {
-            notification.error({
-                title: 'Lỗi nâng cấp',
-                content: msg || 'Đã xảy ra lỗi, vui lòng thử lại.',
-                meta: 'Xin lỗi vì sự bất tiện này.',
-                duration: 4000,
-                style: {
-                }
-            });
-        };
+        const { showSuccess, showError } = useNotificationHandler();
 
         return {
             showSuccess,
-            showError
-        }
+            showError,
+        };
     },
 
     methods: {
@@ -201,14 +180,17 @@ export default {
 
             this.errorMessage = await this.handlePremiumUpgrade(this.objectToHandlePay)
             if (!this.errorMessage) {
-                this.showSuccess()
+                this.showSuccess(
+                    'Nâng cấp Premium thành công!',
+                    'Bạn đã mở khoá toàn bộ truyện bản quyền.',
+                );
 
                 const user = await this.fetchAccountById(this.user.accountId);
                 this.$router.push('/home')
                 this.$store.dispatch('updateUser', user);
 
             } else {
-                this.showError(this.errorMessage)
+                this.showError('Lỗi nâng cấp' , this.errorMessage)
             }
         },
     },

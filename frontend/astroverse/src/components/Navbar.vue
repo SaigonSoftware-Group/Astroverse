@@ -1,4 +1,6 @@
 <script>
+// Components
+import CreatePinCodeModal from "./authentication/CreatePinCodeModal.vue";
 import MenuDropDown from "./MenuDropDown.vue";
 import {
     Disclosure,
@@ -12,16 +14,19 @@ import {
 import { Bars3Icon, BellIcon, XMarkIcon } from "@heroicons/vue/24/outline";
 import { mapGetters, mapActions } from "vuex";
 
+
+// Mixins
 import RoleMixin from "../mixins/UserAccount/RoleMixin";
 import GenreMixin from "../mixins/GenreMixin";
 import PaginationBeMixin from "../mixins/PaginationBeMixin";
 import ImageFallbackMixin from "../mixins/ImageFallbackMixin";
 import AccountMixin from "../mixins/UserAccount/AccountMixin";
 
-
 export default {
+    emits: ["open"],
     mixins: [RoleMixin, GenreMixin, PaginationBeMixin, ImageFallbackMixin, AccountMixin],
     components: {
+        CreatePinCodeModal,
         MenuDropDown,
         Disclosure,
         DisclosureButton,
@@ -46,6 +51,8 @@ export default {
 
             lassScrollY: 0,
             isVisible: true,
+
+            openCreatePinCodeModal: false,
 
             avatarDefault:
                 "https://i.pinimg.com/736x/64/86/4a/64864aa02c87b309d484171413a5b3bd.jpg",
@@ -102,9 +109,11 @@ export default {
             ],
         };
     },
+
     computed: {
         ...mapGetters(["isLoggedIn", "user"]),
     },
+
     methods: {
         ...mapActions(["logout"]),
 
@@ -205,6 +214,7 @@ export default {
                 console.error("Error fetching suggestions:", error);
             }
         },
+
         selectSuggestion(suggestion) {
             // Handle the selection of a suggestion
             console.log("Selected suggestion:", suggestion);
@@ -215,6 +225,17 @@ export default {
             });
 
             this.searchKeyword = ""; // Clear the search input after navigating
+        },
+
+        handleDeposit() {
+
+            // Check if the user has a pincode
+            if (this.user.pinCodeEnable) {
+                this.navigateTo('/payment')
+            }
+            else {
+                this.openCreatePinCodeModal = true;
+            }
         },
     },
 
@@ -271,7 +292,7 @@ export default {
         window.addEventListener("resize", this.updateWindowWidth);
         this.checkFetchAllGenres(); // Fetch genres when the component is mounted
 
-        if(this.isLoggedIn) {
+        if (this.isLoggedIn) {
             const user = await this.fetchAccountById(this.user.accountId);
             this.$store.dispatch('updateUser', user);
         }
@@ -544,7 +565,7 @@ export default {
                                                 Số dư: {{ user?.balance || 0 }}
                                                 <i class="fas fa-star text-yellow-400"></i>
                                                 <i class="ml-3 fas fa-square-plus cursor-pointer text-blue-500 hover:text-blue-700 transition"
-                                                    @click="navigateTo('/payment')"></i>
+                                                    @click="handleDeposit"></i>
                                             </p>
                                         </div>
                                     </div>
@@ -605,6 +626,9 @@ export default {
             </div>
         </DisclosurePanel>
     </Disclosure>
+
+
+    <CreatePinCodeModal :isOpen="openCreatePinCodeModal" :accountId="user?.accountId" @close="openCreatePinCodeModal = false" />
 </template>
 <style scoped>
 /* Add any specific styles here */
