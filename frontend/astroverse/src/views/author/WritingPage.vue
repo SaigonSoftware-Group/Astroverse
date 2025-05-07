@@ -8,6 +8,7 @@ import AccountMixin from '../../mixins/UserAccount/AccountMixin';
 // Import UI components
 import { Input } from '../../components/ui/input';
 import { Textarea } from '../../components/ui/textarea';
+import { Label } from '../../components/ui/label';
 import { Button } from '../../components/ui/button';
 import {
     AlertDialog,
@@ -61,7 +62,8 @@ export default {
             currentChapterId: null, // Tracks the selected chapter (_id or chapterId)
             isNewNovel: false,
             editor: { quill: null },
-            novelSummaryLocal: "", // Local model for novel description textarea
+            novelDescriptionLocal: "",
+            maxDescriptionLength: 1500,
             selectedGenresLocal: [], // Local model for genre selection dropdown
             isGenreDropdownOpen: false,
             // chapterSummary: "", // Local model for chapter summary textarea
@@ -162,8 +164,14 @@ export default {
             set(value) { if (this.novel.title !== value) this.updateNovelField({ field: 'title', value }); } // Dispatch updateNovelField
         },
         currentNovelDescription: {
-            get() { return this.novel.description; }, // Use novel.description
+            get() { return this.novel.description; },
             set(value) { if (this.novel.description !== value) this.updateNovelField({ field: 'description', value }); } // Dispatch updateNovelField
+        },
+        descriptionCharCount() {
+            return (this.novelDescriptionLocal || "").length; // Use renamed local model
+        },
+        isDescriptionOverLimit() {
+            return this.descriptionCharCount >= this.maxDescriptionLength;
         },
         currentChapterTitle: {
             get() { return this.currentChapter ? this.currentChapter.title : ''; },
@@ -201,7 +209,7 @@ export default {
             // --- Deep Comparisons ---
 
             // 1. Novel Description: Compare local model with Vuex state
-            const descriptionDirty = this.novelSummaryLocal !== (this.novel.description || "");
+            const descriptionDirty = this.novelDescriptionLocal !== (this.novel.description || "");
 
             // 2. Genres: Deep compare local model array with Vuex state array
             // Sort copies to ensure order doesn't matter
@@ -387,7 +395,7 @@ export default {
                 }
 
                 // Initialize local models based on the Vuex state
-                this.novelSummaryLocal = this.novel.description || "";
+                this.novelDescriptionLocal = this.novel.description || "";
                 // Initialize selectedGenresLocal with IDs from Vuex novel.genreList
                 this.selectedGenresLocal = [...(this.novel.genreList || [])];
                 // this.chapterSummary = this.currentChapter?.summary || ""; // Chapter summary is now handled by the currentChapterId watcher
@@ -412,7 +420,7 @@ export default {
                     // updateQuillContent is called by watcher
                     // this.updateQuillContent(); // Load content into Quill
                     this.calculateMainRowHeight(); // Calculate height after DOM is ready
-                    this.autoGrow(); // Adjust textarea height if needed
+                    // this.autoGrow(); // Adjust textarea height if needed
                     // this.autoGrowChapterSummary(); // Adjust chapter summary textarea height
                     if (this.currentChapterId && this.editor.quill && !this.isChapterLoading) {
                         this.updateQuillContent();
@@ -998,7 +1006,8 @@ export default {
 
         // Optional: Method to close dropdown when clicking outside
         closeGenreDropdown(event) {
-            if (!this.$el.contains(event.target)) {
+            if (this.$refs.genreDropdown && !this.$refs.genreDropdown.contains(event.target) &&
+                this.$refs.genreToggle && !this.$refs.genreToggle.contains(event.target)) {
                 this.isGenreDropdownOpen = false;
             }
         }
@@ -1010,10 +1019,13 @@ export default {
     watch: {
         // Watch Vuex state changes to update local models if needed (e.g., after save)
         'novel.description'(newVal) {
-            // Only update local model if it differs from the new Vuex value AND component is initialized
-            if (this.isInitialized && this.novelSummaryLocal !== (newVal || "")) {
-                this.novelSummaryLocal = newVal || "";
-                this.$nextTick(this.autoGrow);
+            // Update local model if it differs from the new Vuex value AND component is initialized
+            if (this.isInitialized && this.novelDescriptionLocal !== (newVal || "")) {
+                const valueToSet = (newVal || "").substring(0, this.maxDescriptionLength);
+                if (this.novelDescriptionLocal !== valueToSet) {
+                    this.novelDescriptionLocal = valueToSet; // Use renamed local model
+                }
+                // No longer calling autoGrow for this field
             }
         },
         'novel.genreList': {
@@ -1030,10 +1042,13 @@ export default {
             immediate: false // Prevent running before createdInitialization finishes mapping
         },
         // Watch local models to update Vuex via computed setters
-        novelSummaryLocal(newVal) {
-            if (this.isInitialized && this.novel && this.novel.description !== newVal) {
-                this.currentNovelDescription = newVal; // Use computed setter
+        novelDescriptionLocal(newVal) {
+            // When local description changes, update the Vuex state if it's different
+            if (this.isInitialized && this.novel.description !== newVal) {
+                // Use the computed setter for currentNovelDescription which updates Vuex
+                this.currentNovelDescription = newVal;
             }
+            // No longer calling autoGrow for this field
         },
         // chapterSummary(newValue) {
         //     if (this.isInitialized && this.currentChapter && this.currentChapter.summary !== newValue) {
@@ -1222,9 +1237,32 @@ export default {
                 <div class="w-1/3 flex flex-col space-y-4 h-full overflow-y-auto">
                     <!-- Novel Description -->
                     <div class="px-6 py-4 border border-[#E2E8F0] rounded-3xl bg-white space-y-2 flex-shrink-0">
-                        <div class="font-bold text-lg">Mô tả truyện</div>
-                        <Textarea ref="novelDescriptionTextarea" v-model="novelSummaryLocal" @input="autoGrow" placeholder="Nhập mô tả cho truyện..." class="w-full px-4 py-2 border border-[#CBD5E1] rounded-xl resize-none focus:outline-none focus:ring-1 focus:ring-indigo-500 min-h-[100px] overflow-hidden text-sm" :disabled="isSaving || isRecovering"/>
-                        <div class="text-right text-xs text-gray-500">{{ novelSummaryLocal.length }}/300</div>
+                        <div class="flex justify-between items-center">
+                            <div class="font-bold text-lg">Mô tả truyện</div>
+                            <span 
+                                :class="[
+                                    'text-xs', 
+                                    isDescriptionOverLimit ? 'text-red-500 font-semibold' : 'text-gray-500'
+                                ]"
+                            >
+                                {{ descriptionCharCount }} / {{ maxDescriptionLength }}
+                            </span>
+                        </div>
+                        
+                        
+                        <Textarea
+                            id="novel-description" 
+                            ref="novelDescriptionTextarea" 
+                            v-model="novelDescriptionLocal"
+                            placeholder="Viết một đoạn tóm tắt ngắn gọn cho truyện của bạn..."
+                            class="w-full h-[500px] resize-none overflow-y-auto border-[#CBD5E1] rounded-xl focus:ring-indigo-500 focus:border-indigo-500 text-sm" 
+                            :maxlength="maxDescriptionLength" 
+                            :disabled="isSaving || isRecovering"
+                            aria-label="Tóm tắt truyện"
+                        />
+                        <p v-if="isDescriptionOverLimit" class="text-xs text-red-500 mt-1">
+                            Đã đạt đến giới hạn ký tự cho phần tóm tắt.
+                        </p>
                     </div>
 
                     <!-- Genres -->
