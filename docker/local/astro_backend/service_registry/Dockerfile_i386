@@ -1,0 +1,6 @@
+FROM amazoncorretto:21-al2023-jdk
+
+WORKDIR /app
+COPY ./backend/service-registry/target/service-registry-1.0.0.jar ./
+
+ENTRYPOINT ["java", "-jar", "/app/service-registry-1.0.0.jar"]

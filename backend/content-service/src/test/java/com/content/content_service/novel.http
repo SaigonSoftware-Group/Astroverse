@@ -1,0 +1,76 @@
+### AUTHOR
+@token = eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJBQ0MwMDAwMDM5Iiwicm9sZXMiOlsie1wiX2lkXCI6IHtcIiRvaWRcIjogXCI2N2Y2ODEzNmIwNmYxY2M5ZmQ2YjE0MGNcIn0sIFwicm9sZUlkXCI6IFwiUk9MMDAwMlwiLCBcInJvbGVOYW1lXCI6IFwiVVNFUlwiLCBcImRlc2NyaXB0aW9uXCI6IFwiU3RhbmRhcmQgdXNlciB3aXRoIGxpbWl0ZWQgcGVybWlzc2lvbnNcIiwgXCJjcmVhdGVkXCI6IHtcIiRkYXRlXCI6IFwiMjAyNS0wMy0xMVQwMjo1MTo0Ni4zNDZaXCJ9LCBcInVwZGF0ZWRcIjoge1wiJGRhdGVcIjogXCIyMDI1LTAzLTExVDAyOjUxOjQ2LjM0NlpcIn0sIFwiX2NsYXNzXCI6IFwiY29tLmFjY291bnQuYWNjb3VudF9zZXJ2aWNlLm1vZGVscy5Sb2xlRW50aXR5XCJ9Il0sImlhdCI6MTc0NTA0ODYzMiwiZXhwIjoxNzQ1MDUyMjMyfQ.sgn8s3QV0_9Xofm8RxZGuRf3jx2I4Ql9r_XtLRdCmQ0
+POST http://localhost:8080/api/v1/novel
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+
+    "title": "Thành Phố Không Ngủ",
+    "altTitle": "Metro 2099",
+    "description": "Một câu chuyện giả tưởng về thành phố không ngủ trong bối cảnh Việt Nam tương lai.",
+    "source": "Tác phẩm gốc",
+    "wordCount": 105000,
+    "chapterCount": 35,
+    "genreList": [
+      "Meomeo",
+      "Hành động"
+    ],
+    "language": "Tiếng Việt",
+    "status": "ongoing",
+    "targetAudience": "Trưởng thành",
+    "publisher": "Nhà Xuất Bản Việt Nam",
+    "coverArt": "http://image.astroverse.online:4566/astroverse-resources/image/1.jpg",
+    "publicationDate": "2025-01-15T00:00:00Z",
+    "authorId": "ACC0000038"
+  }
+
+### Update novel
+PATCH http://localhost:8080/api/v1/novel/NOV0000067
+Content-Type: application/json
+
+{
+  "title": "Hành Trình Sao Trời",
+  "chapterList": [],
+}
+
+### Delete novel
+DELETE http://localhost:8080/api/v1/novel/NOV0000010
+
+### USER
+### Get novel by ID
+GET http://localhost:8080/api/v1/novel/NOV0000010
+
+### Get paginated novels (20 per page, first page)
+GET http://localhost:8080/api/v1/novel/paginated?page=0&size=20
+Authorization: Bearer {{token}}
+
+### Search novels by keyword
+GET http://localhost:8080/api/v1/novel/search?keyword=space%20epic
+
+### Get novels by genre
+GET http://localhost:8080/api/v1/novel/genre/GEN0000001?page=0&size=10&sort=totalViews,desc
+
+### Get novels by author
+GET http://localhost:8080/api/v1/novel/author/65f45a7812c123456789abcd
+
+### Get trending novels
+GET http://localhost:8080/api/v1/novel/trending
+
+### Get hot novels by day
+GET http://localhost:8080/api/v1/novel/hot/daily?limit=10
+
+### Get hot novels by week
+GET http://localhost:8080/api/v1/novel/hot/weekly?limit=10
+
+### Get hot novels by year
+GET http://localhost:8080/api/v1/novel/hot/yearly?limit=10
+
+### Increment view count
+POST http://localhost:8080/api/v1/novel/NOV0000010/view
+
+### Get all novels
+GET http://localhost:8080/api/v1/novel
+
+### Admin: Delete all novels
+DELETE http://localhost:8080/api/v1/novel/admin/all

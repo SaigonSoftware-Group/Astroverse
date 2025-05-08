@@ -1,0 +1,66 @@
+### ADMIN 
+@token = eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJBQ0MwMDAwMDAwIiwicm9sZXMiOlsie1wiX2lkXCI6IHtcIiRvaWRcIjogXCI2N2VlOGY4MmQ5MGY3YTc3ZjU2YjE0MGJcIn0sIFwicm9sZUlkXCI6IFwiUk9MMDAwMVwiLCBcInJvbGVOYW1lXCI6IFwiQURNSU5cIiwgXCJkZXNjcmlwdGlvblwiOiBcIkFkbWluIHJvbGUgd2l0aCBmdWxsIHBlcm1pc3Npb25zXCIsIFwiY3JlYXRlZFwiOiB7XCIkZGF0ZVwiOiBcIjIwMjUtMDMtMTBUMDQ6MzQ6MDcuNTQ3WlwifSwgXCJ1cGRhdGVkXCI6IHtcIiRkYXRlXCI6IFwiMjAyNS0wMy0xMFQwNDozNDowNy41NDdaXCJ9LCBcIl9jbGFzc1wiOiBcImNvbS5hY2NvdW50LmFjY291bnRfc2VydmljZS5tb2RlbHMuUm9sZUVudGl0eVwifSJdLCJpYXQiOjE3NDM2OTA2NDksImV4cCI6MTc0MzY5NDI0OX0.-borwxVoFAmN-rA1srCZ-b5r1E9xymygtLl97anZDfs
+
+### Create a new genre
+POST http://localhost:8080/api/v1/genre
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+  {
+    "name": "Kinh Dị",
+    "description": "Tạo cảm giác rùng rợn, ám ảnh với yếu tố ma quỷ hoặc bí ẩn tâm linh."
+  }
+
+### Batch create genres
+POST http://localhost:8080/api/v1/genre/batch
+Content-Type: application/json
+
+[
+  "Science Fiction",
+  "Horror",
+  "Mystery",
+  "Romance",
+  "Thriller"
+]
+### Update a genre
+PUT http://localhost:8080/api/v1/genre/GEN0000003
+Content-Type: application/json
+
+{
+  "name": "Epic Fantasy",
+  "description": "Fantasy works characterized by a grand scale narrative, epic themes, and complex world-building"
+}
+
+### Delete a genre
+DELETE http://localhost:8080/api/v1/genre/GEN0000003
+
+### Toggle genre status - Deactivate
+PATCH http://localhost:8080/api/v1/genre/GEN0000003/status/false
+
+### Toggle genre status - Activate
+PATCH http://localhost:8080/api/v1/genre/GEN0000003/status/true
+
+### USER
+### Get genre by ID
+GET http://localhost:8080/api/v1/genre/GEN0000003
+
+### Get genre by name
+GET http://localhost:8080/api/v1/genre/name/Fantasy
+
+### Get genre by slug
+GET http://localhost:8080/api/v1/genre/slug/fantasy
+
+### Get all genres (paginated)
+GET http://localhost:8080/api/v1/genre?page=0&size=10&sort=name&direction=asc
+
+### Get active genres (paginated)
+GET http://localhost:8080/api/v1/genre/active?page=0&size=10&sort=name&direction=asc
+
+### Get all genres (as list)
+GET http://localhost:8080/api/v1/genre/all
+
+### Get active genres (as list)
+GET http://localhost:8080/api/v1/genre/active/list
+
+### Search genres by name
+GET http://localhost:8080/api/v1/genre/search?query=fantasy&page=0&size=10

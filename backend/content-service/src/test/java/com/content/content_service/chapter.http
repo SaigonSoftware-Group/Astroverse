@@ -1,0 +1,69 @@
+@token = eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJBQ0MwMDAwMDM5Iiwicm9sZXMiOlsie1wiX2lkXCI6IHtcIiRvaWRcIjogXCI2N2RkMTBhNzUwNjI1NWIxMWQ2YjE0MGNcIn0sIFwicm9sZUlkXCI6IFwiUk9MMDAwMlwiLCBcInJvbGVOYW1lXCI6IFwiVVNFUlwiLCBcImRlc2NyaXB0aW9uXCI6IFwiU3RhbmRhcmQgdXNlciB3aXRoIGxpbWl0ZWQgcGVybWlzc2lvbnNcIiwgXCJjcmVhdGVkXCI6IHtcIiRkYXRlXCI6IFwiMjAyNS0wMy0xMVQwMjo1MTo0Ni4zNDZaXCJ9LCBcInVwZGF0ZWRcIjoge1wiJGRhdGVcIjogXCIyMDI1LTAzLTExVDAyOjUxOjQ2LjM0NlpcIn0sIFwiX2NsYXNzXCI6IFwiY29tLmFjY291bnQuYWNjb3VudF9zZXJ2aWNlLm1vZGVscy5Sb2xlRW50aXR5XCJ9Il0sImlhdCI6MTc0NDcwODkxMiwiZXhwIjoxNzQ0NzEyNTEyfQ.Q_ouERh8TYhbln9gv1KqJL0NXlNgFjA2oz9h9gKMmxY
+
+### Create a new chapter
+POST http://localhost:8080/api/v1/chapter
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "title": "The Beginning",
+  "novelId": "NOV0000064",
+  "content": "Once upon a time in a galaxy far, far away...",
+  "chapterNumber": 1,
+  "status": "DRAFT",
+  "isPremium": false
+}
+
+### Get chapter by ID
+GET http://localhost:8080/api/v1/chapter/CHA0000002
+### Get all chapters by story ID
+GET http://localhost:8080/api/v1/chapter/novel/NOV0000010
+### Update chapter
+PUT http://localhost:8080/api/v1/chapter/CHA0000002
+Content-Type: application/json
+
+{
+  "title": "Chapter 1: A New Beginning",
+  "content": "Once upon a time in a galaxy far, far away... The stars were shining brightly.",
+  "chapterNumber": 1,
+  "status": "DRAFT",
+  "isPremium": false
+}
+### Delete chapter
+DELETE http://localhost:8080/api/v1/chapter/CHA0000002
+### Publish a chapter
+PATCH http://localhost:8080/api/v1/chapter/CHA0000002/publish
+### Increment view count
+PATCH http://localhost:8080/api/v1/chapter/CHA0000002/view
+### Get chapters by status
+GET http://localhost:8080/api/v1/chapter/story/CHA0000002/status/PUBLISHED
+### Toggle premium status
+PATCH http://localhost:8080/api/v1/chapter/CHA0000002/premium/true
+### Search chapters by title
+GET http://localhost:8080/api/v1/chapter/search?query=Beginning
+### Get popular 
+GET http://localhost:8080/api/v1/chapter/popular?limit=5
+### Update chapters order
+PUT http://localhost:8080/api/v1/chapter/story/CHA0000002/reorder
+Content-Type: application/json
+
+[
+  {
+    "id": ":id",
+    "chapterNumber": 2
+  },
+  {
+    "id": ":id",
+    "chapterNumber": 1
+  },
+  {
+    "id": ":id",
+    "chapterNumber": 3
+  }
+]
+### Get first chapter
+GET http://localhost:8080/api/v1/chapter/novel/CHA0000002/first
+### Get last chapter
+GET http://localhost:8080/api/v1/chapter/novel/CHA0000002/last
+
+

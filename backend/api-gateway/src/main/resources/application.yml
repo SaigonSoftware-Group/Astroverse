@@ -1,0 +1,104 @@
+server:
+  port: 8080
+
+grpc:
+  server:
+    port: 6565
+
+app:
+  frontend-url: https://astroverse.online
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      grpc:
+        enabled: true
+      routes:
+        - id: account-service
+          uri: lb://account-service
+          predicates:
+            - Path=/api/v1/auth/**, /api/v1/role/** , /api/v1/service/account/**, /api/v1/account/**
+          filters:
+            - name: RewritePath
+              args:
+                regexp: /api/v1/service/account/(?<path>.*)
+                replacement: /v1/$\{path}
+            
+        - id: blockchain-service
+          uri: lb://blockchain-service
+          predicates:
+            - Path=/api/v1/blockchain/**
+
+        - id: content-service
+          uri: lb://content-service
+          predicates:
+            - Path=/api/v1/novel/**, /api/v1/chapter/**, /api/v1/genre/**, /api/v1/tag/**, /api/v1/comment/**,/api/v1/service/content/**, /api/v1/recommendations/**, /api/v1/rating/**
+          filters:
+            - name: RewritePath
+              args:
+                regexp: /api/v1/service/content/(?<path>.*)
+                replacement: /v1/$\{path}
+
+        - id: recommendation-service
+          uri: lb://recommendation-service
+          predicates:
+            - Path=/api/v1/recommendation/**
+
+        - id: transaction-service
+          uri: lb://transaction-service
+          predicates:
+            - Path=/api/v1/transaction/**, /api/v1/payment/**, /api/v1/premium/**, /api/v1/service/transaction/**
+          filters:
+            - name: RewritePath
+              args:
+                regexp: /api/v1/service/transaction/(?<path>.*)
+                replacement: /v1/$\{path}
+springdoc:
+  api-docs:
+    path: /v1/api-docs
+    enabled: true
+  swagger-ui:
+    path: /swagger-ui.html
+    config-url: /v1/api-docs/swagger-config
+    disable-swagger-default-url: true
+    use-root-path: true
+    # display-request-duration: true
+    urls:
+      - name: account-service
+        url: /api/v1/service/account/api-docs
+      - name: content-service
+        url: /api/v1/service/content/api-docs
+      - name: transaction-service
+        url: /api/v1/service/transaction/api-docs
+
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG
+    org.springframework.security: DEBUG
+    reactor.netty: DEBUG
+    com.mongodb.apigateway: DEBUG
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: http://service-registry:8761/eureka/
+  instance:
+    hostname: gw
+    preferIpAddress: true
+
+jwt:
+  rt-secret: YmFzZTY0OlVsUkJjM1J5YjNabGNuTmxRREl3TWpVSwo=
+  at-secret: YmFzZTY0OlFWUkJjMVJ5YjFabGNsTmxRREl3TWpRSwo=
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: gateway,health,info
+  endpoint:
+    gateway:
+      enabled: true

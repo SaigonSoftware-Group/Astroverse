@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+package com.astro.shared.grpc;
+
+option java_multiple_files = true;
+option java_package = "com.astro.shared.grpc";
+
+service AuthService{
+  rpc generateTokens(TokensRequest) returns (TokensResponse) {};
+  rpc regainTokens(RegainRequest) returns (TokensResponse) {};
+}
+
+message TokensRequest{
+  string accountId =1;
+  // roleNameList
+  repeated string roles = 2;
+}
+
+message RegainRequest{
+  string oldRefreshToken =1;
+  // roleNameList
+  repeated string roles = 2;
+}
+
+message TokensResponse{
+  string accessToken =1;
+  string refreshToken =2;
+  int64 accessTokenExpiry =3;
+  int64 refreshTokenExpiry=4;  
+}

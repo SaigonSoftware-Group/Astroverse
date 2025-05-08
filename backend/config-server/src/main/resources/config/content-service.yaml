@@ -1,0 +1,93 @@
+server:
+  port: 8083
+
+grpc:
+  server:
+    port: 6565
+
+info:
+  app:
+    name: Content Microservice
+    java:
+      version: 21
+    type: Spring Boot
+
+spring:
+  redis:
+    host: 13.228.80.23
+    port: 6379
+    password: bku@??hcmut
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 5MB
+      max-request-size: 10MB
+  data:
+    mongodb:
+      uri: mongodb://root:astroverse%40bku@52.74.170.186:27017/contentServiceDatabase?authSource=admin
+      authentication-database: admin
+  threads:
+    virtual:
+      enabled: true
+
+kafka:
+  username: user1
+  password: someoneelse@#@!
+  bootstrap-servers: 13.228.80.23:9092
+  recommendation:
+    request-topic: recommendation-requests
+    response-topic: recommendation-responses
+  consumer:
+    group-id: content-service-consumer
+
+aws:
+  service-endpoint: http://image.astroverse.online:4566
+  s3:
+    bucket-name: astroverse-resources
+    region: ap-southeast-1
+    endpoint: http://image.astroverse.online:4566 # Use for LocalStack, remove for real AWS
+
+cloud:
+  aws:
+    stack:
+      auto: false
+    region:
+      auto: false
+      static: ap-southeast-1
+    credentials:
+      access-key: test
+      secret-key: test
+
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v1/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    disable-swagger-default-url: true
+  servers:
+    - url: https://api.astroverse.online
+      description: Gateway URL
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: http://service-registry:8761/eureka/
+    eureka-server-read-timeout-seconds: 10
+    eureka-server-connect-timeout-seconds: 5
+  instance:
+    hostname: content-service
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 30
+    lease-expiration-duration-in-seconds: 90
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  info:
+    env:
+      enabled: true

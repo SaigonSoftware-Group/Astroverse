@@ -1,0 +1,117 @@
+### Healthcheck
+### 1. CREATION TESTS
+
+GET http://localhost:8080/actuator/health
+
+### 1. CREATION TESTS
+
+### 1.1 Create admin role
+POST http://localhost:8080/api/v1/role/add
+Content-Type: application/json
+
+{
+    "roleName": "ADMIN",
+    "description": "Administrator role with full system access"
+}
+
+### 1.2 Create user role
+POST http://localhost:8080/api/v1/role/add
+Content-Type: application/json
+
+{
+    "roleName": "USER",
+    "description": "Standard user with limited permissions"
+}
+
+### 1.3 Create author role
+POST http://localhost:8080/api/v1/role/add
+Content-Type: application/json
+
+{
+    "roleName": "AUTHOR",
+    "description": "Content creator with publishing rights"
+}
+
+### 1.4 Create role with missing description - bad request 400 -- fix
+POST http://localhost:8080/api/v1/role/add
+Content-Type: application/json
+
+{
+    "roleName": "MINIMAL_ROLE",
+    "description": ""
+}
+
+### 1.5 Create role with very long description - bad request 400 -- fix
+POST http://localhost:8080/api/v1/role/add
+Content-Type: application/json
+
+{
+    "roleName": "VERBOSE_ROLE",
+    "description": "This is an extremely detailed role description that contains a significant amount of text to test the system's ability to handle long descriptions. The purpose is to ensure that the database and application can properly store and retrieve extended content without truncation or errors. This might be necessary for roles that require detailed explanations of permissions, responsibilities, and usage contexts."
+}
+
+### 1.6 Create role with invalid data - bad request 400 --fix
+POST http://localhost:8080/api/v1/role/add
+Content-Type: application/json
+
+{}
+
+### 1.7 Create role with existing name - conflict 409
+POST http://localhost:8080/api/v1/role/add
+Content-Type: application/json
+
+{
+    "roleName": "ADMIN",
+    "description": "Duplicate role name"
+}
+
+### 2. RETRIEVAL TESTS
+
+### 2.1 Get all roles
+GET http://localhost:8080/api/v1/role/list
+
+### 2.2 Get role by ID
+GET http://localhost:8080/api/v1/role/find/ROL0001
+
+### 2.3 Get role by name
+GET http://localhost:8080/api/v1/role/find/ADMIN
+
+### 2.4 Get non-existent role - 404
+GET http://localhost:8080/api/v1/role/find/ROL9999
+
+### 3. UPDATE TESTS
+
+### 3.1 Update role description
+PUT http://localhost:8080/api/v1/role/update
+Content-Type: application/json
+
+{
+    "roleId": "ROL0001",
+    "description": "Updated administrator role with full system access"
+}
+
+### 3.2 Update non-existent role - 404
+PUT http://localhost:8080/api/v1/role/update
+Content-Type: application/json
+
+{
+    "roleId": "ROL9999",
+    "description": "This role doesn't exist"
+}
+
+### 3.3 Update role with invalid data - 400
+PUT http://localhost:8080/api/v1/role/update
+Content-Type: application/json
+
+{
+    "roleId": "ROL0001",
+    "description": ""
+}
+
+### 4. DELETE TESTS
+
+### 4.1 Delete role by ID
+DELETE http://localhost:8080/api/v1/role/delete/ROL0003
+
+### 4.2 Delete non-existent role - 404
+DELETE http://localhost:8080/api/v1/role/delete/ROL9999

@@ -1,0 +1,6 @@
+FROM amazoncorretto:21-al2023-jdk
+
+WORKDIR /app
+COPY ./backend/account-service/target/account-service-1.0.0.jar ./
+
+ENTRYPOINT ["java", "-jar", "/app/account-service-1.0.0.jar"]

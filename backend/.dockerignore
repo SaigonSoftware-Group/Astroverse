@@ -1,0 +1,12 @@
+**/target/
+**/.git
+**/.gitignore
+**/README.md
+**/*.log
+**/.settings
+**/.classpath
+**/.project
+**/.idea
+**/*.iml
+**/node_modules
+**/.env

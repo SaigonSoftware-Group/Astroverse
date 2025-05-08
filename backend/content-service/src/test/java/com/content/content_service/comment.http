@@ -1,0 +1,65 @@
+###*** TargetId is the id of the chapter or book that the comment is associated with. ***###
+### Create a new comment
+POST http://localhost:8080/api/v1/comment
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJBQ0MwMDAwMDQ2Iiwicm9sZXMiOlsie1wiX2lkXCI6IHtcIiRvaWRcIjogXCI2N2Y2ODEzNmIwNmYxY2M5ZmQ2YjE0MGNcIn0sIFwicm9sZUlkXCI6IFwiUk9MMDAwMlwiLCBcInJvbGVOYW1lXCI6IFwiVVNFUlwiLCBcImRlc2NyaXB0aW9uXCI6IFwiU3RhbmRhcmQgdXNlciB3aXRoIGxpbWl0ZWQgcGVybWlzc2lvbnNcIiwgXCJjcmVhdGVkXCI6IHtcIiRkYXRlXCI6IFwiMjAyNS0wMy0xMVQwMjo1MTo0Ni4zNDZaXCJ9LCBcInVwZGF0ZWRcIjoge1wiJGRhdGVcIjogXCIyMDI1LTAzLTExVDAyOjUxOjQ2LjM0NlpcIn0sIFwiX2NsYXNzXCI6IFwiY29tLmFjY291bnQuYWNjb3VudF9zZXJ2aWNlLm1vZGVscy5Sb2xlRW50aXR5XCJ9Il0sImlhdCI6MTc0NTQxODg2MSwiZXhwIjoxNzQ1NDIyNDYxfQ.3PXw64PaWb-yhkBbN5j8TYb0e4jqPVXqTAOPE0WdEG4
+
+{
+  "content": "This is a great chapter! I really enjoyed the character development.",
+  "authorId": "ACC0001",
+  "targetId": "ACCCC1",
+  "targetType": "CHAPTER"
+}
+
+### Create a reply to another comment
+POST http://localhost:8080/api/v1/comment
+Content-Type: application/json
+
+{
+  "content": "I agree with your comment!",
+  "authorId": "65f45a7812c123456789abcd",
+  "targetId": "COM0000002",
+  "targetType": "CHAPTER",
+  "parentCommentId": "COM0000001"
+}
+### Update a comment
+PUT http://localhost:8080/api/v1/comment/COM0000001
+Content-Type: application/json
+
+{
+  "content": "I've edited my original comment to provide more feedback."
+}
+### Get comment by ID
+GET http://localhost:8080/api/v1/comment/COM0000001
+
+### Get comments for a specific target (e.g., a chapter)
+GET http://localhost:8080/api/v1/comment/target/COM00000015/type/CHAPTER?page=0&size=20&sort=created&direction=desc
+
+### Get replies for a specific comment
+GET http://localhost:8080/api/v1/comment/COM0000001/replies?page=0&size=10
+
+### Delete a comment
+DELETE http://localhost:8080/api/v1/comment/:id
+
+### Like a comment
+PATCH http://localhost:8080/api/v1/comment/COM0000001/like
+
+### Unlike a comment
+PATCH http://localhost:8080/api/v1/comment/COM0000001/unlike
+
+### Flag a comment as inappropriate
+PATCH http://localhost:8080/api/v1/comment/:id/flag
+Content-Type: application/json
+
+{
+  "reason": "This comment contains offensive language"
+}
+
+### Get all comments with a specific status
+GET http://localhost:8080/api/v1/comment/status/FLAGGED?page=0&size=20
+
+### Search comments by content
+GET http://localhost:8080/api/v1/comment/search?query=character&page=0&size=20
+
+### Get popular comments for a specific target
+GET http://localhost:8080/api/v1/comment/popular?targetId=:id&targetType=CHAPTER&limit=5
