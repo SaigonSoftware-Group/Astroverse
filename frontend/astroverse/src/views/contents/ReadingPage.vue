@@ -1,6 +1,6 @@
 <script>
 import { mapGetters } from "vuex";
-
+import DOMPurify from 'dompurify';
 import { getChapterById, increaseChapterView } from "../../services/contentService";
 import { watchNovel } from "../../services/accountService";
 
@@ -89,6 +89,35 @@ export default {
                 'bg-green-500 text-white': this.toast.type === 'success',
                 'bg-red-500 text-white': this.toast.type === 'error'
             }
+        },
+
+        isContentHtml() {
+            if (this.chapterData && this.chapterData.content) {
+                const content = this.chapterData.content;
+                // Basic check for HTML tags.
+                return /<[a-z][\s\S]*>/i.test(content);
+            }
+            return false;
+        },
+        sanitizedHtmlContent() {
+            if (this.isContentHtml && this.chapterData && this.chapterData.content) {
+                return DOMPurify.sanitize(this.chapterData.content, {
+                    USE_PROFILES: { html: true },
+                    ALLOWED_TAGS: [
+                        'p', 'br', 'b', 'strong', 'i', 'em', 'u', 's', 'strike',
+                        'a', 'ul', 'ol', 'li', 'blockquote', 'code', 'pre',
+                        'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+                        'img', 'span', 'div',
+                    ],
+                    ALLOWED_ATTR: [
+                        'href', 'target', 'alt', 'src', 'title', // Common attributes
+                        'class', // Allow class for Quill's formatting (e.g., ql-align-center)
+                        'style', // For inline styles from Quill (e.g., color, background-color)
+                        'dir',   // For text direction
+                    ],
+                });
+            }
+            return '';
         }
     },
 
@@ -462,11 +491,21 @@ export default {
             :previousChapterId="previousChapterId" :nextChapterId="nextChapterId" :authorName="authorName" />
 
         <!-- Nội dung chương -->
+        <!-- Apply base styling. If Tailwind Typography is available, 
+        you might add 'prose prose-xl max-w-none' for enhanced HTML rendering. -->
         <div class="content p-6 md:mx-20 lg:mx-40 border-t-2">
-            <p v-if="chapterData && chapterData.content"
-                class="text-gray-800 leading-relaxed whitespace-pre-line text-xl text-justify">
-                {{ chapterData.content }}
-            </p>
+            <div v-if="chapterData && chapterData.content">
+                <!-- Render as HTML if content is HTML -->
+                <div v-if="isContentHtml"
+                     v-html="sanitizedHtmlContent"
+                     class="text-gray-800 leading-relaxed text-xl text-justify">
+                </div>
+                <!-- Render as plain text otherwise -->
+                <p v-else
+                   class="text-gray-800 leading-relaxed whitespace-pre-line text-xl text-justify">
+                    {{ chapterData.content }}
+                </p>
+            </div>
             <div v-else class="text-center text-gray-600 py-10">
                 Đang tải nội dung chương...
             </div>
