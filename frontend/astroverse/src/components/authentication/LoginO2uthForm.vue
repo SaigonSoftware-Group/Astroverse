@@ -15,7 +15,9 @@ export default {
 
         handleOAuthLogin() {
             // Handle OAuth login logic
-            window.location.href = "https://accounts.google.com/o/oauth2/auth/oauthchooseaccount?client_id=148077091226-kre8m92kiblq3s3krpkhls87jnc15udl.apps.googleusercontent.com&redirect_uri=http://localhost:5173/oauth-callback&response_type=code&scope=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.profile%20https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email&access_type=offline&service=lso&o2v=1&ddm=1&flowName=GeneralOAuthFlow"
+            const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+            const redirectUri = import.meta.env.VITE_GOOGLE_REDIRECT_URI;
+            window.location.href = `https://accounts.google.com/o/oauth2/auth/oauthchooseaccount?client_id=${clientId}&redirect_uri=${redirectUri}&response_type=code&scope=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.profile%20https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email&access_type=offline&service=lso&o2v=1&ddm=1&flowName=GeneralOAuthFlow`
         }
     },
 };
