@@ -281,7 +281,7 @@ const actions = {
             const novelDataForApi = { ...state.novel };
 
             // Convert genreList (IDs stored in Vuex) for the backend API
-            novelDataForApi.genreList = state.novel.genreList || [];
+            novelDataForApi.genreList = genreIdsToNames(state.novel.genreList || []);
             console.log("[Vuex saveToBackend] Sending novel with genre names:", novelDataForApi.genreList);
 
             if (!currentNovelId) { // CREATE NOVEL
