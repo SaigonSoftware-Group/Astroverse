@@ -7,6 +7,12 @@ export default {
                     rowsPerPage: 1,
                     numberOfItems: 10,
                 },
+
+                likedNovels: {
+                    currentPage: 1,
+                    rowsPerPage: 1,
+                    numberOfItems: 10,
+                },
             }
         };
     },
@@ -21,7 +27,7 @@ export default {
 
             const totalPages = listType === 'chapterList' ?
                 Math.ceil(this.chapters.length / (rowsPerPage * numberOfItems)) :
-                Math.ceil(this.novels.length / (rowsPerPage * numberOfItems));
+                Math.ceil(this.likedNovels.length / (rowsPerPage * numberOfItems));
 
             // console.log(`Calculating total pages for ${listType}:`, totalPages);
 
@@ -37,7 +43,7 @@ export default {
             if (listType === 'chapterList') {
                 return this.chapters.slice(start, end);
             }
-            return this.novels.slice(start, end);
+            return this.likedNovels.slice(start, end);
         },
 
 

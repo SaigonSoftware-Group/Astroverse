@@ -7,11 +7,15 @@ import PagePagination from "../../components/PagePagination.vue";
 // Import the necessary service functions
 import { getLikedNovel } from "../../services/accountService"; // Import the new function
 import { getNovelsByNovelIds } from "../../services/contentService";
+import PaginationMixin from "../../mixins/PaginationMixin";
+import TopSelection from "../../components/TopSelection.vue"; // Keep if you want to show recommended stories
 
 export default {
+    mixins: [PaginationMixin],
     components: {
         HistoryCard,
         PagePagination,
+        TopSelection, // Keep if you want to show recommended stories
         // Remove XStoryCard if not used
     },
 
@@ -20,8 +24,7 @@ export default {
             likedNovels: [], // To store the final liked novel details + history info
             isLoading: false,
             error: null,
-            currentPage: 0, // API uses 0-based indexing
-            totalPages: 0,
+            
             pageSize: 10, // Adjust as needed
             totalElements: 0,
             // --- IMPORTANT: You need to get the actual accountId ---
@@ -133,26 +136,6 @@ export default {
             }
         },
 
-        // --- Pagination Handlers (keep or adapt from HistoryPage) ---
-        previousPage() {
-            if (this.currentPage > 0) {
-                this.currentPage--;
-                this.fetchLikedAndNovelDetails();
-            }
-        },
-        nextPage() {
-            if (this.currentPage < this.totalPages - 1) {
-                this.currentPage++;
-                this.fetchLikedAndNovelDetails();
-            }
-        },
-        handlePageChange(newPage) {
-             if (newPage >= 0 && newPage < this.totalPages) {
-                 this.currentPage = newPage;
-                 this.fetchLikedAndNovelDetails();
-             }
-        },
-
         // --- Date Formatting Helper (reuse from HistoryPage) ---
         formatDate(timestamp) {
             if (!timestamp) return 'N/A';
@@ -190,18 +173,20 @@ export default {
 
         <!-- Remove or adapt Carousel if not needed -->
         <!-- <div class="w-full max-w-7xl mx-auto py-1 mt-20"> ... Carousel HTML ... </div> -->
-         <div class="mt-20"></div> <!-- Placeholder for spacing if carousel removed -->
+        <div class="mt-20"></div> <!-- Placeholder for spacing if carousel removed -->
 
 
         <!-- Main Content Area -->
         <div v-if="!isLoading && !error" class="mt-2 flex flex-col lg:flex-row lg:mx-8 gap-4">
             <!-- Liked Novels Section -->
-            <div class="lg:w-9/12 h-full items-start px-2 sm:px-4 md:px-8 py-4 bg-white rounded-lg border-2 border-black">
+            <div
+                class="lg:w-9/12 h-full items-start px-2 sm:px-4 md:px-8 py-4 bg-white rounded-lg border-2 border-black">
                 <div class="flex flex-col sm:flex-row items-center justify-between mb-4">
                     <div class="">
-                         <!-- Update Title -->
+                        <!-- Update Title -->
                         <h2 class="text-2xl font-bold text-red-700">TRUYỆN BẠN ĐÃ THÍCH</h2>
-                        <p v-if="totalElements === 0 && !isLoading" class="text-gray-600 mt-2">Bạn chưa thích truyện nào.</p>
+                        <p v-if="totalElements === 0 && !isLoading" class="text-gray-600 mt-2">Bạn chưa thích truyện
+                            nào.</p>
                     </div>
                     <!-- Remove Sorting buttons if not applicable -->
                     <!-- <div class="flex gap-2 max-sm:mt-2"> ... buttons ... </div> -->
@@ -210,33 +195,29 @@ export default {
                 <!-- Grid for Liked Novels -->
                 <div v-if="likedNovels.length > 0" class="grid container max-sm:grid-cols-2 gap-2">
                     <!-- Use HistoryCard, passing the combined liked novel object -->
-                    <HistoryCard
-                        v-for="(likedEntry, index) in likedNovels"
-                        :key="likedEntry.novelId" 
-                        :book="likedEntry"
-                        :rank="index + 1" 
-                        :formatDate="formatDate"
-                         />
+                    <HistoryCard v-for="(likedEntry, index) in likedNovels" :key="likedEntry.novelId" :book="likedEntry"
+                        :rank="index + 1" :formatDate="formatDate" />
                 </div>
 
-                <PagePagination :currentPage="1" :totalPages="10" @previousPage="previousPage('recList')"
-                    @nextPage="nextPage('recList')" @goToPage="goToPage('recList', $event)" />
+                <PagePagination :currentPage="this.pagination.likedNovels.currentPage"
+                    :totalPages="calculateTotalPages('likedNovels')" @previousPage="previousPage('likedNovels')"
+                    @nextPage="nextPage('likedNovels')" @goToPage="goToPage('likedNovels', $event)" />
 
             </div>
 
             <!-- Right Sidebar (Adapt or Remove) -->
             <div class="max-sm:hidden lg:w-3/12">
                 <!-- Keep RecommendedStories/TopSelection if they are generic, otherwise remove/adapt -->
-                <div class="mb-4 p-4 bg-white rounded-lg border border-gray-700">
-                     <h2 class="text-xl font-fbold text-blue-600">Truyện bạn có thể thích</h2>
-                     <hr class="border-t-2 border-gray-300 my-2" />
-                     <!-- Replace dummy data loop -->
-                     <p class="text-gray-500 text-sm">Recommendation feature coming soon.</p>
-                     <!-- <div v-for="(story, index) in stories" ...> ... </div> -->
-                 </div>
+                <!-- <div class="mb-4 p-4 bg-white rounded-lg border border-gray-700">
+                    <h2 class="text-xl font-fbold text-blue-600">Truyện bạn có thể thích</h2>
+                    <hr class="border-t-2 border-gray-300 my-2" />
 
-                 <!-- Remove TopSelection if filtering logic is removed -->
-                 <!-- <div class="h-min p-4 bg-white rounded-lg border border-gray-700"> ... TopSelection links ... </div> -->
+                    <p class="text-gray-500 text-sm">Recommendation feature coming soon.</p>
+                </div> -->
+                <TopSelection />
+
+                <!-- Remove TopSelection if filtering logic is removed -->
+                <!-- <div class="h-min p-4 bg-white rounded-lg border border-gray-700"> ... TopSelection links ... </div> -->
             </div>
         </div>
     </div>

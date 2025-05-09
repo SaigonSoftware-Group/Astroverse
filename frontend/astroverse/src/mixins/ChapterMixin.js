@@ -1,4 +1,4 @@
-import { getChapterById } from "../services/contentService";
+import { getChaptersByIds } from "../services/contentService";
 
 export default {
     data() {
@@ -7,24 +7,22 @@ export default {
         };
     },
 
-    methods: {
+    methods: { 
+
         async fetchChapterById(chapterIds) {
             try {
-                if (!chapterIds) {
-                    console.log("No chapter found");
+                if (!chapterIds || chapterIds.length === 0) {
+                    console.log("No chapter IDs provided.");
+                    return;
                 }
 
-                // console.log("Chapter IDs: ", chapterIds);
-
-                const promises = chapterIds.map((id) => getChapterById(id));
-                const responses = await Promise.all(promises);
-                this.chapters = responses.map((response) => response.payload);
-
-                console.log("Chapters: ", this.chapters);
-
+                console.log("Fetching chapters for IDs:", chapterIds);
+                const response = await getChaptersByIds(chapterIds); // Batch API call
+                this.chapters = response.payload || []; // Set chapters to the response payload
+                console.log("Fetched chapters:", this.chapters);
             } catch (error) {
-                console.log("Get chapter failed: ", error);
-                return;
+                console.error("Error fetching chapters:", error);
+                this.chapters = []; // Reset chapters on error
             }
         },
     },
