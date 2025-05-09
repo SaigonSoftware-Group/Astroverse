@@ -552,6 +552,7 @@ export default {
                 this.fetchUserTransactionData()
             }
         }
+        
         // --- END NEW WATCHER ---
     },
     beforeUnmount() {
