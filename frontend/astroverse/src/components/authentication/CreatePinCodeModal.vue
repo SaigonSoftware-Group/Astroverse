@@ -190,7 +190,7 @@ export default {
                 // console.error("Error creating PIN code:", res);
                 this.showError(
                     "Lỗi tạo mã PIN",
-                    "Có lỗi xảy ra trong quá trình tạo mã PIN. Vui lòng thử lại sau.",
+                    "Có lỗi xảy ra trong quá trình tạo mã PIN. Vui lòng kiểm tra lại MẬT KHẨU và thử lại.",
                 );
                 this.openCreatePinCodeModal = true;
             }

@@ -187,60 +187,59 @@ export default {
         </div>
         <!-- History Section -->
         <div v-if="!isLoading && !error" class="mt-2 flex flex-col lg:flex-row lg:mx-8 gap-4">
-             <div class="lg:w-9/12 h-full items-start px-2 sm:px-4 md:px-8 py-4 bg-white rounded-lg border-2 border-black">
-                 <!-- ... (Header section with title and buttons) ... -->
+            <div
+                class="lg:w-9/12 h-full items-start px-2 sm:px-4 md:px-8 py-4 bg-white rounded-lg border-2 border-black">
+                <!-- ... (Header section with title and buttons) ... -->
                 <div class="flex flex-col sm:flex-row items-center justify-between mb-4">
-                     <div class="">
+                    <div class="">
                         <h2 class="text-2xl font-bold text-red-700">
                             TRUYỆN BẠN ĐÃ ĐỌC {{ routeBasedTitle }}
                         </h2>
-                        <p v-if="totalElements === 0 && !isLoading" class="text-gray-600 mt-2">Bạn chưa đọc truyện nào gần đây.</p>
+                        <p v-if="totalElements === 0 && !isLoading" class="text-gray-600 mt-2">Bạn chưa đọc truyện nào
+                            gần đây.</p>
                     </div>
                     <div v-if="totalElements > 0" class="flex gap-2 max-sm:mt-2">
-                        <button class="bg-yellow-400 hover:bg-yellow-500 text-black py-1 px-4 rounded shadow border border-black">
+                        <button
+                            class="bg-yellow-400 hover:bg-yellow-500 text-black py-1 px-4 rounded shadow border border-black">
                             Gần đây nhất
                         </button>
-                        <button class="bg-yellow-400 hover:bg-yellow-500 text-black py-1 px-4 rounded shadow border border-black">
+                        <button
+                            class="bg-yellow-400 hover:bg-yellow-500 text-black py-1 px-4 rounded shadow border border-black">
                             Đọc lâu nhất
                         </button>
                     </div>
                 </div>
 
                 <!-- Use historyNovels here -->
-                <div v-if="historyNovels.length > 0" class="grid container max-sm:grid-cols-2 gap-2">
+                <div v-if="historyNovels.length > 0" class="grid container max-sm:grid-cols-2 gap-2" style="
+                    padding-left: 0px;
+                    padding-right: 0px;">
                     <!-- Pass the combined object as 'book' prop -->
                     <!-- The 'rank' prop seems unused in HistoryCard, passing index+1 for now -->
                     <HistoryCard
-                        v-for="(historyEntry, index) in historyNovels"
-                        :key="historyEntry.novelId + '-' + historyEntry.lastReadChapterId"
-                        :book="historyEntry"
-                        :rank="index + 1"
-                        :formatDate="formatDate"
-                         /> <!-- Pass formatDate method as prop -->
-                </div>
+                        v-for=" (historyEntry, index) in historyNovels"
+                    :key="historyEntry.novelId + '-' + historyEntry.lastReadChapterId" :book="historyEntry"
+                    :rank="index + 1" :formatDate="formatDate" /> <!-- Pass formatDate method as prop -->
+            </div>
 
-                 <!-- Pagination -->
-                <PagePagination v-if="totalPages > 1"
-                    :currentPage="currentPage + 1"
-                    :totalPages="totalPages"
-                    @previousPage="previousPage"
-                    @nextPage="nextPage"
-                    @goToPage="handlePageChange($event - 1)"  />
-             </div>
-
-            <!-- Right Sidebar (keep as is) -->
-             <div class="max-sm:hidden lg:w-3/12">
-                 <!-- ... (RecommendedStories / TopSelection) ... -->
-                  <div class="mb-4 p-4 bg-white rounded-lg border border-gray-700">
-                    <h2 class="text-xl font-fbold text-blue-600">
-                        Truyện bạn có thể thích
-                    </h2>
-                    <hr class="border-t-2 border-gray-300 my-2" />
-                     <p class="text-gray-500 text-sm">Recommendation feature coming soon.</p>
-                </div>
-                <TopSelection />
-             </div>
+            <!-- Pagination -->
+            <PagePagination v-if="totalPages > 1" :currentPage="currentPage + 1" :totalPages="totalPages"
+                @previousPage="previousPage" @nextPage="nextPage" @goToPage="handlePageChange($event - 1)" />
         </div>
+
+        <!-- Right Sidebar (keep as is) -->
+        <div class="max-sm:hidden lg:w-3/12">
+            <!-- ... (RecommendedStories / TopSelection) ... -->
+            <!-- <div class="mb-4 p-4 bg-white rounded-lg border border-gray-700">
+                <h2 class="text-xl font-fbold text-blue-600">
+                    Truyện bạn có thể thích
+                </h2>
+                <hr class="border-t-2 border-gray-300 my-2" />
+                <p class="text-gray-500 text-sm">Recommendation feature coming soon.</p>
+            </div> -->
+            <TopSelection />
+        </div>
+    </div>
     </div>
 </template>
 

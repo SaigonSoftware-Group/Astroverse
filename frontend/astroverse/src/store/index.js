@@ -1,6 +1,7 @@
 import { createStore } from "vuex";
 import createPersistedState from "vuex-persistedstate";
 import writing from "./modules/writing";
+import { c } from "naive-ui";
 
 const roleMap = {
   "ROL0001": "admin",
@@ -37,6 +38,11 @@ const store = createStore({
     recommendNovelWithAI: {},
   },
   mutations: {
+
+    SET_USER_BALANCE(state, newBalance) {
+      console.log("updateUserBalance", newBalance);
+      state.user.balance = newBalance;
+    },
 
     SET_RECOMMEND_NOVEL_WITH_AI(state, recommendNovelWithAI) {
       console.log("updateRecommendNovelWithAI", recommendNovelWithAI);
@@ -96,7 +102,11 @@ const store = createStore({
     },
   },
   actions: {
-    
+
+    updateUserBalance({ commit }, newBalance) {
+      commit("SET_USER_BALANCE", newBalance);
+    },
+
     updateRecommendNovelWithAI({ commit }, recommendNovelWithAI) {
       commit("SET_RECOMMEND_NOVEL_WITH_AI", recommendNovelWithAI);
     },

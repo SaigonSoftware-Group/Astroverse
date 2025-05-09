@@ -335,6 +335,29 @@ export default {
             this.$router.push({ name: "ReadingPage", params: { novelTitle, chapterNumber, chapterId }, query: { authorName: this.author } });
         },
 
+        async fetchRecommendedNovelsWithTimeout(accountId, novelTitle, limit, timeout = 500) {
+            try {
+                
+                const timeoutPromise = new Promise((_, reject) =>
+                    setTimeout(() => reject(new Error("Timeout")), timeout)
+                );
+
+                const result = await Promise.race([
+                    this.fetchRecommendedNovelsWithCondition(accountId, novelTitle, limit),
+                    timeoutPromise,
+                ]);
+
+                return result; 
+            } catch (error) {
+                if (error.message === "Timeout") {
+                    console.warn("fetchRecommendedNovelsWithCondition timed out.");
+                } else {
+                    console.error("Error fetching recommended novels:", error);
+                }
+                return []; // Trả về giá trị mặc định nếu timeout hoặc lỗi
+            }
+        },
+
         async fetchRecommendedNovels(isLoggedIn) {
             // Ensure NovelMixin is correctly providing these methods and the recommendedNovels data property
             if (!this.fetchRecommendedNovelsWithLimit || !this.fetchRecommendedNovelsWithCondition) {
@@ -347,9 +370,9 @@ export default {
                 await this.fetchRecommendedNovelsWithLimit(9); // Assuming this method exists in NovelMixin
             } else {
                 console.log("User is logged in. Fetching recommended novels for logged-in user.");
-                console.log("User is:", this.user);
+                // console.log("User is:", this.user);
                 // Assuming this method exists in NovelMixin and handles the API call
-                const res = await this.fetchRecommendedNovelsWithCondition(this.user.accountId, this.novel.title, 9);
+                const res = await this.fetchRecommendedNovelsWithTimeout(this.user.accountId, this.novel.title, 9, 500);
             
                 if (res && res.length === 0) {
                     console.log("Change to fetch recommended novels with limit");
@@ -554,7 +577,7 @@ export default {
                     }
                     else { this.isLiked = false; this.likedNovels = []; this.userRating = 0; }
 
-                    this.fetchRecommendedNovels(this.isLoggedIn);
+                    // this.fetchRecommendedNovels(this.isLoggedIn);
                     this.scrollToTop();
                 }
                 else if (newNovelId && newNovelId === oldNovelId) {
@@ -567,10 +590,8 @@ export default {
                             this.fetchUserRating(); // <-- FETCH USER RATING HERE
                         }
                     }
-                    this.fetchRecommendedNovels(this.isLoggedIn); // Refresh recommendations based on login state
+                    // this.fetchRecommendedNovels(this.isLoggedIn); // Refresh recommendations based on login state
                 }
-
-                this.scrollToTop();
             }
         },
         // Watch for changes in login status to potentially update liked status 
@@ -595,7 +616,7 @@ export default {
                 console.log("ReviewPage: User data changed. Refetching user specific data.");
                 if (newValue?.accountId) { this.fetchUserLikedNovels(); this.fetchUserRating(); } // <-- FETCH USER RATING ON LOGIN
                 else { this.isLiked = false; this.likedNovels = []; this.userRating = 0 } // <-- RESET RATING ON LOGOUT
-                this.fetchRecommendedNovels(!!newValue?.accountId); // Refresh recommendations
+                // this.fetchRecommendedNovels(!!newValue?.accountId); // Refresh recommendations
             }
         }
     },
@@ -609,12 +630,12 @@ export default {
         await this.fetchNovelById();
 
         this.fetchGenreById();
-
         // Get Author's information (name, walletAddress)
         this.getAuthorInfo();
-
-        await this.fetchChapterById(this.novel.chapterList);
+        this.fetchChapterById(this.novel.chapterList);
         this.applyFilter();
+        // Get AI recommendations
+        this.fetchRecommendedNovels(this.isLoggedIn);
 
         // Update Info User when mounted if logged in
         if (this.isLoggedIn) {
@@ -630,8 +651,7 @@ export default {
             this.$store.dispatch('updateObjectToHandlePay', this.objectToHandlePay);
         }
 
-        // Get AI recommendations
-        this.fetchRecommendedNovels(this.isLoggedIn);
+
     },
 
     // Optional: Add beforeDestroy to clear timeouts or intervals if any
@@ -760,55 +780,6 @@ export default {
                         </div>
                     </div>
 
-                    <!-- Rating Section -->
-                    <!-- Rating Section - UPDATED FOR USER INTERACTION -->
-                    <div class="flex flex-col items-center gap-2 mt-4">
-                        <!-- Average Rating Display (Optional - Keep if you want to show both) -->
-                        <div class="flex items-center justify-center">
-                            <span class="mr-2 text-sm text-gray-600">Đánh giá TB:</span>
-                            <div class="flex">
-                                <template v-for="n in 5">
-                                    <i v-if="n <= Math.floor(novel.ratingAverage || 0)" :key="'avg-full-' + n"
-                                        class="fas fa-star text-yellow-400 text-base"></i>
-                                    <i v-else-if="n === Math.floor(novel.ratingAverage || 0) + 1 && (novel.ratingAverage || 0) % 1 >= 0.5"
-                                        :key="'avg-half-' + n"
-                                        class="fas fa-star-half-alt text-yellow-400 text-base"></i>
-                                    <i v-else :key="'avg-empty-' + n" class="fas fa-star text-gray-400 text-base"></i>
-                                </template>
-                            </div>
-                            <span class="ml-2 text-sm text-gray-700">{{ (novel.ratingAverage || 0).toFixed(1) }}/5 ({{
-                                novel.totalRating || 0 }}
-                                lượt)</span>
-                        </div>
-
-                        <!-- User's Rating Input -->
-                        <div class="flex items-center justify-center mt-2">
-                            <span class="mr-2 text-sm text-gray-600">Đánh giá của bạn:</span>
-                            <div class="flex">
-                                <!-- KEY MOVED HERE -->
-                                <template v-for="n in 5" :key="'rate-star-' + n">
-                                    <button @click="handleRateNovel(n)" :disabled="!isLoggedIn || isRating"
-                                        class="focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
-                                        :aria-label="`Rate ${n} star`">
-                                        <i :class="[
-                                            n <= userRating ? 'fas fa-star text-yellow-500' : 'far fa-star text-gray-400', // Use fas for filled, far for outline
-                                            'text-xl', // Make user rating stars slightly larger
-                                            isLoggedIn ? 'cursor-pointer hover:text-yellow-400' : 'cursor-default'
-                                        ]"></i>
-                                    </button>
-                                </template>
-                            </div>
-                            <span v-if="isRating" class="ml-2 text-sm text-blue-500">Đang gửi...</span>
-                            <span v-else-if="userRating > 0" class="ml-2 text-sm text-green-600">Đã đánh giá {{
-                                userRating }} sao</span>
-                            <span v-else-if="isLoggedIn" class="ml-2 text-sm text-gray-500">Chạm để đánh giá</span>
-                            <span v-else class="ml-2 text-sm text-gray-500">Đăng nhập để đánh giá</span>
-                        </div>
-                        <!-- <span class="ml-2 text-sm">{{ novel.ratingAverage || 0 }}/5</span> -->
-                    </div>
-                    <!-- END Rating Section -->
-
-
                     <!-- Action Buttons Container -->
                     <div class="flex flex-col gap-2 w-full mt-4">
                         <!-- Action Buttons -->
@@ -860,6 +831,54 @@ export default {
                         </button>
                     </div>
                 </div>
+
+
+                <!-- Rating Section -->
+                <!-- Rating Section - UPDATED FOR USER INTERACTION -->
+                <div class="flex flex-col items-center gap-3 rounded-lg shadow-md w-4/5 py-3 bg-gray-50">
+                    <!-- Average Rating Display -->
+                    <div class="flex flex-col items-center text-center">
+                        <span class="text-sm text-gray-500 mb-1">Đánh giá trung bình</span>
+                        <div class="flex gap-1">
+                            <template v-for="n in 5">
+                                <i v-if="n <= Math.floor(novel.ratingAverage || 0)" :key="'avg-full-' + n"
+                                    class="fas fa-star text-yellow-400 text-base"></i>
+                                <i v-else-if="n === Math.floor(novel.ratingAverage || 0) + 1 && (novel.ratingAverage || 0) % 1 >= 0.5"
+                                    :key="'avg-half-' + n" class="fas fa-star-half-alt text-yellow-400 text-base"></i>
+                                <i v-else :key="'avg-empty-' + n" class="far fa-star text-gray-300 text-base"></i>
+                            </template>
+                        </div>
+                        <span class="text-sm text-gray-600 mt-1">
+                            {{ (novel.ratingAverage || 0).toFixed(1) }}/5 ({{ novel.totalRating || 0 }} lượt)
+                        </span>
+                    </div>
+
+                    <!-- User's Rating Input -->
+                    <div class="flex flex-col items-center text-center">
+                        <span class="text-sm text-gray-500 mb-1">Đánh giá của bạn</span>
+                        <div class="flex gap-1">
+                            <template v-for="n in 5" :key="'rate-star-' + n">
+                                <button @click="handleRateNovel(n)" :disabled="!isLoggedIn || isRating"
+                                    class="focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
+                                    :aria-label="`Rate ${n} star`">
+                                    <i :class="[
+                                        n <= userRating ? 'fas fa-star text-yellow-500' : 'far fa-star text-gray-300',
+                                        'text-xl',
+                                        isLoggedIn ? 'cursor-pointer hover:text-yellow-400' : 'cursor-default'
+                                    ]"></i>
+                                </button>
+                            </template>
+                        </div>
+                        <div class="text-sm mt-1">
+                            <span v-if="isRating" class="text-blue-500">Đang gửi...</span>
+                            <span v-else-if="userRating > 0" class="text-green-600">Đã đánh giá {{ userRating }}
+                                sao</span>
+                            <span v-else-if="isLoggedIn" class="text-gray-500">Chạm để đánh giá</span>
+                            <span v-else class="text-gray-400">Đăng nhập để đánh giá</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- END Rating Section -->
 
                 <!-- Report Section -->
                 <div
@@ -955,7 +974,8 @@ export default {
 
                 <!-- PaymentModal -->
                 <PaymentModal v-model="isPaymentModalOpen" :balance="objectToHandlePay.userBalance"
-                    @pay="handlePayWithPinCode" @topup="redirectToTopup" @createPinCode="openCreatePinCodeModal = true"/>
+                    @pay="handlePayWithPinCode" @topup="redirectToTopup"
+                    @createPinCode="openCreatePinCodeModal = true" />
 
                 <!--  -->
                 <CreatePinCodeModal :isOpen="openCreatePinCodeModal" :accountId="user?.accountId || ''"
@@ -1040,12 +1060,12 @@ export default {
 
 .avar-width-custom {
     width: 300px;
-    height: 400px;
+    height: 500px;
 }
 
 .fixed-size {
     width: 300px;
-    height: 400px;
+    height: 500px;
     object-fit: cover;
 }
 
@@ -1064,7 +1084,7 @@ export default {
 
 .line-clamp-4 {
     display: -webkit-box;
-    -webkit-line-clamp: 4;
+    -webkit-line-clamp: 7;
     /* Giới hạn 4 dòng */
     -webkit-box-orient: vertical;
     overflow: hidden;

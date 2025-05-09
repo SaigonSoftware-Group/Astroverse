@@ -102,6 +102,26 @@
                 chương truyện trên nền tảng của chúng tôi!
             </p>
         </div>
+
+        <!-- Modal -->
+        <div v-if="isModalVisible" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div class="bg-white rounded-lg p-6 w-96 shadow-lg">
+                <h3 class="text-xl font-semibold text-gray-800 mb-4">Xác nhận nâng cấp</h3>
+                <p class="text-gray-700 mb-4">
+                    Bạn có chắc chắn muốn nâng cấp lên gói <b>{{ selectedPlan?.name }}</b> với giá <b>{{
+                        selectedPlan?.amount }} sao</b>?
+                </p>
+                <div class="flex justify-end gap-4">
+                    <button @click="cancelUpgrade" class="px-4 py-2 bg-gray-300 rounded-lg hover:bg-gray-400">
+                        Hủy
+                    </button>
+                    <button @click="confirmUpgrade"
+                        class="px-4 py-2 bg-yellow-500 text-white rounded-lg hover:bg-yellow-400">
+                        Xác nhận
+                    </button>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
@@ -124,7 +144,6 @@ export default {
     computed: {
         ...mapGetters(['user', 'isLoggedIn'])
     },
-
 
     data() {
         return {
@@ -153,6 +172,8 @@ export default {
                 username: '',
             },
 
+            isModalVisible: false, // State to control modal visibility
+            selectedPlan: null, // Store the selected plan for confirmation
         };
     },
 
@@ -172,13 +193,30 @@ export default {
                 this.$router.push('/login');
                 return;
             }
+
+            // Store the selected plan and show the modal
+            this.selectedPlan = this.plan[planNumber];
+            this.isModalVisible = true;
+        },
+
+        cancelUpgrade() {
+            // Close the modal without taking any action
+            this.isModalVisible = false;
+            this.selectedPlan = null;
+        },
+
+        async confirmUpgrade() {
+            // Close the modal and proceed with the upgrade
+            this.isModalVisible = false;
+
             this.objectToHandlePay.username = this.user?.username;
             this.objectToHandlePay.fromAccountId = this.user?.accountId;
             this.objectToHandlePay.userBalance = this.user?.balance || 0;
-            this.objectToHandlePay.selectedPlan = this.plan[planNumber];
+            this.objectToHandlePay.selectedPlan = this.selectedPlan;
+
             console.log('Gói đã được chọn', this.objectToHandlePay.selectedPlan);
 
-            this.errorMessage = await this.handlePremiumUpgrade(this.objectToHandlePay)
+            this.errorMessage = await this.handlePremiumUpgrade(this.objectToHandlePay);
             if (!this.errorMessage) {
                 this.showSuccess(
                     'Nâng cấp Premium thành công!',
@@ -186,11 +224,10 @@ export default {
                 );
 
                 const user = await this.fetchAccountById(this.user.accountId);
-                this.$router.push('/home')
+                this.$router.push('/home');
                 this.$store.dispatch('updateUser', user);
-
             } else {
-                this.showError('Lỗi nâng cấp' , this.errorMessage)
+                this.showError('Lỗi nâng cấp', this.errorMessage);
             }
         },
     },

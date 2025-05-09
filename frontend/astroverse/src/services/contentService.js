@@ -180,9 +180,20 @@ export const getChapterById = async (id) => {
   }
 };
 
+export const getChaptersByIds = async (chapterIds) => {
+  try {
+    const response = await axios.post("/chapter/batch", chapterIds);
+    console.log("Response from /chapter/batch:", response.data); // Log the raw response
+    return response.data;
+  } catch (error) {
+    console.error("Error getting chapters by IDs:", error);
+    throw error;
+  }
+};
+
 export const getChaptersByNovelId = async (novelId) => {
   try {
-  const response = await axios.get(`/chapter/novel/${novelId}`);
+    const response = await axios.get(`/chapter/novel/${novelId}`);
     return response.data;
   }
   catch (error) {
@@ -295,13 +306,13 @@ export const deleteGenreById = async (id) => {
 };
 export const getNovelsByNovelIds = async (novelIdPayload) => {
   try {
-      console.log("Sending payload to /novel/by-ids:", novelIdPayload); // Log the payload being sent
-      const response = await axios.post(`/novel/by-ids`, novelIdPayload);
-      console.log("Response from /novel/by-ids:", response.data); // Log the raw response
-      return response.data; // The backend returns the full ApiResponse structure
+    console.log("Sending payload to /novel/by-ids:", novelIdPayload); // Log the payload being sent
+    const response = await axios.post(`/novel/by-ids`, novelIdPayload);
+    console.log("Response from /novel/by-ids:", response.data); // Log the raw response
+    return response.data; // The backend returns the full ApiResponse structure
   } catch (error) {
-      console.error("Error getting novels by IDs:", error.response?.data || error.message);
-      throw error.response?.data || { message: 'Error getting novels by IDs. Please try again.' };
+    console.error("Error getting novels by IDs:", error.response?.data || error.message);
+    throw error.response?.data || { message: 'Error getting novels by IDs. Please try again.' };
   }
 };
 export const getCommentTreeByTarget = async (targetId, targetType) => {
@@ -326,14 +337,14 @@ export const createComment = async (commentData) => {
 }
 export const increaseChapterView = async (accountId, novelId, chapterId) => {
   try {
-      // Using query parameters instead of request body
-      const response = await axios.patch(`/chapter/${accountId}/view?novelId=${novelId}&chapterId=${chapterId}`);
-      
-      console.log(`Response from /chapter/${accountId}/view:`, response.data);
-      return response.data;
+    // Using query parameters instead of request body
+    const response = await axios.patch(`/chapter/${accountId}/view?novelId=${novelId}&chapterId=${chapterId}`);
+
+    console.log(`Response from /chapter/${accountId}/view:`, response.data);
+    return response.data;
   } catch (error) {
-      console.error(`Error increasing chapter view for ${accountId}:`, error.response?.data || error.message);
-      throw error.response?.data || { message: 'Increase chapter view failed. Please try again.' };
+    console.error(`Error increasing chapter view for ${accountId}:`, error.response?.data || error.message);
+    throw error.response?.data || { message: 'Increase chapter view failed. Please try again.' };
   }
 }
 export const likeComment = async (commentId, userId) => {
@@ -363,7 +374,7 @@ export const unlikeComment = async (commentId, userId) => {
 };
 export const rateNovel = async (novelId, accountId, rating) => {
   try {
-    const response = await axios.post(`/rating`, { 
+    const response = await axios.post(`/rating`, {
       novelId: novelId,
       accountId: accountId,
       rating: rating
