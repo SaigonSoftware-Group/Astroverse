@@ -10,8 +10,8 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @Builder
 public class BasicInfoEntity {
-
-    private String avatarPath;
+    @Builder.Default
+    private String avatarPath = "https://i.pinimg.com/736x/64/86/4a/64864aa02c87b309d484171413a5b3bd.jpg";
     private String backgroundPath;
 
     // private String title; // title of account
