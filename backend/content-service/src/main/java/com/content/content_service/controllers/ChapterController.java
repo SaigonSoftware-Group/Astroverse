@@ -51,6 +51,8 @@ public class ChapterController {
                 .ok(ApiResponse.success(chapter, request.getRequest().getRequestURI()));
     }
 
+    
+
     @GetMapping("/novel/{novelId}")
     public ResponseEntity<ApiResponse<List<ChapterSummaryDTO>>> getAllChaptersByStoryId(
             @Parameter(description = "Novel ID", required = true)

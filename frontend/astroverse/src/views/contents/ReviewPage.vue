@@ -47,8 +47,7 @@ export default {
             selectedFilter: "all",
             showFullDescription: false,
             isPaymentModalOpen: false,
-            userBalance: 1000, // Example, get from Vuex/user
-            chapterPrice: 10, // Example price
+
             isPaying: false,
             toast: { type: '', message: '' }, // Page-level toast
             isLiked: false,
@@ -82,7 +81,7 @@ export default {
 
                 isPaying: false,
                 userBalance: 0,
-                chapterPrice: 100,
+                chapterPrice: 10,
 
                 novelId: null,
                 novelTitle: null,
@@ -92,27 +91,7 @@ export default {
     },
 
     computed: {
-        ...mapGetters(['isLoggedIn', 'user']), // Lấy getter từ Vuex
-
-        filteredChapters() {
-            // Apply filter to the chapters fetched via ChapterMixin
-            // Make sure chapters array is available from ChapterMixin
-            const chaptersToFilter = [...this.chapters]; // Create a copy to avoid mutating original array
-            switch (this.selectedFilter) {
-                case "newest":
-                    return chaptersToFilter.sort((a, b) => new Date(b.updated) - new Date(a.updated));
-                case "oldest":
-                    return chaptersToFilter.sort((a, b) => new Date(a.updated) - new Date(b.updated));
-                case "most-viewed":
-                    // Assuming chapters have a 'views' property
-                    return chaptersToFilter.sort((a, b) => b.views - a.views);
-                case "all":
-                    // Assuming chapters have a 'chapterNumber' property
-                    return chaptersToFilter.sort((a, b) => a.chapterNumber - b.chapterNumber);
-                default:
-                    return chaptersToFilter; // Default to 'all' sort or original order
-            }
-        },
+        ...mapGetters(['isLoggedIn', 'user']),
     },
 
     methods: {
@@ -202,12 +181,26 @@ export default {
         },
 
         applyFilter() {
-            console.log(`Đã chọn bộ lọc: ${this.selectedFilter}`);
-            // The computed property `filteredChapters` will update automatically
-            // We might need to re-apply pagination after sorting
-            // Reset pagination to first page if filter changes significantly
-            this.pagination.chapterList.currentPage = 1;
-            // The paginatedList computed property should now use filteredChapters
+            console.log(`Selected filter: ${this.selectedFilter}`);
+            this.pagination.chapterList.currentPage = 1; // Reset pagination to the first page
+
+            // Apply the filter directly to `this.chapters`
+            switch (this.selectedFilter) {
+                case "newest":
+                    this.chapters.sort((a, b) => new Date(b.updated) - new Date(a.updated));
+                    break;
+                case "oldest":
+                    this.chapters.sort((a, b) => new Date(a.updated) - new Date(b.updated));
+                    break;
+                case "most-viewed":
+                    this.chapters.sort((a, b) => b.views - a.views);
+                    break;
+                case "all":
+                    this.chapters.sort((a, b) => a.chapterNumber - b.chapterNumber);
+                    break;
+                default:
+                    console.warn("Unknown filter selected:", this.selectedFilter);
+            }
         },
 
         // The removeVietnameseTones is useful for URL slug generation, keep it.
@@ -322,9 +315,9 @@ export default {
         },
         goToReviewPage(novelId) {
             console.log("Refreshing/Scrolling to Review section for novel:", novelId);
-            this.scrollToComment(); // Better action for a button on the same page
-            // Recommended novels methods from NovelMixin should be used here
-            // fetchRecommendedNovelsWithLimit, fetchRecommendedNovelsWithCondition are expected from NovelMixin
+            
+            this.$router.push({ name: "ReviewPage", params: { novelId } });
+
         },
         goToChapter(chapterNumber, chapterId) {
             // Điều hướng đến trang đọc chương
@@ -352,7 +345,12 @@ export default {
                 console.log("User is logged in. Fetching recommended novels for logged-in user.");
                 console.log("User is:", this.user);
                 // Assuming this method exists in NovelMixin and handles the API call
-                await this.fetchRecommendedNovelsWithCondition(this.user.accountId, this.novel.title, 9);
+                const res = await this.fetchRecommendedNovelsWithCondition(this.user.accountId, this.novel.title, 9);
+            
+                if (res && res.length === 0) {
+                    console.log("Change to fetch recommended novels with limit");
+                    await this.fetchRecommendedNovelsWithLimit(9);
+                }
             }
 
             this.$store.dispatch("updateRecommendNovelWithAI", this.recommendedNovels);
@@ -460,6 +458,8 @@ export default {
                     }
                     this.fetchRecommendedNovels(this.isLoggedIn); // Refresh recommendations based on login state
                 }
+
+                this.scrollToTop();
             }
         },
         // Watch for changes in login status to potentially update liked status 
@@ -488,6 +488,7 @@ export default {
         }
 
         await this.fetchNovelById();
+
         this.fetchGenreById();
 
         // Get Author's information (name, walletAddress)
@@ -566,7 +567,7 @@ export default {
                                 <p class="my-2"><strong class="text-gray-800">Tên khác: </strong>{{ novel.altTitle ||
                                     'N/A' }}</p>
                                 <!-- NOTE: Author name display requires fetching author details -->
-                                <p class="my-2"><strong class="text-gray-800">Tác giả: </strong>{{ novel.authorName ||
+                                <p class="my-2"><strong class="text-gray-800">Tác giả: </strong>{{ authorInfo.name ||
                                     'Unknown Author' }}</p>
                                 <p class="my-2"><strong class="text-gray-800">Trạng thái: </strong>{{ novel.status ||
                                     'Loading...' }}</p>
@@ -768,7 +769,7 @@ export default {
                                     v-if="chapter.premium && !user?.isPremium && !user?.boughtList.includes(chapter.chapterId)"
                                     class="ml-auto flex items-center text-yellow-500 font-medium text-sm">
                                     <i class="fas fa-lock mr-1"></i>
-                                    {{ chapterPrice || "Đang cập nhật" }}
+                                    {{ objectToHandlePay.chapterPrice || "Đang cập nhật" }}
                                     <svg xmlns="http://www.w3.org/2000/svg"
                                         class="h-4 w-4 ml-1 fill-current text-yellow-500" viewBox="0 0 24 24"
                                         stroke="currentColor">

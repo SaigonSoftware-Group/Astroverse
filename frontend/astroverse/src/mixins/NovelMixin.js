@@ -121,6 +121,8 @@ export default {
 
                 this.recommendedNovels = response.payload;
 
+                return response.payload;
+                
             } catch (error) {
                 console.error("Get recommended novels with condition failed:", error);
 
