@@ -53,6 +53,15 @@ public class ChapterController {
                 .ok(ApiResponse.success(chapter, request.getRequest().getRequestURI()));
     }
 
+    @PostMapping("/batch")
+    public ResponseEntity<ApiResponse<List<ChapterResponseDTO>>> getChaptersByIds(
+                    @RequestBody List<String> chapterIds,
+                    ServletWebRequest request) {
+            log.info("POST /api/v1/chapter/batch with {} chapter IDs", chapterIds.size());
+            List<ChapterResponseDTO> chapters = chapterService.getChaptersByIds(chapterIds);
+            return ResponseEntity.ok(ApiResponse.success(chapters, request.getRequest().getRequestURI()));
+    }
+
     
 
     @GetMapping("/novel/{novelId}")
@@ -90,6 +99,10 @@ public class ChapterController {
                 .status(HttpStatus.NO_CONTENT)
                 .body(ApiResponse.<Void>success(null, request.getRequest().getRequestURI()));
     }
+
+
+
+
 
     @PatchMapping("/{id}/publish")
     public ResponseEntity<ApiResponse<ChapterResponseDTO>> publishChapter(
