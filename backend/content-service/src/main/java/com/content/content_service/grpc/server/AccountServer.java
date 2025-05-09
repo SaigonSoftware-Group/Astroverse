@@ -8,10 +8,13 @@ import com.astro.shared.grpc.ChapterExistRequest;
 import com.astro.shared.grpc.ChapterExistResponse;
 import com.astro.shared.grpc.NovelExistRequest;
 import com.astro.shared.grpc.NovelExistResponse;
+import com.astro.shared.grpc.RatingsRequest;
+import com.astro.shared.grpc.RatingsResponse;
 import com.astro.shared.grpc.AccountContentInfoServiceGrpc.AccountContentInfoServiceImplBase;
 import com.content.content_service.exceptions.ResourceNotFoundException;
 import com.content.content_service.services.ChapterService;
 import com.content.content_service.services.NovelService;
+import com.content.content_service.services.RatingService;
 
 import io.grpc.stub.StreamObserver;
 import net.devh.boot.grpc.server.service.GrpcService;
@@ -25,6 +28,9 @@ public class AccountServer extends AccountContentInfoServiceImplBase {
 
     @Autowired
     private NovelService novelService;
+
+    @Autowired
+    private RatingService ratingService;
 
     @Override
     public void isChapterExist(ChapterExistRequest request,
@@ -75,6 +81,23 @@ public class AccountServer extends AccountContentInfoServiceImplBase {
             LOGGER.error("Error processing isNovelExist", e);
             responseObserver.onError(
                     io.grpc.Status.INTERNAL.withDescription("Failed to process isNovelExist").asRuntimeException());
+        }
+    }
+    
+    @Override
+    public void getRatingsByRatingIds(RatingsRequest request,
+            StreamObserver<RatingsResponse> responseObserver) {
+        LOGGER.info("Received getRatingsByRatingIds request: {}", request);
+        try {
+            RatingsResponse response = RatingsResponse.newBuilder()
+                    .addAllRating(ratingService.getRatingsByRatingIds(request))
+                    .build();
+            responseObserver.onNext(response);
+            responseObserver.onCompleted();
+        } catch (Exception e) {
+            LOGGER.error("Error processing getRatingsByRatingIds", e);
+            responseObserver.onError(
+                    io.grpc.Status.INTERNAL.withDescription("Failed to process getRatingsByRatingIds").asRuntimeException());
         }
     }
 }

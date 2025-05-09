@@ -1,6 +1,6 @@
 <script>
-import { getNovelById, getGenreById, getChapterById } from '../../services/contentService';
-import { getLikedNovel, likeNovel, unlikeNovel } from '../../services/accountService';
+import { getNovelById, getGenreById, getChapterById, rateNovel } from '../../services/contentService';
+import { getLikedNovel, likeNovel, unlikeNovel, getRatingByAccountId } from '../../services/accountService';
 
 // Import components
 import PagePagination from "../../components/PagePagination.vue";
@@ -87,7 +87,11 @@ export default {
                 novelId: null,
                 novelTitle: null,
                 selectedChapter: null,
-            }
+            },
+            // --- RATING DATA ---
+            userRating: 0,       // Store the user's rating for THIS novel (0 = not rated)
+            isRating: false     // Loading state for rating action
+
         };
     },
 
@@ -423,6 +427,105 @@ export default {
                 this.requirePayment(chapter)
             }
         },
+        async fetchUserRating() {
+            console.log("Fetching user ratings...");
+            if (!this.isLoggedIn || !this.user || !this.user.accountId) {
+                console.log("User not logged in, cannot fetch ratings.");
+                this.userRating = 0; // Reset rating if user logs out or not logged in
+                this.userRatedList = [];
+                return;
+            }
+            try {
+                const response = await getRatingByAccountId(this.user.accountId);
+                console.log("User ratings response:", response);
+                if (response && response.payload && response.payload.ratedList) {
+                    this.userRatedList = response.payload.ratedList;
+                    // Find the rating for the current novel
+                    const currentNovelRating = this.userRatedList.find(
+                        (ratedItem) => ratedItem.novelId === this.novelId
+                    );
+
+                    if (currentNovelRating) {
+                        this.userRating = parseInt(currentNovelRating.rating, 10); // Store the specific rating as a number
+                        console.log(`User rating for novel ${this.novelId} is: ${this.userRating}`);
+                    } else {
+                        this.userRating = 0; // User hasn't rated this novel
+                        console.log(`User has not rated novel ${this.novelId}.`);
+                    }
+                } else {
+                    // Handle cases where payload or ratedList is missing but status is OK
+                    this.userRatedList = [];
+                    this.userRating = 0;
+                    console.log("No rated list found in the response.");
+                }
+            } catch (error) {
+                console.error("Error fetching user ratings:", error);
+                this.userRatedList = [];
+                this.userRating = 0; // Assume not rated on error
+                // Optional: Show a toast for fetch error? Maybe not necessary unless critical.
+                // this.showToast('Không thể tải đánh giá của bạn.', 'error');
+            }
+        },
+
+        async handleRateNovel(ratingValue) {
+            if (!this.isLoggedIn) {
+                this.showToast({ message: 'Bạn cần đăng nhập để đánh giá truyện.', type: 'error' });
+                return;
+            }
+            if (this.isRating) {
+                console.log("Rating action already in progress.");
+                return;
+            }
+            if (!this.novelId || !this.user?.accountId) {
+                console.error("Missing novelId or accountId for rating.");
+                this.showToast({ message: 'Đã xảy ra lỗi, không thể đánh giá.', type: 'error' });
+                return;
+            }
+
+    // --- OPTIMISTIC UI UPDATE ---
+    const previousUserRating = this.userRating;
+    console.log('Previous rating:', previousUserRating); // Debug line 1
+    this.userRating = ratingValue; // The crucial update
+    console.log('Optimistic rating set to:', this.userRating); // Debug line 2
+    // --- END OPTIMISTIC UI UPDATE ---
+
+            this.isRating = true; // Set loading state
+            console.log(`Attempting to rate novel ${this.novelId} with ${ratingValue} stars by account ${this.user.accountId}`);
+
+            try {
+                const response = await rateNovel(this.novelId, this.user.accountId, ratingValue);
+                console.log("Rate novel response:", response);
+
+                if (response && (response.status === 201 || response.status === 0)) { // Adjust status check if needed
+                    // SUCCESS!
+                    this.showToast({ message: `Đã đánh giá ${ratingValue} sao!`, type: 'success' });
+
+                    await this.fetchNovelById();
+                    await this.fetchUserRating(); // Re-fetch user rating to ensure it's in sync
+
+                } else {
+                    // API returned an error message (but request itself succeeded)
+                    const errorMessage = response?.message || 'Không thể đánh giá. Vui lòng thử lại.';
+                    this.showToast({ message: errorMessage, type: 'error' });
+
+                    // --- REVERT OPTIMISTIC UPDATE ON API ERROR ---
+                    this.userRating = previousUserRating;
+                    // --- END REVERT ---
+                }
+            } catch (error) {
+                // Network error or other exception during the API call
+                console.error('Rate novel error:', error);
+                const errorMessage = error?.message || 'Không thể gửi đánh giá lúc này.';
+                this.showToast({ message: errorMessage, type: 'error' });
+
+                // --- REVERT OPTIMISTIC UPDATE ON EXCEPTION ---
+                this.userRating = previousUserRating;
+                // --- END REVERT ---
+
+            } finally {
+                this.isRating = false; // End loading state
+            }
+        },
 
         handlePayWithPinCode(pincode) {
             console.log("Handling payment with pin code:", pincode);
@@ -439,7 +542,7 @@ export default {
                     console.log(`ReviewPage: Novel ID changed from ${oldNovelId} to ${newNovelId}. Re-fetching data.`);
                     // Reset data
                     this.novel = {}; this.genres = []; this.chapters = []; this.isLiked = false;
-
+                    this.userRating = 0; // Reset user rating
                     await this.fetchNovelById();
                     this.fetchGenreById();
                     if (this.novel && this.novel.chapterList) {
@@ -447,16 +550,24 @@ export default {
                         this.applyFilter();
                     } else { this.chapters = []; }
 
-                    if (this.isLoggedIn) { await this.fetchUserLikedNovels(); }
-                    else { this.isLiked = false; this.likedNovels = []; }
+                    if (this.isLoggedIn) {
+                        await this.fetchUserLikedNovels();
+                        await this.fetchUserRating(); // <-- FETCH USER RATING HERE
+                    }
+                    else { this.isLiked = false; this.likedNovels = []; this.userRating = 0; }
 
                     this.fetchRecommendedNovels(this.isLoggedIn);
                     this.scrollToTop();
                 }
                 else if (newNovelId && newNovelId === oldNovelId) {
                     console.log("ReviewPage: Novel ID is the same, checking for user-specific updates.");
-                    if (this.isLoggedIn && this.user?.accountId && !this.isLiked && this.likedNovels.length === 0) { // Check if status might be stale
-                        this.fetchUserLikedNovels();
+                    if (this.isLoggedIn && this.user?.accountId) {
+                        if (!this.isLiked && this.likedNovels.length === 0) {
+                            this.fetchUserLikedNovels();
+                        }
+                        if (this.userRating === 0 && this.userRatedList.length === 0) { // Check if rating might be stale
+                            this.fetchUserRating(); // <-- FETCH USER RATING HERE
+                        }
                     }
                     this.fetchRecommendedNovels(this.isLoggedIn); // Refresh recommendations based on login state
                 }
@@ -466,8 +577,15 @@ export default {
         isLoggedIn(newValue, oldValue) {
             if (newValue !== oldValue) {
                 console.log("Login status changed. Refetching user specific data.");
-                // Refetch user-specific data (liked novels)
-                this.fetchUserLikedNovels();
+                // Refetch user-specific data
+                if (newValue) {
+                    this.fetchUserLikedNovels();
+                    this.fetchUserRating(); // <-- FETCH USER RATING ON LOGIN
+                } else {
+                    // Reset user-specific data on logout
+                    this.isLiked = false; this.likedNovels = [];
+                    this.userRating = 0; this.userRatedList = []; // <-- RESET RATING ON LOGOUT
+                }
                 this.fetchRecommendedNovels(newValue);
             }
         },
@@ -475,8 +593,8 @@ export default {
         user(newValue, oldValue) {
             if (newValue?.accountId !== oldValue?.accountId) {
                 console.log("ReviewPage: User data changed. Refetching user specific data.");
-                if (newValue?.accountId) { this.fetchUserLikedNovels(); }
-                else { this.isLiked = false; this.likedNovels = []; }
+                if (newValue?.accountId) { this.fetchUserLikedNovels(); this.fetchUserRating(); } // <-- FETCH USER RATING ON LOGIN
+                else { this.isLiked = false; this.likedNovels = []; this.userRating = 0 } // <-- RESET RATING ON LOGOUT
                 this.fetchRecommendedNovels(!!newValue?.accountId); // Refresh recommendations
             }
         }
@@ -485,6 +603,7 @@ export default {
     async mounted() {
         if (this.isLoggedIn && this.user?.accountId) {
             await this.fetchUserLikedNovels();
+            await this.fetchUserRating();
         }
 
         await this.fetchNovelById();
@@ -641,20 +760,52 @@ export default {
                     </div>
 
                     <!-- Rating Section -->
-                    <div class="flex items-center gap-2 justify-center mt-4">
-                        <div class="flex">
-                            <template v-for="n in 5">
-                                <i v-if="n <= Math.floor(novel.ratingAverage || 0)" :key="'full-' + n"
-                                    class="fas fa-star text-yellow-400 text-xl"></i>
-
-                                <i v-else-if="n === Math.floor(novel.ratingAverage || 0) + 1 && (novel.ratingAverage || 0) % 1 >= 0.5"
-                                    :key="'half-' + n" class="fas fa-star-half-alt text-yellow-400 text-xl"></i>
-
-                                <i v-else :key="'empty-' + n" class="fas fa-star text-gray-400 text-xl"></i>
-                            </template>
+                    <!-- Rating Section - UPDATED FOR USER INTERACTION -->
+                    <div class="flex flex-col items-center gap-2 mt-4">
+                        <!-- Average Rating Display (Optional - Keep if you want to show both) -->
+                        <div class="flex items-center justify-center">
+                            <span class="mr-2 text-sm text-gray-600">Đánh giá TB:</span>
+                            <div class="flex">
+                                <template v-for="n in 5">
+                                    <i v-if="n <= Math.floor(novel.ratingAverage || 0)" :key="'avg-full-' + n"
+                                        class="fas fa-star text-yellow-400 text-base"></i>
+                                    <i v-else-if="n === Math.floor(novel.ratingAverage || 0) + 1 && (novel.ratingAverage || 0) % 1 >= 0.5"
+                                        :key="'avg-half-' + n"
+                                        class="fas fa-star-half-alt text-yellow-400 text-base"></i>
+                                    <i v-else :key="'avg-empty-' + n" class="fas fa-star text-gray-400 text-base"></i>
+                                </template>
+                            </div>
+                            <span class="ml-2 text-sm text-gray-700">{{ (novel.ratingAverage || 0).toFixed(1) }}/5 ({{
+                                novel.totalRating || 0 }}
+                                lượt)</span>
                         </div>
-                        <span class="ml-2 text-sm">{{ novel.ratingAverage || 0 }}/5</span>
+
+                        <!-- User's Rating Input -->
+                        <div class="flex items-center justify-center mt-2">
+                            <span class="mr-2 text-sm text-gray-600">Đánh giá của bạn:</span>
+                            <div class="flex">
+                                <!-- KEY MOVED HERE -->
+                                <template v-for="n in 5" :key="'rate-star-' + n">
+                                    <button @click="handleRateNovel(n)" :disabled="!isLoggedIn || isRating"
+                                        class="focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
+                                        :aria-label="`Rate ${n} star`">
+                                        <i :class="[
+                                            n <= userRating ? 'fas fa-star text-yellow-500' : 'far fa-star text-gray-400', // Use fas for filled, far for outline
+                                            'text-xl', // Make user rating stars slightly larger
+                                            isLoggedIn ? 'cursor-pointer hover:text-yellow-400' : 'cursor-default'
+                                        ]"></i>
+                                    </button>
+                                </template>
+                            </div>
+                            <span v-if="isRating" class="ml-2 text-sm text-blue-500">Đang gửi...</span>
+                            <span v-else-if="userRating > 0" class="ml-2 text-sm text-green-600">Đã đánh giá {{
+                                userRating }} sao</span>
+                            <span v-else-if="isLoggedIn" class="ml-2 text-sm text-gray-500">Chạm để đánh giá</span>
+                            <span v-else class="ml-2 text-sm text-gray-500">Đăng nhập để đánh giá</span>
+                        </div>
+                        <!-- <span class="ml-2 text-sm">{{ novel.ratingAverage || 0 }}/5</span> -->
                     </div>
+                    <!-- END Rating Section -->
 
 
                     <!-- Action Buttons Container -->
