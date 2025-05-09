@@ -9,14 +9,6 @@ spring:
     mongodb:
       uri: mongodb://root:astroverse%40bku@52.74.170.186:27017/contentServiceDatabase?authSource=admin
       authentication-database: admin
-
-kafka:
-  bootstrap-servers: 13.228.80.23:9092
-  recommendation:
-    request-topic: recommendation-requests
-    response-topic: recommendation-responses
-  consumer:
-    group-id: content-service-consumer
     
 management:
   endpoints:

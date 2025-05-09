@@ -30,16 +30,22 @@ spring:
     virtual:
       enabled: true
 
-kafka:
-  username: user1
-  password: someoneelse@#@!
-
 aws:
   service-endpoint: http://image.astroverse.online:4566
   s3:
     bucket-name: astroverse-resources
     region: ap-southeast-1
     endpoint: http://image.astroverse.online:4566 # Use for LocalStack, remove for real AWS
+
+kafka:
+  username: user1
+  password: someoneelse@#@!
+  bootstrap-servers: 13.228.80.23:9092
+  recommendation:
+    request-topic: recommendation-requests
+    response-topic: recommendation-responses
+  consumer:
+    group-id: content-service-consumer
 
 cloud:
   aws:
@@ -60,7 +66,7 @@ springdoc:
     path: /swagger-ui.html
     disable-swagger-default-url: true
   servers:
-    - url: http://localhost:8080
+    - url: https://api.astroverse.online
       description: Gateway URL
 
 eureka:

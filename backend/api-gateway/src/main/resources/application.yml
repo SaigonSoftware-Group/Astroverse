@@ -10,13 +10,6 @@ spring:
     name: api-gateway
   cloud:
     gateway:
-      # globalcors:
-      #   corsConfigurations:
-      #     '[/**]':
-      #       allowedOrigins: "http://localhost:5173"
-      #       allowedMethods: "*"
-      #       allowedHeaders: "*"
-      #       allowCredentials: true
       grpc:
         enabled: true
       routes:
