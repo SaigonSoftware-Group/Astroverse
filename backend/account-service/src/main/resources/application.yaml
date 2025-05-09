@@ -1,14 +1,6 @@
 server:
   port: 8081
 
-app:
-  base-url: http://localhost:8080
-  frontend-url: http://localhost:5173
-
-blockchain:
-  api:
-    base-url: http://blockchain-service:3000/api
-
 spring:
   application:
     name: account-service

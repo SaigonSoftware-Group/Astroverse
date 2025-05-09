@@ -6,6 +6,7 @@ networks:
 
 services:
   gw:
+    platform: ${PLATFORM}
     build:
       context: ./
       dockerfile: ./docker/${ENVIRONMENT}/${PROJECT_NAME}_backend/api_gateway/${DOCKERFILE}
@@ -21,12 +22,13 @@ services:
         condition: service_healthy
         restart: true
       ctsv:
-       condition: service_healthy
-       restart: true
+        condition: service_healthy
+        restart: true
       tsv:
         condition: service_healthy
         restart: true
   cs:
+    platform: ${PLATFORM}
     build:
       context: ./
       dockerfile: ./docker/${ENVIRONMENT}/${PROJECT_NAME}_backend/config_server/${DOCKERFILE}
@@ -42,6 +44,7 @@ services:
     networks:
       - astro-network
   sr:
+    platform: ${PLATFORM}
     build:
       context: ./
       dockerfile: ./docker/${ENVIRONMENT}/${PROJECT_NAME}_backend/service_registry/${DOCKERFILE}
@@ -63,6 +66,7 @@ services:
         condition: service_healthy
         restart: true
   asv:
+    platform: ${PLATFORM}
     build:
       context: ./
       dockerfile: ./docker/${ENVIRONMENT}/${PROJECT_NAME}_backend/account_service/${DOCKERFILE}
@@ -87,29 +91,31 @@ services:
       sr:
         condition: service_healthy
         restart: true
-      # bsv:
-      #   condition: service_healthy
-      #   restart: true
+      bsv:
+        condition: service_healthy
+        restart: true
     ports:
       - 8081:8081
-  # bsv:
-  #   build:
-  #     context: ./
-  #     dockerfile: ./docker/${ENVIRONMENT}/${PROJECT_NAME}_backend/blockchain_service/${DOCKERFILE}
-  #   image: ${PROJECT_NAME}-blockchain-service
-  #   container_name: blockchain-service
-  #   restart: always
-  #   healthcheck:
-  #     test: ["CMD", "true"]
-  #     interval: 5s
-  #     timeout: 10s
-  #     retries: 10
-  #     start_period: 10s
-  #   networks:
-  #     - astro-network
-  #   ports:
-  #     - 3001:3000
+  bsv:
+    platform: ${PLATFORM}
+    build:
+      context: ./
+      dockerfile: ./docker/${ENVIRONMENT}/${PROJECT_NAME}_backend/blockchain_service/${DOCKERFILE}
+    image: ${PROJECT_NAME}-blockchain-service
+    container_name: blockchain-service
+    restart: always
+    healthcheck:
+      test: ["CMD", "true"]
+      interval: 5s
+      timeout: 10s
+      retries: 10
+      start_period: 10s
+    networks:
+      - astro-network
+    ports:
+      - 3001:3000
   ctsv:
+    platform: ${PLATFORM}
     build:
       context: ./
       dockerfile: ./docker/${ENVIRONMENT}/${PROJECT_NAME}_backend/content_service/${DOCKERFILE}
@@ -140,6 +146,7 @@ services:
     ports:
       - 8083:8083
   rsv:
+    platform: ${PLATFORM}
     build:
       context: ./
       dockerfile: ./docker/${ENVIRONMENT}/${PROJECT_NAME}_backend/recommendation_service/${DOCKERFILE}
@@ -166,6 +173,7 @@ services:
       retries: 10
       start_period: 10s
   tsv:
+    platform: ${PLATFORM}
     build:
       context: ./
       dockerfile: ./docker/${ENVIRONMENT}/${PROJECT_NAME}_backend/transaction_service/${DOCKERFILE}
@@ -190,9 +198,9 @@ services:
       sr:
         condition: service_healthy
         restart: true
-      # bsv:
-      #   condition: service_healthy
-      #   restart: true
+      bsv:
+        condition: service_healthy
+        restart: true
     ports:
       - "8090:8090"
     environment:
@@ -201,6 +209,7 @@ services:
       - /etc/localtime:/etc/localtime:ro
       - /etc/timezone:/etc/timezone:ro
   px:
+    platform: ${PLATFORM}
     build:
       context: ./
       dockerfile: ./docker/${ENVIRONMENT}/${PROJECT_NAME}_proxy/${DOCKERFILE}
@@ -212,7 +221,7 @@ services:
     ports:
       - "101:80"
     volumes:
-      - ./docker/${ENVIRONMENT}/${PROJECT_NAME}_proxy/local/:/etc/nginx/conf.d/
+      - ./docker/${ENVIRONMENT}/${PROJECT_NAME}_proxy/dev/:/etc/nginx/conf.d/
       - ./docker/${ENVIRONMENT}/${PROJECT_NAME}_proxy/config/nginx.conf:/etc/nginx/nginx.conf
     depends_on:
       gw:
