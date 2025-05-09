@@ -69,13 +69,14 @@ public class BlockchainForwardService {
 
     // ---------------------- USER methods ----------------------
 
-    public void createUser(String username, String email, String password) {
+    public void createUser(String username, String email, String password, boolean isOauth) {
         String url = baseUrl + "/user";
-
+        LOGGER.info("Oauth: {}", isOauth);
         Map<String, String> body = new HashMap<>();
         body.put("username", username);
         body.put("email", email);
         body.put("password",password);
+        body.put("isOauth", String.valueOf(isOauth));
         LOGGER.info("Blockchain Service call: {}", url);
         postRequest(url, body);
     }
@@ -87,7 +88,7 @@ public class BlockchainForwardService {
         body.put("address",address);
         body.put("share",share);
 
-        return  postRequest(url,body);
+        return postRequest(url,body);
 
     }
 
@@ -134,6 +135,7 @@ public class BlockchainForwardService {
         headers.setContentType(MediaType.APPLICATION_JSON);
         HttpEntity<Map<String, String>> request = new HttpEntity<>(body, headers);
         ResponseEntity<Map> response = restTemplate.postForEntity(url, request, Map.class);
+        LOGGER.info("Response from Blockchain Service: {}", response.getBody());
         return response.getBody();
     }
 }

@@ -10,7 +10,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class AccountResetReqDTO {
-    private String accountId;
     private String newPassword;
     private String recoveryCode;
 }

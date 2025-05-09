@@ -1,4 +1,4 @@
-import { uploadImage, getAccountById, updateAccount } from "../../services/accountService";
+import { uploadImage, getAccountById, updateAccount, createPinCode } from "../../services/accountService";
 
 export default {
     data() {
@@ -60,6 +60,17 @@ export default {
                 return response;   
             } catch (error) {
                 console.error("Update user info failed:", error);
+                throw error;
+            }
+        },
+
+        async createPinCode(accountId, pinCode, password) {
+            try {
+                const response = await createPinCode(accountId, pinCode, password);
+                console.log("Create pin code is successfully", response);
+                return response;   
+            } catch (error) {
+                console.error("Create pin code failed:", error);
                 throw error;
             }
         }

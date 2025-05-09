@@ -81,6 +81,14 @@ class RecommendationService:
             self.producer = KafkaProducer(
                 bootstrap_servers=self.bootstrap_servers,
                 api_version=(2, 5, 0),  # Add this line to fix compatibility
+                security_protocol="SASL_PLAINTEXT",
+                sasl_mechanism="PLAIN",
+                sasl_plain_username=os.getenv(
+                    "KAFKA_USERNAME", "user1"
+                ),  # Replace with your SASL username
+                sasl_plain_password=os.getenv(
+                    "KAFKA_PASSWORD", "someoneelse@#@!"
+                ),  # Replace with your SASL password
                 value_serializer=lambda v: json.dumps(v, cls=NumpyEncoder).encode(
                     "utf-8"
                 ),
@@ -96,6 +104,14 @@ class RecommendationService:
                 self.request_topic,
                 bootstrap_servers=self.bootstrap_servers,
                 api_version=(2, 5, 0),
+                security_protocol="SASL_PLAINTEXT",
+                sasl_mechanism="PLAIN",
+                sasl_plain_username=os.getenv(
+                    "KAFKA_USERNAME", "user1"
+                ),  # Replace with your SASL username
+                sasl_plain_password=os.getenv(
+                    "KAFKA_PASSWORD", "someoneelse@#@!"
+                ),  # Replace with your SASL password
                 auto_offset_reset="latest",
                 enable_auto_commit=True,
                 group_id=self.group_id,

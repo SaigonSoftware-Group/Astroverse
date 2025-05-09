@@ -55,6 +55,7 @@ public class SecurityConfiguration {
         public CorsConfigurationSource corsConfigurationSource() {
                 CorsConfiguration configuration = new CorsConfiguration();
                 configuration.addAllowedOrigin("http://localhost:5173"); // Allow your frontend origin
+                // configuration.addAllowedOrigin("*"); // Allow your frontend origin
                 configuration.addAllowedMethod("*"); // Allow all HTTP methods (GET, POST, etc.)
                 configuration.addAllowedHeader("*"); // Allow all headers
                 configuration.setAllowCredentials(true); // Allow credentials (e.g., cookies, Authorization headers)
@@ -83,6 +84,9 @@ public class SecurityConfiguration {
                                                 .pathMatchers("/api/v1/genre/**").permitAll()
                                                 .pathMatchers("/api/v1/comment/**").permitAll()
                                                 .pathMatchers("/api/v1/account/searchById").permitAll()
+                                                .pathMatchers("/api/v1/account/enablePincode").permitAll()
+                                                .pathMatchers("/api/v1/auth/send-reset-email").permitAll()
+                                                .pathMatchers("/api/v1/auth/reset-password").permitAll()
                                                 .pathMatchers("/api/v1/recommendations/**").permitAll()
                                                 .pathMatchers("/webjars/swagger-ui/**").permitAll()
                                                 .pathMatchers("/api/v1/payment/vnpay/payment-status/**").permitAll()

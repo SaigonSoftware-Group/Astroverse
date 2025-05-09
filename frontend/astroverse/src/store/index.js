@@ -1,10 +1,11 @@
 import { createStore } from "vuex";
 import createPersistedState from "vuex-persistedstate";
+import writing from "./modules/writing";
 
 const roleMap = {
   "ROL0001": "admin",
   "ROL0002": "user",
-  "ROL0003": "moderator",
+  "ROL0003": "author",
 };
 
 const store = createStore({
@@ -32,8 +33,15 @@ const store = createStore({
     authors: {},
 
     objectToHandlePay: {},
+
+    recommendNovelWithAI: {},
   },
   mutations: {
+
+    SET_RECOMMEND_NOVEL_WITH_AI(state, recommendNovelWithAI) {
+      console.log("updateRecommendNovelWithAI", recommendNovelWithAI);
+      state.recommendNovelWithAI = recommendNovelWithAI;
+    },
 
     SET_OBJECTTOHANDLEPAY(state, objectToHandlePay) {
       state.objectToHandlePay = objectToHandlePay;
@@ -50,11 +58,11 @@ const store = createStore({
     },
 
     SET_RECENT_LIST(state, recentList) {
-      console.log("updateRecentList", recentList);
+      // console.log("updateRecentList", recentList);
       state.recentList = recentList;
     },
     SET_RECOMMEND_LIST(state, recommendList) {
-      console.log("updateRecommendList", recommendList);
+      // console.log("updateRecommendList", recommendList);
       state.recommendList = recommendList;
     },
 
@@ -88,6 +96,10 @@ const store = createStore({
     },
   },
   actions: {
+    
+    updateRecommendNovelWithAI({ commit }, recommendNovelWithAI) {
+      commit("SET_RECOMMEND_NOVEL_WITH_AI", recommendNovelWithAI);
+    },
 
     updateObjectToHandlePay({ commit }, objectToHandlePay) {
       commit("SET_OBJECTTOHANDLEPAY", objectToHandlePay);
@@ -190,8 +202,14 @@ const store = createStore({
     objectToHandlePay: (state) => {
       return state.objectToHandlePay;
     },
-  },
 
+    recommendNovelWithAI: (state) => {
+      return state.recommendNovelWithAI;
+    },
+  },
+  modules: {
+    writing,
+  },
   plugins: [createPersistedState()],
 });
 

@@ -123,9 +123,6 @@ def load_recommendation_model(model_dir='recommendation_model'):
 
 # Function to get recommendations (same as before)
 def get_recommendations(title, cosine_sim, data, indices, top_n=10):
-    """
-    Get top N movie recommendations based on content similarity
-    """
     try:
         # Get the index of the novel with matching title
         idx = indices[title]
@@ -139,28 +136,29 @@ def get_recommendations(title, cosine_sim, data, indices, top_n=10):
             idx = indices[closest_title]
         else:
             return pd.DataFrame()
-            
+
     # Get similarity scores for all novels with the target novel
-    sim_scores = list(enumerate(cosine_sim[idx]))
-    
+    sim_scores = list(enumerate(cosine_sim[idx].flatten()))  # Ensure 1D array
+
+    print(f"Similarity scores for '{title}': {sim_scores}")
+
     # Sort novels based on similarity scores
     sim_scores = sorted(sim_scores, key=lambda x: x[1], reverse=True)
-    
+
     # Get top N most similar novels (skip the first as it's the input novel)
     sim_scores = sim_scores[1:top_n+1]
-    
+
     # Get novel indices
     novel_indices = [i[0] for i in sim_scores]
     similarity_scores = [i[1] for i in sim_scores]
-    
+
     print(f"data {data.iloc[novel_indices]}")
-    
+
     # Create DataFrame with recommendations
     recommendations = data.iloc[novel_indices][['novel_id', 'title']].copy()
     recommendations['similarity'] = similarity_scores
 
     print(f"Found {recommendations}")
-    
     return recommendations
 
 # Main function

@@ -34,6 +34,7 @@ import com.account.account_service.repositories.TokenRepository;
 import com.account.account_service.repositories.RoleRepository;
 import com.account.account_service.utils.HashUtil;
 
+
 @Service
 public class AuthServiceImpl implements AuthService {
 
@@ -66,12 +67,13 @@ public class AuthServiceImpl implements AuthService {
     @Autowired
     private BlockchainCallbackService blockchainCallbackService;
 
-    @Autowired AccountService accountService;
+    @Autowired
+    AccountService accountService;
 
     @Autowired
     private ModelMapper modelMapper;
 
-    private static final long OTP_EXPIRATION = 2 * 60 * 1000; // 2 minutes
+    private static final long OTP_EXPIRATION = 10 * 60 * 1000; // 2 minutes
 
     @Override
     public AccountCreateResDTO save(AccountCreateReqDTO accountDTO) {
@@ -109,7 +111,8 @@ public class AuthServiceImpl implements AuthService {
 
         CompletableFuture.runAsync(() -> {
             try {
-                blockchainForwardService.createUser(accountEntity.getUsername(),accountEntity.getEmail(),accountDTO.getPassword());
+                blockchainForwardService.createUser(accountEntity.getUsername(), accountEntity.getEmail(),
+                        accountDTO.getPassword(), false);
             } catch (Exception e) {
                 LOGGER.error("Failed to make wallet: " + e.getMessage());
             }
@@ -124,7 +127,7 @@ public class AuthServiceImpl implements AuthService {
         VerificationTokenEntity tokenEntity = tokenRepository.findOneByVerificationToken(token)
                 .orElseThrow(() -> new ResourceNotFoundException("Invalid OTP"));
 
-        AccountEntity account = accountService.findOneByAccountId(tokenEntity.getAccountId(),AccountEntity.class);
+        AccountEntity account = accountService.findOneByAccountId(tokenEntity.getAccountId(), AccountEntity.class);
 
         if (new Date(tokenEntity.getExpiredAt()).before(new Date())) {
             // remove OTP from db
@@ -247,9 +250,9 @@ public class AuthServiceImpl implements AuthService {
                 throw new ResourceNotFoundException("Invalid OTP");
             }
 
-            if (!tokenEntity.getAccountId().equals(reqDTO.getAccountId())) {
-                throw new MalformedActionException();
-            }
+            // if (!tokenEntity.getAccountId().equals(reqDTO.getAccountId())) {
+            //     throw new MalformedActionException();
+            // }
 
             AccountEntity account = accountRepository.findOneByAccountId(tokenEntity.getAccountId())
                     .orElseThrow(() -> new ResourceNotFoundException(
@@ -272,8 +275,11 @@ public class AuthServiceImpl implements AuthService {
 
             String share = BlockchainUtil.decryptShare(account.getEncryptedRecoveryCode(), reqDTO.getRecoveryCode());
 
-            RegainShareResDTO res = (RegainShareResDTO) blockchainForwardService.regainShare(account.getWalletAddress(),share);
-            blockchainCallbackService.updateAccountState(account.getUsername(),account.getWalletAddress(),res.getShares(), res.getPassword(), false, false);
+            Map<String, Object> response = blockchainForwardService.regainShare(account.getWalletAddress(), share);
+            RegainShareResDTO convertedResponse = modelMapper.map(response, RegainShareResDTO.class);
+            blockchainCallbackService.updateAccountState(convertedResponse.getUsername(),
+                    convertedResponse.getAddress(),
+                    convertedResponse.getShares(), reqDTO.getNewPassword(), false, true, false);
 
             return true;
         } catch (Exception e) {
@@ -283,13 +289,16 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
-    public boolean sendResetPasswordEmail(String accountId, String email) {
+    public boolean sendResetPasswordEmail(String email) {
         LOGGER.info("Sending reset password email to " + email);
+
+        AccountEntity account = accountRepository.findOneByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("Account not found with email: " + email));
 
         final long NOW = System.currentTimeMillis();
         final String verificationToken = UUID.randomUUID().toString().replace("-", "");
         tokenRepository.save(
-                new VerificationTokenEntity(verificationToken, accountId, NOW + OTP_EXPIRATION));
+                new VerificationTokenEntity(verificationToken, account.getAccountId(), NOW + OTP_EXPIRATION));
 
         try {
             emailService.sendPasswordResetEmail(email, email, verificationToken);
@@ -381,6 +390,15 @@ public class AuthServiceImpl implements AuthService {
             }
             account.setBasicInfo(basicInfo);
         }
+
+        CompletableFuture.runAsync(() -> {
+            try {
+                blockchainForwardService.createUser(account.getUsername(), account.getEmail(),
+                randomPassword, true);
+            } catch (Exception e) {
+                LOGGER.error("Failed to make wallet: " + e.getMessage());
+            }
+        });
 
         return accountRepository.save(account);
     }
