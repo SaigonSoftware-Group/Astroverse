@@ -37,6 +37,7 @@ public class RatingService {
             // Update the existing rating
             existingRating.setRating(ratingCreateDTO.getRating());
             ratingRepository.save(existingRating);
+            refreshAverageRating(ratingCreateDTO.getNovelId(), existingRating.getRating(), ratingCreateDTO.getRating());
         } else {
             // Create a new rating
             RatingEntity newRating = new RatingEntity();
@@ -49,19 +50,46 @@ public class RatingService {
             // Update Account Rating List
             Boolean success = contentToAccountService.addRatingToAccount(ratingCreateDTO.getAccountId(), newRating.getRatingId());
             log.info("Added rating {} for account {}", newRating.getRatingId(), ratingCreateDTO.getAccountId());
-
+            updateAverageRating(ratingCreateDTO.getNovelId(),ratingCreateDTO.getRating());
         }
         // Update the average rating of the novel
-        updateAverageRating(ratingCreateDTO.getNovelId());
+        // updateAverageRating(ratingCreateDTO.getNovelId());
+
         // Return the response
         return ratingMapper.toResponseDTO(ratingRepository.findByAccountIdAndNovelId(ratingCreateDTO.getAccountId(), ratingCreateDTO.getNovelId())
                 .orElseThrow(() -> new RuntimeException("Rating not found")));
 
     }
-    private void updateAverageRating(String novelId) {
+    private void updateAverageRating(String novelId, float rating) {
         NovelEntity novel = novelRepository.findOneByNovelId(novelId)
                 .orElseThrow(() -> new RuntimeException("Novel not found"));
         // Calculate the new average rating
+        float totalRating = novel.getTotalRating() * novel.getRatingAverage();
+        int ratingCount = 0;
+        totalRating += rating;
+        ratingCount++;
+        float averageRating = totalRating / ratingCount;
+        // Update the novel's average rating
+        novel.setRatingAverage(averageRating);
+        novel.setTotalRating(ratingCount);
+        novelRepository.save(novel);
+    }
+    private void refreshAverageRating (String novelId, float oldRating, float newRating) {
+        NovelEntity novel = novelRepository.findOneByNovelId(novelId)
+                .orElseThrow(() -> new RuntimeException("Novel not found"));
+        // Calculate the new average rating
+        float totalRating = novel.getTotalRating() * novel.getRatingAverage();
+        int ratingCount = novel.getTotalRating();
+        totalRating = totalRating - oldRating + newRating;
+        float averageRating = totalRating / ratingCount;
+        // Update the novel's average rating
+        novel.setRatingAverage(averageRating);
+        novelRepository.save(novel);
+    }
+    private void updateAverageRating(String novelId) {
+        NovelEntity novel = novelRepository.findOneByNovelId(novelId)
+                .orElseThrow(() -> new RuntimeException("Novel not found"));
+
         float totalRating = 0;
         int ratingCount = 0;
         for (RatingEntity rating : ratingRepository.findByNovelId(novelId)) {
