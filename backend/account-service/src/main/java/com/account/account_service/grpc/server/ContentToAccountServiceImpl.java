@@ -93,13 +93,14 @@ public class ContentToAccountServiceImpl extends ContentToAccountServiceGrpc.Con
             responseObserver.onCompleted();
         }
     }
-@Override
+    @Override
     public void getAccountsInfo(AccountInfoRequests request, StreamObserver<AccountInfoResponses> responseObserver) {
         LOGGER.info("Received getAccountsInfo request for {} accounts", request.getAccountIdCount());
         
         List<String> accountIds = request.getAccountIdList();
+        LOGGER.info("Account IDs: {}", accountIds);
         List<AccountEntity> accounts = contentToAccountService.getAccountInfos(accountIds);
-        
+        LOGGER.info("Fetched {} accounts from the database", accounts);
         // Create a map for quick lookup of accounts by ID
         Map<String, AccountEntity> accountMap = new HashMap<>();
         for (AccountEntity account : accounts) {
