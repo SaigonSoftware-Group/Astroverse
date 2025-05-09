@@ -8,7 +8,9 @@ import com.transaction.transaction_service.service.VNPayService;
 import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
+
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
@@ -25,6 +27,9 @@ public class VNPayController {
     private VNPayService vnPayService;
     private String transactionId;
 
+    @Value("${app.base-url}")
+    private String baseUrl;
+
     @Autowired
     public VNPayController(ApplicationEventPublisher eventPublisher) {
         this.eventPublisher = eventPublisher;
@@ -38,10 +43,11 @@ public class VNPayController {
     @PostMapping("/createOrder")
     @ResponseStatus(HttpStatus.CREATED)
     public VnPayResponseDTO createPaymentTransaction(String transId, @RequestBody TransactionRequestDTO requestDTO,
-                                                     HttpServletRequest webRequest) {
+            HttpServletRequest webRequest) {
         // String baseUrl = webRequest.getScheme() + "://" + webRequest.getServerName()
         // + ":" + webRequest.getServerPort();
-        String baseUrl = webRequest.getScheme() + "://" + "localhost" + ":" + "8080";
+        // String baseUrl = webRequest.getScheme() + "://" + "localhost" + ":" + "8080";
+        String baseUrl = this.baseUrl;
 
         String vnpayUrl = vnPayService.createOrder(webRequest, requestDTO.getAmount(), requestDTO.getDescription(),
                 baseUrl, transId);
@@ -95,4 +101,9 @@ public class VNPayController {
     // baseUrl);
     // return "redirect:" + vnpayUrl;
     // }
+
+    
 }
+
+
+

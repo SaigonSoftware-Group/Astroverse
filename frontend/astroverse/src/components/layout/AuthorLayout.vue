@@ -16,7 +16,8 @@ import {
   Wallet, 
   Star, 
   Heart,
-  Menu
+  Menu, 
+  PencilLine,
 } from 'lucide-vue-next';
 import { Toaster } from '../ui/toast';
 
@@ -58,6 +59,7 @@ const sidebarItems: SidebarItem[] = [
   { icon: BarChart2, label: 'Thống Kê Đọc Giả', path: '/author/Statistics', category: 'dashboard' },
   { icon: Star, label: 'Đánh Giá', path: '/author/Ratings', category: 'dashboard' },
   { icon: Heart, label: 'Lượt Thích', path: '/author/Likes', category: 'dashboard' },
+  { icon: PencilLine, label: 'Viết truyện', path: '/author/stories', category: 'dashboard' },
   
   // Financial
   { icon: Wallet, label: 'Thu Nhập & Thanh Toán', path: '/author/Earnings', category: 'financial' },
@@ -201,7 +203,7 @@ const isActive = (path: string) => route.path === path || route.path.startsWith(
           
           <div class="flex items-center gap-2">
             <img 
-              src="./user.jpg" 
+              src="" 
               alt="Profile" 
               class="h-8 w-8 rounded-full object-cover"
             />

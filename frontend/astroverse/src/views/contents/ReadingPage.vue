@@ -1,4 +1,6 @@
 <script>
+import { mapGetters } from "vuex";
+import DOMPurify from 'dompurify';
 import { getChapterById, increaseChapterView } from "../../services/contentService";
 import { watchNovel } from "../../services/accountService";
 
@@ -11,7 +13,7 @@ import CommentSection from "../../components/CommentSection.vue"
 // Import Mixins (assuming DateFormatMixin provides formatedDate)
 // import DateFormatMixin from '../../mixins/DateFormatMixin'; // <-- Uncomment/Use if you have it
 import NovelMixin from "../../mixins/NovelMixin";
-import { mapGetters } from "vuex";
+
 
 import PaymentModal from '../../components/PaymentModal.vue'
 import PaymentMixin from "../../mixins/PaymentMixin";
@@ -51,13 +53,13 @@ export default {
             toast: {
                 type: '', // success | error
                 message: ''
-            },  
+            },
             isPaymentModalOpen: false,
 
         };
     },
     computed: {
-        ...mapGetters(["chapters", "isLoggedIn", "user","objectToHandlePay"]), // <-- Get user and isLoggedIn from Vuex
+        ...mapGetters(["chapters", "isLoggedIn", "user", "objectToHandlePay", "recommendNovelWithAI"]), // <-- Get user and isLoggedIn from Vuex
         currentChapterIndex() {
             return this.chapters.findIndex(
                 (chapter) => chapter.chapterId === this.chapterId
@@ -87,6 +89,35 @@ export default {
                 'bg-green-500 text-white': this.toast.type === 'success',
                 'bg-red-500 text-white': this.toast.type === 'error'
             }
+        },
+
+        isContentHtml() {
+            if (this.chapterData && this.chapterData.content) {
+                const content = this.chapterData.content;
+                // Basic check for HTML tags.
+                return /<[a-z][\s\S]*>/i.test(content);
+            }
+            return false;
+        },
+        sanitizedHtmlContent() {
+            if (this.isContentHtml && this.chapterData && this.chapterData.content) {
+                return DOMPurify.sanitize(this.chapterData.content, {
+                    USE_PROFILES: { html: true },
+                    ALLOWED_TAGS: [
+                        'p', 'br', 'b', 'strong', 'i', 'em', 'u', 's', 'strike',
+                        'a', 'ul', 'ol', 'li', 'blockquote', 'code', 'pre',
+                        'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+                        'img', 'span', 'div',
+                    ],
+                    ALLOWED_ATTR: [
+                        'href', 'target', 'alt', 'src', 'title', // Common attributes
+                        'class', // Allow class for Quill's formatting (e.g., ql-align-center)
+                        'style', // For inline styles from Quill (e.g., color, background-color)
+                        'dir',   // For text direction
+                    ],
+                });
+            }
+            return '';
         }
     },
 
@@ -265,9 +296,9 @@ export default {
             });
         },
 
-        handlePayRequest() {
-            console.log("Handling payment request...");
-            this.isPaymentModalOpen = false;
+        handlePayWithPinCode(pincode) {
+            console.log("Handling payment with pin code:", pincode);
+            this.objectToHandlePay.verifyString = pincode;
             this.handlePay(this.objectToHandlePay);
         }
     },
@@ -296,7 +327,7 @@ export default {
                     this.chapterNumber = 0;
 
                     await this.fetchChapterById(newChapterId); // This method now also
-                                  this.checkPremium();
+                    this.checkPremium();
 
                 } else if (newChapterId && newChapterId === oldChapterId) {
                     console.log("Chapter ID is the same, skipping re-fetch in watcher.");
@@ -340,11 +371,18 @@ export default {
     async mounted() {
         // Fetch chapter data based on chapterID prop
         await this.fetchChapterById(this.chapterId);
-        
+
         // Check Premium state
         this.checkPremium();
         // this.fetchNovels();
         // this.fetchBookData(this.bookID);
+
+        if (this.recommendNovelWithAI && this.recommendNovelWithAI.length > 0) {
+            const novelIds = this.recommendNovelWithAI.map((novel) => novel.novelId);
+            this.fetchNovelsByIds(novelIds);
+        } else {
+            console.log("No recommended novels found or still loading.");
+        }
     },
     beforeUnmount() {
         // Clear the timer
@@ -406,7 +444,8 @@ export default {
                     {{ chapterData.authorName || 'Loading Author...' }}
                     <!-- Use chapterData's authorName if available -->
                 </h2>
-                <h1 class="text-3xl font-bold cursor-pointer" @click="navigateToReview">{{ chapterData.novelTitle || novelTitle || 'Loading Novel...' }}</h1>
+                <h1 class="text-3xl font-bold cursor-pointer" @click="navigateToReview">{{ chapterData.novelTitle ||
+                    novelTitle || 'Loading Novel...' }}</h1>
                 <!-- Use novelTitle prop or chapterData title -->
                 <p class="text-gray-700 text-xl mt-1">
                     Chương {{ chapterData.chapterNumber || chapterNumber || '...' }}: {{ chapterData.title || 'Loading Chapter Title...' }}
@@ -430,7 +469,7 @@ export default {
 
         <!-- Modal thanh toán -->
         <PaymentModal v-model="isPaymentModalOpen" :balance="objectToHandlePay.userBalance" :preventClose="true"
-            @pay="handlePayRequest()" @topup="redirectToTopup">
+            :inReadingPage="true" @pay="handlePayWithPinCode" @topup="redirectToTopup">
             <template #footer>
                 <div class="text-center mt-4">
                     <button @click="redirectToPreviousPage"
@@ -452,11 +491,21 @@ export default {
             :previousChapterId="previousChapterId" :nextChapterId="nextChapterId" :authorName="authorName" />
 
         <!-- Nội dung chương -->
+        <!-- Apply base styling. If Tailwind Typography is available, 
+        you might add 'prose prose-xl max-w-none' for enhanced HTML rendering. -->
         <div class="content p-6 md:mx-20 lg:mx-40 border-t-2">
-            <p v-if="chapterData && chapterData.content"
-                class="text-gray-800 leading-relaxed whitespace-pre-line text-xl text-justify">
-                {{ chapterData.content }}
-            </p>
+            <div v-if="chapterData && chapterData.content">
+                <!-- Render as HTML if content is HTML -->
+                <div v-if="isContentHtml"
+                     v-html="sanitizedHtmlContent"
+                     class="text-gray-800 leading-relaxed text-xl text-justify">
+                </div>
+                <!-- Render as plain text otherwise -->
+                <p v-else
+                   class="text-gray-800 leading-relaxed whitespace-pre-line text-xl text-justify">
+                    {{ chapterData.content }}
+                </p>
+            </div>
             <div v-else class="text-center text-gray-600 py-10">
                 Đang tải nội dung chương...
             </div>
@@ -483,15 +532,15 @@ export default {
             <!-- Card -->
             <div class="container mx-auto px-2">
                 <!-- Grid layout for story cards -->
-                <div v-if="novels && novels.length > 0"
-                    class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
+                <div v-if="recommendedNovels && recommendedNovels.length > 0"
+                    class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4">
                     <!-- Use the recommendedNovels from NovelMixin, limit to 6 -->
-                    <router-link v-for="novel in recommendedNovels.slice(0, 6)" :key="novel.novelId"
+                    <router-link v-for="novel in recommendedNovels.slice(0, 5)" :key="novel.novelId"
                         :to="{ name: 'ReviewPage', params: { novelId: novel.novelId } }" class="block">
                         <YStoryCard :novel="novel" />
                     </router-link>
                 </div>
-                <div v-else-if="novels" class="text-center text-gray-600 py-10">
+                <div v-else-if="recommendedNovels" class="text-center text-gray-600 py-10">
                     Không tìm thấy truyện đề xuất.
                 </div>
                 <div v-else class="text-center text-gray-600 py-10">
@@ -503,24 +552,16 @@ export default {
             <!-- <PagePagination :currentPage="1" :totalPages="2" /> -->
         </section>
 
-       <!-- Comment Section Component -->
-       <div class="px-2 md:mx-20 lg:mx-40">
-            <CommentSection
-                v-if="chapterId"
-                :targetId="chapterId"
-                targetType="CHAPTER"
-                :formatedDate="formatedDate"
-                @show-toast="showToast"
-                :initialRepliesLimit="2" /> <!-- Optional: Override default limit -->
-             <div v-else class="text-center text-gray-500 py-5">
-                 Đang tải ID chương để hiển thị bình luận...
-             </div>
+        <!-- Comment Section Component -->
+        <div class="px-2 md:mx-20 lg:mx-40">
+            <CommentSection v-if="chapterId" :targetId="chapterId" targetType="CHAPTER" :formatedDate="formatedDate"
+                @show-toast="showToast" :initialRepliesLimit="2" /> <!-- Optional: Override default limit -->
+            <div v-else class="text-center text-gray-500 py-5">
+                Đang tải ID chương để hiển thị bình luận...
+            </div>
         </div>
-        <GifPickerModal
-    :isVisible="isGifPickerVisible"
-    @close="isGifPickerVisible = false"
-    @gif-selected="insertGifMain"
-/>
+        <GifPickerModal :isVisible="isGifPickerVisible" @close="isGifPickerVisible = false"
+            @gif-selected="insertGifMain" />
     </div>
 </template>
 <style scoped>
@@ -550,5 +591,4 @@ export default {
 .suggestions img:hover {
     transform: scale(1.05);
 }
-
 </style>

@@ -22,7 +22,7 @@
             <!-- Nút thanh toán và nạp thêm -->
             <div class="flex justify-center gap-4">
                 <button class="px-4 py-2 bg-blue-500 text-white font-semibold rounded-lg hover:bg-blue-600 transition"
-                    @click="$emit('pay')">
+                    @click="requiredInputPincode">
                     Thanh toán
                 </button>
                 <button
@@ -49,6 +49,9 @@
         <slot name="footer"></slot>
     </VueFinalModal>
 
+    <PinCodeModal :isOpen="openRequiredInputPincodeModal" :accountId="user?.accountId" :inReadingPage="inReadingPage"
+        @close="openRequiredInputPincodeModal = false" @pinCodeEntered="handlePinCodeEntered" />
+
 
 </template>
 
@@ -56,10 +59,13 @@
 import { VueFinalModal } from 'vue-final-modal'
 import { mapGetters } from 'vuex'
 
+import PinCodeModal from './authentication/PinCodeModal.vue'
+
 export default {
     name: 'PaymentModal',
     components: {
-        VueFinalModal
+        VueFinalModal,
+        PinCodeModal,
     },
     props: {
         modelValue: {
@@ -76,10 +82,24 @@ export default {
             required: false,
             default: false,
         },
+        inReadingPage: {
+            type: Boolean,
+            required: false,
+            default: false,
+        },
     },
+
+    data() {
+        return {
+            pincode: '',
+
+            openRequiredInputPincodeModal: false,
+        }
+    },
+
     emits: ['update:modelValue', 'pay', 'topup'],
     computed: {
-        ...mapGetters(['isLoggedIn']),
+        ...mapGetters(['isLoggedIn', 'user']),
 
         modal: {
             get() {
@@ -102,12 +122,28 @@ export default {
     },
     methods: {
         close() {
-            if (this.preventClose) {
-                console.log("Prevented modal from closing.");
-                return; 
-            }
+            // if (this.preventClose) {
+            //     console.log("Prevented modal from closing.");
+            //     return; 
+            // }
             console.log("Modal closed.");
             this.modal = false;
+        },
+
+        requiredInputPincode() {
+            if(this.user?.pinCodeEnable) {
+                this.openRequiredInputPincodeModal = true;
+            }
+            else {
+                this.$emit('createPinCode');
+            }
+            this.close();
+        },
+
+        handlePinCodeEntered(pinCode) {
+            this.pincode = pinCode;
+            this.openRequiredInputPincodeModal = false;
+            this.$emit('pay', this.pincode);
         },
     }
 }

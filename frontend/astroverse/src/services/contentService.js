@@ -1,3 +1,4 @@
+import { ChartNoAxesColumnDecreasingIcon } from "lucide-vue-next";
 import axios from "../config/axios";
 
 ///////////////// Novel related functions /////////////////
@@ -13,6 +14,17 @@ export const getNovels = async () => {
 export const getNovelById = async (id) => {
   const response = await axios.get(`/novel/${id}`);
   return response.data;
+};
+
+// Get novels by author id
+export const getNovelsByAuthor = async (authorId) => {
+  try {
+    const response = await axios.get(`/novel/author/${authorId}`);
+    return response.data;
+  } catch (error) {
+    console.error("Error getting novels by author ID:", error);
+    throw error;
+  }
 };
 
 
@@ -164,6 +176,17 @@ export const getChapterById = async (id) => {
     return response.data;
   } catch (error) {
     console.error("Error getting chapter by ID:", error);
+    throw error;
+  }
+};
+
+export const getChaptersByNovelId = async (novelId) => {
+  try {
+  const response = await axios.get(`/chapter/novel/${novelId}`);
+    return response.data;
+  }
+  catch (error) {
+    console.error("Error getting chapters by novel ID:", error);
     throw error;
   }
 };

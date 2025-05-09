@@ -140,7 +140,7 @@ export default {
             const { currentPage, numberOfItems } = this.pagination[listType];
             try {
                 let response;
-                console.log(`Fetching ${listType}...`);
+                // console.log(`Fetching ${listType}...`);
                 if (listType === 'recentList' || listType === 'recentAllList') {
                     response = await getNovelsPaginated(currentPage - 1, numberOfItems, ['updated', 'desc']);
                 } else if (listType === 'recommendList' || listType === 'recommendAllList') {
@@ -148,7 +148,7 @@ export default {
                 } else {
                     response = await getNovelsPaginated(currentPage - 1, numberOfItems);
                 }
-                console.log(`Fetched ${listType}:`, response.payload);
+                // console.log(`Fetched ${listType}:`, response.payload);
                 
 
                 const data = response.payload;
@@ -176,16 +176,16 @@ export default {
                 let response;
                 if (topType === 'topViews') {
                     response = await getNovelsByTopViews(currentPage - 1, numberOfItems);
-                    console.log(`Fetched ${topType}:`, response.payload);
+                    // console.log(`Fetched ${topType}:`, response.payload);
                 } else if (topType === 'topLikes') {
                     response = await getNovelsByTopLikes(currentPage - 1, numberOfItems);
-                    console.log(`Fetched ${topType}:`, response.payload);
+                    // console.log(`Fetched ${topType}:`, response.payload);
                 } else if (topType === 'topUpVotes') {
                     response = await getNovelsByTopUpVotes(currentPage - 1, numberOfItems);
-                    console.log(`Fetched ${topType}:`, response.payload);
+                    // console.log(`Fetched ${topType}:`, response.payload);
                 } else if (topType === 'topFollows') {
                     response = await getNovelsByTopFollows(currentPage - 1, numberOfItems);
-                    console.log(`Fetched ${topType}:`, response.payload);
+                    // console.log(`Fetched ${topType}:`, response.payload);
                 }
                 else {
                     console.error(`Unknown top type: ${topType}`);
@@ -195,7 +195,7 @@ export default {
                 this.pagination['rankingNovels'].items = data.content; // Items for the current page
                 this.pagination['rankingNovels'].totalPages = data.totalPages; // Total pages
 
-                console.log(this.pagination['rankingNovels']);
+                // console.log(this.pagination['rankingNovels']);
 
                 // Save to Vuex
                 // if (topType === "topViews") {
@@ -216,9 +216,9 @@ export default {
         async fetchNovelsByKeyWord(searchKeyword) {
             const { currentPage, numberOfItems } = this.pagination['searchNovels'];
             try {
-                console.log(`Fetching searchNovels}...`);
+                // console.log(`Fetching searchNovels}...`);
                 const response = await getNovelsByKeyWord(currentPage - 1, numberOfItems, searchKeyword);
-                console.log(`Fetched searchNovels:`, response.payload);
+                // console.log(`Fetched searchNovels:`, response.payload);
 
                 const data = response.payload;
                 this.pagination['searchNovels'].items = data.content; // Items for the current page
@@ -231,9 +231,9 @@ export default {
         async fetchUsersPaginated() {
             const { currentPage, numberOfItems } = this.pagination['usersManagement'];
             try {
-                console.log(`Fetching usersManagement...`);
+                // console.log(`Fetching usersManagement...`);
                 const response = await getUsersPaginated(currentPage - 1, numberOfItems);
-                console.log(`Fetched usersManagement:`, response.payload);
+                // console.log(`Fetched usersManagement:`, response.payload);
 
                 const data = response.payload;
                 this.pagination['usersManagement'].items = data.content; // Items for the current page
@@ -246,9 +246,9 @@ export default {
         async fetchTransactionData() {
             const { currentPage, numberOfItems } = this.pagination['transactionManagement'];
             try {
-                console.log(`Fetching TransactionManagement...`);
+                // console.log(`Fetching TransactionManagement...`);
                 const response = await getTransactionHistory(currentPage - 1, numberOfItems);
-                console.log(`Fetched TransactionManagement:`, response.payload);
+                // console.log(`Fetched TransactionManagement:`, response.payload);
 
                 const data = response.payload;
                 this.pagination['transactionManagement'].items = data.content; // Items for the current page

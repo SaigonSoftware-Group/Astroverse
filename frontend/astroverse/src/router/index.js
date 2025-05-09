@@ -5,6 +5,7 @@ import { nextTick } from 'vue';
 import HomePage from "../views/contents/HomePage.vue";
 import LoginPage from "../views/LoginPage.vue";
 import RegisterPage from "../views/RegisterPage.vue";
+import ResetPasswordPage from "../views/ResetPasswordPage.vue";
 import ReadingPage from "../views/contents/ReadingPage.vue";
 import ReviewPage from "../views/contents/ReviewPage.vue";
 import HistoryPage from "../views/contents/HistoryPage.vue";
@@ -14,7 +15,7 @@ import VerifyEmailState from "../components/authentication/VerifyEmailState.vue"
 import AuthorPermissionRequired from "../components/common/AuthorPermissionRequired.vue";
 import PremiumUpgradePage from "../views/contents/PremiumUpgradePage.vue";
 
-import WritingPage from "../views/contents/WritingPage.vue";
+import WritingPage from "../views/author/WritingPage.vue";
 import ProfilePage from "../components/user/old/Profile.vue";
 import AccountPage from "../components/user/AccountPage.vue";
 import UserProfile from "../components/user/UserProfile.vue";
@@ -61,13 +62,16 @@ import AuthorPrivacy from "../views/author/Privacy.vue"
 import AuthorCopyright from "../views/author/Copyright.vue"
 import AuthorHelp from "../views/author/Help.vue"
 import AuthorSettings from "../views/author/Settings.vue"
+import PublishingManagement from '../views/author/PublishingManagement.vue'
+import StoryEditor from '../views/author/StoryEditor.vue'
 import PaymentPage from "../components/common/PaymentPage.vue";
-
+import { tabPaneProps } from "naive-ui";
 
 const routes = [
     { path: "/", redirect: "/home" },
     { path: "/login", name: "login", component: LoginPage },
     { path: "/register", name: "register", component: RegisterPage },
+    { path: "/reset-password", name: "ResetPasswordPage", component: ResetPasswordPage },
     { path: "/verify-email", name: "verify-email", component: VerifyEmailState, props: (route) => ({ state: route.query.state }) },
     { path: "/oauth-callback", name: "oauth-callback", component: OAuthCallback },
     { path: "/payment", name: "payment", component: PaymentPage },
@@ -143,6 +147,27 @@ const routes = [
             { path: "Copyright", name: "authorCopyright", component: AuthorCopyright },
             { path: "Help", name: "authorHelp", component: AuthorHelp },
             { path: "Settings", name: "authorSettings", component: AuthorSettings },
+            {
+                path: 'stories',
+                name: 'PublishingManagement',
+                component: PublishingManagement
+            },
+            { // Add route for StoryEditor
+                path: 'stories/edit/:id', // Route with ID parameter
+                // name: 'StoryEditor',
+                // component: StoryEditor,
+                name: 'WritingPageEdit',
+                component: WritingPage,
+                props: true // Pass route params as props
+            },
+            { // Optional: Route for creating a new story
+                path: 'stories/new',
+                // name: 'NewStoryEditor',
+                // component: StoryEditor,
+                name: 'WritingPageNew',
+                component: WritingPage,
+                props: { isNew: true } // Pass isNew prop
+            }
         ]
     }
 ];
@@ -187,6 +212,11 @@ router.beforeEach((to, from, next) => {
     const isAdmin = store.getters.isAdmin;
     const isAuthor = store.getters.isAuthor;
 
+    // console.log("isLoggedIn", isLoggedIn);
+    // console.log("isAdmin", isAdmin);
+    // console.log("isAuthor", isAuthor);
+
+
     if (to.path.startsWith('/admin')) {
         if (!isLoggedIn) {
             next('/home');
@@ -200,9 +230,10 @@ router.beforeEach((to, from, next) => {
         if (!isLoggedIn) {
             next('/home');
         } else if (!isAuthor) {
-            if (to.path === '/author-permission-required') {
-                next();
-            } else {
+            if (to.path !== '/author-permission-required') {
+                next('/author-permission-required');
+            }
+            else {
                 next();
             }
         } else {

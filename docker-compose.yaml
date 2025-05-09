@@ -4,16 +4,6 @@ networks:
   astro-network:
     driver: bridge
 
-volumes:
-  kafka_data:
-    driver: local
-  zookeeper_data:
-    driver: local
-  redis-data:
-    driver: local
-  geth-data:
-    driver: local
-
 services:
   gw:
     build:
@@ -33,9 +23,9 @@ services:
       ctsv:
        condition: service_healthy
        restart: true
-      # tsv:
-      #   condition: service_healthy
-      #   restart: true
+      tsv:
+        condition: service_healthy
+        restart: true
   cs:
     build:
       context: ./
@@ -97,28 +87,28 @@ services:
       sr:
         condition: service_healthy
         restart: true
-      bsv:
-        condition: service_healthy
-        restart: true
+      # bsv:
+      #   condition: service_healthy
+      #   restart: true
     ports:
       - 8081:8081
-  bsv:
-    build:
-      context: ./
-      dockerfile: ./docker/${ENVIRONMENT}/${PROJECT_NAME}_backend/blockchain_service/${DOCKERFILE}
-    image: ${PROJECT_NAME}-blockchain-service
-    container_name: blockchain-service
-    restart: always
-    healthcheck:
-      test: ["CMD", "true"]
-      interval: 5s
-      timeout: 10s
-      retries: 10
-      start_period: 10s
-    networks:
-      - astro-network
-    ports:
-      - 3001:3000
+  # bsv:
+  #   build:
+  #     context: ./
+  #     dockerfile: ./docker/${ENVIRONMENT}/${PROJECT_NAME}_backend/blockchain_service/${DOCKERFILE}
+  #   image: ${PROJECT_NAME}-blockchain-service
+  #   container_name: blockchain-service
+  #   restart: always
+  #   healthcheck:
+  #     test: ["CMD", "true"]
+  #     interval: 5s
+  #     timeout: 10s
+  #     retries: 10
+  #     start_period: 10s
+  #   networks:
+  #     - astro-network
+  #   ports:
+  #     - 3001:3000
   ctsv:
     build:
       context: ./
@@ -200,9 +190,9 @@ services:
       sr:
         condition: service_healthy
         restart: true
-      bsv:
-        condition: service_healthy
-        restart: true
+      # bsv:
+      #   condition: service_healthy
+      #   restart: true
     ports:
       - "8090:8090"
     environment:
@@ -243,4 +233,3 @@ services:
         restart: true
     ports:
       - "2003:5173"
-

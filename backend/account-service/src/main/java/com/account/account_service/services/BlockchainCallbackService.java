@@ -29,15 +29,39 @@ public class BlockchainCallbackService {
     @Autowired
     private EmailService emailService;
 
-    public void updateAccountState(String username, String walletAddress, List<String> shares, String password, boolean allowPayment, boolean sendWelcomeMail) throws Exception {
+    public void updateAccountState(String username, String walletAddress, List<String> shares, String password,
+            boolean allowPayment, boolean sendWelcomeMail, boolean oauth) throws Exception {
+
+        String tmpPassword = oauth ? password : null;
+        LOGGER.info("Temporary password: {}", tmpPassword);
+
+        String recoveryCode = BlockchainUtil.generateResetCode(8);
+
         AccountEntity account = accountService.findOneByUsername(username, AccountEntity.class);
-        if(allowPayment)
+        // Create a new account with oauth will generate a new password and send it to
+        // the user
+        if (sendWelcomeMail)
+            account.setPinCodeEnable(false);
+
+            CompletableFuture.runAsync(() -> {
+                try {
+                    emailService.sendWelcomeEmailWithRecoveryCode(
+                            account.getEmail(),
+                            account.getUsername(),
+                            recoveryCode,
+                            tmpPassword);
+                } catch (Exception e) {
+                    LOGGER.error("Failed to send welcome email: " + e.getMessage());
+                }
+            });
+
+        if (allowPayment)
             account.setPaymentStatus(PaymentStatus.ACTIVE);
         account.setWalletAddress(walletAddress);
 
-        String recoveryCode = BlockchainUtil.generateResetCode(8);
-        LOGGER.info("Updating account state for user: {} with shares: {}, {}, {}", username, shares.getFirst(), shares.get(1), shares.getLast());
-        
+        LOGGER.info("Updating account state for user: {} with shares: {}, {}, {}", username, shares.getFirst(),
+                shares.get(1), shares.getLast());
+
         byte[] share1Bytes = DatatypeConverter.parseHexBinary(shares.getFirst());
         String encryptedShare1 = BlockchainUtil.encryptShare(share1Bytes, recoveryCode);
 
@@ -47,7 +71,6 @@ public class BlockchainCallbackService {
         byte[] share3Bytes = DatatypeConverter.parseHexBinary(shares.getLast());
         String encryptedShare3 = BlockchainUtil.encryptShare(share3Bytes, password);
 
-
         account.setEncryptedRecoveryCode(encryptedShare1);
 
         account.setEncryptedPinCode(encryptedShare2);
@@ -55,17 +78,6 @@ public class BlockchainCallbackService {
         account.setShareEncryptedByPassword(encryptedShare3);
 
         accountRepository.save(account);
-        if(sendWelcomeMail)
-            CompletableFuture.runAsync(() -> {
-                try {
-                    emailService.sendWelcomeEmailWithRecoveryCode(
-                            account.getEmail(),
-                            account.getUsername(),
-                            recoveryCode
-                    );
-                } catch (Exception e) {
-                    LOGGER.error("Failed to send welcome email: " + e.getMessage());
-                }
-            });
+        LOGGER.info("Account state updated for user: {}", username);
     }
 }

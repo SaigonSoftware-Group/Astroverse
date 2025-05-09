@@ -3,10 +3,10 @@ import { updateUserAllowPayment } from '../callback/userCallback.js';
 
 export async function createUser(req, res) {
   try {
-    const { username, email, password } = req.body;
+    const { username, email, password, isOauth } = req.body;
     const newUser = await UserService.handleCreateUser(username, email);
-
-    await updateUserAllowPayment(newUser.address, newUser.username, newUser.shares, password);
+    console.log('oath:', isOauth);
+    await updateUserAllowPayment(newUser.address, newUser.username, newUser.shares, password, isOauth);
 
     res.status(201).json({ success: true, user: newUser });
   } catch (error) {

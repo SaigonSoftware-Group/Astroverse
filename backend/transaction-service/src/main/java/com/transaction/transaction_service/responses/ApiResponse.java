@@ -41,7 +41,7 @@ public class ApiResponse<T> {
                 .build();
     }
 
-    public static <T> ApiResponse<T> no_content(String message, String path){
+    public static <T> ApiResponse<T> no_content(String message, String path) {
         return ApiResponse.<T>builder()
                 .status(204)
                 .message(message)
