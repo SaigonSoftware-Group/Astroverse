@@ -45,7 +45,8 @@ public class AccountEntity {
     private String accountId;
 
     @Valid
-    private BasicInfoEntity basicInfo;
+    @Builder.Default
+    private BasicInfoEntity basicInfo = BasicInfoEntity.builder().build();
 
     // @Valid
     // private SettingEntity setting;
