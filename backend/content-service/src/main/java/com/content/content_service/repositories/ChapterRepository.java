@@ -13,6 +13,8 @@ public interface ChapterRepository extends MongoRepository<ChapterEntity, String
 
     Optional<ChapterEntity> findByChapterId(String chapterId);
 
+    List<ChapterEntity> findByChapterIdIn(List<String> ids);
+
     List<ChapterEntity> findByNovelIdOrderByChapterNumberAsc(String novelId);
 
     List<ChapterEntity> findByNovelIdAndStatusOrderByChapterNumberAsc(String novelId, String status);
