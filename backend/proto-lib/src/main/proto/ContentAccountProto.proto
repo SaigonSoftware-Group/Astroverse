@@ -8,6 +8,7 @@ option java_package = "com.astro.shared.grpc";
 service AccountContentInfoService{
     rpc isChapterExist(ChapterExistRequest) returns (ChapterExistResponse) {};
     rpc isNovelExist(NovelExistRequest) returns (NovelExistResponse) {};
+    rpc getRatingsByRatingIds(RatingsRequest) returns (RatingsResponse) {};
 }
 
 message ChapterExistRequest{
@@ -22,6 +23,18 @@ message NovelExistRequest{
 }
 message NovelExistResponse{
     bool status = 1;
+}
+message RatingsRequest {
+    repeated string ratingIds = 1;
+}
+message RatingsResponse {
+    repeated Rating rating = 1;
+}
+message Rating {
+    string ratingId = 1;
+    string novelId = 2;
+    string accountId = 3;
+    string rating = 4;
 }
 
 
