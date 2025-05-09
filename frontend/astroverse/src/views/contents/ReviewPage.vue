@@ -335,7 +335,7 @@ export default {
             this.$router.push({ name: "ReadingPage", params: { novelTitle, chapterNumber, chapterId }, query: { authorName: this.author } });
         },
 
-        async fetchRecommendedNovelsWithTimeout(accountId, novelTitle, limit, timeout = 500) {
+        async fetchRecommendedNovelsWithTimeout(accountId, novelTitle, limit, timeout = 2000) {
             try {
                 
                 const timeoutPromise = new Promise((_, reject) =>
@@ -372,7 +372,7 @@ export default {
                 console.log("User is logged in. Fetching recommended novels for logged-in user.");
                 // console.log("User is:", this.user);
                 // Assuming this method exists in NovelMixin and handles the API call
-                const res = await this.fetchRecommendedNovelsWithTimeout(this.user.accountId, this.novel.title, 9, 500);
+                const res = await this.fetchRecommendedNovelsWithTimeout(this.user.accountId, this.novel.title, 9, 2000);
             
                 if (res && res.length === 0) {
                     console.log("Change to fetch recommended novels with limit");
