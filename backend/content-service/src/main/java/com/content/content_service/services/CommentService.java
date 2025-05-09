@@ -378,6 +378,8 @@ public class CommentService {
         try {
             List<AccountInfoResponse> accountInfos = contentToAccountServiceClient.getAccountInfos(
                     List.of(comment.getAuthorId()));
+            log.debug("Fetched account info for authorId: {}", comment.getAuthorId());
+            log.debug("Fetched account info for authorId: {}", accountInfos);
 
             if (!accountInfos.isEmpty()) {
                 AccountInfoResponse accountInfo = accountInfos.get(0);

@@ -1000,6 +1000,7 @@ export default {
                                             <th class="p-3 font-semibold text-right">Số tiền</th>
                                             <th class="p-3 font-semibold text-center">Trạng thái</th>
                                             <th class="p-3 font-semibold">Mô tả</th>
+                                            <th class="p-3 font-semibold">Đã xác thực</th>
                                         </tr>
                                     </thead>
                                     <tbody class="divide-y divide-gray-200">
@@ -1023,6 +1024,12 @@ export default {
                                             </td>
                                             <td class="p-3 ... truncate" :title="tx.description || ''">{{ tx.description
                                                 || '-' }}</td>
+                                            <td class="p-3 ">
+                                                <span
+                                                    :class="['px-2.5 py-0.5 rounded-full text-xs font-medium', tx.legitimate ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600']">
+                                                    {{ tx.legitimate ? 'Đã xác thực' : 'Chưa xác thực' }}
+                                                </span>
+                                            </td>
                                         </tr>
                                     </tbody>
                                 </table>

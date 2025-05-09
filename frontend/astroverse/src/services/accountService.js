@@ -168,6 +168,18 @@ export const unlikeNovel = async (accountId, novelId) => {
     }
 }
 
+export const getRatingByAccountId = async (accountId) => {
+    try {
+        const response = await axios.get(`/account/rated/${accountId}`);
+        console.log(`Response from /account/rated/${accountId}:`, response.data); // Log the raw response
+        return response.data; // The backend returns the full ApiResponse structure
+    } catch (error) {
+        console.error(`Error getting rating for ${accountId}:`, error.response?.data || error.message);
+        throw error.response?.data || { message: 'Get rating failed. Please try again.' };
+    }
+}
+
+
 export const createPinCode = async (accountId, pinCode, password) => {
     try {
         const response = await axios.post(`/account/enablePincode/${accountId}`, {
