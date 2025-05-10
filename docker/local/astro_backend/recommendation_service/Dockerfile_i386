@@ -13,14 +13,9 @@ COPY backend/recommendation-service/requirements.txt .
 RUN pip install -r requirements.txt
 
 # Copy model files and code
-COPY backend/recommendation-service/collaborative_model/ ./collaborative_model/
-COPY backend/recommendation-service/recommendation_model/ ./recommendation_model/
-COPY backend/recommendation-service/all_novels_info.csv .
-COPY backend/recommendation-service/collaborative.py .
-COPY backend/recommendation-service/content_base.py .
-COPY backend/recommendation-service/hybrid.py .
-COPY backend/recommendation-service/kafka_service.py .
+COPY backend/recommendation-service/ .
 
+RUN python hybrid.py
 
 # Expose health check port
 EXPOSE 8085

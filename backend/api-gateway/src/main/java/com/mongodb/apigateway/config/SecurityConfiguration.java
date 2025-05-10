@@ -4,6 +4,7 @@ import javax.crypto.SecretKey;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.DependsOn;
@@ -33,6 +34,12 @@ public class SecurityConfiguration {
         private static final Logger LOGGER = LoggerFactory.getLogger(SecurityConfiguration.class);
 
         private final JwtUtil jwtUtil;
+
+        // @Value("${spring.profiles.active}")
+        // private String activeProfile;
+
+        @Value("${app.frontend-url}")
+        private String frontendUrl;
 
         public SecurityConfiguration(JwtUtil jwtUtil) {
                 this.jwtUtil = jwtUtil;

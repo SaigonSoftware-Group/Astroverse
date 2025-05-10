@@ -20,7 +20,6 @@ import com.amazonaws.services.s3.model.GeneratePresignedUrlRequest;
 import com.amazonaws.services.s3.model.ObjectMetadata;
 import com.amazonaws.services.s3.model.PutObjectRequest;
 
-
 @Service
 public class S3Service {
     private static final Logger LOGGER = LoggerFactory.getLogger(S3Service.class);
@@ -31,13 +30,19 @@ public class S3Service {
     @Value("${aws.s3.region}")
     private String region;
 
-    @Value("${aws.s3.endpoint}")
-    private String endpoint; // For LocalStack use "http://localstack:4566"
+    // @Value("${aws.s3.endpoint}")
+    // private String endpoint; // For LocalStack use "http://localstack:4566"
 
     private final String IMAGE_PREFIX = "image/";
 
+    // @Value("${app:frontend-url}")
+    // private String frontendUrl;
+
+    // @Autowired
+    // private AmazonS3 s3Client;
+
     @Autowired
-    private AmazonS3 s3Client;
+    private AmazonS3 amazonS3RoleBased;
 
     // @PostConstruct
     // public void init() {
@@ -92,7 +97,8 @@ public class S3Service {
                     metadata);
 
             putObjectRequest.getRequestClientOptions().setReadLimit(10485760); // 10 MB
-            s3Client.putObject(putObjectRequest);
+            // s3Client.putObject(putObjectRequest);
+            amazonS3RoleBased.putObject(putObjectRequest);
 
             return this.getPublicUrl(fileKey);
         } catch (AmazonServiceException e) {
@@ -118,7 +124,8 @@ public class S3Service {
                     Headers.CONTENT_TYPE, contentType);
         }
 
-        URL url = s3Client.generatePresignedUrl(generatePresignedUrlRequest);
+        // URL url = s3Client.generatePresignedUrl(generatePresignedUrlRequest);
+        URL url = amazonS3RoleBased.generatePresignedUrl(generatePresignedUrlRequest);
         return url.toString();
     }
 
@@ -127,24 +134,23 @@ public class S3Service {
      */
     public String getPublicUrl(String fileKey) {
         // For LocalStack, use the endpoint
-        if (endpoint != null && !endpoint.isEmpty()) {
-            LOGGER.info("Using LocalStack endpoint: {}", endpoint);
-            return String.format("%s/%s/%s", endpoint.replace("s3", "localhost"), bucketName, fileKey);
-        }
+        // if (endpoint != null && !endpoint.isEmpty()) {
+        //     LOGGER.info("Using LocalStack endpoint: {}", endpoint);
+        //     return String.format("%s/%s/%s", endpoint.replace("s3", "localhost"), bucketName, fileKey);
+        // }
 
         // For real AWS
-        return String.format("https://%s.s3.%s.amazonaws.com/%s",
-                bucketName, region, fileKey);
+        return String.format("https://astroverse.online/%s", fileKey);
     }
 
     /**
      * Validate that a URL is from our S3 bucket
      */
-    public boolean isValidS3Url(String url) {
-        return url != null &&
-                (url.contains(String.format("%s.s3.%s.amazonaws.com", bucketName, region)) ||
-                        (endpoint != null && url.contains(endpoint)));
-    }
+    // public boolean isValidS3Url(String url) {
+    //     return url != null &&
+    //             (url.contains(String.format("%s.s3.%s.amazonaws.com", bucketName, region)) ||
+    //                     (endpoint != null && url.contains(endpoint)));
+    // }
 
     private String getContentTypeFromFileKey(String fileKey) {
         String extension = fileKey.substring(fileKey.lastIndexOf(".") + 1).toLowerCase();

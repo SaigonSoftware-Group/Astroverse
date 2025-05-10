@@ -1,0 +1,6 @@
+FROM amazoncorretto:21-al2023-jdk
+
+WORKDIR /app
+COPY ./backend/transaction-service/target/transaction-service-1.0.0.jar ./
+
+ENTRYPOINT ["java", "-jar", "/app/transaction-service-1.0.0.jar", "--spring.profiles.active=dev"]

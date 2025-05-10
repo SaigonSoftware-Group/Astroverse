@@ -5,6 +5,9 @@ grpc:
   server:
     port: 6565
 
+app:
+  frontend-url: https://astroverse.online
+
 spring:
   application:
     name: api-gateway

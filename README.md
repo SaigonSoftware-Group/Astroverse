@@ -189,4 +189,4 @@ You can create custom labels to suit different stages of the development process
 
 *Project Links*:
 - [GitHub Repository](https://github.com/astroverse/website)
-- [Live Demo](https://astroverse.example.com)
+- [Live Demo](https://astroverse.com)

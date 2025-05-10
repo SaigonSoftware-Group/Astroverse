@@ -90,7 +90,6 @@ export default {
         async handlePremiumUpgrade(objectToHandlePay) {
 
             if (objectToHandlePay.isUpgrading) return
-
             console.log("Object to handle pay: ", objectToHandlePay)
 
             if (objectToHandlePay.userBalance < objectToHandlePay.selectedPlan.amount) {

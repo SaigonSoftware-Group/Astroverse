@@ -123,7 +123,6 @@
 
 <script>
 import { register } from "../services/authService";
-
 export default {
     data() {
         return {

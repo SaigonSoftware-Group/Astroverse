@@ -17,16 +17,16 @@ oauth:
     client-id: 148077091226-kre8m92kiblq3s3krpkhls87jnc15udl.apps.googleusercontent.com
     client-secret: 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
     redirect-uri: https://astroverse.online/oauth-callback
-    # redirect-uri: https://astroverse.online/oauth-callback
     token-uri: https://oauth2.googleapis.com/token
     userinfo-uri: https://www.googleapis.com/oauth2/v3/userinfo
 
 aws:
-  service-endpoint: http://image.astroverse.online:4566
+  # service-endpoint: http://image.astroverse.online:4566
   s3:
-    bucket-name: astroverse-resources
+    bucket-name: astroverse-dev-frontend-bucket
     region: ap-southeast-1
-    endpoint: http://image.astroverse.online:4566 # Use for LocalStack, remove for real AWS
+    # endpoint: http://image.astroverse.online:4566 # Use for LocalStack, remove for real AWS
+
 
 cloud:
   aws:

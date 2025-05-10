@@ -7,7 +7,6 @@ option java_package = "com.astro.shared.grpc";
 
 service ContentInfoService{
     rpc isChapterExist(ChapterRequest) returns (ChapterResponse) {};
-
 }
 
 message ChapterRequest {

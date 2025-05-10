@@ -30,13 +30,6 @@ spring:
     virtual:
       enabled: true
 
-aws:
-  service-endpoint: http://image.astroverse.online:4566
-  s3:
-    bucket-name: astroverse-resources
-    region: ap-southeast-1
-    endpoint: http://image.astroverse.online:4566 # Use for LocalStack, remove for real AWS
-
 kafka:
   username: user1
   password: someoneelse@#@!

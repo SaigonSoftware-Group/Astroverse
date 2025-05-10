@@ -54,5 +54,4 @@ public class RatingController {
                 .status(HttpStatus.CREATED)
                 .body(ApiResponse.created("Success", request.getRequest().getRequestURI()));
     }
-
 }

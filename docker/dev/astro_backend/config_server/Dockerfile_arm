@@ -1,48 +1,6 @@
-# Stage 1: Build the application
-FROM --platform=arm64 maven:3.9-amazoncorretto-21-al2023 AS build
-
-# Set the working directory for the build
-WORKDIR /app
-
-# Copy only pom files first
-COPY ./backend/pom.xml ./
-COPY ./backend/config-server/pom.xml ./config-server/
-
-# Download dependencies first (this layer will be cached)
-RUN cd config-server && mvn dependency:go-offline
-
-# Now copy source files (only config-server)
-COPY ./backend/config-server/src ./config-server/src
-
-# Build the application
-WORKDIR /app/config-server
-RUN mvn clean install -DskipTests
-
-# Stage 2: Create the runtime image
 FROM --platform=arm64 amazoncorretto:21-al2023-jdk
 
 WORKDIR /app
-
-COPY --from=build /app/config-server/target/config-server-1.0.0.jar ./
+COPY ./backend/config-server/target/config-server-1.0.0.jar ./
 
 ENTRYPOINT ["java", "-jar", "/app/config-server-1.0.0.jar"]
-
-
-# Environment variables
-# ENV JAVA_OPTS="-Xmx512m -Xms256m" \
-#     SPRING_PROFILES_ACTIVE="docker"
-
-# Make port 8080 available
-# EXPOSE 8080
-
-# Health check
-# HEALTHCHECK --interval=30s --timeout=3s \
-#   CMD curl -f http://localhost:8080/actuator/health || exit 1
-
-# Labels
-# LABEL maintainer="your-email@example.com" \
-#       version="1.0.0" \
-#       description="API Gateway Service"
-
-# Run the jar file
-# ENTRYPOINT ["java", "$JAVA_OPTS", "-jar", "/app/config-server-1.0.0.jar"]
