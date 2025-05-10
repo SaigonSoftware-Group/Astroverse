@@ -1,300 +1,298 @@
-<script setup lang="ts">
-import { ref, computed } from 'vue';
-import { Check, X, Eye } from 'lucide-vue-next';
+<script>
+import { defineAsyncComponent } from 'vue';
 import { useRouter } from 'vue-router';
-import { storiesData } from '../../data/storiesData';
-import { useToast } from '../../components/ui/toast';
+import { Button } from '../../components/ui/button';
+import { Input } from '../../components/ui/input';
+import { Search, ChevronRight } from 'lucide-vue-next'; // Removed Plus
+import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
 
-import { 
-  Card, 
-  CardContent, 
-  CardHeader, 
-  CardTitle 
-} from '../../components/ui/card';
-
-import { 
-  Table, 
-  TableBody, 
-  TableCell, 
-  TableHead, 
-  TableHeader, 
-  TableRow 
+import { getNovelsPaginated } from '../../services/contentService';
+import { getNovels } from '../../services/contentService';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from '../../components/ui/table';
 
-import { Button } from '../../components/ui/button';
+import PaginationBeMixin from '../../mixins/PaginationBeMixin';
+import PagePagination from "../../components/PagePagination.vue";
+import AccountMixin from '../../mixins/UserAccount/AccountMixin';
+import GenreMixin from '../../mixins/GenreMixin'; // If genre display is needed indirectly
 
-import { 
-  Pagination, 
-  PaginationContent, 
-  PaginationItem, 
-  PaginationLink, 
-  PaginationNext, 
-  PaginationPrevious 
-} from '../../components/ui/pagination';
+import { mapGetters } from 'vuex';
 
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-  DialogClose,
-} from '../../components/ui/dialog';
-
-// Router and toast
-const router = useRouter();
-const { toast } = useToast();
-
-// State management
-const currentPage = ref(1);
-const selectedStory = ref<typeof storiesData[0] | null>(null);
-const openDialog = ref(false);
-const storiesPerPage = 5;
-
-// Computed properties
-const pendingStories = computed(() => storiesData.filter(story => story.pendingApproval));
-const totalPages = computed(() => Math.ceil(pendingStories.value.length / storiesPerPage));
-const indexOfLastStory = computed(() => currentPage.value * storiesPerPage);
-const indexOfFirstStory = computed(() => indexOfLastStory.value - storiesPerPage);
-const currentStories = computed(() => 
-  pendingStories.value.slice(indexOfFirstStory.value, indexOfLastStory.value)
+// Removed StoryStatusBadge as 'Status' column is removed
+const StoryApprovalBadge = defineAsyncComponent(() =>
+  import('../../components/stories/StoryApprovalBadge.vue')
 );
 
-// Event handlers
-const handlePageChange = (page: number) => {
-  currentPage.value = page;
-};
+export default {
+  name: 'StoriesMod',
+  mixins: [PaginationBeMixin, AccountMixin, GenreMixin],
+  components: {
+    PagePagination,
+    Button,
+    Input,
+    Search,
+    ChevronRight,
+    Card,
+    CardContent,
+    CardHeader,
+    CardTitle,
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+    StoryApprovalBadge,
+  },
+  data() {
+    return {
+      searchQuery: '',
+      listTypeForThisPage: 'pendingNovels', // New list type for pending novels
+    };
+  },
+  computed: {
+    ...mapGetters(['authors']),
+    startIndex() {
+      const currentPage = this.pagination[this.listTypeForThisPage]?.currentPage || 1;
+      const numberOfItems = this.pagination[this.listTypeForThisPage]?.numberOfItems || 10;
+      return (currentPage - 1) * numberOfItems;
+    },
+    // Computed properties to access pagination data from the mixin
+    processedPendingNovels() {
+      console.log("this.masterNovelsList", this.masterNovelsList);
+      const novels = this.masterNovelsList.filter(novel => novel.approved === false);
+      // Adjust filter: (novel => novel.approved === false) if pendingApproval is not a field or not relevant.
+      console.log(novels);
+      if (this.searchQuery && this.searchQuery.trim() !== '') {
+        const lowerSearchQuery = this.searchQuery.toLowerCase().trim();
+        novels = novels.filter(novel =>
+          novel.title?.toLowerCase().includes(lowerSearchQuery) ||
+          (this.authors[novel.authorId] || '')?.toLowerCase().includes(lowerSearchQuery)
+          // Add other fields to search if needed, e.g., novel.novelId
+        );
+      }
+      return novels;
+    },
+    paginatedPendingNovels() { // This remains the same, points to items set by client-side pagination
+        return this.pagination[this.listTypeForThisPage]?.items || [];
+    },
+    currentPage() {
+        return this.pagination[this.listTypeForThisPage]?.currentPage || 1;
+    },
+    totalPages() {
+        return this.pagination[this.listTypeForThisPage]?.totalPages || 0;
+    },
+    totalElements() {
+        return this.pagination[this.listTypeForThisPage]?.totalElements || 0;
+    },
+    isLoading() {
+        return this.pagination[this.listTypeForThisPage]?.isLoading ?? true;
+    },
+    fetchError() {
+        return this.pagination[this.listTypeForThisPage]?.error ?? null;
+    }
+  },
+  methods: {
+    async fetchMasterList() { // Renamed from fetchPendingNovels
+        this.pagination[this.listTypeForThisPage].isLoading = true;
+        this.pagination[this.listTypeForThisPage].error = null;
+        try {
+            const response = await getNovels(); // Fetch ALL novels
+            if (response && response.payload && Array.isArray(response.payload)) {
+                this.masterNovelsList = response.payload;
+            } else {
+                this.masterNovelsList = [];
+                console.warn("No novels found or unexpected response structure from getNovels:", response);
+            }
+            this.applyClientSidePagination(); // Apply filtering and pagination
+        } catch (error) {
+            console.error("Error fetching master list of novels:", error);
+            this.pagination[this.listTypeForThisPage].error = "Không thể tải danh sách truyện.";
+            this.masterNovelsList = [];
+            this.applyClientSidePagination(); // Ensure UI updates to empty state
+        } finally {
+            this.pagination[this.listTypeForThisPage].isLoading = false;
+        }
+    },
+    applyClientSidePagination() {
+      const sourceNovels = this.processedPendingNovels;
+      const { currentPage, numberOfItems } = this.pagination[this.listTypeForThisPage];
 
-const handleViewStory = (story: typeof storiesData[0]) => {
-  selectedStory.value = story;
-  openDialog.value = true;
-};
+      this.pagination[this.listTypeForThisPage].totalElements = sourceNovels.length;
+      this.pagination[this.listTypeForThisPage].totalPages = Math.ceil(sourceNovels.length / numberOfItems) || 0;
+      
+      // Ensure currentPage is within valid bounds
+      if (this.pagination[this.listTypeForThisPage].currentPage > this.pagination[this.listTypeForThisPage].totalPages && this.pagination[this.listTypeForThisPage].totalPages > 0) {
+          this.pagination[this.listTypeForThisPage].currentPage = this.pagination[this.listTypeForThisPage].totalPages;
+      } else if (this.pagination[this.listTypeForThisPage].currentPage < 1 && sourceNovels.length > 0) {
+          this.pagination[this.listTypeForThisPage].currentPage = 1;
+      }
 
-const handleApprove = (id: string, e: Event) => {
-  e.preventDefault();
-  toast({
-    title: "Truyện đã được duyệt",
-    description: "Truyện đã được chấp thuận và sẽ được đăng lên hệ thống."
-  });
-};
 
-const handleReject = (id: string, e: Event) => {
-  e.preventDefault();
-  toast({
-    title: "Truyện đã bị từ chối",
-    description: "Truyện đã bị từ chối và sẽ được thông báo cho tác giả.",
-    variant: "destructive"
-  });
-};
-
-const setOpenDialog = (value: boolean) => {
-  openDialog.value = value;
-};
-
-const handleStoryClick = (id: string) => {
-  router.push(`/admin/StoriesMod/${id}`);
+      const startIndex = (this.pagination[this.listTypeForThisPage].currentPage - 1) * numberOfItems;
+      const endIndex = startIndex + numberOfItems;
+      
+      this.pagination[this.listTypeForThisPage].items = sourceNovels.slice(startIndex, endIndex);
+      
+      this.mapAuthorIdToNameForCurrentPage(); // map authors for the currently displayed items
+    },
+    async getAuthorName(authorId) {
+      if (!this.authors[authorId]) {
+        try {
+          // Assuming fetchAccountById is available from AccountMixin
+          const account = await this.fetchAccountById(authorId);
+          if (account) {
+            this.$store.dispatch('updateAuthors', { ...this.authors, [authorId]: account.alias });
+          }
+        } catch (error) {
+          console.error("Error fetching author name for ID:", authorId, error);
+          // Avoid continuous refetching on error by setting a placeholder
+          this.$store.dispatch('updateAuthors', { ...this.authors, [authorId]: 'N/A' });
+        }
+      }
+      return this.authors[authorId] || 'Đang tải...';
+    },
+    async mapAuthorIdToNameForCurrentPage() {
+      const authorIds = this.paginatedPendingNovels.map(novel => novel.authorId).filter(id => id && !this.authors[id]);
+      const uniqueAuthorIds = [...new Set(authorIds)];
+      for (const authorId of uniqueAuthorIds) {
+        await this.getAuthorName(authorId); // Ensure this populates vuex store or local cache
+      }
+    },
+    triggerSearch() { // Renamed from searchPendingNovels, called by @keydown.enter
+      // The watcher for searchQuery will handle the logic
+      // This method can be kept if you want an explicit search trigger,
+      // but the watcher on searchQuery is usually sufficient with v-model.
+      // For now, let the watcher handle it. If specific logic is needed on enter, add here.
+      // For example, if search is expensive and you don't want it on every keystroke:
+      this.pagination[this.listTypeForThisPage].currentPage = 1;
+      this.applyClientSidePagination();
+    },
+    handleStoryClick(id) {
+      this.$router.push(`/admin/StoriesMod/${id}`); // Navigate to StoryModDetail
+    },
+    // Pagination event handlers
+    handlePageChange(pageNumber) {
+        this.goToPage(this.listTypeForThisPage, pageNumber);
+    },
+    handlePreviousPage() {
+        this.previousPage(this.listTypeForThisPage);
+    },
+    handleNextPage() {
+        this.nextPage(this.listTypeForThisPage);
+    },
+  },
+  watch: {
+    searchQuery() { // Handles changes from v-model on input
+      this.pagination[this.listTypeForThisPage].currentPage = 1; // Reset to first page on new search
+      this.applyClientSidePagination();
+    },
+    'pagination.pendingNovels.currentPage': function (newPage, oldPage) {
+      if (newPage !== oldPage && this.isInitialized) {
+        this.applyClientSidePagination();
+      }
+    }
+  },
+  mounted() {
+    // Initialize pagination for this specific list type if not already done by mixin
+    // if (!this.pagination[this.listTypeForThisPage]) {
+    //     this.$set(this.pagination, this.listTypeForThisPage, {
+    //         items: [],
+    //         currentPage: 1,
+    //         totalPages: 0,
+    //         totalElements: 0,
+    //         numberOfItems: 10, // Default items per page
+    //         isLoading: true,
+    //         error: null,
+    //     });
+    // }
+    this.isInitialized = true; // From PaginationBeMixin
+    this.fetchMasterList();
+  },
 };
 </script>
 
 <template>
   <div class="space-y-6 animate-fadeIn">
-    <div>
-      <h1 class="text-3xl font-bold tracking-tight">Trang Duyệt Truyện</h1>
-      <p class="text-muted-foreground">
-        Số lượng truyện yêu cầu duyệt: {{ pendingStories.length }}
-      </p>
+    <div class="flex justify-between items-center">
+      <div>
+        <h1 class="text-3xl font-bold tracking-tight">Truyện Chờ Duyệt</h1>
+        <p class="text-muted-foreground">
+          Tổng số truyện chờ duyệt: {{ pagination[listTypeForThisPage]?.totalElements || 0 }}
+        </p>
+      </div>
     </div>
-    
+
     <Card>
       <CardHeader>
-        <CardTitle>DANH SÁCH TRUYỆN YÊU CẦU DUYỆT</CardTitle>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between space-y-2 sm:space-y-0">
+          <CardTitle>DANH SÁCH TRUYỆN CHỜ DUYỆT</CardTitle>
+          <div class="relative w-full sm:w-64">
+            <Search class="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+            <Input placeholder="Tìm kiếm truyện..." class="pl-8" v-model="searchQuery"
+              @keydown.enter="triggerSearch" />
+          </div>
+        </div>
       </CardHeader>
       <CardContent>
-        <div class="rounded-md border overflow-hidden">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead class="w-px">STT</TableHead>
-                <TableHead class="w-px">ID</TableHead>
-                <TableHead class="w-1/8">Tên Truyện</TableHead>
-                <TableHead>Tác Giả</TableHead>
-                <TableHead>Thể Loại</TableHead>
-                <TableHead>Ngày Gửi</TableHead>
-                <TableHead class="w-px">Trạng thái</TableHead>
-                <TableHead class="w-auto">Lý do từ chối</TableHead>
-                <TableHead class="text-right">Thao Tác</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              <TableRow 
-                v-for="(story, index) in currentStories" 
-                :key="story.id" 
-                class="cursor-pointer hover:bg-muted/50"
-                @click="handleStoryClick(story.id)"
-              >
-                <TableCell>{{ indexOfFirstStory + index + 1 }}</TableCell>
-                <TableCell class="font-medium">{{ story.id }}</TableCell>
-                <TableCell>{{ story.title }}</TableCell>
-                <TableCell>{{ story.author }}</TableCell>
-                <TableCell>{{ story.genre }}</TableCell>
-                <TableCell>{{ story.createdAt }}</TableCell>
-                <TableCell>
-                  <span v-if="story.rejectionReason" class="inline-flex px-3 py-1 text-xs font-medium text-red-800 bg-red-100 rounded-full">
-                    Từ chối
-                  </span>
-                  <span v-else class="inline-flex px-3 py-1 text-xs font-medium text-yellow-800 bg-yellow-100 rounded-full">
-                    Đang chờ
-                  </span>
-                </TableCell>
-                <TableCell>{{ story.rejectionReason || '-' }}</TableCell>
-                <TableCell class="text-right">
-                  <div class="flex justify-end gap-2">
-                    <Button
-                      size="icon"
-                      variant="outline"
-                      @click="handleViewStory(story)"
-                      class="h-8 w-8"
-                    >
-                      <Eye :size="16" />
+        <div v-if="isLoading" class="text-center py-10">Đang tải danh sách truyện...</div>
+        <div v-else-if="fetchError" class="text-center py-10 text-red-500">{{ fetchError }}</div>
+        <div v-else>
+          <div class="rounded-md border overflow-hidden mb-4">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead class="w-12">STT</TableHead>
+                  <TableHead class="w-12">ID</TableHead>
+                  <TableHead>Tên truyện</TableHead>
+                  <TableHead>Tác giả</TableHead>
+                  <!-- <TableHead>Thể loại</TableHead> -->
+                  <!-- <TableHead>Lượt đọc</TableHead> -->
+                  <!-- Removed Status Column -->
+                  <TableHead>Tình trạng</TableHead>
+                  <TableHead class="text-right pr-6">Chi tiết</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <TableRow v-for="(novel, index) in paginatedPendingNovels" :key="novel.novelId"
+                  class="cursor-pointer hover:bg-muted/50" @click="handleStoryClick(novel.novelId)">
+                  <TableCell>{{ startIndex + index + 1 }}</TableCell>
+                  <TableCell>{{ novel.novelId }}</TableCell>
+                  <TableCell class="font-medium">{{ novel.title }}</TableCell>
+                  <TableCell>{{ authors[novel.authorId] || 'Đang tải...' }}</TableCell>
+                  <TableCell>
+                    <!-- Assuming novel.approved is false or novel.pendingApproval is true for these items -->
+                    <StoryApprovalBadge class="whitespace-nowrap" status="pending"
+                      label="Đang chờ duyệt" />
+                  </TableCell>
+                  <TableCell class="text-right">
+                    <Button variant="ghost" size="icon">
+                      <ChevronRight class="h-4 w-4" />
                     </Button>
-                    <Button 
-                      @click="(e) => handleApprove(story.id, e)"
-                      size="icon"
-                      variant="outline"
-                      class="h-8 w-8 text-green-600 hover:text-green-700 hover:bg-green-50"
-                    >
-                      <Check :size="16" />
-                    </Button>
-                    <Button 
-                      @click="(e) => handleReject(story.id, e)"
-                      size="icon"
-                      variant="outline"
-                      class="h-8 w-8 text-red-500 hover:text-red-700 hover:bg-red-50"
-                    >
-                      <X :size="16" />
-                      <!-- <X class="h-4 w-4" /> -->
-                    </Button>
-                  </div>
-                </TableCell>
-              </TableRow>
-              
-              <TableRow v-if="currentStories.length === 0">
-                <TableCell :colspan="9" class="text-center py-10 text-gray-500">
-                  Không tìm thấy truyện nào cần duyệt
-                </TableCell>
-              </TableRow>
-            </TableBody>
-          </Table>
-        </div>
-        
-        <div v-if="totalPages > 1" class="mt-4 flex justify-end">
-          <Pagination>
-            <PaginationContent>
-              <PaginationItem>
-                <PaginationPrevious 
-                  @click="handlePageChange(Math.max(1, currentPage - 1))"
-                  :class="currentPage === 1 ? 'pointer-events-none opacity-50' : 'cursor-pointer'"
-                />
-              </PaginationItem>
-              
-              <PaginationItem v-for="i in totalPages" :key="i">
-                <PaginationLink
-                  @click="handlePageChange(i)"
-                  :is-active="currentPage === i"
-                >
-                  {{ i }}
-                </PaginationLink>
-              </PaginationItem>
-              
-              <PaginationItem>
-                <PaginationNext 
-                  @click="handlePageChange(Math.min(totalPages, currentPage + 1))"
-                  :class="currentPage === totalPages ? 'pointer-events-none opacity-50' : 'cursor-pointer'"
-                />
-              </PaginationItem>
-            </PaginationContent>
-          </Pagination>
+                  </TableCell>
+                </TableRow>
+                <TableRow v-if="!paginatedPendingNovels.length">
+                  <TableCell :colspan="6" class="text-center py-10 text-gray-500">
+                    Không có truyện nào chờ duyệt.
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
+          </div>
+          <PagePagination v-if="totalPages > 0"
+            :currentPage="currentPage"
+            :totalPages="totalPages"
+            @previousPage="handlePreviousPage"
+            @nextPage="handleNextPage"
+            @goToPage="handlePageChange" />
         </div>
       </CardContent>
     </Card>
-
-    <!-- Dialog for story details -->
-    <Dialog :open="openDialog" @update:open="setOpenDialog">
-      <DialogContent class="max-w-3xl">
-        <DialogHeader>
-          <DialogTitle>Chi tiết truyện: {{ selectedStory?.title }}</DialogTitle>
-          <DialogDescription>
-            Được đăng vào: {{ selectedStory?.createdAt }}
-          </DialogDescription>
-        </DialogHeader>
-        
-        <div v-if="selectedStory" class="space-y-4 mt-2">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <p class="text-sm font-medium text-gray-500">ID Truyện</p>
-              <p class="text-base">{{ selectedStory.id }}</p>
-            </div>
-            <div>
-              <p class="text-sm font-medium text-gray-500">Tác giả</p>
-              <p class="text-base">{{ selectedStory.author }}</p>
-            </div>
-            <div>
-              <p class="text-sm font-medium text-gray-500">Thể loại</p>
-              <p class="text-base">{{ selectedStory.genre }}</p>
-            </div>
-            <div>
-              <p class="text-sm font-medium text-gray-500">Ngày gửi</p>
-              <p class="text-base">{{ selectedStory.createdAt }}</p>
-            </div>
-          </div>
-          
-          <div>
-            <p class="text-sm font-medium text-gray-500">Mô tả</p>
-            <p class="text-base p-3 bg-gray-50 rounded-md mt-1">
-              {{ selectedStory.description || "Không có mô tả." }}
-            </p>
-          </div>
-        </div>
-        
-        <div class="mt-6 flex justify-end gap-2">
-          <Button 
-            variant="default" 
-            class="bg-green-600 hover:bg-green-700"
-            @click="(e) => {
-              handleApprove(selectedStory?.id || '', e);
-              openDialog = false;
-            }"
-          >
-            <Check class="mr-2 h-4 w-4" />
-            Duyệt truyện
-          </Button>
-          <Button 
-            variant="destructive"
-            @click="(e) => {
-              handleReject(selectedStory?.id || '', e);
-              openDialog = false;
-            }"
-          >
-            <X class="mr-2 h-4 w-4" />
-            Từ chối truyện
-          </Button>
-          <DialogClose as-child>
-            <Button variant="outline">Đóng</Button>
-          </DialogClose>
-        </div>
-      </DialogContent>
-    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.animate-fadeIn {
-  animation: fadeIn 0.5s ease-in-out;
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-</style>

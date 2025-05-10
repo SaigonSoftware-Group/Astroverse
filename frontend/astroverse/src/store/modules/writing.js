@@ -20,7 +20,7 @@ const getDefaultNovelState = () => ({
     coverArt: null,
     genreList: [], // Stores genre IDs
     tagList: [],
-    status: 'DRAFT', // e.g., DRAFT, PENDING, PUBLISHED, HIDDEN
+    status: 'pending', // e.g., DRAFT, PENDING, PUBLISHED, HIDDEN
     chapterCount: 0,
     viewCount: 0,
     likeCount: 0,
@@ -36,7 +36,7 @@ const getDefaultChapterState = () => ({
     title: "",
     content: "",
     chapterNumber: 1,
-    status: 'DRAFT',
+    status: 'pending',
     isPremium: false,
     wordCount: 0,
     approved: false,

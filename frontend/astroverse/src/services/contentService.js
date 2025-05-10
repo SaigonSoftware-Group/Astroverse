@@ -226,6 +226,28 @@ export const deleteChapterById = async (id) => {
   }
 };
 
+// Approve a chapter by id
+export const approveChapterById = async (id) => {
+  try {
+    const response = await axios.post(`/chapter/${id}/approve`);
+    return response.data;
+  } catch (error) {
+    console.error("Error approving chapter:", error);
+    throw error;
+  }
+};
+
+// Disapprove a chapter by id
+export const disapproveChapterById = async (id) => {
+  try {
+    const response = await axios.post(`/chapter/${id}/disapprove`);
+    return response.data;
+  } catch (error) {
+    console.error("Error rejecting chapter:", error);
+    throw error;
+  }
+};
+
 
 ////////// Genre related functions /////////////
 // Get all genres

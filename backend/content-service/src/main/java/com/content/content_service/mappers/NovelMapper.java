@@ -72,6 +72,10 @@ public class NovelMapper {
         if (dto.getStatus() != null) {
             entity.setStatus(dto.getStatus());
         }
+
+        if (dto.getApproved() != null) {
+            entity.setApproved(dto.getApproved());
+        }
         
         if (dto.getTargetAudience() != null) {
             entity.setTargetAudience(dto.getTargetAudience());

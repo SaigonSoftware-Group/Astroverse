@@ -68,7 +68,7 @@ export default {
             isGenreDropdownOpen: false,
             // chapterSummary: "", // Local model for chapter summary textarea
             isInitialized: false, // Flag to prevent checks before data is loaded
-            reviewStatus: 'Chưa duyệt', // Static for now, can be fetched later
+            // reviewStatus: 'Chưa duyệt', // Static for now, can be fetched later
             mainRowStyle: { height: 'calc(100vh - 150px)' }, // Default height, calculated in mounted
             isChapterLoading: false,
             editorContentText: '', // Add reactive property to store editor's plain text
@@ -305,13 +305,35 @@ export default {
             }
         },
         reviewStatusDisplay() {
-            // Simple display based on local data for now
-            return {
-                text: this.reviewStatus,
-                class: this.reviewStatus === 'Reviewed'
-                    ? 'bg-green-100 text-green-700 border-green-300'
-                    : 'bg-gray-100 text-gray-500 border-gray-300'
-            };
+            const chapterStatus = this.currentChapter?.status; // Get status from the current chapter
+            if (this.isNewNovel) {
+                return {
+                    text: 'Chưa duyệt',
+                    class: 'bg-gray-100 text-gray-500 border-gray-300',
+                };
+            }
+            switch (chapterStatus) {
+                case 'approved':
+                    return {
+                        text: 'Đã duyệt',
+                        class: 'bg-green-100 text-green-700 border-green-300',
+                    };
+                case 'pending':
+                    return {
+                        text: 'Chờ duyệt',
+                        class: 'bg-yellow-100 text-yellow-700 border-yellow-300',
+                    };
+                case 'rejected':
+                    return {
+                        text: 'Bị từ chối', 
+                        class: 'bg-red-100 text-red-700 border-red-300',
+                    };
+                default: // Includes null, undefined, 'DRAFT', or any other status not explicitly handled
+                    return {
+                        text: 'Chưa duyệt', 
+                        class: 'bg-gray-100 text-gray-500 border-gray-300',
+                    };
+            }
         },
         canPublish() {
             // Publish allowed only when not actively saving AND local UI matches Vuex state
