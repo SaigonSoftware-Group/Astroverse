@@ -108,6 +108,14 @@ export default {
                     isLoading: false,
                     error: null,
                 },
+                pendingNovels: {
+                    currentPage: 1,
+                    numberOfItems: 10,
+                    totalPages: 0,
+                    items: [],
+                    isLoading: false,
+                    error: null,
+                }
             },
         };
     },
@@ -335,7 +343,10 @@ export default {
             if (listType === 'novelByGenre') {
                 await this.fetchNovelsByGenre(this.$store.getters.genreId);
             }
-            else if (listType !== 'transactionManagement') {
+            else if (
+                listType !== 'transactionManagement' &&
+                listType !== 'pendingNovels'
+            ) {
                 await this.fetchNovelsPaginated(listType);
             }
         },

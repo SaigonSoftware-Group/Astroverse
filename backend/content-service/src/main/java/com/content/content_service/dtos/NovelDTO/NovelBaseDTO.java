@@ -28,6 +28,7 @@ public class NovelBaseDTO {
     private List<String> genreList;
     private List<String> tagList;
     private String language;
+    private Boolean approved;
     private String status;
     private Boolean approved;
     private String targetAudience;
