@@ -7,6 +7,7 @@ import PagePagination from "../../components/PagePagination.vue";
 import PaymentModal from '../../components/PaymentModal.vue';
 import CommentSection from "../../components/CommentSection.vue"; // <--- ADDED
 import CreatePinCodeModal from '../../components/authentication/CreatePinCodeModal.vue';
+import DOMPurify from 'dompurify';
 
 // Import Mixins
 import DateFormatMixin from '../../mixins/DateFormatMixin';
@@ -95,7 +96,56 @@ export default {
     },
 
     computed: {
-        ...mapGetters(['isLoggedIn', 'user']),
+        ...mapGetters(['isLoggedIn', 'user']), // Lấy getter từ Vuex
+
+        isNovelDescriptionHtml() {
+            if (this.novel && this.novel.description) {
+                const description = this.novel.description;
+                // Basic check for HTML tags.
+                return /<[a-z][\s\S]*>/i.test(description);
+            }
+            return false;
+        },
+        sanitizedNovelDescriptionHtml() {
+            if (this.isNovelDescriptionHtml && this.novel && this.novel.description) {
+                return DOMPurify.sanitize(this.novel.description, {
+                    USE_PROFILES: { html: true },
+                    ALLOWED_TAGS: [
+                        'p', 'br', 'b', 'strong', 'i', 'em', 'u', 's', 'strike',
+                        'a', 'ul', 'ol', 'li', 'blockquote', 'code', 'pre',
+                        'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+                        'img', 'span', 'div',
+                    ],
+                    ALLOWED_ATTR: [
+                        'href', 'target', 'alt', 'src', 'title',
+                        'class', // Allow class for potential Quill formatting
+                        'style', // For inline styles from Quill (e.g., color, background-color)
+                        'dir',   // For text direction
+                    ],
+                });
+            }
+            return '';
+        },
+        
+        filteredChapters() {
+            // Apply filter to the chapters fetched via ChapterMixin
+            // Make sure chapters array is available from ChapterMixin
+            const chaptersToFilter = [...this.chapters]; // Create a copy to avoid mutating original array
+            switch (this.selectedFilter) {
+                case "newest":
+                    return chaptersToFilter.sort((a, b) => new Date(b.updated) - new Date(a.updated));
+                case "oldest":
+                    return chaptersToFilter.sort((a, b) => new Date(a.updated) - new Date(b.updated));
+                case "most-viewed":
+                    // Assuming chapters have a 'views' property
+                    return chaptersToFilter.sort((a, b) => b.views - a.views);
+                case "all":
+                    // Assuming chapters have a 'chapterNumber' property
+                    return chaptersToFilter.sort((a, b) => a.chapterNumber - b.chapterNumber);
+                default:
+                    return chaptersToFilter; // Default to 'all' sort or original order
+            }
+        },
     },
 
     methods: {
@@ -712,19 +762,36 @@ export default {
                                     'Loading...' }}</p>
                             </div>
                         </div>
-                        <p class="block mx-3 text-gray-600 leading-relaxed line-clamp-4">{{ novel.description ||
-                            'Loadingdescription...' }}</p>
+                        <!-- Novel Description Preview -->
+                        <!-- Using prose for basic HTML styling, adjust as needed -->
+                        <div class="block mx-3 text-gray-600 leading-relaxed">
+                            <div v-if="isNovelDescriptionHtml" 
+                                v-html="sanitizedNovelDescriptionHtml"
+                                class="line-clamp-4 prose prose-sm max-w-none">
+                            </div>
+                            <p v-else 
+                            class="line-clamp-4 whitespace-pre-line">
+                                {{ novel.description || 'Loading description...' }}
+                            </p>
+                        </div>
 
-
-                        <button v-if="novel.description?.length > 0" @click="showFullDescription = true"
-                            class="text-blue-500 hover:underline my-1 ml-3 text-left">
+                        <button v-if="novel.description && novel.description.length > 200" @click="showFullDescription = true" 
+                                class="text-blue-500 hover:underline my-1 ml-3 text-left">
                             Xem thêm
                         </button>
+
+                        <!-- Full Description Modal -->
+                        <!-- Using prose for basic HTML styling -->
                         <div v-if="showFullDescription"
-                            class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-                            <div class="bg-white rounded-lg shadow-lg p-6 max-w-2xl w-full">
+                            class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+                            <div class="bg-white rounded-lg shadow-lg p-6 max-w-2xl w-full max-h-[80vh] overflow-y-auto">
                                 <h2 class="text-xl font-bold mb-4">Mô tả</h2>
-                                <p class="text-gray-600 leading-relaxed">
+                                <div v-if="isNovelDescriptionHtml" 
+                                    v-html="sanitizedNovelDescriptionHtml"
+                                    class="text-gray-600 leading-relaxed prose max-w-none">
+                                </div>
+                                <p v-else 
+                                class="text-gray-600 leading-relaxed whitespace-pre-line">
                                     {{ novel.description }}
                                 </p>
                                 <div class="flex justify-end mt-4">
