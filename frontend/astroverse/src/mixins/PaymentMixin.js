@@ -55,12 +55,18 @@ export default {
                 console.log("Payment bill data: ", paymentBillData)
                 // call API transfer money
                 const res = await createTransferBill(paymentBillData);
-                if (!this.$store.getters.user?.boughtList.includes(objectToHandlePay.selectedChapter.chapterId)) {
-                    await this.$store.getters.user?.boughtList.push(objectToHandlePay.selectedChapter.chapterId)
-                }
-                console.log("Bought list: ", this.$store.getters.user?.boughtList)
+
 
                 if (res) {
+                    // Update user balance and bought list
+                    const newBalance = this.$store.getters.user?.balance - objectToHandlePay.chapterPrice;
+                    this.$store.dispatch('updateUserBalance', newBalance);
+                    if (!this.$store.getters.user?.boughtList.includes(objectToHandlePay.selectedChapter.chapterId)) {
+                        await this.$store.getters.user?.boughtList.push(objectToHandlePay.selectedChapter.chapterId)
+                    }
+                    // console.log("Bought list: ", this.$store.getters.user?.boughtList)
+
+
                     this.showToast('Thanh toán thành công! Chương đã được mở khóa.', 'success');
                     setTimeout(() => {
                         this.$router.push({
@@ -71,7 +77,7 @@ export default {
                                 chapterId: objectToHandlePay.selectedChapter.chapterId,
                             },
                         });
-                    }, 1000);
+                    }, 100);
                 }
             } catch (error) {
                 console.error("Error during payment: ", error)
@@ -84,7 +90,7 @@ export default {
         async handlePremiumUpgrade(objectToHandlePay) {
 
             if (objectToHandlePay.isUpgrading) return
-            
+
             console.log("Object to handle pay: ", objectToHandlePay)
 
             if (objectToHandlePay.userBalance < objectToHandlePay.selectedPlan.amount) {

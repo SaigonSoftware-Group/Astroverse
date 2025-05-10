@@ -32,6 +32,8 @@ export default {
             windowWidth: window.innerWidth,
 
             openPremiumModal: false,
+
+            isFullPageLoad: false,
         };
     },
 
@@ -40,51 +42,38 @@ export default {
     },
     methods: {
 
+        loadFullPageData() {
+            console.log("Loading full page data...");
+            this.fetchRecentList();
+            this.fetchRecommendList();
+            this.fetchTop();
+        },
+
+
+        loadPartialData() {
+            console.log("Loading partial data using mixins...");
+            this.pagination.recentList = this.$store.getters.recentList;
+            this.pagination.recommendList = this.$store.getters.recommendList;
+            this.rankingNovels.topViews = this.$store.getters.getRanking("topViews");
+            this.rankingNovels.topLikes = this.$store.getters.getRanking('topLikes');
+        },
 
         // Fetch recentList novels with pagination
         fetchRecentList() {
-            if (this.$store.getters.recentList.items?.length > 0) {
-                console.log("recentList was stored in Vuex store");
-                // console.log(this.$store.getters.recentList)
-
-                this.pagination.recentList = this.$store.getters.recentList;
-            } else {
-                console.log("recentList was NOT stored in Vuex store");
-                this.fetchNovelsPaginated('recentList');
-            }
+            this.fetchNovelsPaginated('recentList');
         },
 
 
         // Fetch recommendList novels with pagination
         fetchRecommendList() {
-            if (this.$store.getters.recommendList.items?.length > 0) {
-                console.log("recommendList was stored in Vuex store");
-                // console.log(this.$store.getters.recommendList)
-
-                this.pagination.recommendList = this.$store.getters.recommendList;
-            } else {
-                console.log("recommendList was NOT stored in Vuex store");
-                this.fetchNovelsPaginated('recommendList');
-
-            }
+            this.fetchNovelsPaginated('recommendList');
         },
 
         // Fetch topViews and topLikes novels with pagination
         fetchTop() {
-            if (this.$store.getters.getRanking('topViews').length > 0) {
-                console.log("topViews was stored in Vuex store");
-                // console.log(this.$store.getters.getRanking('topViews'))
-                this.rankingNovels.topViews = this.$store.getters.getRanking('topViews');
-            } else {
-                this.fetchNovelsByTop('topViews', 9);
-            }
-            if (this.$store.getters.getRanking('topLikes').length > 0) {
-                console.log("topLikes was stored in Vuex store");
-                // console.log(this.$store.getters.getRanking('topLikes'))
-                this.rankingNovels.topLikes = this.$store.getters.getRanking('topLikes');
-            } else {
-                this.fetchNovelsByTop('topLikes', 9);
-            }
+            this.fetchNovelsByTop('topViews', 9);
+            this.fetchNovelsByTop('topLikes', 9);
+
         },
 
         // When winndow is resized, update the number of items in recentList
@@ -118,6 +107,28 @@ export default {
             // Navigate to payment page or handle the upgrade logic
             this.closePremiumModal();
         },
+    },
+
+    beforeRouteEnter(to, from, next) {
+        next((vm) => {
+            if (!from.name) {
+                // Nếu `from` là null, tức là load toàn bộ trang
+                vm.isFullPageLoad = true;
+                vm.loadFullPageData(); // Gọi hàm load toàn bộ dữ liệu
+            } else {
+                // Nếu `from` không phải null, tức là điều hướng từ trang khác
+                vm.isFullPageLoad = false;
+                vm.loadPartialData(); // Gọi hàm load dữ liệu khi trở về
+            }
+        });
+    },
+    beforeRouteUpdate(to, from, next) {
+        if (from.name) {
+            // Nếu điều hướng từ trang khác
+            this.isFullPageLoad = false;
+            this.loadPartialData(); // Gọi hàm load dữ liệu khi trở về
+        }
+        next();
     },
 
     // Lifecycle hook

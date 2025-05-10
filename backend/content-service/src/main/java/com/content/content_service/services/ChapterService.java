@@ -97,6 +97,14 @@ public class ChapterService {
         .collect(Collectors.toList());
   }
 
+  public List<ChapterResponseDTO> getChaptersByIds(List<String> chapterIds) {
+    List<ChapterEntity> chapters = chapterRepository.findByChapterIdIn(chapterIds);
+    log.info("Found {} for the given IDs", chapters);
+    return chapters.stream()
+        .map(chapterMapper::toResponseDTO)
+        .collect(Collectors.toList());
+  }
+
   // Update an existing chapter
   public ChapterResponseDTO updateChapter(String id, ChapterBaseDTO dto) {
     if (id == null || id.trim().isEmpty()) {

@@ -37,8 +37,8 @@
                         class="mt-1 w-full px-4 py-2 border rounded-lg focus:ring-blue-500 focus:border-blue-500">
                         <option value="USER">Người đọc</option>
                         <!-- <option value="editor">Biên tập viên</option> -->
-                        <option value="AUTHOR">Tác giả</option>
-                        <option value="ADMIN">Quản trị viên</option>
+                        <!-- <option value="AUTHOR">Tác giả</option> -->
+                        <!-- <option value="ADMIN">Quản trị viên</option> -->
                     </select>
                     <p class="text-xs text-gray-400 mt-1">
                         * Vai trò <b>Tác giả</b> và <b>Quản trị viên</b> sẽ cần xét duyệt thủ công.
@@ -55,9 +55,14 @@
                 <!-- Password -->
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Mật khẩu</label>
-                    <input v-model="password" type="password" placeholder="Tạo mật khẩu" required minlength="6"
+                    <input v-model="password" type="password" placeholder="Tạo mật khẩu" required
                         class="mt-1 w-full px-4 py-2 border rounded-lg focus:ring-blue-500 focus:border-blue-500" />
-                    <p class="text-xs text-gray-400 mt-1">Mật khẩu tối thiểu 6 ký tự</p>
+                    <p class="text-xs text-gray-400 mt-1">
+                        Mật khẩu tối thiểu 8 ký tự, bao gồm 1 chữ hoa, 1 chữ thường, 1 số và 1 ký tự đặc biệt.
+                    </p>
+                    <p v-if="password && !isPasswordValid" class="text-xs text-red-500 mt-1">
+                        Mật khẩu không hợp lệ. Vui lòng kiểm tra lại.
+                    </p>
                 </div>
 
                 <!-- Confirm password -->
@@ -74,7 +79,7 @@
                 </div>
 
                 <!-- Register button -->
-                <button type="submit" :disabled="isLoading || !passwordsMatch"
+                <button type="submit" :disabled="isLoading || !passwordsMatch || !isPasswordValid"
                     class="w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 rounded-lg transition disabled:opacity-50">
                     <svg v-if="isLoading" class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg"
                         fill="none" viewBox="0 0 24 24">
@@ -118,6 +123,7 @@
 
 <script>
 import { register } from "../services/authService";
+
 export default {
     data() {
         return {
@@ -132,12 +138,27 @@ export default {
             showModal: false, // Modal visibility state
         }
     },
+
+
+
+
     computed: {
+        isPasswordValid() {
+            return this.password && this.validatePassword(this.password);
+        },
+
         passwordsMatch() {
             return this.password === this.confirmPassword;
         },
     },
     methods: {
+
+        validatePassword(password) {
+            // Regex: At least 8 characters, 1 uppercase, 1 lowercase, 1 number, 1 special character
+            const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+            return passwordRegex.test(password);
+        },
+
         handleClose() {
             this.showModal = false;
                             
@@ -150,6 +171,17 @@ export default {
                 alert("Vui lòng điền đầy đủ thông tin.");
                 return;
             }
+
+            if (!this.isPasswordValid(this.password)) {
+                alert("Mật khẩu không hợp lệ. Vui lòng kiểm tra lại.");
+                return;
+            }
+
+            if (!this.passwordsMatch) {
+                alert("Mật khẩu không khớp.");
+                return;
+            }
+
 
             this.isLoading = true;
 

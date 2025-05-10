@@ -16,6 +16,7 @@ import com.content.content_service.services.ChapterService;
 
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -24,6 +25,7 @@ import lombok.extern.slf4j.Slf4j;
 @RestController
 @RequestMapping("/api/v1/chapter")
 @RequiredArgsConstructor
+@Tag(name = "Chapter", description = "Chapter management endpoints")
 public class ChapterController {
 
     private final ChapterService chapterService;
@@ -50,6 +52,17 @@ public class ChapterController {
         return ResponseEntity
                 .ok(ApiResponse.success(chapter, request.getRequest().getRequestURI()));
     }
+
+    @PostMapping("/batch")
+    public ResponseEntity<ApiResponse<List<ChapterResponseDTO>>> getChaptersByIds(
+                    @RequestBody List<String> chapterIds,
+                    ServletWebRequest request) {
+            log.info("POST /api/v1/chapter/batch with {} chapter IDs", chapterIds.size());
+            List<ChapterResponseDTO> chapters = chapterService.getChaptersByIds(chapterIds);
+            return ResponseEntity.ok(ApiResponse.success(chapters, request.getRequest().getRequestURI()));
+    }
+
+    
 
     @GetMapping("/novel/{novelId}")
     public ResponseEntity<ApiResponse<List<ChapterSummaryDTO>>> getAllChaptersByStoryId(
@@ -86,6 +99,10 @@ public class ChapterController {
                 .status(HttpStatus.NO_CONTENT)
                 .body(ApiResponse.<Void>success(null, request.getRequest().getRequestURI()));
     }
+
+
+
+
 
     @PatchMapping("/{id}/publish")
     public ResponseEntity<ApiResponse<ChapterResponseDTO>> publishChapter(
