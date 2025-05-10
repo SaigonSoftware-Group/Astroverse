@@ -48,7 +48,7 @@ public class ChapterService {
     chapter.setViewCount(0);
     chapter.setApproved(false);
     // If status not specified, default to DRAFT
-    chapter.setStatus("DRAFT");
+    // chapter.setStatus("DRAFT");
 
     log.info("Creating new chapter: {}", chapter.getTitle());
     ChapterEntity savedChapter = chapterRepository.save(chapter);

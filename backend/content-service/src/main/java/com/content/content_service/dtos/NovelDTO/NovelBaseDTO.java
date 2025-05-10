@@ -16,7 +16,6 @@ import jakarta.validation.constraints.Size;
 @AllArgsConstructor
 @SuperBuilder
 public class NovelBaseDTO {
-    @NotBlank(message = "Title is required")
     @Size(max = 255, message = "Title must be less than 255 characters")
     private String title;
     private String altTitle;
@@ -30,6 +29,7 @@ public class NovelBaseDTO {
     private List<String> tagList;
     private String language;
     private String status;
+    private Boolean approved;
     private String targetAudience;
     private String publisher;
     private String coverArt;

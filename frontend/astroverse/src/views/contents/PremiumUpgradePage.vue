@@ -123,11 +123,23 @@
             </div>
         </div>
     </div>
+
+
+    <!-- PaymentModal -->
+    <PaymentModal v-model="isPaymentModalOpen" :balance="objectToHandlePay.userBalance" @pay="confirmUpgrade"
+        @topup="redirectToTopup" @createPinCode="openCreatePinCodeModal = true" />
+
+    <CreatePinCodeModal :isOpen="openCreatePinCodeModal" :accountId="user?.accountId || ''"
+        @close="openCreatePinCodeModal = false" />
+
 </template>
 
 <script>
 import { useNotification } from 'naive-ui'
 import { mapGetters } from 'vuex'
+
+import PaymentModal from '../../components/PaymentModal.vue'
+import CreatePinCodeModal from '../../components/authentication/CreatePinCodeModal.vue'
 
 import useNotificationHandler from '../../mixins/useNotification';
 import PaymentMixin from '../../mixins/PaymentMixin'
@@ -140,6 +152,10 @@ export default {
             type: Boolean,
             default: false
         }
+    },
+    components: {
+        PaymentModal,
+        CreatePinCodeModal
     },
     computed: {
         ...mapGetters(['user', 'isLoggedIn'])
@@ -164,7 +180,11 @@ export default {
 
             objectToHandlePay: {
                 fromAccountId: null,
+                fromAccountWalletAddress: null,
                 toAccountId: 'ACC0000000',
+                toAccountWalletAddress: null,
+                verifyType: "PINCODE",
+                verifyString: null,
                 userBalance: 0,
                 selectedPlan: null,
 
@@ -174,6 +194,9 @@ export default {
 
             isModalVisible: false, // State to control modal visibility
             selectedPlan: null, // Store the selected plan for confirmation
+
+            isPaymentModalOpen: false, // State to control payment modal visibility
+            openCreatePinCodeModal: false, // State to control create pin code modal visibility
         };
     },
 
@@ -196,22 +219,38 @@ export default {
 
             // Store the selected plan and show the modal
             this.selectedPlan = this.plan[planNumber];
-            this.isModalVisible = true;
+            // this.isModalVisible = true;
+            this.objectToHandlePay.userBalance = this.user?.balance || 0;
+            this.isPaymentModalOpen = true;
         },
 
-        cancelUpgrade() {
-            // Close the modal without taking any action
-            this.isModalVisible = false;
-            this.selectedPlan = null;
+        // cancelUpgrade() {
+        //     // Close the modal without taking any action
+        //     this.isModalVisible = false;
+        //     this.selectedPlan = null;
+        // },
+
+        redirectToTopup() {
+            // Check if the user has a pincode
+            if (this.user.pinCodeEnable) {
+                this.isPaymentModalOpen = false
+                // this.showToast('Chuyển đến trang nạp tiền...', 'success')
+                this.$router.push('/payment')
+            } else {
+                this.isPaymentModalOpen = false;
+                this.openCreatePinCodeModal = true;
+            }
+
         },
 
-        async confirmUpgrade() {
+        async confirmUpgrade(pincode) {
             // Close the modal and proceed with the upgrade
-            this.isModalVisible = false;
+            // this.isModalVisible = false;
 
             this.objectToHandlePay.username = this.user?.username;
             this.objectToHandlePay.fromAccountId = this.user?.accountId;
             this.objectToHandlePay.userBalance = this.user?.balance || 0;
+            this.objectToHandlePay.verifyString = pincode;
             this.objectToHandlePay.selectedPlan = this.selectedPlan;
 
             console.log('Gói đã được chọn', this.objectToHandlePay.selectedPlan);

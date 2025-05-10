@@ -26,4 +26,6 @@ public class ChapterCreateDTO extends ChapterBaseDTO {
     
     @NotNull(message = "Chapter number is required")
     private Integer chapterNumber;
+
+    private String status; // DRAFT, PENDING, PUBLISHED, etc.
 }

@@ -1,4 +1,5 @@
 import { createTransferBill } from '../services/transactionService';
+import useNotificationHandler from './useNotification';
 
 export default {
     data() {
@@ -31,6 +32,7 @@ export default {
             }, 3000)
         },
 
+
         async handlePay(objectToHandlePay) {
 
             if (objectToHandlePay.isPaying) return
@@ -44,7 +46,11 @@ export default {
 
             const paymentBillData = {
                 fromAccountId: objectToHandlePay.fromAccountId,
+                fromAccountWalletAddress: objectToHandlePay.fromAccountWalletAddress,
                 toAccountId: objectToHandlePay.toAccountId,
+                toAccountWalletAddress: objectToHandlePay.toAccountWalletAddress,
+                verifyType: objectToHandlePay.verifyType,
+                verifyString: objectToHandlePay.verifyString,
                 amount: objectToHandlePay.chapterPrice,
                 productId: objectToHandlePay.selectedChapter.chapterId, // Sử dụng chapterId từ selectedChapter
                 productType: 1, // Transfer
@@ -55,8 +61,6 @@ export default {
                 console.log("Payment bill data: ", paymentBillData)
                 // call API transfer money
                 const res = await createTransferBill(paymentBillData);
-
-
                 if (res) {
                     // Update user balance and bought list
                     const newBalance = this.$store.getters.user?.balance - objectToHandlePay.chapterPrice;
@@ -68,6 +72,8 @@ export default {
 
 
                     this.showToast('Thanh toán thành công! Chương đã được mở khóa.', 'success');
+                    // this.showSuccess('Thanh toán thành công! Chương đã được mở khóa.');
+
                     setTimeout(() => {
                         this.$router.push({
                             name: "ReadingPage",
@@ -103,7 +109,11 @@ export default {
 
             const paymentBillData = {
                 fromAccountId: objectToHandlePay.fromAccountId,
+                fromAccountWalletAddress: objectToHandlePay.fromAccountWalletAddress,
                 toAccountId: objectToHandlePay.toAccountId,
+                toAccountWalletAddress: objectToHandlePay.toAccountWalletAddress,
+                verifyType: objectToHandlePay.verifyType,
+                verifyString: objectToHandlePay.verifyString,
                 amount: objectToHandlePay.selectedPlan.amount,
                 productId: 'PREMIUM-' + objectToHandlePay.username, // Sử dụng userName để tạo productId duy nhất
                 productType: 1, // Upgrade

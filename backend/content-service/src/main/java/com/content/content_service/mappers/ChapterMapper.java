@@ -18,7 +18,7 @@ public class ChapterMapper {
                 .altTitle(dto.getAltTitle())
                 .content(dto.getContent())
                 .chapterNumber(dto.getChapterNumber())
-                .status(dto.getStatus())
+                .status(dto.getStatus() != null ? dto.getStatus() : "DRAFT")
                 .isPremium(dto.getIsPremium() != null ? dto.getIsPremium() : false)
                 .build();
     }

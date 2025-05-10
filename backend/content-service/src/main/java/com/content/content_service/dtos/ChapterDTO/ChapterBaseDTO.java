@@ -22,6 +22,6 @@ public class ChapterBaseDTO {
     
     private Integer chapterNumber;
     private Integer wordCount;
-    private String status; // DRAFT, PUBLISHED, etc.
+    private String status; // DRAFT, PENDING, PUBLISHED, etc.
     private Boolean isPremium;
 }

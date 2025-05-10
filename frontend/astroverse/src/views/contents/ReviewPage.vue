@@ -132,7 +132,7 @@ export default {
         async handleLikeNovel() {
             // Check if user is logged in
             if (!this.isLoggedIn) {
-                this.showToast('Bạn cần đăng nhập để theo dõi truyện này.', 'error');
+                this.showToast({ message: 'Bạn cần đăng nhập để theo dõi truyện này.', type: 'error' });
                 return;
             }
 
@@ -319,7 +319,7 @@ export default {
         },
         goToReviewPage(novelId) {
             console.log("Refreshing/Scrolling to Review section for novel:", novelId);
-            
+
             this.$router.push({ name: "ReviewPage", params: { novelId } });
 
         },
@@ -337,49 +337,28 @@ export default {
 
         async fetchRecommendedNovelsWithTimeout(accountId, novelTitle, limit, timeout = 2000) {
             try {
-                
-                const timeoutPromise = new Promise((_, reject) =>
-                    setTimeout(() => reject(new Error("Timeout")), timeout)
-                );
-
-                const result = await Promise.race([
-                    this.fetchRecommendedNovelsWithCondition(accountId, novelTitle, limit),
-                    timeoutPromise,
-                ]);
-
-                return result; 
+                const result = await this.fetchRecommendedNovelsWithCondition(accountId, novelTitle, limit, timeout);
+                return result; // Trả về kết quả nếu hoàn thành trong thời gian quy định
             } catch (error) {
-                if (error.message === "Timeout") {
-                    console.warn("fetchRecommendedNovelsWithCondition timed out.");
-                } else {
-                    console.error("Error fetching recommended novels:", error);
-                }
-                return []; // Trả về giá trị mặc định nếu timeout hoặc lỗi
+                console.error("Error or timeout fetching recommended novels:", error);
+                return []; // Trả về giá trị mặc định nếu lỗi hoặc timeout
             }
         },
 
         async fetchRecommendedNovels(isLoggedIn) {
-            // Ensure NovelMixin is correctly providing these methods and the recommendedNovels data property
-            if (!this.fetchRecommendedNovelsWithLimit || !this.fetchRecommendedNovelsWithCondition) {
-                console.error("NovelMixin methods are not available.");
-                return;
-            }
-
             if (!isLoggedIn) {
                 console.log("User is not logged in. Fetching recommended novels for guest.");
-                await this.fetchRecommendedNovelsWithLimit(9); // Assuming this method exists in NovelMixin
+                await this.fetchRecommendedNovelsWithLimit(9); // Fetch for guest
             } else {
                 console.log("User is logged in. Fetching recommended novels for logged-in user.");
-                // console.log("User is:", this.user);
-                // Assuming this method exists in NovelMixin and handles the API call
+
                 const res = await this.fetchRecommendedNovelsWithTimeout(this.user.accountId, this.novel.title, 9, 2000);
-            
+
                 if (res && res.length === 0) {
                     console.log("Change to fetch recommended novels with limit");
                     await this.fetchRecommendedNovelsWithLimit(9);
                 }
             }
-
             this.$store.dispatch("updateRecommendNovelWithAI", this.recommendedNovels);
         },
 
@@ -503,12 +482,12 @@ export default {
                 return;
             }
 
-    // --- OPTIMISTIC UI UPDATE ---
-    const previousUserRating = this.userRating;
-    console.log('Previous rating:', previousUserRating); // Debug line 1
-    this.userRating = ratingValue; // The crucial update
-    console.log('Optimistic rating set to:', this.userRating); // Debug line 2
-    // --- END OPTIMISTIC UI UPDATE ---
+            // --- OPTIMISTIC UI UPDATE ---
+            const previousUserRating = this.userRating;
+            console.log('Previous rating:', previousUserRating); // Debug line 1
+            this.userRating = ratingValue; // The crucial update
+            console.log('Optimistic rating set to:', this.userRating); // Debug line 2
+            // --- END OPTIMISTIC UI UPDATE ---
 
             this.isRating = true; // Set loading state
             console.log(`Attempting to rate novel ${this.novelId} with ${ratingValue} stars by account ${this.user.accountId}`);

@@ -114,18 +114,25 @@ export default {
             }
         },
 
-        async fetchRecommendedNovelsWithCondition(userId, novelTitle, limit) {
+        async fetchRecommendedNovelsWithCondition(userId, novelTitle, limit, timeout = 2000) {
+            const controller = new AbortController();
+            const signal = controller.signal;
+
+            const timeoutId = setTimeout(() => controller.abort(), timeout);
+
             try {
-                const response = await getRecommendedNovelsWithCondition(userId, novelTitle, limit);
+                const response = await getRecommendedNovelsWithCondition(userId, novelTitle, limit, signal);
+                clearTimeout(timeoutId);
                 console.log("Fetch recommended novels with condition is successfully", response);
-
-                this.recommendedNovels = response.payload;
-
-                return response.payload;
-                
+                this.recommendedNovels = response;
+                return response;
             } catch (error) {
-                console.error("Get recommended novels with condition failed:", error);
-
+                if (error.name === "AbortError") {
+                    console.warn("fetchRecommendedNovelsWithCondition timed out.");
+                } else {
+                    console.error("Get recommended novels with condition failed:", error);
+                }
+                return []; // Trả về giá trị mặc định nếu bị hủy hoặc lỗi
             }
         }
 
