@@ -1,127 +1,71 @@
 #!/bin/bash
-set -euo pipefail
+
+get_service_name() {
+  case "$1" in
+    asv) echo "astro-account-service" ;;
+    ctsv) echo "astro-content-service" ;;
+    bsv) echo "astro-blockchain-service" ;;
+    rsv) echo "astro-recommendation-service" ;;
+    cs) echo "astro-config-server" ;;
+    sr) echo "astro-service-registry" ;;
+    gw) echo "astro-gateway" ;;
+    tsv) echo "astro-transaction-service" ;;
+    *) echo "" ;;
+  esac
+}
 
 # Default values
-COMPONENTS=()
+ENV_MODE="local"
+PLATFORM="linux/amd64"
+IMAGE_REPO="locph02032003/astroverse"
+SHORT_CODES=()
+ACTION="build"
 
-# Utility function for timestamped logs
-log() {
-  echo "[$(date '+%Y-%m-%d %H:%M:%S')] $1"
-}
+# Parse options
+while getopts "c:" opt; do
+  case $opt in
+    c)
+      SHORT_CODES+=("$OPTARG")  # Add each short code to the list
+      ;;
+    *)
+      echo "Usage: $0 -c <short-service-code> [more codes]"
+      exit 1
+      ;;
+  esac
+done
 
-# Help function
-usage() {
-  echo "Usage: $0 [-c component1 component2 ...]"
-  echo "If -c is not specified, all components will be processed."
+if [ ${#SHORT_CODES[@]} -eq 0 ]; then
+  echo "❌ Error: At least one service code must be provided."
   exit 1
-}
-
-# Parse command line arguments
-if [ "$#" -gt 0 ]; then
-  if [ "$1" == "-c" ]; then
-    shift
-    while [ "$#" -gt 0 ]; do
-      if [[ "$1" == -* ]]; then
-        break
-      fi
-      COMPONENTS+=("$1")
-      shift
-    done
-  else
-    usage
-  fi
 fi
 
-# Step 1: Source environment
-log "Step 1: Sourcing environment"
-source env.sh -e local -p linux/amd64
+# Loop through all provided service codes
+for SHORT_CODE in "${SHORT_CODES[@]}"; do
+  # Resolve service name
+  SERVICE_NAME=$(get_service_name "$SHORT_CODE")
 
-# Function: Build a component or all
-build_component() {
-  local comp="$1"
-  if [ "$comp" == "all" ]; then
-    log "Building all components"
-    ./run.sh -a build
-  else
-    log "Building component '$comp'"
-    ./run.sh -a build -c "$comp"
+  if [ -z "$SERVICE_NAME" ]; then
+    echo "❌ Error: Unknown or missing service code '$SHORT_CODE'"
+    continue  # Skip this code and continue with the others
   fi
-}
 
-# Function: Remove old images
-remove_old_images() {
-  local filter="$1"
-  log "Removing old Docker images matching '$filter'"
-  docker images | grep "^locph02032003" | grep "$filter" | awk '{print $1":"$2}' | xargs -r docker rmi || true
-}
+  # Load environment
+  echo "🔧 Sourcing environment for $SERVICE_NAME..."
+  source env.sh -e $ENV_MODE -p $PLATFORM
 
-# Function: Tag images
-tag_images() {
-  local pattern="$1"
-  log "Tagging images matching pattern '$pattern'"
-  docker images --format "{{.Repository}}:{{.Tag}}" | grep "$pattern" | grep -v "^locph02032003" | while read -r img; do
-    local img_name
-    img_name=$(echo "$img" | cut -d':' -f1 | rev | cut -d'/' -f1 | rev)
-    log "Tagging $img as locph02032003/astroverse:$img_name"
-    docker tag "$img" "locph02032003/astroverse:$img_name"
-  done
-}
+  # Build the service
+  echo "🏗️  Building $SERVICE_NAME..."
+  ./run.sh -c "$SHORT_CODE" -a "$ACTION"
 
-# Function: Push images
-push_images() {
-  local pattern="$1"
-  log "Pushing images matching '$pattern'"
-  docker images --format "{{.Repository}}:{{.Tag}}" | grep "$pattern" | xargs -r -L1 docker push
-}
+  # Tag and push Docker image
+  IMAGE_TAG="$IMAGE_REPO:$SERVICE_NAME"
+  echo "🏷️  Tagging image as $IMAGE_TAG..."
+  docker tag "$SERVICE_NAME" "$IMAGE_TAG"
 
-# Main Logic
-if [ ${#COMPONENTS[@]} -eq 0 ]; then
-  log "No '-c' option provided — defaulting to ALL components."
-  COMPONENTS=("asv" "ctsv" "bsv" "rsv" "cs" "sr" "gw")
+  echo "📤 Pushing image to $IMAGE_TAG..."
+  docker push "$IMAGE_TAG"
 
-  build_component "all"
-  remove_old_images ""
-  tag_images "astroverse"
-  push_images "^locph02032003/astroverse"
-else
-  for COMPONENT in "${COMPONENTS[@]}"; do
-    log "Processing component: $COMPONENT"
+  echo "✅ Completed for $SERVICE_NAME"
+done
 
-    if build_component "$COMPONENT"; then
-      remove_old_images "$COMPONENT"
-      tag_images "astroverse.*$COMPONENT"
-      push_images "^locph02032003/astroverse.*$COMPONENT"
-      log "Local deployment of $COMPONENT completed"
-      echo "--------------------------------"
-    else
-      log "Build failed for $COMPONENT. Skipping."
-    fi
-  done
-fi
-
-# Remote deployment
-log "Step 6: Deploying to remote server"
-ssh astro-be << 'EOF'
-  set -euo pipefail
-  cd /ec2-user/be
-
-  update_service() {
-    local component="\$1"
-    echo "Updating service: \$component"
-
-    docker-compose down \$component || true
-    docker rmi "locph02032003/astroverse:\$component" || true
-    docker pull "locph02032003/astroverse:\$component"
-    docker-compose up -d \$component
-
-    echo "Service \$component updated successfully"
-  }
-
-  for comp in "$@"; do
-    update_service "\$comp"
-  done
-
-  echo "Remote deployment completed"
-EOF "${COMPONENTS[@]}"
-
-log "All deployments completed successfully"
+echo "🎉 All tasks completed."
