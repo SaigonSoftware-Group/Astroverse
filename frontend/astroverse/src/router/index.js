@@ -16,7 +16,6 @@ import AuthorPermissionRequired from "../components/common/AuthorPermissionRequi
 import PremiumUpgradePage from "../views/contents/PremiumUpgradePage.vue";
 
 import WritingPage from "../views/author/WritingPage.vue";
-import ProfilePage from "../components/user/old/Profile.vue";
 import AccountPage from "../components/user/AccountPage.vue";
 import UserProfile from "../components/user/UserProfile.vue";
 import AdminDashboard from "../views/admin/Dashboard.vue";
@@ -79,7 +78,6 @@ const routes = [
         path: "/",
         component: ContentPageTemplate,
         children: [
-            { path: "accountold", name: "accountold", component: ProfilePage },
             { path: "accountProfile", name: "accountProfile", component: AccountPage },
             { path: "home", name: "home", component: HomePage },
             { path: "profile", name: "profile", component: UserProfile },

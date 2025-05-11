@@ -30,13 +30,15 @@ public class RatingService {
 
     public RatingResponseDTO rateNovel(RatingCreateDTO ratingCreateDTO) {
         // Check if the user has already rated the novel
-        RatingEntity existingRating = ratingRepository.findByAccountIdAndNovelId(ratingCreateDTO.getAccountId(), ratingCreateDTO.getNovelId())
+        RatingEntity existingRating = ratingRepository
+                .findByAccountIdAndNovelId(ratingCreateDTO.getAccountId(), ratingCreateDTO.getNovelId())
                 .orElse(null);
 
         if (existingRating != null) {
             // Update the existing rating
             existingRating.setRating(ratingCreateDTO.getRating());
             ratingRepository.save(existingRating);
+            refreshAverageRating(ratingCreateDTO.getNovelId(), existingRating.getRating(), ratingCreateDTO.getRating());
         } else {
             // Create a new rating
             RatingEntity newRating = new RatingEntity();
@@ -47,17 +49,48 @@ public class RatingService {
             ratingRepository.save(newRating);
 
             // Update Account Rating List
-            Boolean success = contentToAccountService.addRatingToAccount(ratingCreateDTO.getAccountId(), newRating.getRatingId());
+            Boolean success = contentToAccountService.addRatingToAccount(ratingCreateDTO.getAccountId(),
+                    newRating.getRatingId());
             log.info("Added rating {} for account {}", newRating.getRatingId(), ratingCreateDTO.getAccountId());
-
+            // Update the average rating of the novel
+            updateAverageRating(ratingCreateDTO.getNovelId(), ratingCreateDTO.getRating());
         }
-        // Update the average rating of the novel
-        updateAverageRating(ratingCreateDTO.getNovelId());
+
         // Return the response
-        return ratingMapper.toResponseDTO(ratingRepository.findByAccountIdAndNovelId(ratingCreateDTO.getAccountId(), ratingCreateDTO.getNovelId())
-                .orElseThrow(() -> new RuntimeException("Rating not found")));
+        return ratingMapper.toResponseDTO(
+                ratingRepository.findByAccountIdAndNovelId(ratingCreateDTO.getAccountId(), ratingCreateDTO.getNovelId())
+                        .orElseThrow(() -> new RuntimeException("Rating not found")));
 
     }
+
+    private void updateAverageRating(String novelId, float rating) {
+        NovelEntity novel = novelRepository.findOneByNovelId(novelId)
+                .orElseThrow(() -> new RuntimeException("Novel not found"));
+        // Calculate the new average rating
+        float totalRating = novel.getTotalRating() * novel.getRatingAverage();
+        int ratingCount = 0;
+        totalRating += rating;
+        ratingCount++;
+        float averageRating = totalRating / ratingCount;
+        // Update the novel's average rating
+        novel.setRatingAverage(averageRating);
+        novel.setTotalRating(ratingCount);
+        novelRepository.save(novel);
+    }
+
+    private void refreshAverageRating(String novelId, float oldRating, float newRating) {
+        NovelEntity novel = novelRepository.findOneByNovelId(novelId)
+                .orElseThrow(() -> new RuntimeException("Novel not found"));
+        // Calculate the new average rating
+        float totalRating = novel.getTotalRating() * novel.getRatingAverage();
+        int ratingCount = novel.getTotalRating();
+        totalRating = totalRating - oldRating + newRating;
+        float averageRating = totalRating / ratingCount;
+        // Update the novel's average rating
+        novel.setRatingAverage(averageRating);
+        novelRepository.save(novel);
+    }
+
     private void updateAverageRating(String novelId) {
         NovelEntity novel = novelRepository.findOneByNovelId(novelId)
                 .orElseThrow(() -> new RuntimeException("Novel not found"));
@@ -74,9 +107,11 @@ public class RatingService {
         novel.setTotalRating(ratingCount);
         novelRepository.save(novel);
     }
+
     public void deleteRating(RatingDeleteDTO ratingDeleteDTO) {
         // Check if the user has rated the novel
-        RatingEntity existingRating = ratingRepository.findByAccountIdAndNovelId(ratingDeleteDTO.getAccountId(), ratingDeleteDTO.getNovelId())
+        RatingEntity existingRating = ratingRepository
+                .findByAccountIdAndNovelId(ratingDeleteDTO.getAccountId(), ratingDeleteDTO.getNovelId())
                 .orElse(null);
 
         if (existingRating != null) {
@@ -85,10 +120,12 @@ public class RatingService {
             // Update the average rating of the novel
             updateAverageRating(ratingDeleteDTO.getNovelId());
             // Delete from Account Rating List
-            Boolean success = contentToAccountService.deleteRatingFromAccount(ratingDeleteDTO.getAccountId(), existingRating.getRatingId());
+            Boolean success = contentToAccountService.deleteRatingFromAccount(ratingDeleteDTO.getAccountId(),
+                    existingRating.getRatingId());
             log.info("Deleted rating {} for account {}", existingRating.getRatingId(), ratingDeleteDTO.getAccountId());
-        } 
+        }
     }
+
     public List<Rating> getRatingsByRatingIds(com.astro.shared.grpc.RatingsRequest requests) {
         log.info("Getting rating for novel with ID: {}", requests);
         List<RatingEntity> ratings = ratingRepository.findByRatingIdIn(requests.getRatingIdsList());
