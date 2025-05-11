@@ -34,19 +34,19 @@ export default {
       genres: ["Tiên Hiệp", "Kiếm Hiệp", "Ngôn Tình", "Đô Thị"],
 
       planets: [
-        { name: "Mercury", icon: "public/mercury.png", font: "font-macondo" },
-        { name: "Venus", icon: "public/venus.png", font: "font-vampiro" },
-        { name: "Earth", icon: "public/planet-earth.png", font: "font-barlow" },
-        { name: "Mars", icon: "public/mars.png", font: "font-majorMono" },
+        { name: "Mercury", icon: "/mercury.png", font: "font-macondo" },
+        { name: "Venus", icon: "/venus.png", font: "font-vampiro" },
+        { name: "Earth", icon: "/planet-earth.png", font: "font-barlow" },
+        { name: "Mars", icon: "/mars.png", font: "font-majorMono" },
         {
           name: "Jupiter",
-          icon: "public/jupiter.png",
+          icon: "/jupiter.png",
           font: "font-jimNightshade",
         },
-        { name: "Saturn", icon: "public/saturn.png", font: "font-sail" },
-        { name: "Uranus", icon: "public/uranus.png", font: "font-uncial" },
-        { name: "Neptune", icon: "public/neptune.png", font: "font-newRocker" },
-        { name: "Sun", icon: "public/sun.png", font: "font-sankofa" },
+        { name: "Saturn", icon: "/saturn.png", font: "font-sail" },
+        { name: "Uranus", icon: "/uranus.png", font: "font-uncial" },
+        { name: "Neptune", icon: "/neptune.png", font: "font-newRocker" },
+        { name: "Sun", icon: "/sun.png", font: "font-sankofa" },
       ],
 
       showEditModal: false,
@@ -697,7 +697,7 @@ export default {
           <div class="flex gap-2">
             <!-- Image for feather pen -->
             <img
-              src="/public/feather-pen.png"
+              src="/feather-pen.png"
               alt="Feather Pen Icon"
               class="h-10 w-10 text-gray-500"
             />
