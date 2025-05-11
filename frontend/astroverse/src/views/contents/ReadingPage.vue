@@ -16,6 +16,8 @@ import NovelMixin from "../../mixins/NovelMixin";
 
 
 import PaymentModal from '../../components/PaymentModal.vue'
+import CreatePinCodeModal from '../../components/authentication/CreatePinCodeModal.vue'
+
 import PaymentMixin from "../../mixins/PaymentMixin";
 
 export default {
@@ -26,6 +28,7 @@ export default {
         Navigation,
         CommentSection,
         PaymentModal,
+        CreatePinCodeModal,
     },
     props: {
         novelTitle: {
@@ -55,6 +58,8 @@ export default {
                 message: ''
             },
             isPaymentModalOpen: false,
+            openCreatePinCodeModal: false,
+            isDeposit: false,
 
         };
     },
@@ -261,9 +266,17 @@ export default {
         },
 
         redirectToTopup() {
-            this.isPaymentModalOpen = false
-            this.showToast('Chuyển đến trang nạp tiền...', 'success')
-            this.$router.push('/payment')
+            // Check if the user has a pincode
+            if (this.user?.pinCodeEnable) {
+                this.isPaymentModalOpen = false
+                // this.showToast('Chuyển đến trang nạp tiền...', 'success')
+                this.$router.push('/payment')
+            } else {
+                this.isPaymentModalOpen = false;
+                this.isDeposit = true; // Set isDeposit to true
+                console.log("isDeposit: ", this.isDeposit);
+                this.openCreatePinCodeModal = true;
+            }
         },
 
         checkPremium() {
@@ -296,11 +309,22 @@ export default {
             });
         },
 
-        handlePayWithPinCode(pincode) {
+        async handlePayWithPinCode(pincode) {
             console.log("Handling payment with pin code:", pincode);
             this.objectToHandlePay.verifyString = pincode;
-            this.handlePay(this.objectToHandlePay);
-        }
+            const isDone = await this.handlePay(this.objectToHandlePay);
+            console.log("Payment result:", isDone);
+            if(!isDone) {
+                this.isPaymentModalOpen = true;
+            }
+        },
+
+        handleCreatePinCode({ isDeposit }) {
+            this.openCreatePinCodeModal = true;
+            console.log("isDeposit: ", isDeposit);
+            this.isDeposit = isDeposit; // Convert to boolean
+            console.log("isDeposit: ", this.isDeposit);
+        },
     },
     watch: {
         "$route.params.chapterId": {
@@ -469,7 +493,7 @@ export default {
 
         <!-- Modal thanh toán -->
         <PaymentModal v-model="isPaymentModalOpen" :balance="user?.balance" :preventClose="true"
-            :inReadingPage="true" @pay="handlePayWithPinCode" @topup="redirectToTopup">
+            :inReadingPage="true" @pay="handlePayWithPinCode" @topup="redirectToTopup" @createPinCode="handleCreatePinCode">
             <template #footer>
                 <div class="text-center mt-4">
                     <button @click="redirectToPreviousPage"
@@ -479,6 +503,9 @@ export default {
                 </div>
             </template>
         </PaymentModal>
+
+        <CreatePinCodeModal :isOpen="openCreatePinCodeModal" :accountId="user?.accountId || ''"
+        :isDeposit="isDeposit" @close="openCreatePinCodeModal = false" />
 
         <!-- Toast -->
         <div v-if="toast.message" :class="toastClass"

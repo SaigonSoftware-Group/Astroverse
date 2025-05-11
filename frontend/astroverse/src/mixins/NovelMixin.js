@@ -124,8 +124,8 @@ export default {
                 const response = await getRecommendedNovelsWithCondition(userId, novelTitle, limit, signal);
                 clearTimeout(timeoutId);
                 console.log("Fetch recommended novels with condition is successfully", response);
-                this.recommendedNovels = response;
-                return response;
+                this.recommendedNovels = response.payload;
+                return response.payload;
             } catch (error) {
                 if (error.name === "AbortError") {
                     console.warn("fetchRecommendedNovelsWithCondition timed out.");

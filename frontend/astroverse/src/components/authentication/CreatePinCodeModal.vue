@@ -75,6 +75,11 @@ export default {
             type: String,
             required: true,
         },
+        isDeposit: {
+            type: Boolean,
+            required: false,
+            default: true,
+        },
     },
     data() {
         return {
@@ -185,7 +190,14 @@ export default {
                     "Bạn đã tạo mã PIN thành công. Hãy sử dụng mã PIN này để thực hiện các giao dịch.",
                 );
 
-                // this.$router.push('/payment'); // Redirect to payment page
+                console.log("This is deposit:", this.isDeposit);
+
+                if (this.isDeposit) {
+                    this.$router.push('/payment'); // Redirect to payment page
+                } else {
+                    window.location.reload(); // Reload the page
+                }
+
             } else {
                 // console.error("Error creating PIN code:", res);
                 this.showError(

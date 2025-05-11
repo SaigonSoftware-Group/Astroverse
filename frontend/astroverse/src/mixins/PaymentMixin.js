@@ -22,7 +22,7 @@ export default {
 
     methods: {
 
-        showToast(message, type = 'success') {
+        showToast(message, type) {
             this.toast.message = message
             this.toast.type = type
 
@@ -37,8 +37,9 @@ export default {
             if (objectToHandlePay.isPaying) return
 
             if (objectToHandlePay.userBalance < objectToHandlePay.chapterPrice) {
-                message = 'Không đủ số dư để nâng cấp tài khoản.'
-                return message
+                this.showToast({ message: 'Không đủ số dư để thanh toán', type: 'error' });
+                console.log("balance is not enough!!!")
+                return false;
             }
 
             objectToHandlePay.isPaying = true
@@ -89,6 +90,7 @@ export default {
                 this.showToast('Đã xảy ra lỗi trong quá trình thanh toán.', 'error')
             } finally {
                 objectToHandlePay.isPaying = false
+                return true;
             }
         },
 

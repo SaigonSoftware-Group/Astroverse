@@ -135,7 +135,7 @@ export default {
                 this.openRequiredInputPincodeModal = true;
             }
             else {
-                this.$emit('createPinCode');
+                this.$emit('createPinCode', { isDeposit: false });
             }
             this.close();
         },

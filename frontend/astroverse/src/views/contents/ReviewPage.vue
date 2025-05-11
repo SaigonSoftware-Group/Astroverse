@@ -70,6 +70,7 @@ export default {
             // Payment var
             isPaymentModalOpen: false,
             openCreatePinCodeModal: false,
+            isDeposit: false,
 
             objectToHandlePay: {
                 fromAccountId: null,
@@ -126,7 +127,7 @@ export default {
             }
             return '';
         },
-        
+
         filteredChapters() {
             // Apply filter to the chapters fetched via ChapterMixin
             // Make sure chapters array is available from ChapterMixin
@@ -404,11 +405,14 @@ export default {
 
                 const res = await this.fetchRecommendedNovelsWithTimeout(this.user.accountId, this.novel.title, 9, 2000);
 
+                console.log("Recommended novels response:", res);
+
                 if (res && res.length === 0) {
                     console.log("Change to fetch recommended novels with limit");
                     await this.fetchRecommendedNovelsWithLimit(9);
                 }
             }
+
             this.$store.dispatch("updateRecommendNovelWithAI", this.recommendedNovels);
         },
 
@@ -443,6 +447,8 @@ export default {
                 this.$router.push('/payment')
             } else {
                 this.isPaymentModalOpen = false;
+                this.isDeposit = true; // Set isDeposit to true
+                console.log("isDeposit: ", this.isDeposit);
                 this.openCreatePinCodeModal = true;
             }
 
@@ -577,11 +583,22 @@ export default {
             }
         },
 
-        handlePayWithPinCode(pincode) {
+        async handlePayWithPinCode(pincode) {
             console.log("Handling payment with pin code:", pincode);
             this.objectToHandlePay.verifyString = pincode;
-            this.handlePay(this.objectToHandlePay);
-        }
+            const isDone = await this.handlePay(this.objectToHandlePay);
+            console.log("Payment result:", isDone);
+            if (!isDone) {
+                this.isPaymentModalOpen = true;
+            }
+        },
+        
+        handleCreatePinCode({ isDeposit }) {
+            this.openCreatePinCodeModal = true;
+            console.log("isDeposit: ", isDeposit);
+            this.isDeposit = isDeposit; // Convert to boolean
+            console.log("isDeposit: ", this.isDeposit);
+        },
     },
 
     watch: {
@@ -744,18 +761,17 @@ export default {
                         <!-- Novel Description Preview -->
                         <!-- Using prose for basic HTML styling, adjust as needed -->
                         <div class="block mx-3 text-gray-600 leading-relaxed">
-                            <div v-if="isNovelDescriptionHtml" 
-                                v-html="sanitizedNovelDescriptionHtml"
+                            <div v-if="isNovelDescriptionHtml" v-html="sanitizedNovelDescriptionHtml"
                                 class="line-clamp-4 prose prose-sm max-w-none">
                             </div>
-                            <p v-else 
-                            class="line-clamp-4 whitespace-pre-line">
+                            <p v-else class="line-clamp-4 whitespace-pre-line">
                                 {{ novel.description || 'Loading description...' }}
                             </p>
                         </div>
 
-                        <button v-if="novel.description && novel.description.length > 200" @click="showFullDescription = true" 
-                                class="text-blue-500 hover:underline my-1 ml-3 text-left">
+                        <button v-if="novel.description && novel.description.length > 200"
+                            @click="showFullDescription = true"
+                            class="text-blue-500 hover:underline my-1 ml-3 text-left">
                             Xem thêm
                         </button>
 
@@ -763,14 +779,13 @@ export default {
                         <!-- Using prose for basic HTML styling -->
                         <div v-if="showFullDescription"
                             class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-                            <div class="bg-white rounded-lg shadow-lg p-6 max-w-2xl w-full max-h-[80vh] overflow-y-auto">
+                            <div
+                                class="bg-white rounded-lg shadow-lg p-6 max-w-2xl w-full max-h-[80vh] overflow-y-auto">
                                 <h2 class="text-xl font-bold mb-4">Mô tả</h2>
-                                <div v-if="isNovelDescriptionHtml" 
-                                    v-html="sanitizedNovelDescriptionHtml"
+                                <div v-if="isNovelDescriptionHtml" v-html="sanitizedNovelDescriptionHtml"
                                     class="text-gray-600 leading-relaxed prose max-w-none">
                                 </div>
-                                <p v-else 
-                                class="text-gray-600 leading-relaxed whitespace-pre-line">
+                                <p v-else class="text-gray-600 leading-relaxed whitespace-pre-line">
                                     {{ novel.description }}
                                 </p>
                                 <div class="flex justify-end mt-4">
@@ -1020,12 +1035,11 @@ export default {
 
                 <!-- PaymentModal -->
                 <PaymentModal v-model="isPaymentModalOpen" :balance="objectToHandlePay.userBalance"
-                    @pay="handlePayWithPinCode" @topup="redirectToTopup"
-                    @createPinCode="openCreatePinCodeModal = true" />
+                    @pay="handlePayWithPinCode" @topup="redirectToTopup" @createPinCode="handleCreatePinCode" />
 
                 <!--  -->
                 <CreatePinCodeModal :isOpen="openCreatePinCodeModal" :accountId="user?.accountId || ''"
-                    @close="openCreatePinCodeModal = false" />
+                    :isDeposit="isDeposit" @close="openCreatePinCodeModal = false" />
 
 
             </div>
