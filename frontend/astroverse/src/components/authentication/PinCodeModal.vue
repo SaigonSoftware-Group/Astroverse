@@ -121,9 +121,9 @@ export default {
             this.errorPin = "";
             this.shake = false;
             this.$emit("close");
-            if (this.inReadingPage) {
-                this.$router.go(-1);
-            }
+            // if (this.inReadingPage) {
+            //     this.$router.go(-1);
+            // }
         },
         checkPinCode() {
             this.errorPin = "";
@@ -142,7 +142,7 @@ export default {
 
             this.$emit("pinCodeEntered", this.pinCode);
 
-            this.showSuccess("Mã PIN hợp lệ. Thanh toán thành công");
+            this.showSuccess("Mã PIN hợp lệ. Đang xử lý thanh toán...");
 
             this.closeModal();
         },

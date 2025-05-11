@@ -18,7 +18,6 @@ import lombok.experimental.SuperBuilder;
 public class NovelResponseDTO extends NovelBaseDTO {
     private String id;
     private String novelId;
-    private boolean approved;
     private String authorId;
     @Builder.Default
     private String authorName = "Unknown";
@@ -30,6 +29,8 @@ public class NovelResponseDTO extends NovelBaseDTO {
     private int totalComments;
     private int totalUpvotes;
     private int totalFollow;
+
+    private Boolean approved;
 
     private List<String> chapterList;
 

@@ -468,7 +468,7 @@ export default {
         </div>
 
         <!-- Modal thanh toán -->
-        <PaymentModal v-model="isPaymentModalOpen" :balance="objectToHandlePay.userBalance" :preventClose="true"
+        <PaymentModal v-model="isPaymentModalOpen" :balance="user?.balance" :preventClose="true"
             :inReadingPage="true" @pay="handlePayWithPinCode" @topup="redirectToTopup">
             <template #footer>
                 <div class="text-center mt-4">

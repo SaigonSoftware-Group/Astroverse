@@ -4,7 +4,7 @@
         content-transition="vfm-slide-up" :clickToClose="!preventClose" :escToClose="!preventClose">
         <div v-if="isLoggedIn" class="text-center">
             <h2 class="text-xl font-bold mb-2">Yêu cầu thanh toán</h2>
-            <p class="text-gray-700 mb-4">Bạn cần thanh toán để mở khóa chương này.</p>
+            <p class="text-gray-700 mb-4">Bạn cần thanh toán để mở khóa tính năng này.</p>
 
             <!-- Số dư ví -->
             <div class="mb-4">

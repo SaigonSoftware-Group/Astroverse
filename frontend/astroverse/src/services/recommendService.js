@@ -13,12 +13,19 @@ export const getRecommendedNovels = async (limit) => {
 }
 
 // Get recommended novels based on user preferences (logged in users)
-export const getRecommendedNovelsWithCondition = async (userId, novelTitle, limit) => {
+export const getRecommendedNovelsWithCondition = async (userId, novelTitle, limit, signal) => {
     try {
-        const response = await axios.get(`/recommendations/hybrid?accountId=${userId}&novelTitle=${novelTitle}&limit=${limit}`);
+        const response = await axios.get(`/recommendations/hybrid`, {
+            params: { accountId: userId, novelTitle, limit },
+            signal,
+        });        
         return response.data;
     } catch (error) {
-        console.error("Error getting recommended novels:", error);
+        if (error.code === "ERR_CANCELED") { 
+            console.warn("Request canceled:", error.message);
+        } else {
+            console.error("Error getting recommended novels:", error);
+        }
         throw error;
     }
 }

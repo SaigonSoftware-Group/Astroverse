@@ -108,6 +108,14 @@ export default {
                     isLoading: false,
                     error: null,
                 },
+                pendingNovels: {
+                    currentPage: 1,
+                    numberOfItems: 10,
+                    totalPages: 0,
+                    items: [],
+                    isLoading: false,
+                    error: null,
+                }
             },
         };
     },
@@ -146,7 +154,7 @@ export default {
                 } else if (listType === 'recommendList' || listType === 'recommendAllList') {
                     response = await getNovelsPaginated(currentPage - 1, numberOfItems, ['totalUpvotes', 'desc']);
                 } else {
-                    response = await getNovelsPaginated(currentPage - 1, numberOfItems);
+                    response = await getNovelsPaginated(currentPage - 1, numberOfItems, ['created', 'desc']);
                 }
                 // console.log(`Fetched ${listType}:`, response.payload);
                 
@@ -335,7 +343,10 @@ export default {
             if (listType === 'novelByGenre') {
                 await this.fetchNovelsByGenre(this.$store.getters.genreId);
             }
-            else if (listType !== 'transactionManagement') {
+            else if (
+                listType !== 'transactionManagement' &&
+                listType !== 'pendingNovels'
+            ) {
                 await this.fetchNovelsPaginated(listType);
             }
         },

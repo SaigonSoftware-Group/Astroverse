@@ -163,13 +163,15 @@ export default {
         getStatusLabel(status) {
             switch (status) {
                 case 'completed':
-                return 'Đã hoàn thành';
+                    return 'Đã hoàn thành';
                 case 'ongoing':
-                return 'Đang tiến hành';
+                    return 'Đang tiến hành';
+                case 'pending':
+                    return 'Đang chờ duyệt';
                 case 'hidden':
-                return 'Đã ẩn';
+                    return 'Đã ẩn';
                 default:
-                return status.charAt(0).toUpperCase() + status.slice(1);
+                    return status.charAt(0).toUpperCase() + status.slice(1);
             }
         },
         getStatusIcon(status) {
@@ -177,6 +179,8 @@ export default {
                 case 'completed':
                     return '✅';
                 case 'ongoing':
+                    return '🔄';
+                case 'pending':
                     return '⏳';
                 case 'hidden':
                     return '🔒';

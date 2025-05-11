@@ -34,7 +34,7 @@ public class NovelMapper {
         if (dto.getTitle() != null) {
             entity.setTitle(dto.getTitle());
         }
-        
+            
         if (dto.getAltTitle() != null) {
             entity.setAltTitle(dto.getAltTitle());
         }
@@ -71,6 +71,10 @@ public class NovelMapper {
         
         if (dto.getStatus() != null) {
             entity.setStatus(dto.getStatus());
+        }
+
+        if (dto.getApproved() != null) {
+            entity.setApproved(dto.getApproved());
         }
         
         if (dto.getTargetAudience() != null) {

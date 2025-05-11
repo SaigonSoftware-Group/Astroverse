@@ -185,7 +185,7 @@ export default {
                     "Bạn đã tạo mã PIN thành công. Hãy sử dụng mã PIN này để thực hiện các giao dịch.",
                 );
 
-                this.$router.push('/payment'); // Redirect to payment page
+                // this.$router.push('/payment'); // Redirect to payment page
             } else {
                 // console.error("Error creating PIN code:", res);
                 this.showError(

@@ -138,9 +138,6 @@ export default {
         }
     },
 
-
-
-
     computed: {
         isPasswordValid() {
             return this.password && this.validatePassword(this.password);
@@ -171,16 +168,15 @@ export default {
                 return;
             }
 
-            if (!this.isPasswordValid(this.password)) {
-                alert("Mật khẩu không hợp lệ. Vui lòng kiểm tra lại.");
-                return;
-            }
+            // if (!this.isPasswordValid(this.password)) {
+            //     alert("Mật khẩu không hợp lệ. Vui lòng kiểm tra lại.");
+            //     return;
+            // }
 
-            if (!this.passwordsMatch) {
-                alert("Mật khẩu không khớp.");
-                return;
-            }
-
+            // if (!this.passwordsMatch) {
+            //     alert("Mật khẩu không khớp.");
+            //     return;
+            // }
 
             this.isLoading = true;
 
