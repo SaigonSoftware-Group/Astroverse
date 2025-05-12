@@ -100,8 +100,10 @@ const isActive = (path: string) => route.path === path || route.path.startsWith(
     >
       <div class="p-4">
         <div class="flex items-center mb-6">
-          <img src="/vite.svg" alt="AstroVerse Logo" class="h-12 w-12 mr-2" />
-          <span class="text-blue-500 font-bold text-xl">AstroVerse</span>
+          <router-link to="/">
+          <img src="https://i.pinimg.com/736x/af/d1/e6/afd1e65cacca8822d1f857d5182b3aed.jpg" alt="AstroVerse Logo"
+            class="cursor-pointer" />
+          </router-link>
         </div>
         
         <div class="space-y-6">
