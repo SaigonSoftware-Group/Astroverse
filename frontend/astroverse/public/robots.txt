@@ -1,0 +1,8 @@
+# Allow all crawlers
+User-agent: *
+Allow: /
+Allow: /home
+
+# Block specific paths
+Disallow: /admin/
+Disallow: /author/Settings

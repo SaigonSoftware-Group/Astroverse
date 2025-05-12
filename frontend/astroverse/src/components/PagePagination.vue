@@ -67,13 +67,21 @@ export default {
             </svg>
         </button>
 
-        <!-- Current Page -->
+                <!-- Current Page -->
         <div class="flex items-center space-x-1">
-            <input type="number" v-model.number="inputPage" @keyup.enter="goToPage" :min="1" :max="totalPages"
+            <label for="page-input" class="sr-only">Go to page</label>
+            <input 
+                id="page-input"
+                type="number" 
+                v-model.number="inputPage" 
+                @keyup.enter="goToPage" 
+                :min="1" 
+                :max="totalPages"
+                aria-label="Go to page number" 
+                aria-describedby="page-range"
                 class="min-w-[42px] h-10 text-center border border-gray-300 text-gray-800 bg-white text-sm rounded-xl" />
             <span class="text-gray-500 text-sm">of</span>
-            <span class="min-w-[42px] h-10 flex items-center justify-center text-gray-500 text-sm">{{ totalPages
-                }}</span>
+            <span id="page-range" class="min-w-[42px] h-10 flex items-center justify-center text-gray-500 text-sm">{{ totalPages }}</span>
         </div>
 
         <!-- Next Button -->

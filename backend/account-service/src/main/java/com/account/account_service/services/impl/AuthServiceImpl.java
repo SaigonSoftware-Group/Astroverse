@@ -34,7 +34,6 @@ import com.account.account_service.repositories.TokenRepository;
 import com.account.account_service.repositories.RoleRepository;
 import com.account.account_service.utils.HashUtil;
 
-
 @Service
 public class AuthServiceImpl implements AuthService {
 
@@ -88,9 +87,6 @@ public class AuthServiceImpl implements AuthService {
 
         final long NOW = System.currentTimeMillis();
         final String verificationToken = UUID.randomUUID().toString().replace("-", "");
-        tokenRepository.save(
-                new VerificationTokenEntity(verificationToken, accountEntity.getAccountId(), NOW + OTP_EXPIRATION));
-
         /*
          * Send email to verify email
          * and wait for user to verify
@@ -109,14 +105,30 @@ public class AuthServiceImpl implements AuthService {
             }
         });
 
-        CompletableFuture.runAsync(() -> {
-            try {
-                blockchainForwardService.createUser(accountEntity.getUsername(), accountEntity.getEmail(),
-                        accountDTO.getPassword(), false);
-            } catch (Exception e) {
-                LOGGER.error("Failed to make wallet: " + e.getMessage());
-            }
-        });
+        try {
+            String encryptedPassword = BlockchainUtil.encryptShare(accountDTO.getPassword().getBytes(),
+                    verificationToken);
+            tokenRepository.save(
+                    new VerificationTokenEntity(verificationToken, accountEntity.getAccountId(),
+                            encryptedPassword, NOW + OTP_EXPIRATION));
+        } catch (Exception e) {
+            LOGGER.error("Failed to encrypt password: " + e.getMessage());
+            throw new RuntimeException("Failed to encrypt password");
+        }
+
+        // tokenRepository.save(
+        // new VerificationTokenEntity(verificationToken, accountEntity.getAccountId(),
+        // NOW + OTP_EXPIRATION));
+
+        // CompletableFuture.runAsync(() -> {
+        // try {
+        // blockchainForwardService.createUser(accountEntity.getUsername(),
+        // accountEntity.getEmail(),
+        // accountDTO.getPassword(), false);
+        // } catch (Exception e) {
+        // LOGGER.error("Failed to make wallet: " + e.getMessage());
+        // }
+        // });
 
         AccountEntity savedAccount = accountRepository.save(accountEntity);
         return new AccountCreateResDTO(savedAccount);
@@ -139,6 +151,19 @@ public class AuthServiceImpl implements AuthService {
         if (!tokenEntity.getVerificationToken().equals(token)) {
             throw new ResourceNotFoundException("Invalid OTP");
         }
+
+        CompletableFuture.runAsync(() -> {
+            try {
+                String decryptedPassword = BlockchainUtil.decryptShare(tokenEntity.getPassword(),
+                        tokenEntity.getVerificationToken());
+                blockchainForwardService.createUser(account.getUsername(),
+                        account.getEmail(),
+                        decryptedPassword,
+                        false);
+            } catch (Exception e) {
+                LOGGER.error("Failed to make wallet: " + e.getMessage());
+            }
+        });
 
         // remove OTP from db
         tokenRepository.delete(tokenEntity);
@@ -251,7 +276,7 @@ public class AuthServiceImpl implements AuthService {
             }
 
             // if (!tokenEntity.getAccountId().equals(reqDTO.getAccountId())) {
-            //     throw new MalformedActionException();
+            // throw new MalformedActionException();
             // }
 
             AccountEntity account = accountRepository.findOneByAccountId(tokenEntity.getAccountId())
@@ -297,8 +322,13 @@ public class AuthServiceImpl implements AuthService {
 
         final long NOW = System.currentTimeMillis();
         final String verificationToken = UUID.randomUUID().toString().replace("-", "");
-        tokenRepository.save(
-                new VerificationTokenEntity(verificationToken, account.getAccountId(), NOW + OTP_EXPIRATION));
+        // tokenRepository.save(
+        //         new VerificationTokenEntity(verificationToken, account.getAccountId(), NOW + OTP_EXPIRATION));
+        tokenRepository.save(VerificationTokenEntity.builder()
+                .verificationToken(verificationToken)
+                .accountId(account.getAccountId())
+                .expiredAt(NOW + OTP_EXPIRATION)
+                .build());
 
         try {
             emailService.sendPasswordResetEmail(email, email, verificationToken);
@@ -394,7 +424,7 @@ public class AuthServiceImpl implements AuthService {
         CompletableFuture.runAsync(() -> {
             try {
                 blockchainForwardService.createUser(account.getUsername(), account.getEmail(),
-                randomPassword, true);
+                        randomPassword, true);
             } catch (Exception e) {
                 LOGGER.error("Failed to make wallet: " + e.getMessage());
             }

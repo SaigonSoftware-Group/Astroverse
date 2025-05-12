@@ -52,9 +52,10 @@ public class RatingService {
             Boolean success = contentToAccountService.addRatingToAccount(ratingCreateDTO.getAccountId(),
                     newRating.getRatingId());
             log.info("Added rating {} for account {}", newRating.getRatingId(), ratingCreateDTO.getAccountId());
-            // Update the average rating of the novel
             updateAverageRating(ratingCreateDTO.getNovelId(), ratingCreateDTO.getRating());
         }
+        // Update the average rating of the novel
+        // updateAverageRating(ratingCreateDTO.getNovelId());
 
         // Return the response
         return ratingMapper.toResponseDTO(
@@ -68,7 +69,7 @@ public class RatingService {
                 .orElseThrow(() -> new RuntimeException("Novel not found"));
         // Calculate the new average rating
         float totalRating = novel.getTotalRating() * novel.getRatingAverage();
-        int ratingCount = 0;
+        int ratingCount = novel.getTotalRating();
         totalRating += rating;
         ratingCount++;
         float averageRating = totalRating / ratingCount;
@@ -94,7 +95,7 @@ public class RatingService {
     private void updateAverageRating(String novelId) {
         NovelEntity novel = novelRepository.findOneByNovelId(novelId)
                 .orElseThrow(() -> new RuntimeException("Novel not found"));
-        // Calculate the new average rating
+
         float totalRating = 0;
         int ratingCount = 0;
         for (RatingEntity rating : ratingRepository.findByNovelId(novelId)) {

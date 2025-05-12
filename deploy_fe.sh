@@ -12,7 +12,7 @@ cd frontend/astroverse
 
 # 2. Install dependencies
 echo "📦 Installing dependencies..."
-npm i
+npm install
 
 # 3. Build the project
 echo "🔨 Building the project..."
