@@ -79,6 +79,16 @@ public class NovelController {
                                 .ok(ApiResponse.success(novels, request.getRequest().getRequestURI()));
         }
 
+        @GetMapping("/approved")
+        public ResponseEntity<ApiResponse<Page<NovelResponseDTO>>> getApprovedNovels(
+                        @Parameter(description = "Pagination parameters") @PageableDefault(size = 20) Pageable pageable,
+                        ServletWebRequest request) {
+                log.info("GET /api/v1/novel/approved");
+                Page<NovelResponseDTO> novels = novelService.getApprovedNovelsPaginated(pageable);
+                return ResponseEntity
+                                .ok(ApiResponse.success(novels, request.getRequest().getRequestURI()));
+        }
+
         @GetMapping("/genre/{genreName}")
         public ResponseEntity<ApiResponse<Page<NovelResponseDTO>>> getNovelsByGenre(
                         @Parameter(description = "Genre name", required = true) @PathVariable String genreName,

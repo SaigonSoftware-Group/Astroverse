@@ -30,7 +30,6 @@ public class NovelBaseDTO {
     private String language;
     private Boolean approved;
     private String status;
-    private Boolean approved;
     private String targetAudience;
     private String publisher;
     private String coverArt;

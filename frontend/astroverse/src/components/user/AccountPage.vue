@@ -289,6 +289,7 @@ export default {
                 // Keep modal open on error
             } finally {
                 this.isSavingProfile = false;
+                window.location.reload(); // Reload the page to reflect changes
             }
         },
 
@@ -374,12 +375,17 @@ export default {
             return amount.toLocaleString('vi-VN', { style: 'currency', currency: 'VND' });
         },
 
+        formatCurrencyStar(amount) {
+            if (amount === null || amount === undefined) return '';
+            return `${amount.toLocaleString('vi-VN')} ⭐`;
+        },
+
         // Helper for transaction type labels
         getTransactionTypeLabel(type) {
             switch (type) {
                 case 'DEPOSIT': return 'Nạp tiền';
                 case 'WITHDRAWAL': return 'Rút tiền';
-                case 'PURCHASE': return 'Thanh toán';
+                case 'TRANSFER': return 'Thanh toán';
                 case 'REFUND': return 'Hoàn tiền';
                 case 'TRANSFER_IN': return 'Nhận tiền';
                 case 'TRANSFER_OUT': return 'Chuyển tiền';
@@ -999,7 +1005,7 @@ export default {
                                             <th class="p-3 font-semibold">Phương thức</th>
                                             <th class="p-3 font-semibold text-right">Số tiền</th>
                                             <th class="p-3 font-semibold text-center">Trạng thái</th>
-                                            <th class="p-3 font-semibold">Mô tả</th>
+                                            <!-- <th class="p-3 font-semibold">Mô tả</th> -->
                                             <th class="p-3 font-semibold">Đã xác thực</th>
                                         </tr>
                                     </thead>
@@ -1014,7 +1020,7 @@ export default {
                                             <td class="p-3 ...">{{ tx.paymentMethod || 'N/A' }}</td>
                                             <td class="p-3 text-right ..."
                                                 :class="tx.transactionType === 'DEPOSIT' ? 'text-green-600' : 'text-red-600'">
-                                                {{ formatCurrency(tx.amount) }}
+                                                {{ tx.transactionType === 'DEPOSIT' ? formatCurrency(tx.amount) : formatCurrencyStar(tx.amount) }}
                                             </td>
                                             <td class="p-3 text-center">
                                                 <span
@@ -1022,8 +1028,8 @@ export default {
                                                     {{ getStatusLabel(tx.status) }}
                                                 </span>
                                             </td>
-                                            <td class="p-3 ... truncate" :title="tx.description || ''">{{ tx.description
-                                                || '-' }}</td>
+                                            <!-- <td class="p-3 ... truncate" :title="tx.description || ''">{{ tx.description
+                                                || '-' }}</td> -->
                                             <td class="p-3 ">
                                                 <span
                                                     :class="['px-2.5 py-0.5 rounded-full text-xs font-medium', tx.legitimate ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600']">
