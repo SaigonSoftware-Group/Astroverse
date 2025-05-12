@@ -49,6 +49,16 @@ export const getNovelsPaginated = async (currentPage, pageSize, sort) => {
   }
 };
 
+export const getNovelsApproved = async (currentPage, pageSize, sort) => {
+  try {
+    const response = await axios.get(`/novel/approved?page=${currentPage}&size=${pageSize}&sort=${sort}`);
+    return response.data;
+  } catch (error) {
+    console.error("Error getting novels with pagination:", error);
+    throw error;
+  }
+};
+
 // Get novels by top views with limit
 export const getNovelsByTopViewsWithLimit = async (limit) => {
   try {

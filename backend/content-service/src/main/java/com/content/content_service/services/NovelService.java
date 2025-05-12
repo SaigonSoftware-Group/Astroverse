@@ -171,6 +171,13 @@ public class NovelService {
     return enrichPage(convertToResponseDTOPage(novelPage));
   }
 
+  public Page<NovelResponseDTO> getApprovedNovelsPaginated(Pageable pageable) {
+    log.info("Fetching approved novels with pagination");
+    Page<NovelEntity> novelPage = novelRepository.findByApprovedTrue(pageable);
+    log.info("Approved novels found: {}", novelPage);
+    return enrichPage(convertToResponseDTOPage(novelPage));
+  }
+
   public Page<NovelResponseDTO> searchNovels(String keyword, Pageable pageable) {
     if (keyword == null || keyword.trim().isEmpty()) {
       throw new ValidationException("Search keyword cannot be empty");

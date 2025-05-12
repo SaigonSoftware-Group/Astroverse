@@ -19,7 +19,7 @@
 
                 <!-- Rating -->
                 <div class="ml-auto flex items-center text-sm text-yellow-500 font-semibold">
-                    {{ novel.ratingAverage }}
+                    {{ novel.ratingAverage.toFixed(1) }}
                     <i class="fas fa-star ml-1 mb-1"></i>
                 </div>
             </div>

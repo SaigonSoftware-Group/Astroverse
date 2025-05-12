@@ -200,6 +200,327 @@ export default {
       } finally {
         this.isLoadingProfile = false;
       }
+                // Optionally update Vuex store if needed, although profileData is now the primary source
+                // this.$store.dispatch('updateDetailedUser', data); // Example action
+
+            // } catch (error) {
+            //     console.error("Error fetching profile:", error);
+            //     this.profileError = error.message || "Lỗi tải thông tin hồ sơ.";
+            // } finally {
+            //     this.isLoadingProfile = false;
+            // }
+        },
+        openEditModal() {
+            if (!this.profileData) return; // Don't open if no data
+
+            // Reset upload state when opening modal
+            this.isUploadingAvatar = false;
+            this.avatarUploadError = null;
+            if (this.newAvatarPreviewUrl) {
+                URL.revokeObjectURL(this.newAvatarPreviewUrl); // Clean up previous preview if modal was closed without saving
+            }
+            this.newAvatarPreviewUrl = null;
+            this.editableProfileData = {
+                // Use structuredClone for a deep copy if needed, otherwise spread is fine for shallow
+                // ...JSON.parse(JSON.stringify(this.profileData)), // Deep copy alternative
+                ...this.profileData, // Shallow copy, careful with nested objects if any are modified
+                // Ensure all fields potentially needed by updateAccount are present
+                alias: this.profileData.alias || '',
+                username: this.profileData.username || '',
+                email: this.profileData.email || '', // Still include, though disabled
+                phone: this.profileData.phone || '',
+                city: this.profileData.city || '',
+                country: this.profileData.country || '',
+                gender: this.profileData.gender || 'UNIDENTIFIED',
+                accountId: this.profileData.accountId, // Crucial for the update call
+                // Add other fields if they are part of the profileData and updateAccount payload
+                address: this.profileData.address,
+                birthDate: this.profileData.birthDate, // Handle date formatting if needed
+                avatarPath: this.profileData.avatarPath,
+                backgroundPath: this.profileData.backgroundPath,
+                facebookLink: this.profileData.facebookLink,
+                twitterLink: this.profileData.twitterLink,
+                instagramLink: this.profileData.instagramLink,
+                threadLink: this.profileData.threadLink,
+            };
+            this.showEditModal = true;
+        },
+                // Add a method to properly close the modal and clean up
+                closeEditModal() {
+             this.showEditModal = false;
+             // Clean up preview URL if the modal is closed without saving
+             if (this.newAvatarPreviewUrl) {
+                 URL.revokeObjectURL(this.newAvatarPreviewUrl);
+                 this.newAvatarPreviewUrl = null;
+             }
+         },
+        async saveChanges() {
+            if (!this.editableProfileData.accountId) {
+                console.log("Không tìm thấy ID người dùng để cập nhật.");
+                return;
+            }
+
+            this.isSavingProfile = true;
+            // Prepare the data payload for the API
+            // Make sure this object structure matches what `updateAccount` expects
+            const updatePayload = {
+                accountId: this.editableProfileData.accountId,
+                alias: this.editableProfileData.alias,
+                username: this.editableProfileData.username, 
+                email: this.editableProfileData.email,      
+                phone: this.editableProfileData.phone || null, // Send null if empty
+                city: this.editableProfileData.city || null,
+                country: this.editableProfileData.country || null,
+                gender: this.editableProfileData.gender,
+                // Include other fields from editableProfileData if the API updates them
+                address: this.editableProfileData.address,
+                birthDate: this.editableProfileData.birthDate, // Ensure format is correct (e.g., ISO string)
+                avatarPath: this.editableProfileData.avatarPath,
+                uploadAvatarPath : this.editableProfileData.avatarPath,
+                backgroundPath: this.editableProfileData.backgroundPath,
+                facebookLink: this.editableProfileData.facebookLink,
+                twitterLink: this.editableProfileData.twitterLink,
+                instagramLink: this.editableProfileData.instagramLink,
+                threadLink: this.editableProfileData.threadLink,
+                // Remove fields not intended for update (like roles, password etc.)
+            };
+
+            // Clean up payload: remove null/undefined values if the backend prefers omitted fields
+            Object.keys(updatePayload).forEach(key => {
+                if (updatePayload[key] === undefined) {
+                    delete updatePayload[key];
+                }
+                // Optional: delete if null if backend prefers omitted over null
+                // if (updatePayload[key] === null) {
+                //    delete updatePayload[key];
+                // }
+            });
+
+
+            console.log("Saving changes with payload:", updatePayload);
+
+            try {
+                const updatedData = await updateAccount(updatePayload);
+                console.log("Cập nhật thông tin thành công!");
+                this.showEditModal = false;
+                this.profileData = { ...this.profileData, ...updatedData };
+                // this.$store.dispatch('updateDetailedUser', this.profileData);
+
+                await this.fetchUserProfile();
+
+            } catch (error) {
+                console.error("Error updating profile:", error);
+                console.log(error.message || "Lỗi cập nhật hồ sơ. Vui lòng thử lại.");
+                // Keep modal open on error
+            } finally {
+                this.isSavingProfile = false;
+                window.location.reload(); // Reload the page to reflect changes
+            }
+        },
+
+        getRoleIcon(roleName) {
+            switch (roleName.toUpperCase()) {
+                case 'ADMIN':
+                    return 'fas fa-user-shield';
+                case 'MODERATOR':
+                    return 'fas fa-gavel';
+                case 'AUTHOR':
+                    return 'fas fa-pen-nib';
+                case 'PREMIUM':
+                    return 'fas fa-crown';
+                case 'STANDARD':
+                    return 'fas fa-star';
+                case 'USER':
+                default:
+                    return 'fas fa-user';
+            }
+        },
+
+        getRoleColor(roleName) {
+            switch (roleName.toUpperCase()) {
+                case 'ADMIN':
+                    return 'bg-red-100 text-red-800';
+                case 'MODERATOR':
+                    return 'bg-yellow-100 text-yellow-800';
+                case 'AUTHOR':
+                    return 'bg-green-100 text-green-800';
+                case 'PREMIUM':
+                    return 'bg-blue-100 text-blue-800';
+                case 'STANDARD':
+                    return 'bg-purple-100 text-purple-800';
+                case 'USER':
+                default:
+                    return 'bg-gray-100 text-gray-800';
+            }
+        },
+
+        // New method to handle menu item clicks
+        handleMenuItemClick(item) {
+            // Always update activeTab for styling
+            this.activeTab = item.text;
+
+            // Handle navigation for items with routePath
+            if (item.routePath && this.user && this.user.username) {
+                const targetPath = `${item.routePath}/${this.user.username}`;
+                // Avoid redundant navigation if already on the target path
+                if (this.$route.path !== targetPath) {
+                    this.$router.push(targetPath);
+                }
+            }
+            // Handle internal state changes for items without routePath
+            else if (item.text === 'Hồ sơ') {
+                this.tab = 'info'; // Set the default sub-tab for 'Hồ sơ'
+                // Ensure we are on the profile route if somehow navigated away from it
+                // while trying to view profile sections internally.
+                // if (!this.$route.path.startsWith('/profile')) {
+                //     this.$router.push(`/profile/${this.user.username}`);
+                // }
+            }
+            else if (item.text === 'Lịch sử giao dịch') {
+                // No navigation needed, activeTab is already set.
+                // Just ensure we are on the profile route.
+                // if (!this.$route.path.startsWith('/profile')) {
+                //     this.$router.push(`/profile/${this.user.username}`);
+                // }
+                // We don't need to set the 'tab' state here as 'tab' is only for Info/Settings
+            }
+        },
+
+        logout() {
+            // Clear user-related data (e.g., tokens, Vuex state)
+            this.$store.commit('LOGOUT'); // Clear user state in Vuex (if applicable)
+
+            // Redirect to the home page
+            this.$router.push('/home');
+        },
+
+        // Helper to format amount (example)
+        formatCurrency(amount) {
+            if (amount === null || amount === undefined) return '';
+            return amount.toLocaleString('vi-VN', { style: 'currency', currency: 'VND' });
+        },
+
+        formatCurrencyStar(amount) {
+            if (amount === null || amount === undefined) return '';
+            return `${amount.toLocaleString('vi-VN')} ⭐`;
+        },
+
+        // Helper for transaction type labels
+        getTransactionTypeLabel(type) {
+            switch (type) {
+                case 'DEPOSIT': return 'Nạp tiền';
+                case 'WITHDRAWAL': return 'Rút tiền';
+                case 'TRANSFER': return 'Thanh toán';
+                case 'REFUND': return 'Hoàn tiền';
+                case 'TRANSFER_IN': return 'Nhận tiền';
+                case 'TRANSFER_OUT': return 'Chuyển tiền';
+                default: return type;
+            }
+        },
+
+        // Helper for status badges
+        getStatusClass(status) {
+            switch (status?.toUpperCase()) { // Add null check
+                case 'SUCCESS': return 'bg-green-100 text-green-800';
+                case 'PENDING': return 'bg-yellow-100 text-yellow-800';
+                case 'FAILED': return 'bg-red-100 text-red-800';
+                case 'CANCELLED': return 'bg-gray-100 text-gray-800';
+                default: return 'bg-gray-100 text-gray-500';
+            }
+        },
+        getStatusLabel(status) {
+            switch (status?.toUpperCase()) { // Add null check
+                case 'SUCCESS': return 'Thành công';
+                case 'PENDING': return 'Đang chờ';
+                case 'FAILED': return 'Thất bại';
+                case 'CANCELLED': return 'Đã hủy';
+                default: return 'Không rõ';
+            }
+        },
+        // --- Avatar Upload Methods ---
+        triggerAvatarUpload() {
+            this.avatarUploadError = null; // Clear previous error
+            this.$refs.avatarInput.click(); // Programmatically click the hidden file input
+        },
+
+        handleAvatarSelected(event) {
+            const file = event.target.files[0];
+            if (!file) {
+                return;
+            }
+
+            // Basic Validation (Example)
+            const allowedTypes = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'];
+            if (!allowedTypes.includes(file.type)) {
+                this.avatarUploadError = 'Loại tệp không hợp lệ. Chỉ chấp nhận PNG, JPG, GIF, WEBP.';
+                console.log(this.avatarUploadError);
+                this.$refs.avatarInput.value = ''; // Clear the input
+                return;
+            }
+            const maxSizeInMB = 5; // Example: 5MB limit
+            if (file.size > maxSizeInMB * 1024 * 1024) {
+                 this.avatarUploadError = `Kích thước tệp quá lớn. Tối đa ${maxSizeInMB}MB.`;
+                 console.log(this.avatarUploadError);
+                 this.$refs.avatarInput.value = ''; // Clear the input
+                 return;
+             }
+
+            // Create local preview URL
+            if (this.newAvatarPreviewUrl) {
+                URL.revokeObjectURL(this.newAvatarPreviewUrl); // Revoke old preview URL if exists
+            }
+            this.newAvatarPreviewUrl = URL.createObjectURL(file);
+
+            // Start the actual upload process
+            this.uploadSelectedAvatar(file);
+
+             // Clear the file input value after selection to allow re-selecting the same file
+             event.target.value = '';
+        },
+
+        async uploadSelectedAvatar(file) {
+            this.isUploadingAvatar = true;
+            this.avatarUploadError = null;
+
+            const formData = new FormData();
+            formData.append('file', file); // Key 'file' must match backend expectation
+
+            try {
+                console.log("Uploading avatar...");
+                const response = await uploadImage(formData);
+
+                if (response && response.payload) {
+                    console.log("Upload successful, URL:", response.payload);
+                    // Update the editable data's avatarPath - this will be saved later
+                    this.editableProfileData.avatarPath = response.payload;
+                    console.log("Tải ảnh lên thành công!");
+
+                    // Optional: Clear the local preview URL now that we have the real one
+                    // if (this.newAvatarPreviewUrl) {
+                    //    URL.revokeObjectURL(this.newAvatarPreviewUrl);
+                    //    this.newAvatarPreviewUrl = null;
+                    // }
+
+                } else {
+                    // Handle cases where upload seems successful but payload is missing
+                    throw new Error("Phản hồi tải lên không hợp lệ.");
+                }
+
+            } catch (error) {
+                console.error("Avatar upload failed:", error);
+                this.avatarUploadError = error.message || "Lỗi tải ảnh lên. Vui lòng thử lại.";
+                console.log(this.avatarUploadError);
+                // Optionally clear preview on error
+                // if (this.newAvatarPreviewUrl) {
+                //     URL.revokeObjectURL(this.newAvatarPreviewUrl);
+                //     this.newAvatarPreviewUrl = null;
+                // }
+                // Reset avatar path in editable data if upload fails? Maybe not, let user retry.
+            } finally {
+                this.isUploadingAvatar = false;
+            }
+        },
+        // --- End Avatar Upload Methods ---
     },
     openEditModal() {
       if (!this.profileData) return; // Don't open if no data
@@ -1396,6 +1717,108 @@ export default {
                   />
                 </div>
               </div>
+                <!-- === End 'Hồ sơ' specific content === -->
+
+
+                <!-- Section: Lịch sử giao dịch (UPDATED with Mixin State) -->
+                <div v-if="activeTab === 'Lịch sử giao dịch'">
+                    <div class="bg-white rounded-xl shadow-md border border-gray-200 animate-fade-in">
+                        <!-- Header (No Changes) -->
+                        <h3
+                            class="font-semibold text-lg md:text-xl text-gray-800 my-4 flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-receipt text-blue-600 w-5 text-center"></i> Lịch sử giao dịch
+                        </h3>
+
+                        <!-- Loading State (Use Mixin State) -->
+                        <div v-if="pagination.userTransactions.isLoading" class="text-center p-10">
+                            <i class="fas fa-spinner fa-spin text-blue-500 text-3xl"></i>
+                            <p class="mt-2 text-gray-500">Đang tải giao dịch...</p>
+                        </div>
+
+                        <!-- Error State (Use Mixin State) -->
+                        <div v-else-if="pagination.userTransactions.error"
+                            class="text-center p-10 bg-red-50 rounded-b-xl">
+                            <i class="fas fa-exclamation-triangle text-red-500 text-3xl mb-3"></i>
+                            <p class="text-red-700 font-medium">Lỗi tải dữ liệu</p>
+                            <!-- Display the error message from the mixin -->
+                            <p class="text-red-600 text-sm mt-1">{{ pagination.userTransactions.error }}</p>
+                            <!-- Retry button calls the mixin's fetch dispatcher -->
+                            <button @click="this.fetchUserTransactionData()"
+                                class="mt-4 px-4 py-1.5 bg-blue-600 text-white text-sm rounded hover:bg-blue-700">
+                                Thử lại
+                            </button>
+                        </div>
+
+                        <!-- Content Area (No Error, Not Loading) -->
+                        <div v-else class="p-0 md:p-0">
+                            <!-- No Data State (Use Mixin State) -->
+                            <div v-if="!pagination.userTransactions.items.length"
+                                class="text-center py-10 px-4 bg-gray-50 rounded-b-xl">
+                                <i class="fa-solid fa-cash-register text-4xl text-gray-400 mb-4"></i>
+                                <p class="text-gray-500">Chưa có lịch sử giao dịch nào.</p>
+                            </div>
+
+                            <!-- Transaction Table (Use Mixin State) -->
+                            <div v-else class="overflow-x-auto">
+                                <table class="w-full min-w-[700px] text-left text-sm">
+                                    <thead class="bg-gray-100 text-gray-600 uppercase text-xs">
+                                        <tr>
+                                            <!-- Table Headers -->
+                                            <th class="p-3 font-semibold">Mã GD</th>
+                                            <th class="p-3 font-semibold">Ngày tạo</th>
+                                            <th class="p-3 font-semibold">Loại</th>
+                                            <th class="p-3 font-semibold">Phương thức</th>
+                                            <th class="p-3 font-semibold text-right">Số tiền</th>
+                                            <th class="p-3 font-semibold text-center">Trạng thái</th>
+                                            <!-- <th class="p-3 font-semibold">Mô tả</th> -->
+                                            <th class="p-3 font-semibold">Đã xác thực</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-gray-200">
+                                        <!-- Iterate over mixin's items -->
+                                        <tr v-for="tx in pagination.userTransactions.items" :key="tx.id"
+                                            class="hover:bg-gray-50">
+                                            <!-- Table Data Cells (use helper methods) -->
+                                            <td class="p-3 ...">{{ tx.transactionId }}</td>
+                                            <td class="p-3 ...">{{ formatedDate(tx.createAt, true) }}</td>
+                                            <td class="p-3 ...">{{ getTransactionTypeLabel(tx.transactionType) }}</td>
+                                            <td class="p-3 ...">{{ tx.paymentMethod || 'N/A' }}</td>
+                                            <td class="p-3 text-right ..."
+                                                :class="tx.transactionType === 'DEPOSIT' ? 'text-green-600' : 'text-red-600'">
+                                                {{ tx.transactionType === 'DEPOSIT' ? formatCurrency(tx.amount) : formatCurrencyStar(tx.amount) }}
+                                            </td>
+                                            <td class="p-3 text-center">
+                                                <span
+                                                    :class="['px-2.5 py-0.5 rounded-full text-xs font-medium', getStatusClass(tx.status)]">
+                                                    {{ getStatusLabel(tx.status) }}
+                                                </span>
+                                            </td>
+                                            <!-- <td class="p-3 ... truncate" :title="tx.description || ''">{{ tx.description
+                                                || '-' }}</td> -->
+                                            <td class="p-3 ">
+                                                <span
+                                                    :class="['px-2.5 py-0.5 rounded-full text-xs font-medium', tx.legitimate ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600']">
+                                                    {{ tx.legitimate ? 'Đã xác thực' : 'Chưa xác thực' }}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <!-- Pagination Component (Use Mixin State & Methods) -->
+                                <div v-if="pagination.userTransactions.totalPages > 1"
+                                    class="p-4 border-t border-gray-200">
+                                    <PagePagination :currentPage="pagination.userTransactions.currentPage"
+                                        :totalPages="pagination.userTransactions.totalPages"
+                                        @previousPage="previousPage('userTransactions')"
+                                        @nextPage="nextPage('userTransactions')"
+                                        @goToPage="goToPage('userTransactions', $event)" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
             </div>
           </div>
         </div>

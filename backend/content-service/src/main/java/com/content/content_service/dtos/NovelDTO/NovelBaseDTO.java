@@ -29,7 +29,6 @@ public class NovelBaseDTO {
     private List<String> tagList;
     private String language;
     private String status;
-    private Boolean approved;
     private String targetAudience;
     private String publisher;
     private String coverArt;

@@ -1,4 +1,4 @@
-import { getNovelsPaginated, getNovelsByGenre, getNovelsByKeyWord } from '../services/contentService'; // Adjust the import path as necessary
+import { getNovelsPaginated, getNovelsApproved, getNovelsByGenre, getNovelsByKeyWord } from '../services/contentService'; // Adjust the import path as necessary
 import { getNovelsByTopViews, getNovelsByTopLikes, getNovelsByTopUpVotes, getNovelsByTopFollows } from '../services/contentService'; // Adjust the import path as necessary
 import ScrollSmooth from './Behavior/ScrollSmooth';
 import { getUsersPaginated } from '../services/accountService'
@@ -150,9 +150,9 @@ export default {
                 let response;
                 // console.log(`Fetching ${listType}...`);
                 if (listType === 'recentList' || listType === 'recentAllList') {
-                    response = await getNovelsPaginated(currentPage - 1, numberOfItems, ['updated', 'desc']);
+                    response = await getNovelsApproved(currentPage - 1, numberOfItems, ['updated', 'desc']);
                 } else if (listType === 'recommendList' || listType === 'recommendAllList') {
-                    response = await getNovelsPaginated(currentPage - 1, numberOfItems, ['totalUpvotes', 'desc']);
+                    response = await getNovelsApproved(currentPage - 1, numberOfItems, ['totalUpvotes', 'desc']);
                 } else {
                     response = await getNovelsPaginated(currentPage - 1, numberOfItems, ['created', 'desc']);
                 }

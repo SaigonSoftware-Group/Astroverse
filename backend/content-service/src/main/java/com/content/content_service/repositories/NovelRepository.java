@@ -18,6 +18,8 @@ public interface NovelRepository extends MongoRepository<NovelEntity, ObjectId> 
 
   List<NovelEntity> findAll();
 
+  Page<NovelEntity> findByApprovedTrue(Pageable pageable);
+
   // *** ADD THIS METHOD ***
   List<NovelEntity> findByNovelIdIn(List<String> novelIds);
   // **********************
