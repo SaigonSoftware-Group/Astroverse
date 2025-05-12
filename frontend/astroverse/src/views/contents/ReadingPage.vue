@@ -394,7 +394,7 @@ export default {
     },
     async mounted() {
         // Fetch chapter data based on chapterID prop
-        await this.fetchChapterById(this.chapterId);
+        // await this.fetchChapterById(this.chapterId);
 
         // Check Premium state
         this.checkPremium();

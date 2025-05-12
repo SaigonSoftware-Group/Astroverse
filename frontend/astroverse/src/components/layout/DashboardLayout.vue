@@ -53,8 +53,10 @@ export default defineComponent({
     <div class="w-64 bg-white border-r border-gray-200 flex flex-col "> <!--animate-slideInFromLeft -->
       <div class="p-4 border-b border-gray-200 flex justify-center items-center">
         <div class="flex items-center gap-2">
-          <img src="https://i.pinimg.com/736x/af/d1/e6/afd1e65cacca8822d1f857d5182b3aed.jpg" alt="AstroVerse Logo"
-            class="" />
+            <router-link to="/">
+            <img src="https://i.pinimg.com/736x/af/d1/e6/afd1e65cacca8822d1f857d5182b3aed.jpg" alt="AstroVerse Logo"
+              class="cursor-pointer" />
+            </router-link>
         </div>
       </div>
       <nav class="flex-1 overflow-y-auto p-4 space-y-1">
