@@ -2,7 +2,7 @@ server:
   port: 8090
 
 app:
-  base-url: https://api.astroverse.online
+  base-url: http://localhost:8080
 
 blockchain:
   api:
@@ -55,5 +55,5 @@ springdoc:
     path: /swagger-ui.html
     disable-swagger-default-url: true
   servers:
-    - url: https://api.astroverse.online
+    - url: http://localhost:8080
       description: Gateway URL
