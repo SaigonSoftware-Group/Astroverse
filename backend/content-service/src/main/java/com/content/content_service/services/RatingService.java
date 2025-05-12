@@ -50,7 +50,7 @@ public class RatingService {
             // Update Account Rating List
             Boolean success = contentToAccountService.addRatingToAccount(ratingCreateDTO.getAccountId(), newRating.getRatingId());
             log.info("Added rating {} for account {}", newRating.getRatingId(), ratingCreateDTO.getAccountId());
-            updateAverageRating(ratingCreateDTO.getNovelId(),ratingCreateDTO.getRating());
+            updateAverageRating(ratingCreateDTO.getNovelId(), ratingCreateDTO.getRating());
         }
         // Update the average rating of the novel
         // updateAverageRating(ratingCreateDTO.getNovelId());
@@ -65,7 +65,7 @@ public class RatingService {
                 .orElseThrow(() -> new RuntimeException("Novel not found"));
         // Calculate the new average rating
         float totalRating = novel.getTotalRating() * novel.getRatingAverage();
-        int ratingCount = 0;
+        int ratingCount = novel.getTotalRating();
         totalRating += rating;
         ratingCount++;
         float averageRating = totalRating / ratingCount;

@@ -47,6 +47,7 @@ export default {
     },
     data() {
         return {
+            hasIncreasedView: false,
             chapterData: {},
             chapterNumber: 0,
             accountId: this.$store.state.user ? this.$store.state.user.accountId : "", // Still needed for watchNovel
@@ -181,44 +182,49 @@ export default {
             }
         },
 
-        recordChapterRead() {
-            // ... (existing logic) ...
-            // Ensure accountId, novelId, chapterId are available and user is logged in
-            if (this.isLoggedIn && this.user?.accountId && this.novelId && this.chapterId && !this.hasRecordedRead) {
-                console.log(`Recording read for chapter ${this.chapterId} by account ${this.user.accountId}`);
-                watchNovel(this.user.accountId, this.novelId, this.chapterId)
-                    .then(() => {
-                        this.hasRecordedRead = true;
-                        console.log("Successfully recorded chapter read");
-                    })
-                    .catch(error => console.error("Failed to record chapter read:", error));
+        // recordChapterRead() {
+        //     // ... (existing logic) ...
+        //     // Ensure accountId, novelId, chapterId are available and user is logged in
+        //     if (this.isLoggedIn && this.user?.accountId && this.novelId && this.chapterId && !this.hasRecordedRead) {
+        //         console.log(`Recording read for chapter ${this.chapterId} by account ${this.user.accountId}`);
+        //         watchNovel(this.user.accountId, this.novelId, this.chapterId)
+        //             .then(() => {
+        //                 this.hasRecordedRead = true;
+        //                 console.log("Successfully recorded chapter read");
+        //             })
+        //             .catch(error => console.error("Failed to record chapter read:", error));
 
-                // Increase view count (assuming this should happen regardless of login or read timer)
-                // Or maybe only if logged in? Your original code checks accountId here.
-                console.log(`Increasing view count for chapter ${this.chapterId}`);
-                increaseChapterView(this.user?.accountId || 'anonymous', this.novelId, this.chapterId) // Pass accountId or 'anonymous'
-                    .then(() => console.log("Successfully recorded chapter view"))
-                    .catch(error => console.error("Failed to record chapter view:", error));
+        //         // Increase view count (assuming this should happen regardless of login or read timer)
+        //         // Or maybe only if logged in? Your original code checks accountId here.
+        //         console.log(`Increasing view count for chapter ${this.chapterId}`);
+        //         increaseChapterView(this.user?.accountId || 'anonymous', this.novelId, this.chapterId) // Pass accountId or 'anonymous'
+        //             .then(() => console.log("Successfully recorded chapter view"))
+        //             .catch(error => console.error("Failed to record chapter view:", error));
 
-            } else {
-                console.log("Skipping recordChapterRead: not logged in or missing data or already recorded.", {
-                    isLoggedIn: this.isLoggedIn,
-                    accountId: this.user?.accountId,
-                    novelId: this.novelId,
-                    chapterId: this.chapterId,
-                    hasRecordedRead: this.hasRecordedRead
-                });
+        //     } else {
+        //         console.log("Skipping recordChapterRead: not logged in or missing data or already recorded.", {
+        //             isLoggedIn: this.isLoggedIn,
+        //             accountId: this.user?.accountId,
+        //             novelId: this.novelId,
+        //             chapterId: this.chapterId,
+        //             hasRecordedRead: this.hasRecordedRead
+        //         });
 
-                // Ensure view count is still potentially increased even for guests if needed
-                if (this.novelId && this.chapterId) {
-                    increaseChapterView(this.user?.accountId || 'anonymous', this.novelId, this.chapterId)
-                        .then(() => console.log("Successfully recorded chapter view (guest/fallback)"))
-                        .catch(error => console.error("Failed to record chapter view (guest/fallback):", error));
-                }
-            }
-        },
+        //         // Ensure view count is still potentially increased even for guests if needed
+        //         if (this.novelId && this.chapterId) {
+        //             increaseChapterView(this.user?.accountId || 'anonymous', this.novelId, this.chapterId)
+        //                 .then(() => console.log("Successfully recorded chapter view (guest/fallback)"))
+        //                 .catch(error => console.error("Failed to record chapter view (guest/fallback):", error));
+        //         }
+        //     }
+        // },
 
         startReadingTimer() {
+            if (this.hasIncreasedView) {
+                console.log("Reading timer already started, skipping.");
+                return; // Skip if already started
+            }
+            
             // Clear any existing timer
             if (this.readingTimer) {
                 clearTimeout(this.readingTimer);
@@ -236,8 +242,12 @@ export default {
                 // setTimeout(() => { // Optional slight delay
                 console.log(`Increasing view count for chapter ${this.chapterId} on load`);
                 increaseChapterView(this.user?.accountId || 'anonymous', this.novelId, this.chapterId)
-                    .then(() => console.log("Successfully recorded chapter view on load"))
+                    .then(() => {
+                        console.log("Successfully recorded chapter view on load")
+                        this.hasIncreasedView= true;
+                    })
                     .catch(error => console.error("Failed to record chapter view on load:", error));
+                    
                 // }, 1000); // Example: 1-second delay
             }
 
@@ -350,7 +360,7 @@ export default {
                     this.chapterData = {};
                     this.chapterNumber = 0;
 
-                    await this.fetchChapterById(newChapterId); // This method now also
+                    // await this.fetchChapterById(newChapterId); // This method now also
                     this.checkPremium();
 
                 } else if (newChapterId && newChapterId === oldChapterId) {

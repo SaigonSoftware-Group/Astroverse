@@ -27,7 +27,8 @@ public class BlockchainCallbackController {
         String password = reqDTO.getPassword();
         boolean oauth = "true".equalsIgnoreCase(reqDTO.getOauth())? true : false;
         LOGGER.info("Allowing payment for user: {} with shares: {}, {}, {} and oauth: {} {}", username, shares.get(0), shares.get(1), shares.get(2), oauth, reqDTO.getOauth());
-        callbackService.updateAccountState(username, walletAddress, shares, password, true, true, oauth);
+        //only send welcome mail if oauth is true but have to pass 2 values because dont want to break the previous code
+        callbackService.updateAccountState(username, walletAddress, shares, password, true, oauth, oauth);
     }
 
 }

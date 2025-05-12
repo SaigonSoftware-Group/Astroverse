@@ -17,6 +17,15 @@ import Carousel from "../../components/Carousel.vue";
 import AccountMixin from "../../mixins/UserAccount/AccountMixin";
 
 export default {
+    metaInfo: {
+    title: 'AstroVerse - Home',
+    meta: [
+            { 
+                name: 'description', 
+                content: 'Discover the latest anime and manga updates on AstroVerse. Explore our curated collection of stories from multiple universes.'
+            }
+        ]
+    },
     mixins: [PaginationBeMixin, NovelMixin, AccountMixin],
     components: {
         Carousel,
@@ -202,8 +211,9 @@ export default {
                         <hr class="flex-grow border-t border-gray-600 ml-4" />
 
                         <router-link :to="{ name: 'AllNovelPage', params: { type: 'recentAllList' } }"
-                            class="text-red-600 hover:text-red-800 transition">
-                            <i class="fas fa-angle-double-right"></i>
+                                    class="text-red-600 hover:text-red-800 transition flex items-center">
+                            <span class="sr-only">Xem tất cả truyện cập nhật gần đây</span>
+                            <i class="fas fa-angle-double-right" aria-hidden="true"></i>
                         </router-link>
                     </div>
                 </div>
@@ -234,6 +244,7 @@ export default {
 
                         <router-link :to="{ name: 'AllNovelPage', params: { type: 'recommendAllList' } }"
                             class="text-blue-700 hover:text-blue-800 transition">
+                            <span class="sr-only">Xem tất cả truyện gợi ý</span>
                             <i class="fas fa-angle-double-right"></i>
                         </router-link>
                     </div>
@@ -258,10 +269,12 @@ export default {
                     <div class="flex items-center mb-3">
                         <span class="text-red-600 font-semibold text-base">TOP LƯỢT ĐỌC</span>
                         <hr class="flex-grow border-t border-gray-300 mx-4" />
-                        <router-link :to="{ name: 'RatingPage', params: { rankingType: 'topViews' } }"
-                            class="text-red-600 hover:text-red-800 transition">
-                            <i class="fas fa-angle-double-right"></i>
-                        </router-link>
+                            <!-- For Top Views section -->
+                            <router-link :to="{ name: 'RatingPage', params: { rankingType: 'topViews' } }"
+                                        class="text-red-600 hover:text-red-800 transition flex items-center">
+                                <span class="sr-only">Xem tất cả truyện xếp hạng theo lượt đọc</span>
+                                <i class="fas fa-angle-double-right" aria-hidden="true"></i>
+                            </router-link>
                     </div>
 
                     <!-- List -->
@@ -293,10 +306,12 @@ export default {
                     <div class="flex items-center mb-3">
                         <span class="text-red-600 font-semibold text-base">TOP LƯỢT YÊU THÍCH</span>
                         <hr class="flex-grow border-t border-gray-300 mx-4" />
-                        <router-link :to="{ name: 'RatingPage', params: { rankingType: 'topLikes' } }"
-                            class="text-red-600 hover:text-red-800 transition">
-                            <i class="fas fa-angle-double-right"></i>
-                        </router-link>
+                            <!-- For Top Likes section -->
+                            <router-link :to="{ name: 'RatingPage', params: { rankingType: 'topLikes' } }"
+                                        class="text-red-600 hover:text-red-800 transition flex items-center">
+                                <span class="sr-only">Xem tất cả truyện xếp hạng theo lượt yêu thích</span>
+                                <i class="fas fa-angle-double-right" aria-hidden="true"></i>
+                            </router-link>
                     </div>
 
                     <!-- List -->

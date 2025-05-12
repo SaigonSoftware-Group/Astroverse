@@ -17,5 +17,6 @@ public class VerificationTokenEntity {
     @Id
     private String verificationToken;
     private String accountId;
+    private String password;
     private long expiredAt;
 }

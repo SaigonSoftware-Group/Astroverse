@@ -19,19 +19,24 @@
             <!-- Social Media Icons -->
             <div class="flex justify-center space-x-4 mb-4">
                 <a href="https://www.facebook.com/duynguyen38/" target="_blank" class="text-gray-700 hover:text-gray-400">
-                    <i class="fab fa-facebook-f"></i>
+                    <span class="sr-only">Visit our Facebook page</span>
+                    <i class="fab fa-facebook-f" aria-hidden="true"></i>
                 </a>
                 <a href="https://twitter.com" target="_blank" class="text-gray-700 hover:text-gray-400">
-                    <i class="fab fa-twitter"></i>
+                    <span class="sr-only">Visit our Twitter profile</span>
+                    <i class="fab fa-twitter" aria-hidden="true"></i>
                 </a>
                 <a href="https://dribbble.com" target="_blank" class="text-gray-700 hover:text-gray-400">
-                    <i class="fab fa-dribbble"></i>
+                    <span class="sr-only">Visit our Dribbble portfolio</span>
+                    <i class="fab fa-dribbble" aria-hidden="true"></i>
                 </a>
                 <a href="https://github.com/orgs/SaigonSoftware-01/repositories" target="_blank" class="text-gray-700 hover:text-gray-400">
-                    <i class="fab fa-github"></i>
+                    <span class="sr-only">Visit our GitHub repositories</span>
+                    <i class="fab fa-github" aria-hidden="true"></i>
                 </a>
                 <a href="https://youtube.com" target="_blank" class="text-gray-700 hover:text-gray-400">
-                    <i class="fab fa-youtube"></i>
+                    <span class="sr-only">Visit our YouTube channel</span>
+                    <i class="fab fa-youtube" aria-hidden="true"></i>
                 </a>
             </div>
 
