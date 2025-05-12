@@ -16,7 +16,7 @@ oauth:
   google:
     client-id: 148077091226-kre8m92kiblq3s3krpkhls87jnc15udl.apps.googleusercontent.com
     client-secret: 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
-    redirect-uri: https://astroverse.online/oauth-callback
+    redirect-uri: http://localhost:5173/oauth-callback
     # redirect-uri: https://astroverse.online/oauth-callback
     token-uri: https://oauth2.googleapis.com/token
     userinfo-uri: https://www.googleapis.com/oauth2/v3/userinfo
@@ -40,8 +40,8 @@ cloud:
       secret-key: test
 
 app:
-  base-url: https://api.astroverse.online
-  frontend-url: https://astroverse.online
+  base-url: http://localhost:8080
+  frontend-url: http://localhost:5173
 
 blockchain:
   api:
@@ -80,7 +80,7 @@ springdoc:
     path: /swagger-ui.html
     disable-swagger-default-url: true
   servers:
-    - url: https://api.astroverse.online
+    - url: http://localhost:8080
       description: Gateway URL
 
 eureka:

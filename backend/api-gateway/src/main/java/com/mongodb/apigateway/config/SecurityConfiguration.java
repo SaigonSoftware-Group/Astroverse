@@ -51,19 +51,19 @@ public class SecurityConfiguration {
                                 .build();
         }
 
-        // @Bean
-        // public CorsConfigurationSource corsConfigurationSource() {
-        //         CorsConfiguration configuration = new CorsConfiguration();
-        //         configuration.addAllowedOrigin("http://localhost:5173"); // Allow your frontend origin
-        //         // configuration.addAllowedOrigin("*"); // Allow your frontend origin
-        //         configuration.addAllowedMethod("*"); // Allow all HTTP methods (GET, POST, etc.)
-        //         configuration.addAllowedHeader("*"); // Allow all headers
-        //         configuration.setAllowCredentials(true); // Allow credentials (e.g., cookies, Authorization headers)
+        @Bean
+        public CorsConfigurationSource corsConfigurationSource() {
+                CorsConfiguration configuration = new CorsConfiguration();
+                configuration.addAllowedOrigin("http://localhost:5173"); // Allow your frontend origin
+                // configuration.addAllowedOrigin("*"); // Allow your frontend origin
+                configuration.addAllowedMethod("*"); // Allow all HTTP methods (GET, POST, etc.)
+                configuration.addAllowedHeader("*"); // Allow all headers
+                configuration.setAllowCredentials(true); // Allow credentials (e.g., cookies, Authorization headers)
 
-        //         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        //         source.registerCorsConfiguration("/**", configuration); // Apply CORS settings to all endpoints
-        //         return source;
-        // }
+                UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+                source.registerCorsConfiguration("/**", configuration); // Apply CORS settings to all endpoints
+                return source;
+        }
 
 
         @Bean
@@ -72,7 +72,7 @@ public class SecurityConfiguration {
                 LOGGER.info("Setting up security web filter chain");
                 return http
                                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
-                                // .cors(cors -> cors.configurationSource(corsConfigurationSource())) // Enable CORS
+                                .cors(cors -> cors.configurationSource(corsConfigurationSource())) // Enable CORS
                                 .authorizeExchange(exchanges -> exchanges
                                                 // public endpoints
                                                 .pathMatchers("/actuator/**").permitAll()
