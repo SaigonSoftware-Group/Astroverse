@@ -10,7 +10,7 @@ spring:
     name: config-server
   data:
     mongodb:
-      uri: mongodb://root:astroverse%40bku@52.74.170.186:27017/ManagementDatabase?authSource=admin
+      uri: mongodb+srv://ThanhDat:dat@astroverse.lcquvtw.mongodb.net/ManagementDatabase?retryWrites=true&w=majority
       authentication-database: admin
   threads:
     virtual:

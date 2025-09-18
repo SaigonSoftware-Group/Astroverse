@@ -14,8 +14,8 @@ info:
 
 oauth:
   google:
-    client-id: 148077091226-kre8m92kiblq3s3krpkhls87jnc15udl.apps.googleusercontent.com
-    client-secret: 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
+    client-id: 34869139408-1044vec90hnm8t8rnqrt97jci4secci8.apps.googleusercontent.com
+    client-secret: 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
     redirect-uri: http://localhost:5173/oauth-callback
     # redirect-uri: https://astroverse.online/oauth-callback
     token-uri: https://oauth2.googleapis.com/token
@@ -55,7 +55,7 @@ spring:
       max-request-size: 10MB
   data:
     mongodb:
-      uri: mongodb://root:astroverse%40bku@52.74.170.186:27017/accountServiceDatabase?authSource=admin
+      uri: mongodb+srv://ThanhDat:dat@astroverse.lcquvtw.mongodb.net/accountServiceDatabase?retryWrites=true&w=majority
       authentication-database: admin
   threads:
     virtual:
