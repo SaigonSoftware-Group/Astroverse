@@ -33,27 +33,28 @@ public class BlockchainCallbackService {
             boolean allowPayment, boolean sendWelcomeMail, boolean oauth) throws Exception {
 
         String tmpPassword = oauth ? password : null;
-        LOGGER.info("Temporary password: {}", tmpPassword);
+        LOGGER.info("Temporary password: {} and sendWelcomeMail: {}", tmpPassword, sendWelcomeMail);
 
         String recoveryCode = BlockchainUtil.generateResetCode(8);
 
         AccountEntity account = accountService.findOneByUsername(username, AccountEntity.class);
         // Create a new account with oauth will generate a new password and send it to
         // the user
+
         if (sendWelcomeMail)
             account.setPinCodeEnable(false);
 
-            CompletableFuture.runAsync(() -> {
-                try {
-                    emailService.sendWelcomeEmailWithRecoveryCode(
-                            account.getEmail(),
-                            account.getUsername(),
-                            recoveryCode,
-                            tmpPassword);
-                } catch (Exception e) {
-                    LOGGER.error("Failed to send welcome email: " + e.getMessage());
-                }
-            });
+        CompletableFuture.runAsync(() -> {
+            try {
+                emailService.sendWelcomeEmailWithRecoveryCode(
+                        account.getEmail(),
+                        account.getUsername(),
+                        recoveryCode,
+                        tmpPassword);
+            } catch (Exception e) {
+                LOGGER.error("Failed to send welcome email: " + e.getMessage());
+            }
+        });
 
         if (allowPayment)
             account.setPaymentStatus(PaymentStatus.ACTIVE);

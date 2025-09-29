@@ -198,9 +198,9 @@ services:
       sr:
         condition: service_healthy
         restart: true
-      bsv:
-        condition: service_healthy
-        restart: true
+      # bsv:
+      #   condition: service_healthy
+      #   restart: true
     ports:
       - "8090:8090"
     environment:
