@@ -1,20 +1,9 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import viteCompression from 'vite-plugin-compression'
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [
-    vue(),
-    viteCompression({
-      algorithm: 'gzip',
-      ext: '.gz',
-    }),
-    viteCompression({
-      algorithm: 'brotliCompress',
-      ext: '.br',
-    })
-  ],
+  plugins: [vue()],
   server: {
     watch: {
       usePolling: true,
@@ -32,16 +21,4 @@ export default defineConfig({
       },
     },
   },
-  build: {
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          'vendor': ['vue', 'vue-router', 'vuex'],
-          'ui': ['@headlessui/vue', 'radix-vue', 'naive-ui'],
-          'charts': ['chart.js', 'vue-chartjs'],
-          'editor': ['quill', '@vueup/vue-quill'],
-        }
-      }
-    }
-  }
 });

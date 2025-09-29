@@ -52,9 +52,9 @@ export default {
         return {
 
             images: [
-                "https://astroverse.online/image/dragon-ball-son-goku-ultra-instinct-wallpaper.jpg",
-                "https://astroverse.online/image/naruto-shippuden-wallpaper-2560x1440.jpg",
-                "https://astroverse.online/image/naruto-shippuden-wallpaper.jpg",
+                "https://r4.wallpaperflare.com/wallpaper/1000/269/216/naruto-shippuuden-masashi-kishimoto-uzumaki-naruto-haruno-sakura-wallpaper-66cff36f670b3d59d36c1341853565ad.jpg",
+                "https://r4.wallpaperflare.com/wallpaper/337/871/597/naruto-shippuuden-anime-uzumaki-naruto-uchiha-sasuke-wallpaper-db96bc1db3214f591524cb392d6c0c70.jpg",
+                "https://r4.wallpaperflare.com/wallpaper/590/506/446/dragon-ball-son-goku-ultra-instict-multiple-display-wallpaper-e1b47abae09e9572a0f2c344deae50bd.jpg",
             ],
 
             currentIndex: 0,

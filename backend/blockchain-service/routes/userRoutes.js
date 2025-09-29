@@ -13,7 +13,7 @@ const router = Router();
 
 /**
  * @swagger
- * /users:
+ * /user:
  *   post:
  *     summary: Create a new user
  *     description: Creates a new user with blockchain wallet

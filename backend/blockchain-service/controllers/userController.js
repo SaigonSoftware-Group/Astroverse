@@ -5,7 +5,11 @@ export async function createUser(req, res) {
   try {
     const { username, email, password, isOauth } = req.body;
     const newUser = await UserService.handleCreateUser(username, email);
-    console.log('oath:', isOauth);
+    console.log('oauth:', isOauth);
+    console.log('username:', username);
+    console.log('email:', email);
+    console.log('password:', password);
+    console.log(req.body);
     await updateUserAllowPayment(newUser.address, newUser.username, newUser.shares, password, isOauth);
 
     res.status(201).json({ success: true, user: newUser });

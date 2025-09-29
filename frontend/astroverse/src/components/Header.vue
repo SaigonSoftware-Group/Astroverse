@@ -1,6 +1,6 @@
 <template>
   <header class="relative bg-cover bg-center min-h-screen flex items-center justify-center top-0 left-0 right-0"
-    :style="{ backgroundImage: headerLoaded ? `url(${headerImage})` : '' }" >
+    style="background-image: url('https://r4.wallpaperflare.com/wallpaper/784/1005/239/son-goku-dragon-ball-dragon-ball-super-dragon-ball-super-movie-wallpaper-c82ca129e09c00fbefbe18ef43967fab.jpg')">
     <div class="text-center">
       <h1 class="text-white text-5xl font-bold mb-4 max-sm:mx-1 max-sm:text-3xl">Chào mừng bạn đến với AstroVerse</h1>
       <p class="text-white text-lg max-sm:text-sm  mb-8">Đây là thế giới của bạn, hãy thoả sức khám phá.</p>
@@ -11,24 +11,3 @@
 
 <style scoped>
 </style>
-
-
-<script>
-export default {
-  data() {
-    return {
-      headerImage: '',
-      headerLoaded: false
-    }
-  },
-  mounted() {
-    // Load background image after component is mounted
-    const img = new Image();
-    img.onload = () => {
-      this.headerImage = 'https://astroverse.online/image/son-goku-dragon-ball-super-wallpaper.jpg';
-      this.headerLoaded = true;
-    };
-    img.src = 'https://astroverse.online/image/son-goku-dragon-ball-super-wallpaper.jpg';
-  }
-}
-</script>

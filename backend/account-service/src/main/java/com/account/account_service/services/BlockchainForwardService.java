@@ -77,6 +77,7 @@ public class BlockchainForwardService {
         body.put("email", email);
         body.put("password",password);
         body.put("isOauth", String.valueOf(isOauth));
+        LOGGER.info("Body: {}", body); //comment
         LOGGER.info("Blockchain Service call: {}", url);
         postRequest(url, body);
     }

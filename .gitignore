@@ -3,4 +3,4 @@ backend/recommendation-service/collaborative_model/*
 backend/recommendation-service/recommendation_model/*
 .idea/
 .vscode/
-
+**/node_modules/
