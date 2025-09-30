@@ -43,31 +43,48 @@ public class InfoServiceServer extends InfoServiceImplBase {
     @Override
     public void getAccountBalance(AccountBalanceRequest request,
             StreamObserver<AccountBalanceResponse> responseObserver) {
-        LOGGER.info("Received request for account balance: {}", request);
+        LOGGER.info("Received request for account balance: {}", request.getAccountId());
         try {
-            // Simulate fetching account balance
-            int balance = accountService.findOneByAccountId(request.getAccountId(), AccountBalanceDTO.class)
-                    .getBalance();
-            AccountBalanceResponse response = AccountBalanceResponse.newBuilder().setBalance(balance).setStatus(true)
+            // Fetch account balance
+            AccountBalanceDTO accountBalance = accountService.findOneByAccountId(request.getAccountId(), AccountBalanceDTO.class);
+            int balance = accountBalance.getBalance();
+            
+            AccountBalanceResponse response = AccountBalanceResponse.newBuilder()
+                    .setBalance(balance)
+                    .setStatus(true)
                     .build();
-            // LOGGER.info("Account balance for accountId {}: {}", request.getAccountId(),
-            // balance);
+            
+            LOGGER.info("✅ Account balance for accountId {}: {}", request.getAccountId(), balance);
             responseObserver.onNext(response);
             responseObserver.onCompleted();
+            
         } catch (Exception e) {
-            LOGGER.error("Error fetching account balance", e);
-            if (e.getMessage().contains("No account found")) {
-                AccountBalanceResponse response = AccountBalanceResponse.newBuilder().setBalance(-1)
+            LOGGER.warn("⚠️ Error fetching account balance for {}: {}", request.getAccountId(), e.getMessage());
+            
+            // Handle different types of errors gracefully
+            if (e.getMessage() != null && 
+                (e.getMessage().contains("No account found") || 
+                 e.getMessage().contains("not found") ||
+                 e.getMessage().contains("Account not found"))) {
+                 
+                LOGGER.info("Account {} not found, returning balance -1", request.getAccountId());
+                AccountBalanceResponse response = AccountBalanceResponse.newBuilder()
+                        .setBalance(-1)
                         .setStatus(false)
                         .build();
-                // LOGGER.info("Account balance for accountId {}: {}", request.getAccountId(),
-                // balance);
                 responseObserver.onNext(response);
                 responseObserver.onCompleted();
                 return;
             }
-            responseObserver
-                    .onError(Status.INTERNAL.withDescription("Failed to fetch account balance").asRuntimeException());
+            
+            // For other errors, also return graceful response instead of throwing
+            LOGGER.error("Unexpected error for account {}, returning balance -1", request.getAccountId());
+            AccountBalanceResponse response = AccountBalanceResponse.newBuilder()
+                    .setBalance(-1)
+                    .setStatus(false)
+                    .build();
+            responseObserver.onNext(response);
+            responseObserver.onCompleted();
         }
     }
 }
