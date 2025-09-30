@@ -31,7 +31,7 @@ public class AccountFullCreateReqDTO {
     @NotBlank(message = "Email is required")
     private String email;
     @NotBlank(message = "Alias is required")
-    @Size(min = 4, max = 20, message = "Alias must be between 4 and 20 characters")
+    @Size(min = 4, max = 50, message = "Alias must be between 4 and 50 characters")
     private String alias;
     private Date birthDate;
     @NotNull(message = "Role ID list is required")
