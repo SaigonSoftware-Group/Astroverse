@@ -40,7 +40,7 @@ class RecommendationService:
     def __init__(self):
         # Initialize Kafka connection details from environment variables
         self.bootstrap_servers = os.getenv(
-            "KAFKA_BOOTSTRAP_SERVERS", "13.228.80.23:9093"
+            "KAFKA_BOOTSTRAP_SERVERS", "kafka:9092"
         )
         self.request_topic = os.getenv("REQUEST_TOPIC", "recommendation-requests")
         self.response_topic = os.getenv("RESPONSE_TOPIC", "recommendation-responses")
@@ -48,7 +48,7 @@ class RecommendationService:
         self.health_port = int(os.getenv("HEALTH_CHECK_PORT", "8085"))
 
         # Redis configuration
-        self.redis_host = os.getenv("REDIS_HOST", "13.228.80.23")
+        self.redis_host = os.getenv("REDIS_HOST", "redis")
         self.redis_port = int(os.getenv("REDIS_PORT", 6379))
         self.redis_password = os.getenv("REDIS_PASSWORD", "bku@??hcmut")
         self.redis_db = int(os.getenv("REDIS_DB", 0))
@@ -78,21 +78,29 @@ class RecommendationService:
 
         # Initialize Kafka producer
         try:
-            self.producer = KafkaProducer(
-                bootstrap_servers=self.bootstrap_servers,
-                api_version=(2, 5, 0),  # Add this line to fix compatibility
-                security_protocol="SASL_PLAINTEXT",
-                sasl_mechanism="PLAIN",
-                sasl_plain_username=os.getenv(
-                    "KAFKA_USERNAME", "user1"
-                ),  # Replace with your SASL username
-                sasl_plain_password=os.getenv(
-                    "KAFKA_PASSWORD", "someoneelse@#@!"
-                ),  # Replace with your SASL password
-                value_serializer=lambda v: json.dumps(v, cls=NumpyEncoder).encode(
-                    "utf-8"
-                ),
-            )
+            # Check if authentication is needed (for external Kafka)
+            kafka_username = os.getenv("KAFKA_USERNAME", "")
+            kafka_password = os.getenv("KAFKA_PASSWORD", "")
+            
+            producer_config = {
+                "bootstrap_servers": self.bootstrap_servers,
+                "api_version": (2, 5, 0),
+                "value_serializer": lambda v: json.dumps(v, cls=NumpyEncoder).encode("utf-8"),
+            }
+            
+            # Only add SASL config if credentials are provided (for external Kafka)
+            if kafka_username and kafka_password:
+                producer_config.update({
+                    "security_protocol": "SASL_PLAINTEXT",
+                    "sasl_mechanism": "PLAIN",
+                    "sasl_plain_username": kafka_username,
+                    "sasl_plain_password": kafka_password,
+                })
+                logger.info("Using SASL authentication for Kafka producer")
+            else:
+                logger.info("Using PLAINTEXT connection for Kafka producer (local mode)")
+                
+            self.producer = KafkaProducer(**producer_config)
             logger.info(f"Kafka producer connected to {self.bootstrap_servers}")
         except Exception as e:
             logger.error(f"Failed to initialize Kafka producer: {e}", exc_info=True)
@@ -100,25 +108,33 @@ class RecommendationService:
 
         # Initialize Kafka consumer
         try:
+            consumer_config = {
+                "bootstrap_servers": self.bootstrap_servers,
+                "api_version": (2, 5, 0),
+                "auto_offset_reset": "latest",
+                "enable_auto_commit": True,
+                "group_id": self.group_id,
+                "value_deserializer": lambda x: json.loads(x.decode("utf-8")),
+                "heartbeat_interval_ms": 3000,
+                "session_timeout_ms": 30000,
+                "max_poll_interval_ms": 300000,
+            }
+            
+            # Only add SASL config if credentials are provided (for external Kafka)
+            if kafka_username and kafka_password:
+                consumer_config.update({
+                    "security_protocol": "SASL_PLAINTEXT",
+                    "sasl_mechanism": "PLAIN",
+                    "sasl_plain_username": kafka_username,
+                    "sasl_plain_password": kafka_password,
+                })
+                logger.info("Using SASL authentication for Kafka consumer")
+            else:
+                logger.info("Using PLAINTEXT connection for Kafka consumer (local mode)")
+            
             self.consumer = KafkaConsumer(
                 self.request_topic,
-                bootstrap_servers=self.bootstrap_servers,
-                api_version=(2, 5, 0),
-                security_protocol="SASL_PLAINTEXT",
-                sasl_mechanism="PLAIN",
-                sasl_plain_username=os.getenv(
-                    "KAFKA_USERNAME", "user1"
-                ),  # Replace with your SASL username
-                sasl_plain_password=os.getenv(
-                    "KAFKA_PASSWORD", "someoneelse@#@!"
-                ),  # Replace with your SASL password
-                auto_offset_reset="latest",
-                enable_auto_commit=True,
-                group_id=self.group_id,
-                value_deserializer=lambda x: json.loads(x.decode("utf-8")),
-                heartbeat_interval_ms=3000,  # Adjust heartbeat interval
-                session_timeout_ms=30000,  # Adjust session timeout
-                max_poll_interval_ms=300000,  # 5 minutes
+                **consumer_config
             )
             logger.info(
                 f"Kafka consumer connected to {self.bootstrap_servers}, listening on {self.request_topic}"

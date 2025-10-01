@@ -114,7 +114,7 @@ export default {
             }
         },
 
-        async fetchRecommendedNovelsWithCondition(userId, novelTitle, limit, timeout = 2000) {
+        async fetchRecommendedNovelsWithCondition(userId, novelTitle, limit, timeout = 10000) {
             const controller = new AbortController();
             const signal = controller.signal;
 
@@ -123,16 +123,25 @@ export default {
             try {
                 const response = await getRecommendedNovelsWithCondition(userId, novelTitle, limit, signal);
                 clearTimeout(timeoutId);
-                console.log("Fetch recommended novels with condition is successfully", response);
+                console.log("✅ Fetch recommended novels with condition is successfully", response);
                 this.recommendedNovels = response.payload;
                 return response.payload;
             } catch (error) {
-                if (error.name === "AbortError") {
-                    console.warn("fetchRecommendedNovelsWithCondition timed out.");
-                } else {
-                    console.error("Get recommended novels with condition failed:", error);
-                }
-                return []; // Trả về giá trị mặc định nếu bị hủy hoặc lỗi
+                clearTimeout(timeoutId); // Clear timeout on error
+                
+                // Handle axios cancel error (có thể là AbortError hoặc ERR_CANCELED)
+                if (error.name === "AbortError" || error.code === "ERR_CANCELED" || error.name === "CanceledError" || error.message === "canceled") {
+                    console.warn(`⏱️ Recommendation request timed out or canceled after ${timeout}ms. Using fallback data.`);
+                    this.recommendedNovels = [];
+                    return []; // Trả về mảng rỗng khi timeout/canceled
+                } 
+                
+                // Handle other errors
+                console.error("❌ Get recommended novels with condition failed:", error.message || error);
+                
+                // Return empty array instead of throwing to prevent UI crash
+                this.recommendedNovels = [];
+                return [];
             }
         }
 
