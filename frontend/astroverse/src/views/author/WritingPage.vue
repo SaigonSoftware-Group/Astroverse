@@ -1,14 +1,14 @@
 <script>
 import { markRaw } from 'vue';
-import Quill from "quill";
 import "quill/dist/quill.snow.css";
 import { mapGetters, mapActions, mapState } from 'vuex';
 import { useToast } from '../../components/ui/toast/use-toast'; // Assuming useToast is globally available or provided
 import AccountMixin from '../../mixins/UserAccount/AccountMixin';
+import { debounce } from 'lodash-es';
+import { usePerformanceMonitoring, useComponentPerformance } from '../../composables/usePerformanceMonitoring';
 // Import UI components
 import { Input } from '../../components/ui/input';
 import { Textarea } from '../../components/ui/textarea';
-import { Label } from '../../components/ui/label';
 import { Button } from '../../components/ui/button';
 import {
     AlertDialog,
@@ -21,9 +21,8 @@ import {
     AlertDialogTitle,
 } from '../../components/ui/alert'; 
 import { Popover, PopoverContent, PopoverTrigger } from '../../components/ui/popover';
-// import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '../../components/ui/command';
 import { Check, ChevronsUpDown } from 'lucide-vue-next';
-import { getNovelById, getChaptersByNovelId, createNovel, updateNovelById, createChapter, updateChapterById, uploadNovelImage } from '../../services/contentService';
+import { uploadNovelImage } from '../../services/contentService';
 
 export default {
     name: 'WritingPage',
@@ -56,6 +55,23 @@ export default {
             default: false
         }
     },
+    setup() {
+        // Performance monitoring
+        const performanceMonitoring = usePerformanceMonitoring({
+            enableLogging: process.env.NODE_ENV === 'development',
+            trackUserTiming: true,
+            trackResourceTiming: true,
+            trackMemoryUsage: true
+        });
+        
+        const componentPerformance = useComponentPerformance('WritingPage');
+        
+        return {
+            performanceMonitoring,
+            componentPerformance
+        };
+    },
+
     data() {
         return {
             // Component State
@@ -72,6 +88,10 @@ export default {
             mainRowStyle: { height: 'calc(100vh - 150px)' }, // Default height, calculated in mounted
             isChapterLoading: false,
             editorContentText: '', // Add reactive property to store editor's plain text
+            
+            // Auto-save
+            debouncedAutoSave: null,
+            lastAutoSave: null,
             // availableGenres: ["Viễn tưởng", "Tình cảm", "Giật gân", "Khoa học viễn tưởng", "Trinh thám", "Kinh dị", "Phiêu lưu", "Lịch sử", "Hành động", "Hài hước", "Chính kịch"],
 
             novelSummary: "", // Local model for novel description textarea
@@ -190,16 +210,26 @@ export default {
         // Computed property to sync with Vuex (expects/provides IDs)
         currentSelectedGenres: {
             get() {
-                // Directly return the array of IDs stored locally
                 return this.selectedGenresLocal;
             },
             set(arrayOfIds) {
-                // Update Vuex state with the array of IDs
+                console.log('🔍 DEBUG: currentSelectedGenres setter called');
+                console.log('📥 Input arrayOfIds:', arrayOfIds);
+                console.log('📋 Current novel.genreList:', this.novel.genreList);
+                
                 const currentIdsSorted = JSON.stringify([...(this.novel.genreList || [])].sort());
                 const newIdsSorted = JSON.stringify([...(arrayOfIds || [])].sort());
 
                 if (this.novel && currentIdsSorted !== newIdsSorted) {
+                    console.log('💾 Updating Vuex with IDs:', arrayOfIds);
+                    console.log('🏷️ Genre names for these IDs:', arrayOfIds.map(id => this.genreIdToNameMap.get(id)));
+                    
                     this.updateNovelField({ field: 'genreList', value: arrayOfIds });
+                    
+                    // Verify what was actually stored
+                    this.$nextTick(() => {
+                        console.log('✅ After update - novel.genreList:', this.novel.genreList);
+                    });
                 }
             }
         },
@@ -226,13 +256,7 @@ export default {
                 // If editor exists but no chapter selected (e.g., after deleting last chapter)
                 contentDirty = (this.editor.quill.root.innerHTML || '') !== '<p><br></p>';
             }
-            // Check if any chapter's premium status differs from Vuex state
-            let premiumStatusDirty = false;
-            // Need to compare the current state in the component (if tracked locally)
-            // or assume Vuex is the source of truth and only check other fields.
-            // Since we update Vuex directly on toggle, we don't need a separate local model for premium status.
-            // The isDirty check primarily focuses on user inputs not yet synced to Vuex (like textarea, quill).
-            // Toggling premium updates Vuex immediately, so it won't make the component "dirty" in this sense.
+
 
             // 4. Chapter Summary: Compare local model with Vuex state for the current chapter
             // Ensure this field exists in your Vuex chapter state if you want to track it
@@ -389,7 +413,36 @@ export default {
         //     return ids.map(id => map.get(id)).filter(Boolean);
         // },
         // Component Methods
+        
+        // Auto-save functionality
+        async performAutoSave() {
+            if (!this.isDirty || !this.isInitialized) return;
+            
+            try {
+                console.log('🔄 Auto-saving...');
+                await this.saveToBackend();
+                this.lastAutoSave = new Date();
+                console.log('✅ Auto-save completed');
+                
+                this.toast({
+                    title: 'Tự động lưu',
+                    description: 'Nội dung đã được tự động lưu',
+                    variant: 'default',
+                    duration: 2000
+                });
+            } catch (error) {
+                console.error('❌ Auto-save failed:', error);
+            }
+        },
+
+        triggerAutoSave() {
+            if (this.debouncedAutoSave) {
+                this.debouncedAutoSave();
+            }
+        },
+
         async createdInitialization() {
+            this.componentPerformance.markStart('initialization');
             this.isInitialized = false;
             this.isNewNovel = this.isNew || this.$route.path.endsWith('/new'); // Determine if new based on prop or route
             const novelIdParam = this.novelIdFromProp || this.$route.params.id;
@@ -397,11 +450,15 @@ export default {
             try {
                 if (this.isNewNovel) {
                     console.log("Initializing for a new novel.");
+                    this.componentPerformance.markStart('create-novel');
                     await this.initializeNewNovel(); // This sets novel.genreList to []
+                    this.componentPerformance.markEnd('create-novel');
                     this.initialNovelTimestamp = null; // No initial timestamp for new novel
                 } else if (novelIdParam) {
                     console.log(`Fetching data for existing novel: ${novelIdParam}`);
+                    this.componentPerformance.markStart('fetch-data');
                     await this.fetchNovelData(novelIdParam); // Fetches novel (genreList as IDs) and chapters
+                    this.componentPerformance.markEnd('fetch-data');
                     // Store the timestamp *after* fetching
                     this.initialNovelTimestamp = this.novel.updated;
                     console.log("Initial novel timestamp set:", this.initialNovelTimestamp);
@@ -439,8 +496,8 @@ export default {
             } finally {
                 this.isInitialized = true;
                 // Ensure Quill is initialized and content is loaded *after* data is ready and DOM is updated
-                this.$nextTick(() => {
-                    this.initializeQuill(); // Initialize Quill editor
+                this.$nextTick(async () => {
+                    await this.initializeQuill(); // Initialize Quill editor
                     // updateQuillContent will be called by the currentChapterId watcher or selectChapter method after initialization
                     // updateQuillContent is called by watcher
                     // this.updateQuillContent(); // Load content into Quill
@@ -453,50 +510,71 @@ export default {
                 });
                 // await this.fetchAllGenres();
                 // Fetch all genres first and store them in Vuex writing module
+                this.componentPerformance.markStart('fetch-genres');
                 await this.fetchAllGenresForWriting();
+                this.componentPerformance.markEnd('fetch-genres');
+                
+                this.componentPerformance.markEnd('initialization');
+                this.componentPerformance.measureOperation('initialization');
+                
+                // Generate performance report in development
+                if (process.env.NODE_ENV === 'development') {
+                    setTimeout(() => {
+                        const report = this.performanceMonitoring.generateReport();
+                        console.log('📊 WritingPage Performance Report:', report);
+                    }, 1000);
+                }
             }
         },
 
-        initializeQuill() {
+        async initializeQuill() {
             // Prevent re-initialization if Quill instance already exists
             if (this.editor.quill || !document.getElementById('editor')) {
                 console.warn("Quill already initialized or editor element not found.");
                 return;
             }
 
-            const toolbarOptions = [
-                ["bold", "italic", "underline", "strike"],        // toggled buttons
-                ["blockquote", "code-block"],
+            try {
+                // Dynamic import with explicit path to resolve Vite + Quill compatibility issues
+                const { default: Quill } = await import('quill/dist/quill.js');
 
-                [{ 'header': 1 }, { 'header': 2 }],               // custom button values
-                [{ 'list': 'ordered'}, { 'list': 'bullet' }],
-                [{ 'script': 'sub'}, { 'script': 'super' }],      // superscript/subscript
-                [{ 'indent': '-1'}, { 'indent': '+1' }],          // outdent/indent
-                [{ 'direction': 'rtl' }],                         // text direction
+                const toolbarOptions = [
+                    ["bold", "italic", "underline", "strike"],        // toggled buttons
+                    ["blockquote", "code-block"],
 
-                [{ 'size': ['small', false, 'large', 'huge'] }],  // custom dropdown
-                [{ 'header': [1, 2, 3, 4, 5, 6, false] }],
+                    [{ 'header': 1 }, { 'header': 2 }],               // custom button values
+                    [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+                    [{ 'script': 'sub'}, { 'script': 'super' }],      // superscript/subscript
+                    [{ 'indent': '-1'}, { 'indent': '+1' }],          // outdent/indent
+                    [{ 'direction': 'rtl' }],                         // text direction
 
-                [{ 'color': [] }, { 'background': [] }],          // dropdown with defaults from theme
-                [{ 'font': [] }],
-                [{ 'align': [] }],
+                    [{ 'size': ['small', false, 'large', 'huge'] }],  // custom dropdown
+                    [{ 'header': [1, 2, 3, 4, 5, 6, false] }],
 
-                ["clean"],                                         // remove formatting button
+                    [{ 'color': [] }, { 'background': [] }],          // dropdown with defaults from theme
+                    [{ 'font': [] }],
+                    [{ 'align': [] }],
 
-                // Optional: Add image/video/link handlers if needed
-                // ['link', 'image', 'video']
-            ];
+                    ["clean"],                                         // remove formatting button
 
-            // Create the Quill instance and wrap it with markRaw
-            const quillInstance = new Quill("#editor", {
-                modules: { toolbar: toolbarOptions },
-                theme: "snow",
-                placeholder: 'Nhập nội dung chương...',
-            });
+                    // Optional: Add image/video/link handlers if needed
+                    // ['link', 'image', 'video']
+                ];
 
-            // Store the non-reactive instance
-            this.editor.quill = markRaw(quillInstance);
-            console.log("Quill initialized and marked as raw.");
+                // Create the Quill instance and wrap it with markRaw
+                const quillInstance = new Quill("#editor", {
+                    modules: { toolbar: toolbarOptions },
+                    theme: "snow",
+                    placeholder: 'Nhập nội dung chương...',
+                });
+
+                // Store the non-reactive instance
+                this.editor.quill = markRaw(quillInstance);
+                console.log("Quill initialized and marked as raw.");
+            } catch (error) {
+                console.error("Error initializing Quill:", error);
+                return;
+            }
 
             // Add listener for text changes (use debounced handler if preferred)
             this.editor.quill.on('text-change', (delta, oldDelta, source) => {
@@ -914,17 +992,25 @@ export default {
         },
         // --- End Recovery Logic ---
 
-        async handleSaveButtonClick() { // Triggered by Publish button
-            if (!this.canPublish && !this.isDirty) { // Allow save only if dirty, prevent spamming save
+        async handleSaveButtonClick() {
+            if (!this.canPublish && !this.isDirty) {
                 this.toast({ title: 'Thông báo', description: 'Không có thay đổi để lưu.', variant: 'info' });
                 return;
             }
-            if (this.isSaving) return; // Prevent multiple saves
+            if (this.isSaving) return;
+
+            console.log('💾 SAVE DEBUG: About to save novel');
+            console.log('📋 Current novel.genreList (should be IDs):', this.novel.genreList);
+            console.log('🏷️ Selected genre names:', this.selectedGenreNames);
+            console.log('🆔 Local selected IDs:', this.selectedGenresLocal);
 
             console.log("Attempting to save...");
             try {
                 await this.saveToBackend(); // Call Vuex action
-                // Update initial timestamp after successful save
+                
+                // Debug after save
+                console.log('✅ After save - novel.genreList:', this.novel.genreList);
+                
                 this.initialNovelTimestamp = this.novel.updated;
                 console.log("Save successful. Updated initial timestamp:", this.initialNovelTimestamp);
                 this.toast({ title: 'Đã lưu', description: 'Thay đổi của bạn đã được lưu thành công.', variant: 'success' });
@@ -1171,6 +1257,9 @@ export default {
     },
     // Lifecycle Hooks
     async created() {
+        // Initialize debounced auto-save
+        this.debouncedAutoSave = debounce(this.performAutoSave, 2000);
+        
         this.resetWritingState(); // Clear any previous state before loading
         await this.createdInitialization();
     },

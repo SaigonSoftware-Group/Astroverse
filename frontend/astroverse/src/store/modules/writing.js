@@ -276,37 +276,64 @@ const actions = {
             return ids.map(id => idToNameMap.get(id)).filter(Boolean);
         };
 
+        const genreNamesToIds = (names) => {
+            if (!names || names.length === 0 || !state.allGenres || state.allGenres.length === 0) return [];
+            const nameToIdMap = new Map(state.allGenres.map(g => [g.name, g.genreId]));
+            return names.map(name => nameToIdMap.get(name)).filter(id => id !== undefined);
+        };
+
+        // NEW: Chuẩn hoá list hiện tại về ID (phòng khi state từng bị ghi đè bằng name)
+        const normalizeGenreListToIds = (list) => {
+            if (!Array.isArray(list)) return [];
+            const idSet = new Set(state.allGenres.map(g => g.genreId));
+            const nameToId = new Map(state.allGenres.map(g => [g.name, g.genreId]));
+            return list.map(item => (idSet.has(item) ? item : (nameToId.get(item) || item)))
+                       .filter(Boolean);
+        };
+
         try {
             let currentNovelId = state.novel.novelId;
-            const novelDataForApi = { ...state.novel };
 
-            // Convert genreList (IDs stored in Vuex) for the backend API
-            novelDataForApi.genreList = genreIdsToNames(state.novel.genreList || []);
-            console.log("[Vuex saveToBackend] Sending novel with genre names:", novelDataForApi.genreList);
+            // Từ state => hai dạng tuỳ API
+            const genreIds  = normalizeGenreListToIds(state.novel.genreList || []);
+            const genreNames = genreIdsToNames(genreIds);
 
-            if (!currentNovelId) { // CREATE NOVEL
-                const { novelId, created, updated, chapterCount, viewCount, likeCount, rating, ...createDto } = novelDataForApi;
+            if (!currentNovelId) { // CREATE NOVEL (giữ nguyên như đang chạy tốt)
+                const base = { ...state.novel, genreList: genreNames }; // gửi NAME khi tạo mới
+                const { novelId, created, updated, chapterCount, viewCount, likeCount, rating, chapters, ...createDto } = base;
                 if (!createDto.authorId && rootGetters['user']?.accountId) {
                     createDto.authorId = rootGetters['user'].accountId;
-                    createDto.authorName = rootGetters['user'].username; // or alias
+                    createDto.authorName = rootGetters['user'].username;
                 }
+                console.log("[Vuex saveToBackend] Creating novel with NAMES:", createDto.genreList);
                 const response = await createNovel(createDto);
                 if (!response?.payload?.novelId) throw new Error("Failed to create novel.");
                 novelResponseData = response.payload;
                 currentNovelId = novelResponseData.novelId;
-            } else { // UPDATE NOVEL
-                // Construct DTO based on what backend expects for update
-                const { novelId, authorId, authorName, created, updated, chapterCount, viewCount, likeCount, rating, chapters, ...updateDto } = novelDataForApi;
+            } else { // UPDATE NOVEL (bắt buộc gửi ID)
+                const base = { ...state.novel, genreList: genreIds }; // gửi ID khi update
+                const { novelId, authorId, authorName, created, updated, chapterCount, viewCount, likeCount, rating, chapters, ...updateDto } = base;
+                console.log("[Vuex saveToBackend] Updating novel with IDs:", updateDto.genreList);
                 const response = await updateNovelById(currentNovelId, updateDto);
                 if (!response?.payload) throw new Error("Failed to update novel.");
                 novelResponseData = response.payload;
             }
 
-            // Backend should return novel with genreList as IDs.
-            // Ensure it's an array before committing.
+            // Nếu backend trả về NAME, chuyển lại thành ID trước khi commit
+            if (Array.isArray(novelResponseData?.genreList) && novelResponseData.genreList.length) {
+                const nameSet = new Set(state.allGenres.map(g => g.name));
+                const idSet   = new Set(state.allGenres.map(g => g.genreId));
+                const looksLikeNames = novelResponseData.genreList.some(item => nameSet.has(item) && !idSet.has(item));
+                if (looksLikeNames) {
+                    console.log("[Vuex saveToBackend] Backend returned NAMES. Converting back to IDs.");
+                    novelResponseData.genreList = genreNamesToIds(novelResponseData.genreList);
+                }
+            }
+
             novelResponseData.genreList = novelResponseData.genreList || [];
             commit('SET_NOVEL', novelResponseData);
             if (currentNovelId) commit('SET_NOVEL_ID_FOR_CHAPTERS', currentNovelId);
+
 
             // Chapter saving logic
             const chaptersToSave = [...state.chapters];
