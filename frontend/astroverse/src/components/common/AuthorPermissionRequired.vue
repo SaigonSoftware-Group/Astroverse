@@ -82,6 +82,68 @@ export default {
             this.$router.push("/author/writing");
         },
 
+        validateFormData() {
+            // Ensure all required fields exist
+            if (!this.formData.accountId) {
+                this.showError("Thiếu thông tin Account ID!", "Vui lòng đăng nhập lại.");
+                return false;
+            }
+
+            if (!this.formData.username) {
+                this.showError("Thiếu thông tin tên người dùng!", "Vui lòng đăng nhập lại.");
+                return false;
+            }
+
+            if (!this.formData.email) {
+                this.showError("Thiếu thông tin email!", "Vui lòng đăng nhập lại.");
+                return false;
+            }
+
+            // Validate alias length (4-50 characters)
+            if (!this.formData.alias) {
+                // If no alias, create one from username (only if username is valid length)
+                if (this.formData.username.length <= 50) {
+                    this.formData.alias = this.formData.username;
+                    console.log(`Tạo alias mặc định từ username: "${this.formData.alias}"`);
+                } else {
+                    this.showError("Không thể tạo tên hiển thị!", `Tên người dùng quá dài (${this.formData.username.length} ký tự). Vui lòng liên hệ admin để cập nhật tên người dùng trước.`);
+                    return false;
+                }
+            } else if (this.formData.alias.length > 50) {
+                this.showError("Tên hiển thị quá dài!", `Tên hiển thị hiện tại có ${this.formData.alias.length} ký tự, vượt quá giới hạn 50 ký tự cho phép. Vui lòng rút ngắn tên hiển thị trong hồ sơ của bạn trước khi đăng ký tác giả.`);
+                return false;
+            } else if (this.formData.alias.length < 4) {
+                this.showError("Tên hiển thị quá ngắn!", "Tên hiển thị phải từ 4-50 ký tự. Vui lòng cập nhật tên hiển thị dài hơn trong hồ sơ của bạn.");
+                return false;
+            }
+
+            // Validate username length (8-20 characters)  
+            if (this.formData.username && this.formData.username.length > 20) {
+                this.showError("Tên người dùng quá dài!", `Tên người dùng hiện tại có ${this.formData.username.length} ký tự, vượt quá giới hạn 20 ký tự cho phép. Vui lòng liên hệ admin để cập nhật tên người dùng trước khi đăng ký tác giả.`);
+                return false;
+            }
+
+            if (this.formData.username && this.formData.username.length < 8) {
+                this.showError("Tên người dùng quá ngắn!", `Tên người dùng hiện tại chỉ có ${this.formData.username.length} ký tự, cần tối thiểu 8 ký tự. Vui lòng liên hệ admin để cập nhật tên người dùng.`);
+                return false;
+            }
+
+            // Check accountId format (must be 10 characters)
+            if (this.formData.accountId && this.formData.accountId.length !== 10) {
+                this.showError("Lỗi Account ID!", "Account ID phải đúng 10 ký tự.");
+                return false;
+            }
+
+            // Check email format
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (this.formData.email && !emailRegex.test(this.formData.email)) {
+                this.showError("Email không hợp lệ!", "Vui lòng kiểm tra định dạng email.");
+                return false;
+            }
+
+            return true;
+        },
+
         async registerAuthor() {
             try {
 
@@ -95,7 +157,24 @@ export default {
                     return;
                 }
 
-                console.log(this.formData);
+                // Validate data before sending
+                if (!this.validateFormData()) {
+                    return;
+                }
+
+                // Log final form data for debugging
+                console.log("Form data được gửi:", {
+                    ...this.formData,
+                    aliasLength: this.formData.alias?.length,
+                    usernameLength: this.formData.username?.length,
+                    accountIdLength: this.formData.accountId?.length,
+                    validation: {
+                        aliasValid: this.formData.alias?.length >= 4 && this.formData.alias?.length <= 50,
+                        usernameValid: this.formData.username?.length >= 8 && this.formData.username?.length <= 20,
+                        accountIdValid: this.formData.accountId?.length === 10
+                    }
+                });
+                
                 this.formData.roleIdList = ["ROL0002", "ROL0003"]; // ROL0003 is Author's ID
 
                 const response = await this.updateUserInfo(this.formData);
@@ -116,8 +195,21 @@ export default {
                 // Điều hướng về trang chủ
                 this.redirectToHome();
             } catch (error) {
-                this.$toast?.error("Có lỗi xảy ra. Vui lòng thử lại!");
-                console.error(error);
+                this.$toast?.error("Lỗi đăng ký tác giả. Vui lòng thử lại!");
+                console.error("Lỗi đăng ký tác giả:", error);
+                
+                // Show specific error messages based on error type
+                if (error.status === 400 && error.message?.includes('validation')) {
+                    this.showError("Lỗi validation dữ liệu!", "Vui lòng kiểm tra lại thông tin trong hồ sơ của bạn.");
+                } else if (error.status === 500) {
+                    this.showError("Lỗi hệ thống!", "Có lỗi xảy ra trên server. Vui lòng thử lại sau.");
+                } else if (error.message) {
+                    this.showError("Đăng ký thất bại!", error.message);
+                } else {
+                    this.showError("Có lỗi xảy ra!", "Vui lòng thử lại sau hoặc liên hệ admin.");
+                }
+                
+                this.showModal = false; // Close modal on error
             }
         },
     },

@@ -20,7 +20,11 @@
             </p>
 
             <!-- Description -->
-            <p class="text-sm text-gray-600 line-clamp-2">
+            <div v-if="isNovelDescriptionHtml"
+                 class="text-sm text-left text-gray-600 line-clamp-2"
+                 v-html="sanitizedNovelDescriptionHtml">
+            </div>
+            <p v-else class="text-sm text-left text-gray-600 line-clamp-2">
                 {{ novel.description }}
             </p>
 
@@ -42,6 +46,7 @@
 
 <script>
 import ImageFallbackMixin from '../../mixins/ImageFallbackMixin';
+import DOMPurify from 'dompurify';
 
 export default {
     name: "GenreCard",
@@ -59,6 +64,27 @@ export default {
             return views;
         },
     },
+    computed: {
+        isNovelDescriptionHtml() {
+            if (this.novel && this.novel.description) {
+                const description = this.novel.description;
+                // Basic check for HTML tags.
+                return /<[a-z][\s\S]*>/i.test(description);
+            }
+            return false;
+        },
+        sanitizedNovelDescriptionHtml() {
+            if (this.isNovelDescriptionHtml && this.novel && this.novel.description) {
+                return DOMPurify.sanitize(this.novel.description, {
+                    USE_PROFILES: { html: true },
+                    // Allow a limited set of tags suitable for a card description
+                    ALLOWED_TAGS: ['p', 'br', 'strong', 'em', 'b', 'i', 'u', 'span'],
+                    ALLOWED_ATTR: [] // No attributes allowed for simplicity in cards
+                });
+            }
+            return '';
+        }
+    }
 };
 </script>
 

@@ -95,7 +95,15 @@ public class TransactionService {
     }
 
     public boolean isAccountExist(String accountId) {
-        return accountGrpcService.getAccountBalance(accountId).intValue() >= 0;
+        try {
+            Long balance = accountGrpcService.getAccountBalance(accountId);
+            boolean exists = balance != null && balance.intValue() >= 0;
+            LOGGER.info("Account {} exists: {}, balance: {}", accountId, exists, balance);
+            return exists;
+        } catch (Exception e) {
+            LOGGER.error("Error checking account existence for {}: {}", accountId, e.getMessage());
+            return false;
+        }
     }
 
     public ResponseEntity<ApiResponse<TransactionResponseDTO>> processVnPayPayment(
@@ -213,17 +221,38 @@ public class TransactionService {
     public boolean transferTransaction(String fromAccountId, String fromAccountWalletAddress, String toAccountId,
             String toAccountWalletAddress, Long amount, String productId, VerifyType verifyType, String verifyString) {
         String transId = sequenceGeneratorService.generateSequence("transaction");
-        Long fromAccountBalance = accountGrpcService.getAccountBalance(fromAccountId);
-        Long toAccountBalance = accountGrpcService.getAccountBalance(toAccountId);
-        boolean isProductExist = contentGrpcService.isProductExist(productId);
+        
+        LOGGER.info("🔄 Processing transfer transaction: {} → {}, amount: {}, product: {}", 
+            fromAccountId, toAccountId, amount, productId);
+        
+        try {
+            Long fromAccountBalance = accountGrpcService.getAccountBalance(fromAccountId);
+            Long toAccountBalance = accountGrpcService.getAccountBalance(toAccountId);
+            boolean isProductExist = contentGrpcService.isProductExist(productId);
 
-        if (!isProductExist) {
-        throw new TransactionException("Product does not exist: " + productId);
-        }
+            if (!isProductExist) {
+                throw new TransactionException("Product does not exist: " + productId);
+            }
 
-        if (fromAccountBalance < amount || toAccountBalance < 0) {
-            throw new TransactionException(
-                    "Insufficient balance for account or account is not exist: " + fromAccountId);
+            // Validate from account
+            if (fromAccountBalance == null || fromAccountBalance < 0) {
+                throw new TransactionException("From account does not exist or invalid: " + fromAccountId);
+            }
+            
+            if (fromAccountBalance < amount) {
+                throw new TransactionException("Insufficient balance for account: " + fromAccountId + 
+                    " (required: " + amount + ", available: " + fromAccountBalance + ")");
+            }
+
+            // For system account (toAccountId), we allow negative balance or non-existence
+            // This is normal for system accounts that receive payments
+            if (toAccountBalance == null || toAccountBalance < 0) {
+                LOGGER.warn("⚠️ To account {} might not exist or has negative balance, but proceeding with transfer", toAccountId);
+            }
+            
+        } catch (Exception e) {
+            LOGGER.error("❌ Error during balance validation: {}", e.getMessage());
+            throw new TransactionException("Failed to validate account balances: " + e.getMessage());
         }
         try {
 

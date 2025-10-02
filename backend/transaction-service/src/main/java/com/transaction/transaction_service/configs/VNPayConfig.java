@@ -15,8 +15,8 @@ import java.util.*;
 public class VNPayConfig {
     public static String vnp_PayUrl = "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html";
     public static String vnp_Returnurl = "/api/v1/payment/vnpay/payment-status";
-    public static String vnp_TmnCode = "EJ6XY9E8";
-    public static String vnp_HashSecret = "5DML43A5JGELR9X8K6TJJQ6REZOCE7C0";
+    public static String vnp_TmnCode = "5BNJNI2I";
+    public static String vnp_HashSecret = "H116ZOC7WJSN0NKKC27HB7QPQK918445";
     public static String vnp_apiUrl = "https://sandbox.vnpayment.vn/merchant_webapi/api/transaction";
 
     public static String md5(String message) {

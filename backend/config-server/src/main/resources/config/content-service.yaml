@@ -14,9 +14,9 @@ info:
 
 spring:
   redis:
-    host: 13.228.80.23
-    port: 6379
-    password: bku@??hcmut
+    host: ${REDIS_HOST:redis}
+    port: ${REDIS_PORT:6379}
+    password: ${REDIS_PASSWORD:bku@??hcmut}
   servlet:
     multipart:
       enabled: true
@@ -30,33 +30,34 @@ spring:
     virtual:
       enabled: true
 
-aws:
-  service-endpoint: http://image.astroverse.online:4566
-  s3:
-    bucket-name: astroverse-resources
-    region: ap-southeast-1
-    endpoint: http://image.astroverse.online:4566 # Use for LocalStack, remove for real AWS
+# AWS S3 Configuration - Disabled (Using MongoDB GridFS instead)
+# aws:
+#   service-endpoint: http://image.astroverse.online:4566
+#   s3:
+#     bucket-name: astroverse-resources
+#     region: ap-southeast-1
+#     endpoint: http://image.astroverse.online:4566 # Use for LocalStack, remove for real AWS
 
 kafka:
-  username: user1
-  password: someoneelse@#@!
-  bootstrap-servers: 13.228.80.23:9092
+  username: 
+  password: 
+  bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:kafka:9092}
   recommendation:
     request-topic: recommendation-requests
     response-topic: recommendation-responses
   consumer:
     group-id: content-service-consumer
 
-cloud:
-  aws:
-    stack:
-      auto: false
-    region:
-      auto: false
-      static: ap-southeast-1
-    credentials:
-      access-key: test
-      secret-key: test
+# cloud:
+#   aws:
+#     stack:
+#       auto: false
+#     region:
+#       auto: false
+#       static: ap-southeast-1
+#     credentials:
+#       access-key: test
+#       secret-key: test
 
 springdoc:
   api-docs:

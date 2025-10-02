@@ -21,11 +21,15 @@ export const getRecommendedNovelsWithCondition = async (userId, novelTitle, limi
         });        
         return response.data;
     } catch (error) {
-        if (error.code === "ERR_CANCELED") { 
-            console.warn("Request canceled:", error.message);
-        } else {
-            console.error("Error getting recommended novels:", error);
-        }
+        // Handle cancel/abort errors gracefully
+        if (error.code === "ERR_CANCELED" || error.name === "AbortError" || error.name === "CanceledError" || error.message === "canceled") { 
+            console.warn("⚠️ Recommendation request was canceled/aborted:", error.message);
+            // Don't throw for canceled requests, just propagate the error
+            throw error;
+        } 
+        
+        // Handle other errors (network, server, etc.)
+        console.error("❌ Error getting recommended novels:", error.response?.data || error.message);
         throw error;
     }
 }
