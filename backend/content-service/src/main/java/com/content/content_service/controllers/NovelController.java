@@ -1,12 +1,14 @@
 package com.content.content_service.controllers;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.List;
 import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -20,7 +22,7 @@ import com.content.content_service.dtos.NovelDTO.NovelCreateDTO;
 import com.content.content_service.dtos.NovelDTO.NovelResponseDTO;
 import com.content.content_service.responses.ApiResponse;
 import com.content.content_service.services.NovelService;
-import com.content.content_service.services.S3Service;
+import com.content.content_service.services.MongoImageService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -40,7 +42,7 @@ import lombok.extern.slf4j.Slf4j;
 public class NovelController {
         private final NovelService novelService;
 
-        private final S3Service s3Service;
+        private final MongoImageService mongoImageService;
 
         @GetMapping("/search")
         public ResponseEntity<ApiResponse<Page<NovelResponseDTO>>> searchNovels(
@@ -299,16 +301,69 @@ public class NovelController {
         }
 
         @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+        @Operation(summary = "Upload image to MongoDB GridFS", description = "Upload image file to MongoDB GridFS storage")
         public ResponseEntity<ApiResponse<String>> upload(
-                        // This can be updated with can upload alot of types
-                        // currently only support for image with jpeg, png, jpg
+                        @Parameter(description = "Image file to upload (max 5MB, jpeg/png/gif/webp)", required = true)
                         @RequestPart(name = "file", required = true) MultipartFile file,
                         ServletWebRequest request) throws IOException {
 
+                log.info("POST /api/v1/novel/upload - Uploading to MongoDB GridFS");
+                
                 return ResponseEntity
                                 .status(HttpStatus.OK)
-                                .body(ApiResponse.success(s3Service.uploadFile(file),
+                                .body(ApiResponse.success(mongoImageService.uploadFile(file),
                                                 request.getRequest().getRequestURI()));
+        }
+
+        @GetMapping("/image/{fileId}")
+        @Operation(summary = "Get image from MongoDB GridFS", description = "Retrieve image file from MongoDB GridFS by file ID")
+        public ResponseEntity<byte[]> getImage(
+                        @Parameter(description = "File ID in MongoDB GridFS", required = true)
+                        @PathVariable String fileId) throws IOException {
+                
+                try {
+                        log.info("GET /api/v1/novel/image/{}", fileId);
+                        
+                        InputStream inputStream = mongoImageService.getFileContent(fileId);
+                        
+                        byte[] imageBytes = inputStream.readAllBytes();
+                        inputStream.close();
+                        
+                        HttpHeaders headers = new HttpHeaders();
+                        String contentType = mongoImageService.getFileContentType(fileId);
+                        headers.setContentType(MediaType.parseMediaType(contentType));
+                        headers.setCacheControl("max-age=31536000, public"); // Cache for 1 year
+                        headers.set("X-Content-Type-Options", "nosniff");
+                        
+                        return ResponseEntity
+                                        .ok()
+                                        .headers(headers)
+                                        .body(imageBytes);
+                                        
+                } catch (Exception e) {
+                        log.error("Error retrieving image: {}", fileId, e);
+                        return ResponseEntity.notFound().build();
+                }
+        }
+
+        @DeleteMapping("/image/{fileId}")
+        @Operation(summary = "Delete image from MongoDB GridFS", description = "Delete image file from MongoDB GridFS by file ID")
+        public ResponseEntity<ApiResponse<Void>> deleteImage(
+                        @Parameter(description = "File ID in MongoDB GridFS", required = true)
+                        @PathVariable String fileId,
+                        ServletWebRequest request) {
+                
+                try {
+                        log.info("DELETE /api/v1/novel/image/{}", fileId);
+                        mongoImageService.deleteFile(fileId);
+                        return ResponseEntity
+                                        .ok()
+                                        .body(ApiResponse.success(null, request.getRequest().getRequestURI()));
+                } catch (Exception e) {
+                        log.error("Error deleting image: {}", fileId, e);
+                        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                                        .body(ApiResponse.<Void>error("Failed to delete image", request.getRequest().getRequestURI()));
+                }
         }
 
         // Author and Admin endpoints

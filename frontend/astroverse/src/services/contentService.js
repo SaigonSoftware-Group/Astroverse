@@ -1,6 +1,24 @@
 import { ChartNoAxesColumnDecreasingIcon } from "lucide-vue-next";
 import axios from "../config/axios";
 
+// Upload novel cover image
+export const uploadNovelImage = async (file) => {
+    try {
+        const response = await axios.post('/novel/upload', file, {
+            headers: {
+                'Content-Type': 'multipart/form-data',
+            },
+        })
+
+        console.log('Novel image upload response:', response.data); // Log the response data
+
+        return response.data;
+    } catch (error) {
+        console.error('Upload novel image failed:', error);
+        throw error.response?.data || { message: 'Upload novel image failed. Please try again.' };
+    }
+};
+
 ///////////////// Novel related functions /////////////////
 // Get all novels
 export const getNovels = async () => {

@@ -1,6 +1,7 @@
 package com.account.account_service.controllers;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.Map;
 
 import com.account.account_service.dtos.request.PincodeEnableReqDTO;
@@ -10,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -24,8 +26,9 @@ import com.account.account_service.dtos.response.AccountFullCreateResDTO;
 import com.account.account_service.dtos.response.AccountFullUpdateResDTO;
 import com.account.account_service.responses.ApiResponse;
 import com.account.account_service.services.AccountService;
-import com.account.account_service.services.S3Service;
+import com.account.account_service.services.MongoImageService;
 
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -43,7 +46,7 @@ public class AccountController {
         private AccountService accountService;
 
         @Autowired
-        private S3Service s3Service; // AWS S3 service for presigned URLs
+        private MongoImageService mongoImageService; // MongoDB GridFS service for image storage
 
         @PostMapping("/add")
         @ResponseStatus(HttpStatus.CREATED)
@@ -59,18 +62,69 @@ public class AccountController {
         }
 
         @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+        @Operation(summary = "Upload avatar image to MongoDB GridFS", description = "Upload avatar image file to MongoDB GridFS storage")
         public ResponseEntity<ApiResponse<String>> getProfileImageUploadUrl(
-                        // This can be updated with can upload alot of types
-                        // currently only support for image with jpeg, png, jpg
+                        @Parameter(description = "Image file to upload (max 5MB, jpeg/png/gif/webp)", required = true)
                         @RequestPart(name = "file", required = true) MultipartFile file,
                         ServletWebRequest request) throws IOException {
 
-                LOGGER.info("GET /upload");
+                LOGGER.info("POST /upload - Uploading to MongoDB GridFS");
 
                 return ResponseEntity
                                 .status(HttpStatus.OK)
-                                .body(ApiResponse.success(s3Service.uploadFile(file),
+                                .body(ApiResponse.success(mongoImageService.uploadFile(file),
                                                 request.getRequest().getRequestURI()));
+        }
+
+        @GetMapping("/image/{fileId}")
+        @Operation(summary = "Get avatar image from MongoDB GridFS", description = "Retrieve avatar image file from MongoDB GridFS by file ID")
+        public ResponseEntity<byte[]> getImage(
+                        @Parameter(description = "File ID in MongoDB GridFS", required = true)
+                        @PathVariable String fileId) throws IOException {
+                
+                try {
+                        LOGGER.info("GET /api/v1/account/image/{}", fileId);
+                        
+                        InputStream inputStream = mongoImageService.getFileContent(fileId);
+                        
+                        byte[] imageBytes = inputStream.readAllBytes();
+                        inputStream.close();
+                        
+                        HttpHeaders headers = new HttpHeaders();
+                        String contentType = mongoImageService.getFileContentType(fileId);
+                        headers.setContentType(MediaType.parseMediaType(contentType));
+                        headers.setCacheControl("max-age=31536000, public"); // Cache for 1 year
+                        headers.set("X-Content-Type-Options", "nosniff");
+                        
+                        return ResponseEntity
+                                        .ok()
+                                        .headers(headers)
+                                        .body(imageBytes);
+                                        
+                } catch (Exception e) {
+                        LOGGER.error("Error retrieving image: {}", fileId, e);
+                        return ResponseEntity.notFound().build();
+                }
+        }
+
+        @DeleteMapping("/image/{fileId}")
+        @Operation(summary = "Delete avatar image from MongoDB GridFS", description = "Delete avatar image file from MongoDB GridFS by file ID")
+        public ResponseEntity<ApiResponse<Void>> deleteImage(
+                        @Parameter(description = "File ID in MongoDB GridFS", required = true)
+                        @PathVariable String fileId,
+                        ServletWebRequest request) {
+                
+                try {
+                        LOGGER.info("DELETE /api/v1/account/image/{}", fileId);
+                        mongoImageService.deleteFile(fileId);
+                        return ResponseEntity
+                                        .ok()
+                                        .body(ApiResponse.success(null, request.getRequest().getRequestURI()));
+                } catch (Exception e) {
+                        LOGGER.error("Error deleting image: {}", fileId, e);
+                        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                                        .body(ApiResponse.<Void>error("Failed to delete image", request.getRequest().getRequestURI()));
+                }
         }
 
         @PatchMapping("/update")

@@ -23,7 +23,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from '../../components/ui/popover';
 // import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '../../components/ui/command';
 import { Check, ChevronsUpDown } from 'lucide-vue-next';
-import { getNovelById, getChaptersByNovelId, createNovel, updateNovelById, createChapter, updateChapterById } from '../../services/contentService';
+import { getNovelById, getChaptersByNovelId, createNovel, updateNovelById, createChapter, updateChapterById, uploadNovelImage } from '../../services/contentService';
 
 export default {
     name: 'WritingPage',
@@ -755,17 +755,56 @@ export default {
             formData.append('file', file);
             this.$store.commit('writing/SET_LOADING', true); // Use mutation directly for sync loading state
             try {
-                const response = await this.uploadImage(formData);
-                const imageUrl = typeof response === 'string' ? response : response?.payload;
-                if (imageUrl) {
+                const response = await uploadNovelImage(formData);
+                console.log('Upload response:', response); // Debug log
+                
+                // Extract the image URL from response
+                let imageUrl = null;
+                if (typeof response === 'string') {
+                    imageUrl = response;
+                } else if (response?.payload) {
+                    imageUrl = response.payload;
+                } else if (response?.data?.payload) {
+                    imageUrl = response.data.payload;
+                }
+                
+                console.log('Extracted imageUrl:', imageUrl); // Debug log
+                
+                if (imageUrl && imageUrl.trim()) {
+                    // Ensure the URL is properly formatted for direct image display
+                    let displayableImageUrl = imageUrl;
+                    
+                    // If URL doesn't start with http, make it absolute
+                    if (!imageUrl.startsWith('http')) {
+                        displayableImageUrl = imageUrl.startsWith('/') 
+                            ? `${window.location.origin}${imageUrl}` 
+                            : `${window.location.origin}/${imageUrl}`;
+                    }
+                    
+                    console.log('Final displayable URL:', displayableImageUrl); // Debug log
+                    
+                    // Test if the URL is accessible (optional validation)
+                    try {
+                        const testImg = new Image();
+                        testImg.onload = () => {
+                            console.log('✅ Image URL is accessible:', displayableImageUrl);
+                        };
+                        testImg.onerror = () => {
+                            console.warn('⚠️ Image URL may not be accessible immediately:', displayableImageUrl);
+                        };
+                        testImg.src = displayableImageUrl;
+                    } catch (testError) {
+                        console.warn('Could not test image URL:', testError);
+                    }
+                    
                     // Dispatch action to update the coverArt URL in the Vuex store
-                    this.updateNovelField({ field: 'coverArt', value: imageUrl });
+                    this.updateNovelField({ field: 'coverArt', value: displayableImageUrl });
                     this.toast({
                         title: 'Thành công',
                         description: 'Ảnh bìa đã được tải lên và cập nhật.',
                     });
                 } else {
-                    throw new Error('Invalid upload response.');
+                    throw new Error('Invalid upload response: No image URL found.');
                 }
             } catch (error) {
                 console.error('Error uploading file:', error);
