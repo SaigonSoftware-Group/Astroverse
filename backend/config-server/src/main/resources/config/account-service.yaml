@@ -1,0 +1,108 @@
+server:
+  port: 8081
+
+grpc:
+  server:
+    port: 6565
+
+info:
+  app:
+    name: Account Microservice
+    java:
+      version: 21
+    type: Spring Boot
+
+oauth:
+  google:
+    client-id: 34869139408-1044vec90hnm8t8rnqrt97jci4secci8.apps.googleusercontent.com
+    client-secret: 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
+    redirect-uri: http://localhost:5173/oauth-callback
+    # redirect-uri: https://astroverse.online/oauth-callback
+    token-uri: https://oauth2.googleapis.com/token
+    userinfo-uri: https://www.googleapis.com/oauth2/v3/userinfo
+
+# AWS S3 Configuration - Disabled (Using MongoDB GridFS instead)
+# aws:
+#   service-endpoint: http://image.astroverse.online:4566
+#   s3:
+#     bucket-name: astroverse-resources
+#     region: ap-southeast-1
+#     endpoint: http://image.astroverse.online:4566 # Use for LocalStack, remove for real AWS
+
+# cloud:
+#   aws:
+#     stack:
+#       auto: false
+#     region:
+#       auto: false
+#       static: ap-southeast-1
+#     credentials:
+#       access-key: test
+#       secret-key: test
+
+app:
+  base-url: http://localhost:8080
+  frontend-url: http://localhost:5173
+
+blockchain:
+  api:
+    base-url: http://blockchain-service:3000/api
+    
+spring:
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 5MB
+      max-request-size: 10MB
+  data:
+    mongodb:
+      uri: mongodb+srv://ThanhDat:dat@astroverse.lcquvtw.mongodb.net/accountServiceDatabase?retryWrites=true&w=majority
+      authentication-database: admin
+  threads:
+    virtual:
+      enabled: true
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: astro.verse.bku@gmail.com
+    password: xqyaecsstdpslkbm
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v1/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    disable-swagger-default-url: true
+  servers:
+    - url: http://localhost:8080
+      description: Gateway URL
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: http://service-registry:8761/eureka/
+    eureka-server-read-timeout-seconds: 10
+    eureka-server-connect-timeout-seconds: 5
+  instance:
+    hostname: account-service
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 30
+    lease-expiration-duration-in-seconds: 90
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  info:
+    env:
+      enabled: true

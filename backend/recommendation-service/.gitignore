@@ -1,0 +1,6 @@
+# ML folder
+
+*.pkl
+*.pyc
+/collaborative_model
+/recommendation_model

@@ -1,0 +1,356 @@
+networks:
+  astro-network:
+    driver: bridge
+
+services:
+  # Kafka Service (KRaft mode - no Zookeeper needed)
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    platform: ${PLATFORM}
+    container_name: kafka
+    restart: always
+    networks:
+      - astro-network
+    ports:
+      - "9092:9092"
+      - "29092:29092"
+      - "9093:9093"
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    environment:
+      # KRaft mode configuration
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      
+      # Listeners configuration
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093,PLAINTEXT_HOST://0.0.0.0:29092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,PLAINTEXT_HOST://localhost:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      
+      # Log and topic configuration
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      KAFKA_DELETE_TOPIC_ENABLE: "true"
+      KAFKA_LOG_RETENTION_HOURS: 168
+      KAFKA_LOG_SEGMENT_BYTES: 1073741824
+      KAFKA_LOG_RETENTION_CHECK_INTERVAL_MS: 300000
+      
+      # KRaft log directory
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_METADATA_LOG_SEGMENT_MS: 15000
+      KAFKA_METADATA_MAX_RETENTION_MS: 86400000
+      
+      # Cluster ID (must be unique)
+      CLUSTER_ID: 4L6g3nShT-eMCtK--X86sw
+    healthcheck:
+      test: ["CMD", "kafka-topics", "--bootstrap-server", "localhost:9092", "--list"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  # Redis Cache Service
+  redis:
+    image: redis:7.2-alpine
+    platform: ${PLATFORM}
+    container_name: redis
+    restart: always
+    networks:
+      - astro-network
+    ports:
+      - "6379:6379"
+    environment:
+      REDIS_PASSWORD: bku@??hcmut
+    command: ["redis-server", "--requirepass", "bku@??hcmut", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "bku@??hcmut", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Kafka Topic Initializer (KRaft mode)
+  kafka-init:
+    image: confluentinc/cp-kafka:7.5.0
+    platform: ${PLATFORM}
+    container_name: kafka-init
+    networks:
+      - astro-network
+    depends_on:
+      kafka:
+        condition: service_healthy
+        restart: true
+    command: >
+      bash -c "
+        echo 'Waiting for Kafka KRaft to be ready...'
+        sleep 10
+        
+        echo 'Creating Kafka topics...'
+        kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic recommendation-requests --partitions 3 --replication-factor 1
+        kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic recommendation-responses --partitions 3 --replication-factor 1
+
+        echo 'Topics created successfully:'
+        kafka-topics --bootstrap-server kafka:9092 --list
+
+        echo 'KRaft Kafka setup completed!'
+      "
+    restart: "no"
+  gw:
+    platform: ${PLATFORM}
+    build:
+      context: ./
+      dockerfile: ./docker/${ENVIRONMENT}/${PROJECT_NAME}_backend/api_gateway/${DOCKERFILE}
+    image: ${PROJECT_NAME}-gw
+    container_name: gw
+    restart: always
+    networks:
+      - astro-network
+    ports:
+      - "8080:8080"
+    depends_on:
+      asv:
+        condition: service_healthy
+        restart: true
+      ctsv:
+        condition: service_healthy
+        restart: true
+      tsv:
+        condition: service_healthy
+        restart: true
+  cs:
+    platform: ${PLATFORM}
+    build:
+      context: ./
+      dockerfile: ./docker/${ENVIRONMENT}/${PROJECT_NAME}_backend/config_server/${DOCKERFILE}
+    image: ${PROJECT_NAME}-config-server
+    container_name: config-server
+    restart: always
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8888/actuator/health"]
+      interval: 5s
+      timeout: 10s
+      retries: 10
+      start_period: 10s
+    networks:
+      - astro-network
+  sr:
+    platform: ${PLATFORM}
+    build:
+      context: ./
+      dockerfile: ./docker/${ENVIRONMENT}/${PROJECT_NAME}_backend/service_registry/${DOCKERFILE}
+    image: ${PROJECT_NAME}-service-registry
+    container_name: service-registry
+    restart: always
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8761/actuator/health"]
+      interval: 5s
+      timeout: 10s
+      retries: 10
+      start_period: 10s
+    networks:
+      - astro-network
+    ports:
+      - "8761:8761"
+    depends_on:
+      cs:
+        condition: service_healthy
+        restart: true
+  asv:
+    platform: ${PLATFORM}
+    build:
+      context: ./
+      dockerfile: ./docker/${ENVIRONMENT}/${PROJECT_NAME}_backend/account_service/${DOCKERFILE}
+    image: ${PROJECT_NAME}-account-service
+    container_name: account-service
+    restart: always
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "curl",
+          "-f",
+          "http://service-registry:8761/eureka/apps/account-service",
+        ]
+      interval: 5s
+      timeout: 10s
+      retries: 10
+      start_period: 10s
+    networks:
+      - astro-network
+    depends_on:
+      sr:
+        condition: service_healthy
+        restart: true
+      bsv:
+        condition: service_healthy
+        restart: true
+      redis:
+        condition: service_healthy
+        restart: true
+    ports:
+      - 8081:8081
+  bsv:
+    platform: ${PLATFORM}
+    build:
+      context: ./
+      dockerfile: ./docker/${ENVIRONMENT}/${PROJECT_NAME}_backend/blockchain_service/${DOCKERFILE}
+    image: ${PROJECT_NAME}-blockchain-service
+    container_name: blockchain-service
+    restart: always
+    healthcheck:
+      test: ["CMD", "true"]
+      interval: 5s
+      timeout: 10s
+      retries: 10
+      start_period: 10s
+    networks:
+      - astro-network
+    ports:
+      - 3001:3000
+  ctsv:
+    platform: ${PLATFORM}
+    build:
+      context: ./
+      dockerfile: ./docker/${ENVIRONMENT}/${PROJECT_NAME}_backend/content_service/${DOCKERFILE}
+    image: ${PROJECT_NAME}-content-service
+    container_name: content-service
+    restart: always
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "curl",
+          "-f",
+          "http://service-registry:8761/eureka/apps/content-service",
+        ]
+      interval: 5s
+      timeout: 10s
+      retries: 10
+      start_period: 10s
+    networks:
+      - astro-network
+    depends_on:
+      rsv:
+        condition: service_healthy
+        restart: true
+      sr:
+        condition: service_healthy
+        restart: true
+      kafka:
+        condition: service_healthy
+        restart: true
+    ports:
+      - 8083:8083
+  rsv:
+    platform: ${PLATFORM}
+    build:
+      context: ./
+      dockerfile: ./docker/${ENVIRONMENT}/${PROJECT_NAME}_backend/recommendation_service/${DOCKERFILE}
+    image: ${PROJECT_NAME}-recommendation-service
+    container_name: recommendation-service
+    restart: always
+    networks:
+      - astro-network
+    ports:
+      - "8085:8085" # Expose health check port
+    environment:
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+      - REQUEST_TOPIC=recommendation-requests
+      - RESPONSE_TOPIC=recommendation-responses
+      - GROUP_ID=recommendation-service-group
+      - HEALTH_CHECK_PORT=8085
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_PASSWORD=bku@??hcmut
+      - REDIS_CACHE_TTL=3600
+      - KAFKA_USERNAME=
+      - KAFKA_PASSWORD=
+    healthcheck:
+      test: ["CMD", "true"]
+      interval: 5s
+      timeout: 10s
+      retries: 10
+      start_period: 10s
+  tsv:
+    platform: ${PLATFORM}
+    build:
+      context: ./
+      dockerfile: ./docker/${ENVIRONMENT}/${PROJECT_NAME}_backend/transaction_service/${DOCKERFILE}
+    image: ${PROJECT_NAME}-transaction-service
+    container_name: transaction-service
+    restart: always
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "curl",
+          "-f",
+          "http://service-registry:8761/eureka/apps/transaction-service",
+        ]
+      interval: 5s
+      timeout: 10s
+      retries: 10
+      start_period: 10s
+    networks:
+      - astro-network
+    depends_on:
+      sr:
+        condition: service_healthy
+        restart: true
+      # bsv:
+      #   condition: service_healthy
+      #   restart: true
+    ports:
+      - "8090:8090"
+    environment:
+      - TZ=Asia/Ho_Chi_Minh
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - /etc/timezone:/etc/timezone:ro
+  px:
+    platform: ${PLATFORM}
+    build:
+      context: ./
+      dockerfile: ./docker/${ENVIRONMENT}/${PROJECT_NAME}_proxy/${DOCKERFILE}
+    image: ${PROJECT_NAME}-px
+    container_name: px
+    restart: always
+    networks:
+      - astro-network
+    ports:
+      - "101:80"
+    volumes:
+      - ./docker/${ENVIRONMENT}/${PROJECT_NAME}_proxy/dev/:/etc/nginx/conf.d/
+      - ./docker/${ENVIRONMENT}/${PROJECT_NAME}_proxy/config/nginx.conf:/etc/nginx/nginx.conf
+    depends_on:
+      gw:
+        condition: service_healthy
+        restart: true
+  fe:
+    build:
+      context: ./
+      dockerfile: ./docker/${ENVIRONMENT}/${PROJECT_NAME}_frontend/${DOCKERFILE}
+    image: ${PROJECT_NAME}-fe
+    container_name: fe
+    restart: always
+    networks:
+      - astro-network
+    depends_on:
+      px:
+        condition: service_healthy
+        restart: true
+    ports:
+      - "2003:5173"
+
+# Persistent volumes
+volumes:
+  redis-data:
+    driver: local
+  kafka-data:
+    driver: local

@@ -1,0 +1,94 @@
+server:
+  port: 8083
+
+grpc:
+  server:
+    port: 6565
+
+info:
+  app:
+    name: Content Microservice
+    java:
+      version: 21
+    type: Spring Boot
+
+spring:
+  redis:
+    host: ${REDIS_HOST:redis}
+    port: ${REDIS_PORT:6379}
+    password: ${REDIS_PASSWORD:bku@??hcmut}
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 5MB
+      max-request-size: 10MB
+  data:
+    mongodb:
+      uri: mongodb+srv://ThanhDat:dat@astroverse.lcquvtw.mongodb.net/contentServiceDatabase?retryWrites=true&w=majority
+      authentication-database: admin
+  threads:
+    virtual:
+      enabled: true
+
+# AWS S3 Configuration - Disabled (Using MongoDB GridFS instead)
+# aws:
+#   service-endpoint: http://image.astroverse.online:4566
+#   s3:
+#     bucket-name: astroverse-resources
+#     region: ap-southeast-1
+#     endpoint: http://image.astroverse.online:4566 # Use for LocalStack, remove for real AWS
+
+kafka:
+  username: 
+  password: 
+  bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:kafka:9092}
+  recommendation:
+    request-topic: recommendation-requests
+    response-topic: recommendation-responses
+  consumer:
+    group-id: content-service-consumer
+
+# cloud:
+#   aws:
+#     stack:
+#       auto: false
+#     region:
+#       auto: false
+#       static: ap-southeast-1
+#     credentials:
+#       access-key: test
+#       secret-key: test
+
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v1/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    disable-swagger-default-url: true
+  servers:
+    - url: http://localhost:8080
+      description: Gateway URL
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: http://service-registry:8761/eureka/
+    eureka-server-read-timeout-seconds: 10
+    eureka-server-connect-timeout-seconds: 5
+  instance:
+    hostname: content-service
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 30
+    lease-expiration-duration-in-seconds: 90
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  info:
+    env:
+      enabled: true

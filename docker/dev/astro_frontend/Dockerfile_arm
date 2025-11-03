@@ -1,0 +1,39 @@
+# Stage 1: Build stage
+FROM arm64v8/node:20-slim AS builder
+
+ARG SRC_DIR ENVIRONMENT COMPONENT PROJECT_NAME
+
+WORKDIR /app
+
+# Copy only package.json and yarn.lock (if available) to utilize Docker cache
+COPY ${SRC_DIR}/package.json .
+COPY ${SRC_DIR}/yarn.lock .
+
+# Install dependencies
+RUN yarn install --frozen-lockfile
+
+# Copy the rest of the source code
+COPY ${SRC_DIR} .
+
+# Build the application
+RUN yarn build:production
+
+# Stage 2: Production stage
+FROM arm64v8/node:20-slim AS production
+
+ARG PROJECT_NAME COMPONENT
+
+WORKDIR /app
+
+# Copy only necessary files from the builder stage
+COPY --from=builder /app ./
+COPY ./docker/${PROJECT_NAME}_${COMPONENT}/start.sh /start.sh
+
+# Make the start script executable
+RUN chmod +x /start.sh
+
+# Expose the port the app runs on
+EXPOSE 3000
+
+# Define the command to run the app
+ENTRYPOINT ["/start.sh"]

@@ -1,0 +1,6 @@
+.idea
+.DS_Store
+terraform/modules/.DS_Store
+.terraform
+*.tfstate
+*.tfstate.backup

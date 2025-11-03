@@ -1,0 +1,25 @@
+server:
+  port: 8888  
+
+grpc:
+  server:
+    port: 6565
+
+spring:
+  application:
+    name: config-server
+  data:
+    mongodb:
+      uri: mongodb+srv://ThanhDat:dat@astroverse.lcquvtw.mongodb.net/ManagementDatabase?retryWrites=true&w=majority
+      authentication-database: admin
+  threads:
+    virtual:
+      enabled: true
+  profiles:
+    active: native
+  cloud:
+    config:
+      server:
+        native:
+          search-locations: classpath:/config
+      label: main

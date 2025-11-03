@@ -1,0 +1,28 @@
+FROM --platform=arm64 python:3.10-slim
+
+WORKDIR /app
+
+# Install required system dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy requirements first to leverage Docker cache
+COPY backend/recommendation-service/requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy model files and code
+COPY backend/recommendation-service/collaborative_model/ ./collaborative_model/
+COPY backend/recommendation-service/recommendation_model/ ./recommendation_model/
+COPY backend/recommendation-service/all_novels_info.csv .
+COPY backend/recommendation-service/collaborative.py .
+COPY backend/recommendation-service/content_base.py .
+COPY backend/recommendation-service/hybrid.py .
+COPY backend/recommendation-service/kafka_service.py .
+
+
+# Expose health check port
+EXPOSE 8085
+# Run the service
+CMD ["python", "kafka_service.py"]

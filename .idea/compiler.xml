@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CompilerConfiguration">
+    <annotationProcessing>
+      <profile name="Maven default annotation processors profile" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <module name="blockchain-service" />
+        <module name="config-server" />
+        <module name="content-service" />
+        <module name="api-gateway" />
+        <module name="transaction-service" />
+        <module name="account-service" />
+        <module name="proto-lib" />
+        <module name="service-registry" />
+        <module name="recommendation-service" />
+      </profile>
+    </annotationProcessing>
+  </component>
+  <component name="JavacSettings">
+    <option name="ADDITIONAL_OPTIONS_OVERRIDE">
+      <module name="account-service" options="" />
+      <module name="blockchain-service" options="" />
+      <module name="content-service" options="-parameters" />
+      <module name="recommendation-service" options="" />
+      <module name="transaction-service" options="-parameters" />
+    </option>
+  </component>
+</project>

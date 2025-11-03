@@ -1,0 +1,59 @@
+server:
+  port: 8090
+
+app:
+  base-url: http://localhost:8080
+
+blockchain:
+  api:
+    base-url: http://blockchain-service:3000/api
+
+info:
+  app:
+    name: Transaction Microservice
+    java:
+      version: 21
+    type: Spring Boot
+
+spring:
+  data:
+    mongodb:
+      uri: mongodb+srv://ThanhDat:dat@astroverse.lcquvtw.mongodb.net/transactionServiceDatabase?retryWrites=true&w=majority
+      authentication-database: admin
+  threads:
+    virtual:
+      enabled: true
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: http://service-registry:8761/eureka/
+    eureka-server-read-timeout-seconds: 10
+    eureka-server-connect-timeout-seconds: 5
+  instance:
+    hostname: transaction-service
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 30
+    lease-expiration-duration-in-seconds: 90
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  info:
+    env:
+      enabled: true
+
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v1/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    disable-swagger-default-url: true
+  servers:
+    - url: http://localhost:8080
+      description: Gateway URL

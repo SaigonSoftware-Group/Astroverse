@@ -1,0 +1,39 @@
+### Healthcheck
+GET http://localhost:8080/actuator/health
+
+### Create new account
+POST http://localhost:8080/api/v1/account/add
+Content-Type: application/json
+
+{
+  "username": "testuser",
+  "password": "password123",
+  "alias": "Test User",
+  "email": "test@example.com"
+}
+
+### Create same account (should fail)
+POST http://localhost:8080/api/v1/account/add
+Content-Type: application/json
+
+{
+  "username": "testuser",
+  "password": "password123",
+  "alias": "Test User",
+  "email": "test@example.com"
+}
+
+### Get all accounts
+GET http://localhost:8080/api/v1/account/list
+
+### Get account by username
+GET http://localhost:8080/api/v1/account?username=testuse
+
+### Get account by email
+GET http://localhost:8080/api/v1/account?email=test@example.co
+
+### Get account by ID
+GET http://localhost:8080/api/v1/account?id=67ba3af92358f6540ec77543
+
+### Delete all accounts
+DELETE http://localhost:8080/api/v1/account/delete/all

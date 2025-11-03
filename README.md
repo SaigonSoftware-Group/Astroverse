@@ -1,4 +1,4 @@
-# Capstone Project (CO4029) - **AstroVerse Website** - *Online Reading Novel Platform*
+# Capstone Project - **AstroVerse Website** - *Online Reading Novel Platform*
 
 Instructor: **Truong Tuan Anh**
 
@@ -11,12 +11,21 @@ Students:
 
 ## Table of Contents
 
-1. [General Info](#general-info)
-2. [Application Description](#application-description)
-3. [Orientation](#orientation)
-4. [GitHub Workflow](#github-workflow)
-5. [How to Attach a Label When Creating a Pull Request](#how-to-attach-a-label-when-creating-a-pull-request)
-6. [Conclusion](#conclusion)
+- [Capstone Project - **AstroVerse Website** - *Online Reading Novel Platform*](#capstone-project---astroverse-website---online-reading-novel-platform)
+  - [Table of Contents](#table-of-contents)
+  - [General Info](#general-info)
+  - [Application Description](#application-description)
+  - [Orientation](#orientation)
+  - [GitHub Workflow](#github-workflow)
+    - [Main Branches](#main-branches)
+      - [`develop` Branch](#develop-branch)
+      - [`feat/<feature_position>/<feature_ticket>` Branch](#featfeature_positionfeature_ticket-branch)
+      - [`release` Branch](#release-branch)
+    - [Workflow Process](#workflow-process)
+    - [Common Git Commands](#common-git-commands)
+  - [How to Attach a Label When Creating a Pull Request (**in develop**)](#how-to-attach-a-label-when-creating-a-pull-request-in-develop)
+  - [How to run project locally](#how-to-run-project-locally)
+  - [Conclusion](#conclusion)
 
 ---
 
@@ -58,9 +67,14 @@ GitHub workflow is a method for managing source code and software development pr
 #### `develop` Branch
 - **Description**: The main branch for feature development. All new changes, features, and improvements are done on the `develop` branch before being tested and released.
 - **Process**:
-  1. Clone or checkout the `develop` branch.
-  2. Develop the feature or fix bugs on this branch.
-  3. When finished, push changes to `develop` and create a pull request for review.
+  1. Clone this branch for development.
+
+#### `feat/<feature_position>/<feature_ticket>` Branch
+- **Description**: A branch dedicated to developing new features. Each feature is developed on a separate branch from `develop`.
+- **Process**:
+  1. Create a `feat/<feature_position>/<feature_ticket>` branch from `develop`. For example: `feat/be/VERSE-1`
+  2. Develop the feature on this branch.
+  3. When complete, push changes and create a pull request to merge into `develop`.
 
 #### `release` Branch
 - **Description**: The branch used to prepare for a release. Release branches are usually created from `develop` when a software version is ready to be released.
@@ -69,13 +83,6 @@ GitHub workflow is a method for managing source code and software development pr
   2. Perform final bug fixes, update documentation, or make other last-minute changes.
   3. After testing and ready for release, merge into `main` and tag the release version.
   4. After release, merge the `release` branch back into `develop`.
-
-#### `feat/<feature_position>/<feature_ticket>` Branch
-- **Description**: A branch dedicated to developing new features. Each feature is developed on a separate branch from `develop`.
-- **Process**:
-  1. Create a `feat/<feature_position>/<feature_ticket>` branch from `develop`. For example: `feat/be/VERSE-1`
-  2. Develop the feature on this branch.
-  3. When complete, push changes and create a pull request to merge into `develop`.
 
 ### Workflow Process
 
@@ -163,6 +170,14 @@ To attach a label to a pull request in GitHub, follow these steps:
 4. The label will automatically be attached to the pull request, triggering the appropriate workflow.
 
 You can create custom labels to suit different stages of the development process (e.g., `bug`, `feature`, `review`).
+
+---
+
+## How to run project locally
+
+1. Setup environment for project
+   `chmod +x env.sh
+    source env.sh`
 
 ---
 

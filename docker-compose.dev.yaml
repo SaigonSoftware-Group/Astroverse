@@ -1,0 +1,198 @@
+networks:
+  astro-network:
+    driver: bridge
+
+services:
+  gw:
+    image: ${PROJECT_NAME}-gw
+    container_name: gw
+    restart: always
+    networks:
+      - astro-network
+    ports:
+      - "8080:8080"
+    depends_on:
+      asv:
+        condition: service_healthy
+        restart: true
+      ctsv:
+        condition: service_healthy
+        restart: true
+      tsv:
+        condition: service_healthy
+        restart: true
+  cs:
+    image: ${PROJECT_NAME}-config-server
+    container_name: config-server
+    restart: always
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8888/actuator/health"]
+      interval: 5s
+      timeout: 10s
+      retries: 10
+      start_period: 10s
+    networks:
+      - astro-network
+  sr:
+    image: ${PROJECT_NAME}-service-registry
+    container_name: service-registry
+    restart: always
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8761/actuator/health"]
+      interval: 5s
+      timeout: 10s
+      retries: 10
+      start_period: 10s
+    networks:
+      - astro-network
+    ports:
+      - "8761:8761"
+    depends_on:
+      cs:
+        condition: service_healthy
+        restart: true
+  asv:
+    image: ${PROJECT_NAME}-account-service
+    container_name: account-service
+    restart: always
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "curl",
+          "-f",
+          "http://service-registry:8761/eureka/apps/account-service",
+        ]
+      interval: 5s
+      timeout: 10s
+      retries: 10
+      start_period: 10s
+    networks:
+      - astro-network
+    depends_on:
+      sr:
+        condition: service_healthy
+        restart: true
+      bsv:
+        condition: service_healthy
+        restart: true
+    ports:
+      - 8081:8081
+  bsv:
+    image: ${PROJECT_NAME}-blockchain-service
+    container_name: blockchain-service
+    restart: always
+    healthcheck:
+      test: ["CMD", "true"]
+      interval: 5s
+      timeout: 10s
+      retries: 10
+      start_period: 10s
+    networks:
+      - astro-network
+    ports:
+      - 3001:3000
+  ctsv:
+    image: ${PROJECT_NAME}-content-service
+    container_name: content-service
+    restart: always
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "curl",
+          "-f",
+          "http://service-registry:8761/eureka/apps/content-service",
+        ]
+      interval: 5s
+      timeout: 10s
+      retries: 10
+      start_period: 10s
+    networks:
+      - astro-network
+    depends_on:
+      rsv:
+        condition: service_healthy
+        restart: true
+      sr:
+        condition: service_healthy
+        restart: true
+    ports:
+      - 8083:8083
+  rsv:
+    image: ${PROJECT_NAME}-recommendation-service
+    container_name: recommendation-service
+    restart: always
+    networks:
+      - astro-network
+    ports:
+      - "8085:8085" # Expose health check port
+    environment:
+      - KAFKA_BOOTSTRAP_SERVERS=13.228.80.23:9092
+      - REQUEST_TOPIC=recommendation-requests
+      - RESPONSE_TOPIC=recommendation-responses
+      - GROUP_ID=recommendation-service-group
+      - HEALTH_CHECK_PORT=8085
+      - REDIS_HOST=13.228.80.23
+      - REDIS_PORT=6379
+      - REDIS_CACHE_TTL=3600
+    healthcheck:
+      test: ["CMD", "true"]
+      interval: 5s
+      timeout: 10s
+      retries: 10
+      start_period: 10s
+  tsv:
+    image: ${PROJECT_NAME}-transaction-service
+    container_name: transaction-service
+    restart: always
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "curl",
+          "-f",
+          "http://service-registry:8761/eureka/apps/transaction-service",
+        ]
+      interval: 5s
+      timeout: 10s
+      retries: 10
+      start_period: 10s
+    networks:
+      - astro-network
+    depends_on:
+      sr:
+        condition: service_healthy
+        restart: true
+      bsv:
+        condition: service_healthy
+        restart: true
+    ports:
+      - "8090:8090"
+    environment:
+      - TZ=Asia/Ho_Chi_Minh
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - /etc/timezone:/etc/timezone:ro
+  px:
+    image: ${PROJECT_NAME}-px
+    container_name: px
+    restart: always
+    networks:
+      - astro-network
+    ports:
+      - "80:80"
+    volumes:
+      - /etc/nginx/:/etc/nginx/
+  fe:
+    image: ${PROJECT_NAME}-fe
+    container_name: fe
+    restart: always
+    networks:
+      - astro-network
+    depends_on:
+      px:
+        condition: service_healthy
+        restart: true
+    ports:
+      - "2003:5173"
