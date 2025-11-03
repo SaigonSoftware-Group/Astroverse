@@ -37,6 +37,19 @@ Students:
 
 ---
 
+## 🧩 Tech Stack
+
+| Layer | Technology | Description |
+| ------ | ----------- | ------------ |
+| **Backend** | [Java Spring Boot](https://spring.io/projects/spring-boot) | RESTful API backend, handles business logic and data processing |
+| **Frontend** | [Vue 3](https://vuejs.org/) | Reactive and component-based frontend framework for SPA |
+| **Database** | [MongoDB](https://www.mongodb.com/) | NoSQL database for flexible document-based data storage |
+| **Cloud Infrastructure** | [Amazon Web Services (AWS)](https://aws.amazon.com/) | Cloud platform used for deployment, hosting, and scaling |
+| **Task Management** | [Notion](https://www.notion.so/) | Centralized platform for task tracking, documentation, and collaboration |
+| **Development Process** | **Agile Scrum** | Iterative development with sprint planning, daily stand-ups, and retrospectives |
+
+---
+
 ## Application Description
 
 * **Goal**: To research and develop a website for reading novels using a **microservices architecture**, providing a smooth, personalized, and secure reading experience for users.
@@ -189,4 +202,5 @@ You can create custom labels to suit different stages of the development process
 
 *Project Links*:
 - [GitHub Repository](https://github.com/astroverse/website)
+
 - [Live Demo](https://astroverse.example.com)
